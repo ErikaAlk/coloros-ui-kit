@@ -101,11 +101,14 @@ class _DemoScreenState extends State<DemoScreen> {
           Expanded(child: Text(label, style: text.bodyL.toTextStyle(color: (dim ? c.label3 : c.label1).of(dark)))),
           trailing,
         ]);
-    Widget card(List<Widget> children) => Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: ShapeDecoration(color: c.card.of(dark), shape: coSmoothShape(20)),
-          child: Column(children: [for (final w in children) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)]),
+    // 每张卡片一个 BackdropGroup：卡片里的材质按钮共用一次背景快照
+    Widget card(List<Widget> children) => BackdropGroup(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: ShapeDecoration(color: c.card.of(dark), shape: coSmoothShape(20)),
+            child: Column(children: [for (final w in children) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)]),
+          ),
         );
     final items = _accessory ? _items.take(3).toList() : _items;
     final tab = _tab.clamp(0, items.length - 1);

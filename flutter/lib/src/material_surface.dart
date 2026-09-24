@@ -178,6 +178,7 @@ class _ShadowPainter extends CustomPainter {
 /// - 默认：Flutter 自绘，BackdropFilter 模糊 + 两层混色，参数与系统材质相同（[approximate] 为 false 时改画实色）。
 /// - [CoNative.systemMaterial] 为 true 且在 ColorOS 17：原生平台视图承载系统材质（混合组合），[child] 叠在上面，光斑在原生侧画。
 /// - ColorOS 上用户关了材质或省电：画 [fallbackColor]，与 COUI 自身降级一致，不画光斑。
+/// 自绘模糊用 `BackdropFilter.grouped`：放在同一个 [BackdropGroup] 里、互不重叠的材质控件共用一次背景快照。
 class CoMaterialSurface extends StatelessWidget {
   const CoMaterialSurface({
     super.key,
@@ -235,9 +236,10 @@ class CoMaterialSurface extends StatelessWidget {
               : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
           final r = _recipe(preset, dark, enabled);
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
+          // 有 BackdropGroup 祖先时共用一次背景快照（同一张卡片里互不重叠的材质控件），省掉逐个整屏拷贝
           final blurred = ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
-            child: BackdropFilter(
+            child: BackdropFilter.grouped(
               filter: ui.ImageFilter.compose(
                 outer: ui.ColorFilter.mode(r.c2, r.m2),
                 inner: ui.ImageFilter.compose(outer: ui.ColorFilter.mode(r.c1, r.m1), inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)),

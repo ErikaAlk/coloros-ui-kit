@@ -74,7 +74,7 @@ CoTheme.system(
 
 FlutterActivity 保持默认渲染模式即可。完整示例见 `flutter/example`。
 
-材质默认由 Flutter 自己画（模糊、混色、边缘光、光斑，参数与系统材质相同），滚动和动画保持满帧。想在 ColorOS 17 上改用真系统材质，在 `runApp` 前设 `CoNative.systemMaterial = true`；代价是屏幕上有材质组件时 Flutter 帧率大约减半。
+材质默认由 Flutter 自己画（模糊、混色、边缘光、光斑，参数与系统材质相同）。每个材质控件都是一层 BackdropFilter，Impeller 每层都要整屏拷一次背景；同一张卡片里放了多个 `CoButton` 时，用 `BackdropGroup` 包住卡片，让它们共用一次拷贝（互不重叠、卡片背景先画，结果不变）。顶栏、悬浮栏、悬浮按钮内部已经分好组。想在 ColorOS 17 上改用真系统材质，在 `runApp` 前设 `CoNative.systemMaterial = true`；代价是屏幕上有材质组件时 Flutter 帧率大约减半。
 
 ## 修改设计参数
 
@@ -91,6 +91,8 @@ cd android && ./gradlew.bat :sample:assembleDebug
 ```
 
 产物在 `android/sample/build/outputs/apk/debug/`。Flutter 示例：`cd flutter/example && flutter build apk --debug`。
+
+测帧：`flutter build apk --profile -t lib/main_perf.dart`，logcat 里过滤 `PERF`，每行是 vsync 时间与 build / raster 耗时（微秒）。
 
 A/B 对比：Compose 示例加 `--ez bg true` 启动，用 adb push 到应用 `files/bg.png` 的图当背景、只放悬浮栏；Flutter 用 `flutter build apk --profile -t lib/main_ab.dart`，画同样的测试图案（黑、灰阶、色相）。两边同屏截图后逐像素比材质、边缘光、焦散。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
 

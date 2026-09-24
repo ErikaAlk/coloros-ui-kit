@@ -50,49 +50,52 @@ class CoFloatingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tint = enabled ? const Color(0xFFFFFFFF) : CoTokens.button.onPrimaryDisabled.resolve(context);
-    return AnimatedOpacity(
-      opacity: visible ? 1 : 0,
-      duration: _f.showDuration,
-      curve: _easeM,
-      child: AnimatedScale(
-        scale: visible ? 1 : 0.6,
+    // 主按钮、子项、标签共用一次背景快照（展开途中子项压在主按钮上时透明度接近 0，看不出差别）
+    return BackdropGroup(
+      child: AnimatedOpacity(
+        opacity: visible ? 1 : 0,
         duration: _f.showDuration,
         curve: _easeM,
-        alignment: Alignment.bottomCenter,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (var i = items.length - 1; i >= 0; i--) _FabItemRow(key: ValueKey(i), item: items[i], index: i, count: items.length, expanded: expanded),
-          Semantics(
-            button: true,
-            enabled: enabled,
-            label: semanticLabel,
-            child: CoTouchMotion(
+        child: AnimatedScale(
+          scale: visible ? 1 : 0.6,
+          duration: _f.showDuration,
+          curve: _easeM,
+          alignment: Alignment.bottomCenter,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            for (var i = items.length - 1; i >= 0; i--) _FabItemRow(key: ValueKey(i), item: items[i], index: i, count: items.length, expanded: expanded),
+            Semantics(
+              button: true,
               enabled: enabled,
-              child: GestureDetector(
-                onTap: enabled && visible
-                    ? () {
-                        CoNative.haptic(302);
-                        onPressed();
-                      }
-                    : null,
-                child: _FabSurface(
-                  label: false,
-                  enabled: enabled,
-                  child: SizedBox.square(
-                    dimension: _f.size,
-                    child: Center(
-                      child: AnimatedRotation(
-                        turns: expanded ? _f.rotation / 360 : 0,
-                        duration: _f.rotateDuration,
-                        curve: _easeA,
-                        child: icon?.call(tint) ?? CustomPaint(size: Size.square(_f.iconSize), painter: _PlusPainter(tint)),
+              label: semanticLabel,
+              child: CoTouchMotion(
+                enabled: enabled,
+                child: GestureDetector(
+                  onTap: enabled && visible
+                      ? () {
+                          CoNative.haptic(302);
+                          onPressed();
+                        }
+                      : null,
+                  child: _FabSurface(
+                    label: false,
+                    enabled: enabled,
+                    child: SizedBox.square(
+                      dimension: _f.size,
+                      child: Center(
+                        child: AnimatedRotation(
+                          turns: expanded ? _f.rotation / 360 : 0,
+                          duration: _f.rotateDuration,
+                          curve: _easeA,
+                          child: icon?.call(tint) ?? CustomPaint(size: Size.square(_f.iconSize), painter: _PlusPainter(tint)),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
   }

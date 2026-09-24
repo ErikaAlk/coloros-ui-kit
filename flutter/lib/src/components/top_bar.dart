@@ -39,21 +39,24 @@ class CoTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = Padding(
-      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-      child: SizedBox(
-        height: _t.height,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: _t.paddingH),
-          child: Row(children: [
-            if (navigation != null) ...[CoBarButton(navigation!), SizedBox(width: _t.titleGap)],
-            Expanded(
-              child: largeTitle
-                  ? const SizedBox.shrink()
-                  : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context))),
-            ),
-            for (final a in actions) ...[SizedBox(width: _t.buttonGap), CoBarButton(a)],
-          ]),
+    // 导航键和菜单项互不重叠，背景在它们之前画好：共用一次背景快照
+    final bar = BackdropGroup(
+      child: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: SizedBox(
+          height: _t.height,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: _t.paddingH),
+            child: Row(children: [
+              if (navigation != null) ...[CoBarButton(navigation!), SizedBox(width: _t.titleGap)],
+              Expanded(
+                child: largeTitle
+                    ? const SizedBox.shrink()
+                    : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context))),
+              ),
+              for (final a in actions) ...[SizedBox(width: _t.buttonGap), CoBarButton(a)],
+            ]),
+          ),
         ),
       ),
     );

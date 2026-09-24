@@ -49,29 +49,32 @@ class CoFloatingNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(_n.barPaddingH, _n.barPaddingTop, _n.barPaddingH, bottom + _n.toNavBar),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final room = (startAccessory != null ? _n.accessorySize + _n.accessoryGap : 0) + (endAccessory != null ? _n.accessorySize + _n.accessoryGap : 0);
-          final n = items.length;
-          final dpr = MediaQuery.devicePixelRatioOf(context);
-          // item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px
-          final raw = (c.maxWidth - room - _n.padding * 2 - _n.itemSpacing * (n - 1)) / n;
-          final itemW = (math.min(_n.itemMaxWidth, raw) * dpr).floorToDouble() / dpr;
-          final capsuleW = _n.padding * 2 + itemW * n + _n.itemSpacing * (n - 1);
-          return SizedBox(
-            height: _n.height,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (startAccessory != null) Align(alignment: Alignment.centerLeft, child: _AccessoryButton(startAccessory!)),
-                if (endAccessory != null) Align(alignment: Alignment.centerRight, child: _AccessoryButton(endAccessory!)),
-                SizedBox(width: capsuleW, height: _n.height, child: _Capsule(this, itemW)),
-              ],
-            ),
-          );
-        },
+    // 胶囊与两侧圆钮互不重叠：共用一次背景快照
+    return BackdropGroup(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(_n.barPaddingH, _n.barPaddingTop, _n.barPaddingH, bottom + _n.toNavBar),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final room = (startAccessory != null ? _n.accessorySize + _n.accessoryGap : 0) + (endAccessory != null ? _n.accessorySize + _n.accessoryGap : 0);
+            final n = items.length;
+            final dpr = MediaQuery.devicePixelRatioOf(context);
+            // item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px
+            final raw = (c.maxWidth - room - _n.padding * 2 - _n.itemSpacing * (n - 1)) / n;
+            final itemW = (math.min(_n.itemMaxWidth, raw) * dpr).floorToDouble() / dpr;
+            final capsuleW = _n.padding * 2 + itemW * n + _n.itemSpacing * (n - 1);
+            return SizedBox(
+              height: _n.height,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (startAccessory != null) Align(alignment: Alignment.centerLeft, child: _AccessoryButton(startAccessory!)),
+                  if (endAccessory != null) Align(alignment: Alignment.centerRight, child: _AccessoryButton(endAccessory!)),
+                  SizedBox(width: capsuleW, height: _n.height, child: _Capsule(this, itemW)),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
