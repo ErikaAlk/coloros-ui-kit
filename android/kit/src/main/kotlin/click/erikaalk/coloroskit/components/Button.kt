@@ -30,6 +30,7 @@ import click.erikaalk.coloroskit.material.CoPressMask
 import click.erikaalk.coloroskit.material.SpotlightSpec
 import click.erikaalk.coloroskit.material.coSpotlight
 import click.erikaalk.coloroskit.motion.coTouchMotion
+import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.CoTypeStyle
 import kotlin.math.min
@@ -114,5 +115,5 @@ private fun capped(t: CoTypeStyle): TextStyle {
     val fs = LocalDensity.current.fontScale
     val k = min(1f, B.fontScaleMax / fs)
     fun TextUnit.k() = this * k
-    return TextStyle(fontSize = t.size.k(), lineHeight = t.lineHeight.k(), fontWeight = FontWeight(t.weight))
+    return TextStyle(fontSize = t.size.k(), lineHeight = t.lineHeight.k(), fontWeight = FontWeight(t.weight), lineHeightStyle = CoFullLineHeight)
 }

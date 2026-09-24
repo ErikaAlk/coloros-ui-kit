@@ -828,12 +828,12 @@
     "paddingV": "10dp",
     "title": {
       "size": "16sp",
-      "lineHeight": "17sp",
+      "lineHeight": "21sp",
       "weight": 500
     },
     "summary": {
       "size": "13sp",
-      "lineHeight": "15sp",
+      "lineHeight": "18sp",
       "weight": 400
     },
     "iconPaddingV": "14dp",
@@ -843,6 +843,7 @@
     "statusGap": "24dp",
     "arrowWidth": "12dp",
     "arrowHeight": "24dp",
+    "menuArrowWidth": "14dp",
     "arrowStroke": "1.4dp",
     "arrowGap": "4dp",
     "switchGap": "16dp",

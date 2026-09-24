@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import kotlin.math.PI
@@ -33,7 +34,16 @@ data class CoSpring(val bounce: Float, val response: Float) {
     fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> = spring(dampingRatio, stiffness, visibilityThreshold)
 }
 
-/** 字体档位。字号、行高用 sp（跟随系统字号）；少数固定 dp 的场合由组件自己换算。 */
+/** 完整行盒：不裁首行上方和末行下方的行距（Compose 默认会裁）。组件里手写 TextStyle 带行高时都要带上它。 */
+val CoFullLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+
+/**
+ * 字体档位。字号、行高用 sp（跟随系统字号）；少数固定 dp 的场合由组件自己换算。
+ * 行高是完整行盒（同 Android TextView、Figma、Flutter）：Compose 默认会裁掉首行上方和末行下方的行距，这里关掉。
+ */
 data class CoTypeStyle(val size: TextUnit, val lineHeight: TextUnit, val weight: Int) {
-    fun toTextStyle(): TextStyle = TextStyle(fontSize = size, lineHeight = lineHeight, fontWeight = FontWeight(weight))
+    fun toTextStyle(): TextStyle = TextStyle(
+        fontSize = size, lineHeight = lineHeight, fontWeight = FontWeight(weight),
+        lineHeightStyle = CoFullLineHeight,
+    )
 }

@@ -68,6 +68,8 @@ CoTheme.system(
 
 FlutterActivity 保持默认渲染模式即可。完整示例见 `flutter/example`。
 
+材质默认由 Flutter 自己画（模糊、混色、边缘光、光斑，参数与系统材质相同），滚动和动画保持满帧。想在 ColorOS 17 上改用真系统材质，在 `runApp` 前设 `CoNative.systemMaterial = true`；代价是屏幕上有材质组件时 Flutter 帧率大约减半。
+
 ## 修改设计参数
 
 ```bash

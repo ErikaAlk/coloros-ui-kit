@@ -38,7 +38,8 @@ flutter/              Dart 包 coloros_ui_kit + example
 - 项目路径必须纯 ASCII（AGP 拒绝非 ASCII 路径）。
 - Claude Code 沙箱里跑 Gradle 前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`，否则 `Unable to establish loopback connection`。
 - 工具链跟最新稳定版（用户 2026-09-24 要求）：AGP 9.4.1 / Kotlin 2.4.20 / Compose BOM 2026.09.00 / Gradle 9.7.1 / Flutter 3.47.5，compileSdk/targetSdk 37。AGP 9 内置 Kotlin，不要再 apply `org.jetbrains.kotlin.android`；KGP 版本靠根工程 `apply false` 声明顶上去。应用接入本库时要升到同一代（Cadence/Minto/拾笺还在 AGP 8.12 / Kotlin 2.2，接入时顺带迁移）。
-- Flutter 的系统材质走平台视图混合组合（`initExpensiveAndroidView`），默认 surface 模式即可（实测）。平台视图四边比材质大 `_outset`（40dp）给外阴影留位置，删掉会出现齐边黑框。把原生 View 直接叠在 FlutterView 上则必须 `RenderMode.texture`。
+- Flutter 默认用自绘材质（BackdropFilter + 两层混色 + 边缘光 + 光斑，参数同 token），保持满帧；系统材质是可选项 `CoNative.systemMaterial = true`，因为混合组合会让 Flutter 在 120Hz 下掉到约一半帧率（spec 09 §3）。
+- 系统材质模式走平台视图混合组合（`initExpensiveAndroidView`），默认 surface 模式即可（实测）。平台视图四边比材质大 `_outset`（40dp）给外阴影留位置，删掉会出现齐边黑框。把原生 View 直接叠在 FlutterView 上则必须 `RenderMode.texture`。
 - Flutter 光斑在原生侧画：由材质 View 自己的 onDraw 绘制（插件 `MaterialView` + `Spotlight`），Dart 只转发触点。画在 Flutter 图层只剩白光；画在兄弟 View 里混合丢失；给父容器开硬件层会让材质退化（spec 09 §3）。
 - Flutter 跟手类动画用 `CoSprings`（runtime.dart），不要每个触摸事件调一次 `AnimationController.animateWith`：它从 t=0 重启，事件和帧一样密时值卡住不动（2026-09-24 光斑、跟手、开关拖动都因此卡顿）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。

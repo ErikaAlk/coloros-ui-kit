@@ -15,7 +15,7 @@ import 'tokens.g.dart';
 enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton }
 
 /// 非 ColorOS 设备上用 BackdropFilter 近似的配方：blur 半径（px）+ 两层混色，与系统参数相同。
-({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark) {
+({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled) {
   final m = CoTokens.material;
   switch (p) {
     case CoMaterialPreset.floatingBar:
@@ -23,10 +23,16 @@ enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, 
       final b = m.bottomBar;
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
     case CoMaterialPreset.primaryButton:
-      // ponytail: 主按钮的主题色模糊（层 1 = 主色改 alpha）近似成主色实底上叠第二层，非 ColorOS 才会走到这里
+      // 层 1 = 主色改 alpha 后 SRC_OVER（与 SystemMaterial.Presets.primaryButton 相同）
       final b = m.primaryButton;
       final primary = CoTokens.color.primary.of(dark);
-      return (radiusPx: b.radius, c1: primary.withAlpha(b.alpha1.of(dark)), m1: BlendMode.srcOver, c2: b.c2.of(dark), m2: b.m2.of(dark));
+      return (
+        radiusPx: b.radius,
+        c1: primary.withAlpha(enabled ? b.alpha1.of(dark) : b.disabledAlpha1),
+        m1: BlendMode.srcOver,
+        c2: enabled ? b.c2.of(dark) : b.disabledC2,
+        m2: b.m2.of(dark),
+      );
     case CoMaterialPreset.secondaryButton:
       final b = m.secondaryButton;
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
@@ -36,10 +42,10 @@ enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, 
   }
 }
 
-/// 系统材质做背景的容器。
-/// - ColorOS 17 且材质开着：原生平台视图承载系统材质（混合组合），[child] 叠在上面；光斑也在原生侧画，才能和材质混合。
-/// - 非 ColorOS：BackdropFilter 模糊 + 两层混色近似（[approximate] 为 false 时改画实色）。
-/// - 用户关了材质或省电：画 [fallbackColor]，与 COUI 自身降级一致，不画光斑。
+/// 材质做背景的容器。
+/// - 默认：Flutter 自绘，BackdropFilter 模糊 + 两层混色，参数与系统材质相同（[approximate] 为 false 时改画实色）。
+/// - [CoNative.systemMaterial] 为 true 且在 ColorOS 17：原生平台视图承载系统材质（混合组合），[child] 叠在上面，光斑在原生侧画。
+/// - ColorOS 上用户关了材质或省电：画 [fallbackColor]，与 COUI 自身降级一致，不画光斑。
 class CoMaterialSurface extends StatelessWidget {
   const CoMaterialSurface({
     super.key,
@@ -73,11 +79,10 @@ class CoMaterialSurface extends StatelessWidget {
           return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, child: child);
         }
         final Widget surface;
-        if (s.viewMaterial || !approximate) {
-          // ColorOS 上关了材质 → 实色
+        if (s.materialOff || !approximate) {
           surface = DecoratedBox(decoration: ShapeDecoration(color: fallbackColor, shape: shape), child: child);
         } else {
-          final r = _recipe(preset, dark);
+          final r = _recipe(preset, dark, enabled);
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           surface = ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
@@ -91,7 +96,7 @@ class CoMaterialSurface extends StatelessWidget {
           );
         }
         final spot = spotlight;
-        if (spot == null || s.viewMaterial) return surface;
+        if (spot == null || s.materialOff) return surface;
         return _DartSpotlight(spec: spot, shape: shape, child: surface);
       },
     );

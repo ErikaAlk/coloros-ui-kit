@@ -398,8 +398,8 @@ object CoTokens {
         val itemMinHeight = (48).dp
         val paddingH = (16).dp
         val paddingV = (10).dp
-        val title = CoTypeStyle((16).sp, (17).sp, 500)
-        val summary = CoTypeStyle((13).sp, (15).sp, 400)
+        val title = CoTypeStyle((16).sp, (21).sp, 500)
+        val summary = CoTypeStyle((13).sp, (18).sp, 400)
         val iconPaddingV = (14).dp
         val iconGap = (16).dp
         val statusSize = (14).dp
@@ -407,6 +407,7 @@ object CoTokens {
         val statusGap = (24).dp
         val arrowWidth = (12).dp
         val arrowHeight = (24).dp
+        val menuArrowWidth = (14).dp
         val arrowStroke = (1.4).dp
         val arrowGap = (4).dp
         val switchGap = (16).dp

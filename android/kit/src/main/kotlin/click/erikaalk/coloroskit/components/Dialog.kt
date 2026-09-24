@@ -51,6 +51,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import kotlinx.coroutines.launch
@@ -102,7 +103,9 @@ fun CoAlertDialog(
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawable(ColorDrawable(0))
                 addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                setDimAmount(D.dim.of(dark) * progress.value)
+                // 遮罩走窗口 dim（与 COUI 一致，窗口级模糊会把它算进背后内容）；出现和消失由系统 Dimmer 自带淡变。
+                // 不按进度逐帧设：每次都是一次跨进程窗口更新
+                setDimAmount(if (closing) 0f else D.dim.of(dark))
                 setWindowAnimations(0)
             }
         }
@@ -148,7 +151,7 @@ fun CoAlertDialog(
                         BasicText(
                             it,
                             Modifier.fillMaxWidth().padding(start = D.paddingH, end = D.paddingH, top = D.titleTop, bottom = D.titleBottom),
-                            style = TextStyle(fontSize = D.titleSize, lineHeight = D.titleLineHeight, fontWeight = FontWeight(D.titleWeight),
+                            style = TextStyle(fontSize = D.titleSize, lineHeight = D.titleLineHeight, lineHeightStyle = CoFullLineHeight, fontWeight = FontWeight(D.titleWeight),
                                 color = CoTokens.Color.label1.current, textAlign = TextAlign.Center),
                         )
                     }
@@ -156,7 +159,7 @@ fun CoAlertDialog(
                         BasicText(
                             it,
                             Modifier.fillMaxWidth().padding(start = D.paddingH, end = D.paddingH, top = if (title == null) D.titleTop else 0.dp, bottom = D.messageBottom),
-                            style = TextStyle(fontSize = D.messageSize, lineHeight = D.messageLineHeight,
+                            style = TextStyle(fontSize = D.messageSize, lineHeight = D.messageLineHeight, lineHeightStyle = CoFullLineHeight,
                                 color = CoTokens.Color.label2.current, textAlign = TextAlign.Center),
                         )
                     }

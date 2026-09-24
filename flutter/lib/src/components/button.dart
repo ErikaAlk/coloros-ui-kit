@@ -86,8 +86,8 @@ class CoButton extends StatelessWidget {
               enabled: enabled,
               child: ValueListenableBuilder(
                 valueListenable: CoNative.materialState,
-                // 材质开启时 COUI 关闭按压蒙层（spec 05）
-                builder: (context, s, child) => s.useNative ? child! : CoPressMask(shape: coCapsuleShape, child: child!),
+                // 材质开启时（系统或自绘）COUI 关闭按压蒙层，由光斑反馈（spec 05）
+                builder: (context, s, child) => s.materialOff ? CoPressMask(shape: coCapsuleShape, child: child!) : child!,
                 child: Center(widthFactor: 1, heightFactor: 1, child: label),
               ),
             ),

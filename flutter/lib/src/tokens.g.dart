@@ -508,8 +508,8 @@ final class CoTokensList {
   final itemMinHeight = 48.0;
   final paddingH = 16.0;
   final paddingV = 10.0;
-  final title = const CoTypeStyle(16.0, 17.0, 500);
-  final summary = const CoTypeStyle(13.0, 15.0, 400);
+  final title = const CoTypeStyle(16.0, 21.0, 500);
+  final summary = const CoTypeStyle(13.0, 18.0, 400);
   final iconPaddingV = 14.0;
   final iconGap = 16.0;
   final statusSize = 14.0;
@@ -517,6 +517,7 @@ final class CoTokensList {
   final statusGap = 24.0;
   final arrowWidth = 12.0;
   final arrowHeight = 24.0;
+  final menuArrowWidth = 14.0;
   final arrowStroke = 1.4;
   final arrowGap = 4.0;
   final switchGap = 16.0;

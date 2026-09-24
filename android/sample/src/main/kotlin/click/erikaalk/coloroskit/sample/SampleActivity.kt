@@ -114,13 +114,12 @@ private fun SampleScreen() {
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
         LazyColumn(
             contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp,
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
                 bottom = 160.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { CoText(navItems[tab].label, style = CoTokens.Type.displayS) }
+            item { CoText(navItems[tab].label, Modifier.padding(horizontal = 16.dp), style = CoTokens.Type.displayS) }
             item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -171,7 +170,7 @@ private fun SampleScreen() {
                 Column {
                     CoCategoryTitle("闹钟")
                     CoCardGroup {
-                        item("响铃时长", trailing = CoTrailing.Status(durations[duration])) { menuOpen = true }
+                        item("响铃时长", trailing = CoTrailing.Menu(durations[duration])) { menuOpen = true }
                         item("默认铃声", trailing = CoTrailing.Status("Cloudscape")) {}
                         item("铃声渐响", summary = "闹钟响铃时逐渐增大至设定音量", trailing = CoTrailing.Switch(gradual) { gradual = it })
                         item("日期和时间", summary = "系统时间、双时钟", trailing = CoTrailing.Arrow) {}
@@ -181,7 +180,7 @@ private fun SampleScreen() {
             items(swatches.size * 3) { i ->
                 val (a, b) = swatches[i % swatches.size]
                 Box(
-                    Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(a, b))),
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(a, b))),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (i % 3 == 1) CoButton("透明按钮", {}, type = CoButtonType.Transparent)
@@ -224,7 +223,7 @@ private fun AbBackdrop(bg: ImageBitmap) {
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CoTokens.Color.card.current).padding(16.dp),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CoTokens.Color.card.current).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) { content() }
 }

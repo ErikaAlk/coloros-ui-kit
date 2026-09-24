@@ -27,17 +27,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.onSizeChanged
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.material.CoPressMask
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 
 private val L = CoTokens.List
@@ -49,7 +56,10 @@ enum class CoCardPosition { Head, Middle, Tail, Full }
 sealed interface CoTrailing {
     data object None : CoTrailing
     data object Arrow : CoTrailing
+    /** 跳转行：右侧文字（摘要字号、最多 2 行）+ 右箭头（COUIJumpPreference）。 */
     data class Status(val text: String, val arrow: Boolean = true) : CoTrailing
+    /** 点开弹出菜单的行：右侧当前值 + 上下箭头（COUIMenuPreference）。 */
+    data class Menu(val text: String) : CoTrailing
     data class Switch(val checked: Boolean, val onCheckedChange: (Boolean) -> Unit) : CoTrailing
 }
 
@@ -120,10 +130,8 @@ fun CoListItem(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     val titleColor = if (enabled) c.label1.current else c.label3.current
-                    BasicText(title, style = TextStyle(fontSize = L.title.size, lineHeight = L.title.lineHeight, fontWeight = FontWeight(L.title.weight), color = titleColor))
-                    summary?.let {
-                        BasicText(it, style = TextStyle(fontSize = L.summary.size, lineHeight = L.summary.lineHeight, color = c.label2.current))
-                    }
+                    BasicText(title, style = L.title.toTextStyle().copy(color = titleColor))
+                    summary?.let { BasicText(it, style = L.summary.toTextStyle().copy(color = c.label2.current)) }
                 }
                 Trailing(trailing, enabled)
             }
@@ -138,11 +146,13 @@ private fun Trailing(t: CoTrailing, enabled: Boolean) {
         CoTrailing.None -> {}
         CoTrailing.Arrow -> { Spacer(Modifier.width(L.arrowGap)); Arrow() }
         is CoTrailing.Status -> {
-            Spacer(Modifier.width(L.statusGap))
-            // COUI 右侧状态文字用 dp，不随系统字号缩放
-            BasicText(t.text, Modifier.widthIn(max = L.statusMaxWidth), maxLines = 1,
-                style = TextStyle(fontSize = with(LocalDensity.current) { L.statusSize.toSp() }, color = c.label2.current))
+            Assignment(t.text)
             if (t.arrow) { Spacer(Modifier.width(L.arrowGap)); Arrow() }
+        }
+        is CoTrailing.Menu -> {
+            Assignment(t.text)
+            Spacer(Modifier.width(L.arrowGap))
+            MenuArrow()
         }
         is CoTrailing.Switch -> {
             Spacer(Modifier.width(L.switchGap))
@@ -152,18 +162,41 @@ private fun Trailing(t: CoTrailing, enabled: Boolean) {
     }
 }
 
-/** 右箭头：12×24dp 折线，描边 1.4dp、圆头，LabelTertiary。 */
+/** 右侧文字（COUI 的 assignment）：摘要字号、次级色、最多 2 行、右对齐。 */
 @Composable
-private fun Arrow() {
+private fun Assignment(text: String) {
+    Spacer(Modifier.width(L.statusGap))
+    BasicText(
+        text, Modifier.widthIn(max = L.statusMaxWidth), maxLines = 2, overflow = TextOverflow.Ellipsis,
+        style = L.summary.toTextStyle().copy(color = CoTokens.Color.label2.current, textAlign = TextAlign.End),
+    )
+}
+
+/** 按 COUI 矢量图的视口坐标画折线（描边 1.4dp、圆头、LabelTertiary）。 */
+@Composable
+private fun VectorLines(width: Dp, vararg paths: Path.() -> Unit) {
     val color = CoTokens.Color.label3.current
-    Canvas(Modifier.size(L.arrowWidth, L.arrowHeight)) {
-        val s = L.arrowStroke.toPx()
-        val w = size.width
-        val h = size.height
-        drawLine(color, Offset(w * 0.3f, h * 0.33f), Offset(w * 0.72f, h * 0.5f), s, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.72f, h * 0.5f), Offset(w * 0.3f, h * 0.67f), s, StrokeCap.Round)
+    Canvas(Modifier.size(width, L.arrowHeight)) {
+        val k = size.height / 24f
+        scale(k, k, pivot = Offset.Zero) {
+            paths.forEach { drawPath(Path().apply(it), color, style = Stroke(L.arrowStroke.toPx() / k, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+        }
     }
 }
+
+/** 右箭头 coui_btn_next：12×24 视口。 */
+@Composable
+private fun Arrow() = VectorLines(L.arrowWidth, {
+    moveTo(5f, 6f); lineTo(10.646f, 11.646f); cubicTo(10.842f, 11.842f, 10.842f, 12.158f, 10.646f, 12.354f); lineTo(5f, 18f)
+})
+
+/** 上下箭头 coui_pop_up_next：14×24 视口。 */
+@Composable
+private fun MenuArrow() = VectorLines(L.menuArrowWidth, {
+    moveTo(4.199f, 10f); lineTo(8.328f, 5.413f); cubicTo(8.526f, 5.192f, 8.872f, 5.192f, 9.071f, 5.413f); lineTo(13.199f, 10f)
+}, {
+    moveTo(13.199f, 14f); lineTo(9.071f, 18.587f); cubicTo(8.872f, 18.808f, 8.526f, 18.808f, 8.328f, 18.587f); lineTo(4.199f, 14f)
+})
 
 /** 分组标题（COUIPreferenceCategory 默认 small 档）：12sp medium 次级色，左缩进 32dp 与行内文字对齐。 */
 @Composable
@@ -171,7 +204,7 @@ fun CoCategoryTitle(text: String, modifier: Modifier = Modifier) {
     BasicText(
         text,
         modifier.fillMaxWidth().padding(start = L.categoryIndent, end = L.categoryIndent, top = L.groupTop + L.categoryMarginV, bottom = L.categoryMarginV),
-        style = TextStyle(fontSize = L.categorySize, lineHeight = L.categoryLineHeight, fontWeight = FontWeight(L.categoryWeight), color = CoTokens.Color.label2.current),
+        style = TextStyle(fontSize = L.categorySize, lineHeight = L.categoryLineHeight, lineHeightStyle = CoFullLineHeight, fontWeight = FontWeight(L.categoryWeight), color = CoTokens.Color.label2.current),
     )
 }
 
