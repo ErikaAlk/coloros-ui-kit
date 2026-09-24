@@ -12,7 +12,10 @@ class DemoApp extends StatelessWidget {
     return WidgetsApp(
       color: const Color(0xFF0080FF),
       debugShowCheckedModeBanner: false,
-      builder: (context, _) => CoTheme.system(child: const DemoScreen()),
+      // 对话框、菜单是路由，需要 Navigator；CoTheme 包在 Navigator 外面，路由里也能拿到主题
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      home: const DemoScreen(),
+      builder: (context, child) => CoTheme.system(child: child!),
     );
   }
 }
@@ -47,6 +50,8 @@ class _DemoScreenState extends State<DemoScreen> {
   bool _accessory = false;
   bool _s1 = true;
   bool _s2 = false;
+  int _duration = 1;
+  static const _durations = ['1 分钟', '5 分钟', '10 分钟', '15 分钟', '20 分钟', '30 分钟'];
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +102,40 @@ class _DemoScreenState extends State<DemoScreen> {
                 const SizedBox(width: 8),
                 const CoButton(text: '禁用', size: CoButtonSize.small, onPressed: null),
               ]),
+            ]),
+            const SizedBox(height: 12),
+            card([
+              SizedBox(
+                width: double.infinity,
+                child: CoButton(
+                  text: '底部对话框',
+                  type: CoButtonType.secondary,
+                  onPressed: () => showCoDialog(context, title: '删除这条闹钟？', message: '删除后无法恢复。', buttons: [
+                    const CoDialogButton('删除', role: CoDialogButtonRole.danger),
+                    const CoDialogButton('取消'),
+                  ]),
+                ),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: CoButton(
+                  text: '居中对话框',
+                  type: CoButtonType.secondary,
+                  onPressed: () => showCoDialog(context, placement: CoDialogPlacement.center, title: '开启位置信息', message: '用于显示所在城市的天气。', buttons: [
+                    const CoDialogButton('不允许'),
+                    const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
+                  ]),
+                ),
+              ),
+              row(
+                '响铃时长',
+                CoMenuAnchor(
+                  items: [
+                    for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
+                  ],
+                  child: Text(_durations[_duration], style: text.bodyL.toTextStyle(color: c.label2.of(dark))),
+                ),
+              ),
             ]),
             for (var i = 0; i < _swatches.length * 3; i++)
               Container(

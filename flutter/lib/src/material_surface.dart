@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'native.dart';
 import 'runtime.dart';
 import 'shadow_edge.dart';
+import 'window_material.dart';
 import 'theme.dart';
 import 'tokens.g.dart';
 
@@ -89,11 +90,26 @@ class CoMaterialSurface extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: CoNative.materialState,
       builder: (context, s, _) {
-        if (s.useNative && defaultTargetPlatform == TargetPlatform.android) {
+        if (s.useNative && defaultTargetPlatform == TargetPlatform.android && !CoDrawableMaterial.of(context)) {
           return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, child: child);
         }
         final Widget surface;
-        if (s.materialOff || !approximate) {
+        if (!s.materialOff && CoDrawableMaterial.of(context)) {
+          // 软件材质模式（对话框等窗口内）：窗口已模糊过，不再叠模糊，画半透明底色 + 文字之上的软件边缘光（COUIButton.mIsDrawMaterialEffect）
+          final b = CoTokens.button;
+          final fill = !enabled
+              ? fallbackColor
+              : switch (preset) {
+                  CoMaterialPreset.primaryButton => CoTokens.color.primary.of(dark),
+                  CoMaterialPreset.secondaryButton => b.drawableSecondaryBg.of(dark),
+                  CoMaterialPreset.transparentButton => b.drawableTransparentBg.of(dark),
+                  _ => fallbackColor,
+                };
+          final filled = DecoratedBox(decoration: ShapeDecoration(color: fill, shape: shape), child: child);
+          surface = s.viewMaterial && !s.stroke
+              ? filled
+              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: filled);
+        } else if (s.materialOff || !approximate) {
           surface = DecoratedBox(decoration: ShapeDecoration(color: fallbackColor, shape: shape), child: child);
         } else {
           // 边缘光：按钮画在文字之上，悬浮栏画在图标之下（COUI 的绘制时机，spec 02 §5.3）；ColorOS 上随系统描边开关

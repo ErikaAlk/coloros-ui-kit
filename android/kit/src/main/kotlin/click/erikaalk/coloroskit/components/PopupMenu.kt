@@ -66,7 +66,7 @@ class CoMenuItem(val text: String, val checked: Boolean = false, val enabled: Bo
 /**
  * ColorOS 17 弹出菜单（COUIPopupListWindow，spec 04 §3）。放在锚点所在的布局里（和 Material DropdownMenu 同样用法）。
  * 背景用窗口级模糊；不可用时画 surfaceTop 实色 + 阴影。选中项右侧打勾（系统单选列表的做法）。
- * ponytail: 进场是缩放+淡入+从锚点的短位移，近似 COUI 的重力贝塞尔路径；边缘光（亮 4dp/0.9，暗 2dp/0.4）暂未画。
+ * ponytail: 进场是缩放+淡入+从锚点的短位移，近似 COUI 的重力贝塞尔路径。
  */
 @Composable
 fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoMenuItem>) {
