@@ -498,6 +498,8 @@ final class CoTokensPopupMenu {
 
 final class CoTokensList {
   const CoTokensList._();
+  final overscrollGain = 0.4;
+  final overscrollRelease = const CoSpring(-0.3, 0.4336);
   final cardMarginH = 16.0;
   final cardRadius = 24.0;
   final cardRadiusNoSmooth = 20.0;

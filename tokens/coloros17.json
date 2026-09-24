@@ -815,7 +815,9 @@
     }
   },
   "list": {
-    "$comment": "卡片化列表 / 列表项 / 分组标题，spec 06 §2–3",
+    "$comment": "卡片化列表 / 列表项 / 分组标题，spec 06 §2–3；越界回弹 spec 06 §6（SpringOverScroller：拖拽增益 gain×(1−越界/容器长)，松手 k≈210、ζ≈1.3 → bounce −0.3、response 2π/√210）",
+    "overscrollGain": 0.4,
+    "overscrollRelease": {"bounce": -0.3, "response": 0.4336},
     "cardMarginH": "16dp",
     "cardRadius": "24dp",
     "cardRadiusNoSmooth": "20dp",

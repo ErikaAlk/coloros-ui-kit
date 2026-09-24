@@ -1,14 +1,19 @@
 import 'package:flutter/widgets.dart';
 
 import 'runtime.dart';
+import 'scroll.dart';
 
 /// 应用根部包一层：提供亮暗。深色背景用 #000000（Theme.COUI.Dark 的做法）。
 class CoTheme extends InheritedWidget {
   const CoTheme({super.key, required this.dark, required super.child});
 
-  /// 跟随系统亮暗。
+  /// 跟随系统亮暗，并把滚动行为换成 COUI 回弹（[CoScrollBehavior]）。
   static Widget system({Key? key, required Widget child}) => Builder(
-        builder: (context) => CoTheme(key: key, dark: MediaQuery.platformBrightnessOf(context) == Brightness.dark, child: child),
+        builder: (context) => CoTheme(
+          key: key,
+          dark: MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+          child: ScrollConfiguration(behavior: const CoScrollBehavior(), child: child),
+        ),
       );
 
   final bool dark;

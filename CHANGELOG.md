@@ -10,3 +10,5 @@
 - Compose 组件：`CoFloatingNavigationBar`（时钟样式、相册附属圆钮样式、滑动切换）、`CoSwitch`、`CoButton`（主、次、透明，大小两档）。
 - Compose 组件（已写，未上机验证）：`CoAlertDialog`（底部、居中，窗口级模糊）、`CoPopupMenu`、`CoListItem` / `CoCardGroup` / `CoCategoryTitle`。
 - Flutter 包 `coloros_ui_kit`：`CoTheme`、`CoTouchMotion`、`CoSpotlight`（GLSL）、`CoMaterialSurface`（ColorOS 上走平台视图混合组合调用系统材质，其他设备用 BackdropFilter 近似）、`CoFloatingNavigationBar`、`CoSwitch`、`CoButton`；Android 端直接编译 `android/bridge` 源码。示例应用 `flutter/example`。
+- 越界回弹换成 COUI 位移回弹（spec 06 §6）：Compose 由 `CoTheme` 通过 `LocalOverscrollFactory` 全局提供；Flutter 的 `CoTheme.system` 自动套上 `CoScrollBehavior` / `CoScrollPhysics`。修复 Compose 列表在顶部下拉时系统材质退化（拉伸越界会给内容套离屏层）。
+- Flutter：光斑改为原生绘制（与材质同一渲染节点），修复“一坨白光”；跟手动画、光斑、开关拖动改用 `CoSprings`，修复按压卡顿。

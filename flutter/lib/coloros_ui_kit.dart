@@ -7,6 +7,7 @@ export 'src/components/switch.dart';
 export 'src/material_surface.dart';
 export 'src/native.dart';
 export 'src/runtime.dart';
+export 'src/scroll.dart';
 export 'src/theme.dart';
 export 'src/tokens.g.dart';
 export 'src/touch_motion.dart';

@@ -388,6 +388,8 @@ object CoTokens {
         val exitAlpha = CoSpring(0.0f, 0.23f)
     }
     object List {
+        val overscrollGain = 0.4f
+        val overscrollRelease = CoSpring(-0.3f, 0.4336f)
         val cardMarginH = (16).dp
         val cardRadius = (24).dp
         val cardRadiusNoSmooth = (20).dp
