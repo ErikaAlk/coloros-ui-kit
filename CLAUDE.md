@@ -1,0 +1,43 @@
+# CLAUDE.md — coloros-ui-kit
+
+用户所有应用的**唯一设计来源**：把 ColorOS 17（COUI）的设计规范做成 Compose 库和 Flutter 包。ColorOS 17 还在内测，之后会更新；更新时只改这个仓库，应用升级依赖即可。
+
+## 用户已拍板的决定（2026-09-24）
+
+- **完全照 COUI 原样**，包括低于通用无障碍底线的地方：按钮触控区 44dp、开关 44×24dp、底栏文字 10dp 不随系统字号缩放。这是用户的明确选择，不要"顺手"改成 48dp 或 sp。
+- 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，私有 GitHub `ErikaAlk/coloros-ui-kit`。
+- 这个库取代全局 `~\.claude\DESIGN.md` 成为设计来源；DESIGN.md 只保留入口和安全底线（改之前给用户看过）。
+
+## 结构与不变量
+
+```
+spec/                 规范文档（逆向整理，每个参数带来源和确认程度）+ 参照截图
+tokens/coloros17.json 唯一数据源：颜色、字体、圆角、阴影、材质、弹簧、组件参数
+tools/gen_tokens.py   由 tokens 生成 Kotlin 与 Dart；--check 校验生成物没被手改
+android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework），:kit 和 Flutter 插件共用这份源码
+android/kit/          Compose 组件库
+android/sample/       Compose 演示应用（真机 A/B 用）
+flutter/              Dart 包 coloros_ui_kit + example
+```
+
+- **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`）不许手改，改 JSON 后重新生成。
+- **桥只有一份。** Flutter 插件通过 `sourceSets` 引用 `android/bridge` 的源码，不复制。
+- 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5）。
+- 不内置任何 OPPO 资产（图标、字体、图片）。图标由应用传入；字体走系统默认（ColorOS 上即 OPPO Sans）。
+- 逆向素材（OPPO 的 APK、jar、jadx 结果）只在 `~\Workspace\vendor\coloros17-ui\`，**永远不进这个仓库**。spec 里只写参数和行为描述。
+
+## ColorOS 更新时的跟进流程
+
+1. 从手机重新拉 APK/jar 到 `vendor\coloros17-ui\`，按 `adb shell dumpsys package <包名> | grep versionName` 记下版本，用 jadx 重新反编译（Gallery 的 COUI 最新且混淆最少，首选；oplus-framework 看系统材质接口）。
+2. 与上一版逐组件 diff（资源 values、`COUIMaterial*`、组件包），把变化写进 spec 对应小节，更新 `tokens/coloros17.json`，`python tools/gen_tokens.py` 重新生成。
+3. 真机 A/B：sample 里的组件与系统应用同款组件放在同一背景上截图对比（做法见 spec 09），视觉一致才算完成。
+4. CHANGELOG 记录"对应 ColorOS 版本 + 改了哪些参数"，抬版本号，再让应用升级。
+
+## 环境坑
+
+- 项目路径必须纯 ASCII（AGP 拒绝非 ASCII 路径）。
+- Claude Code 沙箱里跑 Gradle 前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`，否则 `Unable to establish loopback connection`。
+- 工具链跟最新稳定版（用户 2026-09-24 要求）：AGP 9.4.1 / Kotlin 2.4.20 / Compose BOM 2026.09.00 / Gradle 9.7.1 / Flutter 3.47.5，compileSdk/targetSdk 37。AGP 9 内置 Kotlin，不要再 apply `org.jetbrains.kotlin.android`；KGP 版本靠根工程 `apply false` 声明顶上去。应用接入本库时要升到同一代（Cadence/Minto/拾笺还在 AGP 8.12 / Kotlin 2.2，接入时顺带迁移）。
+- Flutter 要用系统材质必须 `RenderMode.texture`；默认 surface 模式采样不到 Flutter 内容（实测）。窗口级模糊（弹窗）不受影响。
+- Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
+- 测试机 PJZ110（ColorOS V17.0.0，API 37，density 4.0），adb 无线 `192.168.0.147:37379`（端口会变，先 `adb devices`）。

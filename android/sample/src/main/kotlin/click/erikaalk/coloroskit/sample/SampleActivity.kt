@@ -1,0 +1,179 @@
+package click.erikaalk.coloroskit.sample
+
+import android.graphics.BitmapFactory
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import click.erikaalk.coloroskit.CoText
+import click.erikaalk.coloroskit.CoTheme
+import click.erikaalk.coloroskit.components.CoAccessory
+import click.erikaalk.coloroskit.components.CoButton
+import click.erikaalk.coloroskit.components.CoButtonSize
+import click.erikaalk.coloroskit.components.CoButtonType
+import click.erikaalk.coloroskit.components.CoFloatingNavigationBar
+import click.erikaalk.coloroskit.components.CoNavItem
+import click.erikaalk.coloroskit.components.CoSwitch
+import click.erikaalk.coloroskit.tokens.CoTokens
+
+class SampleActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        // A/B 调试：--ez bg true 时用 adb push 到 files/bg.png 的系统应用截图当背景，和原生组件放在同样内容上比
+        val bg = if (intent.getBooleanExtra("bg", false)) BitmapFactory.decodeFile(java.io.File(getExternalFilesDir(null), "bg.png").path)?.asImageBitmap() else null
+        setContent { CoTheme { if (bg != null) AbBackdrop(bg) else SampleScreen() } }
+    }
+}
+
+private fun icon(on: ImageVector, off: ImageVector): @Composable (Boolean, Color) -> Unit = { selected, tint ->
+    Image(if (selected) on else off, null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(tint))
+}
+
+private val navItems = listOf(
+    CoNavItem("首页", icon = icon(Icons.Filled.Home, Icons.Outlined.Home)),
+    CoNavItem("收藏", icon = icon(Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder)),
+    CoNavItem("我的", icon = icon(Icons.Filled.Person, Icons.Outlined.Person)),
+    CoNavItem("设置", icon = icon(Icons.Filled.Settings, Icons.Outlined.Settings)),
+)
+
+private val swatches = listOf(
+    Color(0xFFFF5F6D) to Color(0xFFFFC371), Color(0xFF2193B0) to Color(0xFF6DD5ED), Color(0xFF8E2DE2) to Color(0xFF4A00E0),
+    Color(0xFF11998E) to Color(0xFF38EF7D), Color(0xFFFC466B) to Color(0xFF3F5EFB), Color(0xFFF7971E) to Color(0xFFFFD200),
+)
+
+@Composable
+private fun SampleScreen() {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var accessoryStyle by rememberSaveable { mutableStateOf(false) }
+    var s1 by rememberSaveable { mutableStateOf(true) }
+    var s2 by rememberSaveable { mutableStateOf(false) }
+    val c = CoTokens.Color
+
+    Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+                bottom = 160.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { CoText(navItems[tab].label, style = CoTokens.Type.displayS) }
+            item {
+                Card {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("附属圆钮样式（相册）", Modifier.weight(1f))
+                        CoSwitch(accessoryStyle, { accessoryStyle = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("开关", Modifier.weight(1f))
+                        CoSwitch(s1, { s1 = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("另一个开关", Modifier.weight(1f))
+                        CoSwitch(s2, { s2 = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("禁用（开 / 关）", Modifier.weight(1f), color = c.label3.current)
+                        CoSwitch(true, null, enabled = false)
+                        Spacer(Modifier.size(12.dp))
+                        CoSwitch(false, null, enabled = false)
+                    }
+                }
+            }
+            item {
+                Card {
+                    CoButton("主按钮", {}, Modifier.fillMaxWidth())
+                    CoButton("次按钮", {}, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CoButton("小按钮", {}, size = CoButtonSize.Small)
+                        CoButton("小次按钮", {}, type = CoButtonType.Secondary, size = CoButtonSize.Small)
+                        CoButton("禁用", {}, size = CoButtonSize.Small, enabled = false)
+                    }
+                }
+            }
+            items(swatches.size * 3) { i ->
+                val (a, b) = swatches[i % swatches.size]
+                Box(
+                    Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(a, b))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (i % 3 == 1) CoButton("透明按钮", {}, type = CoButtonType.Transparent)
+                    else CoText("卡片 ${i + 1}", Modifier.align(Alignment.BottomStart).padding(16.dp), CoTokens.Type.headlineM, Color.White)
+                }
+            }
+        }
+        CoFloatingNavigationBar(
+            items = if (accessoryStyle) navItems.take(3) else navItems,
+            selectedIndex = tab.coerceAtMost(if (accessoryStyle) 2 else 3),
+            onSelect = { tab = it },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            startAccessory = if (accessoryStyle) CoAccessory("菜单", {}) { Image(Icons.Filled.Menu, null, colorFilter = ColorFilter.tint(it)) } else null,
+            endAccessory = if (accessoryStyle) CoAccessory("搜索", {}) { Image(Icons.Filled.Search, null, colorFilter = ColorFilter.tint(it)) } else null,
+        )
+    }
+}
+
+@Composable
+private fun AbBackdrop(bg: ImageBitmap) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillWidth, alignment = Alignment.BottomCenter)
+        CoFloatingNavigationBar(navItems, tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun Card(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CoTokens.Color.card.current).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) { content() }
+}

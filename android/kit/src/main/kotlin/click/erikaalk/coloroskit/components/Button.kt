@@ -1,0 +1,137 @@
+package click.erikaalk.coloroskit.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import click.erikaalk.coloroskit.material.CoCapsuleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.SystemMaterial
+import click.erikaalk.coloroskit.material.CoMaterialSurface
+import click.erikaalk.coloroskit.material.SpotlightSpec
+import click.erikaalk.coloroskit.material.coSpotlight
+import click.erikaalk.coloroskit.motion.coTouchMotion
+import click.erikaalk.coloroskit.tokens.CoTokens
+import click.erikaalk.coloroskit.tokens.CoTypeStyle
+import kotlin.math.min
+
+private val B = CoTokens.Button
+
+enum class CoButtonType { Primary, Secondary, Transparent }
+enum class CoButtonSize { Large, Small }
+
+/**
+ * ColorOS 17 按钮（COUIButton，spec 05）。胶囊形；材质开启时底色由系统材质提供，关闭时画实色 + 按压遮罩。
+ * 跟手动画三单元全开（与 COUIButton 一致）。触控高度照 COUI：大 44dp、小 28dp。
+ */
+@Composable
+fun CoButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    type: CoButtonType = CoButtonType.Primary,
+    size: CoButtonSize = CoButtonSize.Large,
+    enabled: Boolean = true,
+) {
+    val c = CoTokens.Color
+    val primary = c.primary.current
+    val bg = when (type) {
+        CoButtonType.Primary -> if (enabled) primary else primary.copy(alpha = B.disabledAlpha / 255f)
+        CoButtonType.Secondary -> if (enabled) B.secondaryBg.current else B.secondaryDisabledBg.current
+        CoButtonType.Transparent -> B.transparentBg
+    }
+    val fg = when (type) {
+        CoButtonType.Primary -> if (enabled) c.onPrimary.current else B.onPrimaryDisabled.current
+        CoButtonType.Secondary -> if (enabled) c.label1.current else B.secondaryTextDisabled.current
+        CoButtonType.Transparent -> if (enabled) Color.White else B.transparentTextDisabled
+    }
+    val spot = when (type) {
+        CoButtonType.Primary -> SpotlightSpec.OpaqueMedium1
+        CoButtonType.Secondary -> SpotlightSpec.OpaqueMedium2
+        CoButtonType.Transparent -> SpotlightSpec.TransparentMedium1
+    }
+    val large = size == CoButtonSize.Large
+    val shape = CoCapsuleShape
+    val interaction = remember { MutableInteractionSource() }
+    val materialOn = MaterialState.blurEnabled(LocalContext.current)
+
+    CoMaterialSurface(
+        material = { ctx, dark ->
+            when (type) {
+                CoButtonType.Primary -> SystemMaterial.Presets.primaryButton(ctx, dark, primary.toArgb(), enabled)
+                CoButtonType.Secondary -> SystemMaterial.Presets.secondaryButton(ctx, dark, enabled)
+                CoButtonType.Transparent -> SystemMaterial.Presets.transparentButton(ctx, dark, enabled)
+            }
+        },
+        fallbackColor = bg,
+        shape = shape,
+        modifier = modifier
+            .heightIn(min = if (large) B.largeHeight else B.smallHeight)
+            .widthIn(min = if (large) B.largeMinWidth else B.smallMinWidth)
+            .coTouchMotion(enabled = enabled)
+            .coSpotlight(spot, shape, enabled = enabled)
+            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
+            .semantics { role = Role.Button },
+    ) {
+        // 材质开启时 COUI 关闭按压遮罩（spec 05）；关闭时遮罩弹簧 (0,0.3)，松手前至少涨到 70%
+        if (!materialOn) PressMask(interaction, shape, Modifier.matchParentSize())
+        BasicText(
+            text,
+            modifier = Modifier.align(Alignment.Center).padding(
+                horizontal = if (large) B.largePaddingH else B.smallPaddingH,
+                vertical = if (large) B.largePaddingV else B.smallPaddingV,
+            ),
+            maxLines = if (large) 1 else 2,
+            overflow = TextOverflow.Ellipsis,
+            style = capped(if (large) B.largeText else B.smallText).copy(color = fg, textAlign = TextAlign.Center),
+        )
+    }
+}
+
+/** 字号跟随系统缩放，但封顶 1.35 倍（COUIChangeTextUtil G4）。 */
+@Composable
+private fun capped(t: CoTypeStyle): TextStyle {
+    val fs = LocalDensity.current.fontScale
+    val k = min(1f, B.fontScaleMax / fs)
+    fun TextUnit.k() = this * k
+    return TextStyle(fontSize = t.size.k(), lineHeight = t.lineHeight.k(), fontWeight = FontWeight(t.weight))
+}
+
+@Composable
+private fun PressMask(interaction: MutableInteractionSource, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier) {
+    val pressed by interaction.collectIsPressedAsState()
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(pressed) {
+        if (pressed) a.animateTo(1f, B.pressMask.spec())
+        else {
+            if (a.value < B.pressMaskMinProgress) a.animateTo(B.pressMaskMinProgress, B.pressMask.spec())
+            a.animateTo(0f, B.pressMask.spec())
+        }
+    }
+    val mask = CoTokens.Color.press.current
+    Box(modifier.background(mask.copy(alpha = mask.alpha * a.value), shape))
+}

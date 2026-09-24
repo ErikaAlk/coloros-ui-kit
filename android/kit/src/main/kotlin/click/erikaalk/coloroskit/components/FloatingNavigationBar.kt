@@ -1,0 +1,254 @@
+package click.erikaalk.coloroskit.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import click.erikaalk.coloroskit.material.CoCapsuleShape
+import click.erikaalk.coloroskit.material.CoCircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import click.erikaalk.coloroskit.bridge.SystemMaterial
+import click.erikaalk.coloroskit.material.CoMaterialSurface
+import click.erikaalk.coloroskit.material.SpotlightSpec
+import click.erikaalk.coloroskit.material.coSpotlight
+import click.erikaalk.coloroskit.motion.coTouchMotion
+import click.erikaalk.coloroskit.tokens.CoTokens
+import kotlin.math.floor
+
+private val N = CoTokens.FloatingNavBar
+
+/** 导航项。图标由应用提供：[selected] 为 true 时画实心图形，否则线框（COUI 选中态换图形、不换品牌色）。 */
+class CoNavItem(
+    val label: String,
+    val enabled: Boolean = true,
+    val icon: @Composable (selected: Boolean, tint: Color) -> Unit,
+)
+
+/** 附属圆钮（相册样式，胶囊两侧）。COUI 不给它设无障碍描述，这里要求必填。 */
+class CoAccessory(
+    val contentDescription: String,
+    val onClick: () -> Unit,
+    val icon: @Composable (tint: Color) -> Unit,
+)
+
+/**
+ * ColorOS 17 底部悬浮导航栏（COUIBottomFloatingNavigationBar / AccessoryNavigationBar，spec 03 §1–2）。
+ * 放在页面底部，内容从它下面透出；它自己处理导航条 inset。
+ */
+@Composable
+fun CoFloatingNavigationBar(
+    items: List<CoNavItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    startAccessory: CoAccessory? = null,
+    endAccessory: CoAccessory? = null,
+    visible: Boolean = true,
+    dispatchWhenAlreadySelected: Boolean = false,
+) {
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, N.showAlpha.spec(), label = "navAlpha")
+    val scale by animateFloatAsState(if (visible) 1f else N.hiddenScale, N.showScale.spec(), label = "navScale")
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = N.barPaddingH, end = N.barPaddingH, top = N.barPaddingTop, bottom = N.toNavBar)
+            .graphicsLayer { this.alpha = alpha; scaleX = scale; scaleY = scale },
+    ) {
+        val accessoryRoom = (if (startAccessory != null) N.accessorySize + N.accessoryGap else 0.dp) +
+            (if (endAccessory != null) N.accessorySize + N.accessoryGap else 0.dp)
+        val itemWidth = itemWidth(maxWidth - accessoryRoom, items.size)
+        val capsuleWidth = N.padding * 2 + itemWidth * items.size + N.itemSpacing * (items.size - 1)
+        Box(Modifier.fillMaxWidth().height(N.height)) {
+            startAccessory?.let { AccessoryButton(it, Modifier.align(Alignment.CenterStart)) }
+            endAccessory?.let { AccessoryButton(it, Modifier.align(Alignment.CenterEnd)) }
+            Capsule(
+                items, selectedIndex, onSelect, dispatchWhenAlreadySelected, itemWidth,
+                Modifier.align(Alignment.Center).width(capsuleWidth),
+            )
+        }
+    }
+}
+
+/** item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px。 */
+@Composable
+private fun itemWidth(available: Dp, n: Int): Dp {
+    val d = LocalDensity.current
+    val raw = (available - N.padding * 2 - N.itemSpacing * (n - 1)) / n
+    return with(d) { floor(minOf(N.itemMaxWidth, raw).toPx()).toDp() }
+}
+
+@Composable
+private fun Capsule(
+    items: List<CoNavItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    dispatchWhenAlreadySelected: Boolean,
+    itemWidth: Dp,
+    modifier: Modifier,
+) {
+    val shape = CoCapsuleShape
+    // 按住横向滑动时经过的项立即变为选中（只改视觉），抬手对最终项派发一次（spec 03 §1）
+    var pressedIndex by remember { mutableStateOf<Int?>(null) }
+    val shown = pressedIndex ?: selectedIndex
+    val current by rememberUpdatedState(selectedIndex)
+    val density = LocalDensity.current
+    CoMaterialSurface(
+        material = { c, dark -> SystemMaterial.Presets.floatingBar(c, dark) },
+        fallbackColor = CoTokens.Color.bar.current,
+        shape = shape,
+        fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+        fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
+        modifier = modifier
+            .height(N.height)
+            .coTouchMotion()
+            .coSpotlight(SpotlightSpec.OpaqueMedium2, shape)
+            .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = items.size) }
+            .pointerInput(items) {
+                val pad = with(density) { N.padding.toPx() }
+                val step = with(density) { (itemWidth + N.itemSpacing).toPx() }
+                fun indexAt(x: Float) = ((x - pad) / step).toInt().coerceIn(0, items.lastIndex).takeIf { items[it].enabled }
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Main)
+                    val downIndex = indexAt(down.position.x)
+                    pressedIndex = downIndex ?: pressedIndex
+                    var last = downIndex
+                    var slidOff = false
+                    while (true) {
+                        val c = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: break
+                        if (!c.pressed) {
+                            val target = last
+                            val fire = target != null && (target != current || (dispatchWhenAlreadySelected && !slidOff))
+                            if (fire) onSelect(target!!)
+                            break
+                        }
+                        indexAt(c.position.x)?.let { i ->
+                            if (i != downIndex) slidOff = true
+                            last = i
+                            pressedIndex = i
+                        }
+                    }
+                    pressedIndex = null
+                }
+            },
+    ) {
+        Row(
+            Modifier.padding(horizontal = N.padding).align(Alignment.Center),
+            horizontalArrangement = Arrangement.spacedBy(N.itemSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEachIndexed { i, item ->
+                NavItem(item, selected = i == shown, width = itemWidth,
+                    modifier = Modifier.semantics {
+                        role = Role.Tab
+                        selected = i == selectedIndex
+                        collectionItemInfo = CollectionItemInfo(0, 1, i, 1)
+                        if (i != selectedIndex && item.enabled) onClick { onSelect(i); true }
+                    })
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavItem(item: CoNavItem, selected: Boolean, width: Dp, modifier: Modifier) {
+    val c = CoTokens.Color
+    val labelColor = when {
+        !item.enabled -> c.label3.current
+        selected -> c.label1.current
+        else -> c.label1Variant.current
+    }
+    val iconTint = if (item.enabled) c.label1.current else c.label3.current
+    // 两态图形交叉淡入 200ms、淡出 100ms（spec 01 §6）
+    val selAlpha = remember { Animatable(if (selected) 1f else 0f) }
+    LaunchedEffect(selected) {
+        selAlpha.animateTo(if (selected) 1f else 0f, tween(if (selected) N.iconFadeIn else N.iconFadeOut))
+    }
+    Column(modifier.width(width).height(N.itemHeight), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(N.iconTop))
+        Box(Modifier.size(N.iconSize)) {
+            Box(Modifier.alpha(1f - selAlpha.value)) { item.icon(false, iconTint) }
+            Box(Modifier.alpha(selAlpha.value)) { item.icon(true, iconTint) }
+        }
+        Spacer(Modifier.height(N.titleGap))
+        BasicText(
+            item.label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            // COUI 标题固定 10dp，不随系统字号缩放（用户决定照原样）
+            style = TextStyle(
+                fontSize = with(LocalDensity.current) { N.titleSize.toSp() },
+                fontWeight = FontWeight(N.titleWeight),
+                color = labelColor,
+                textAlign = TextAlign.Center,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun AccessoryButton(a: CoAccessory, modifier: Modifier) {
+    CoMaterialSurface(
+        material = { c, dark -> SystemMaterial.Presets.accessory(c, dark) },
+        fallbackColor = CoTokens.Color.bar.current,
+        shape = CoCircleShape,
+        fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+        fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
+        modifier = modifier
+            .size(N.accessorySize)
+            .coTouchMotion()
+            .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCircleShape)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = a.onClick)
+            .semantics { contentDescription = a.contentDescription; role = Role.Button },
+    ) {
+        Box(Modifier.align(Alignment.Center)) { a.icon(CoTokens.Color.label1.current) }
+    }
+}

@@ -1,0 +1,64 @@
+# coloros-ui-kit
+
+把 ColorOS 17 的设计规范（COUI 组件库 + 系统材质）做成 Compose 库和 Flutter 包，作为我所有应用的统一设计来源。
+
+- 规范从系统应用里的 COUI 逆向整理，每个参数都标了来源和确认程度，见 `spec/`。
+- 所有参数只在 `tokens/coloros17.json` 写一次，脚本生成 Kotlin 和 Dart 代码。
+- 在 ColorOS 17 上直接调用系统材质（反射调用 oplus-framework 的公开类，三方应用可用，已实测）；其他设备退回 COUI 自身的降级外观。
+
+## 现状
+
+| 部分 | 状态 |
+|---|---|
+| token 与生成器 | 可用 |
+| 系统材质桥（视图级、窗口级、平滑圆角） | 可用，PJZ110 / ColorOS V17.0.0 实测 |
+| Compose：主题、跟手动画、聚光、材质表面 | 可用 |
+| Compose：悬浮底栏（含附属圆钮）、开关、按钮 | 可用，与系统组件 A/B 对比过 |
+| Compose：弹出菜单、对话框、面板、Chip、分段按钮、列表卡片、顶栏等 | 未做 |
+| Flutter 包 | 只有生成的 token，组件未做 |
+
+## 在应用里使用（Compose）
+
+应用的工具链要和本库一致：AGP 9.4.1 / Kotlin 2.4.20 / Compose BOM 2026.09.00。本地引用（这种接入方式还没在真实应用里验证过）：
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../coloros-ui-kit/android")
+```
+
+```kotlin
+// app/build.gradle.kts
+dependencies { implementation("click.erikaalk.coloroskit:kit") }
+```
+
+```kotlin
+CoTheme {
+    CoSwitch(checked, onCheckedChange = { checked = it })
+    CoButton("完成", onClick = {})
+    CoFloatingNavigationBar(items, selectedIndex, onSelect = { selectedIndex = it })
+}
+```
+
+宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
+
+## 修改设计参数
+
+```bash
+python tools/gen_tokens.py
+```
+
+改完 `tokens/coloros17.json` 后运行，重新生成 Kotlin 和 Dart。`--check` 只校验生成物是否与 JSON 一致。
+
+## 演示应用
+
+```bash
+cd android && ./gradlew.bat :sample:assembleDebug
+```
+
+产物在 `android/sample/build/outputs/apk/debug/`。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
+
+## 注意
+
+- 系统材质接口是 OPPO 未公开的，OTA 可能变化；每次调用都校验返回值，失败就降级。
+- 仓库里不包含任何 OPPO 的代码、图标、字体或音频。逆向素材只放在本机 `~\Workspace\vendor\coloros17-ui\`。
+- 按用户决定，组件尺寸完全照 COUI，包括低于 48dp 的触控区和不随系统字号缩放的 10dp 文字。

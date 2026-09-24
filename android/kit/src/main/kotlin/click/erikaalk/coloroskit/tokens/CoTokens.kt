@@ -1,0 +1,321 @@
+// 由 tools/gen_tokens.py 从 tokens/coloros17.json 生成，不要手改。
+package click.erikaalk.coloroskit.tokens
+
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Suppress("unused", "ClassName")
+object CoTokens {
+    object Meta {
+        val coloros = "V17.0.0 (PJZ110, Android 17)"
+        val coui = "Gallery 17.9.24 / Clock 17.6.70"
+    }
+    object Color {
+        val primary = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF1A8CFF))
+        val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF5C9DFF))
+        val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x260080FF), androidx.compose.ui.graphics.Color(0x401A8CFF))
+        val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D0080FF), androidx.compose.ui.graphics.Color(0x4D1A8CFF))
+        val focus = Themed(androidx.compose.ui.graphics.Color(0x1F0080FF), androidx.compose.ui.graphics.Color(0x331A8CFF))
+        val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x660080FF), androidx.compose.ui.graphics.Color(0x665C9DFF))
+        val onPrimary = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0xFFFFFFFF))
+        val label1 = Themed(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val label1Variant = Themed(androidx.compose.ui.graphics.Color(0xB8000000), androidx.compose.ui.graphics.Color(0xB8FFFFFF))
+        val label2 = Themed(androidx.compose.ui.graphics.Color(0x8A000000), androidx.compose.ui.graphics.Color(0x8AFFFFFF))
+        val label2Variant = Themed(androidx.compose.ui.graphics.Color(0x66000000), androidx.compose.ui.graphics.Color(0x66FFFFFF))
+        val label3 = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val label4 = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x26FFFFFF))
+        val bg = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0xFF000000))
+        val bgGrouped = Themed(androidx.compose.ui.graphics.Color(0xFFF0F1F2), androidx.compose.ui.graphics.Color(0xFF000000))
+        val surface = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0xFF1E1E1E))
+        val surfaceGrouped = Themed(androidx.compose.ui.graphics.Color(0xFFF0F1F2), androidx.compose.ui.graphics.Color(0xFF1E1E1E))
+        val surfaceTop = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0xFF333333))
+        val bar = Themed(androidx.compose.ui.graphics.Color(0xFFFAFAFA), androidx.compose.ui.graphics.Color(0xFF1E1E1E))
+        val card = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val cardPressed = Themed(androidx.compose.ui.graphics.Color(0xFFE6E6E6), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val fill4 = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val fill8 = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val fill12 = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val fill16 = Themed(androidx.compose.ui.graphics.Color(0x29000000), androidx.compose.ui.graphics.Color(0x40FFFFFF))
+        val fillSolid = Themed(androidx.compose.ui.graphics.Color(0xFFEBEBEB), androidx.compose.ui.graphics.Color(0xFF262626))
+        val controlTrack = Themed(androidx.compose.ui.graphics.Color(0x29000000), androidx.compose.ui.graphics.Color(0x40FFFFFF))
+        val divider = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val press = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val hover = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x26FFFFFF))
+        val scrim = Themed(androidx.compose.ui.graphics.Color(0x33000000), androidx.compose.ui.graphics.Color(0x99000000))
+        val error = Themed(androidx.compose.ui.graphics.Color(0xFFDB382C), androidx.compose.ui.graphics.Color(0xFFFF6C61))
+        val success = Themed(androidx.compose.ui.graphics.Color(0xFF00BD13), androidx.compose.ui.graphics.Color(0xFF24B232))
+    }
+    object Type {
+        val displayL = CoTypeStyle((72).sp, (96).sp, 400)
+        val displayM = CoTypeStyle((36).sp, (50).sp, 600)
+        val displayS = CoTypeStyle((32).sp, (46).sp, 600)
+        val displayXS = CoTypeStyle((24).sp, (34).sp, 600)
+        val headlineL = CoTypeStyle((28).sp, (40).sp, 500)
+        val headlineM = CoTypeStyle((20).sp, (28).sp, 500)
+        val headlineS = CoTypeStyle((18).sp, (24).sp, 550)
+        val headlineXS = CoTypeStyle((16).sp, (22).sp, 500)
+        val bodyXL = CoTypeStyle((16).sp, (22).sp, 400)
+        val bodyL = CoTypeStyle((15).sp, (20).sp, 400)
+        val bodyM = CoTypeStyle((14).sp, (20).sp, 400)
+        val bodyS = CoTypeStyle((13).sp, (18).sp, 400)
+        val bodyXS = CoTypeStyle((12).sp, (16).sp, 400)
+        val buttonL = CoTypeStyle((16).sp, (22).sp, 400)
+        val buttonM = CoTypeStyle((14).sp, (20).sp, 500)
+        val buttonS = CoTypeStyle((12).sp, (16).sp, 500)
+        val caption = CoTypeStyle((10).sp, (14).sp, 400)
+        val tag = CoTypeStyle((10).sp, (14).sp, 500)
+    }
+    object Radius {
+        val xs = (4).dp
+        val s = (8).dp
+        val m = (12).dp
+        val l = (16).dp
+        val xl = (20).dp
+        val xxl = (24).dp
+        val xxxl = (28).dp
+        val xxxxl = (32).dp
+        val full = (72).dp
+        val weightCapsule = 1.0f
+        val weightCircle = 2.0f
+        val weightCustom = 3.0f
+    }
+    object Shadow {
+        object CausticDown {
+            val elevation = (24).dp
+            val alpha = 45
+            val lightY = (-320).dp
+            val lightZ = (0).dp
+            val lightR = (1600).dp
+        }
+        object CausticUpper {
+            val elevation = (16).dp
+            val alpha = 30
+            val lightY = (-160).dp
+            val lightZ = (0).dp
+            val lightR = (800).dp
+        }
+        object FallbackLevel2 {
+            val elevation = (12).dp
+            val color = androidx.compose.ui.graphics.Color(0x8A000000)
+        }
+    }
+    object Caustic {
+        val color1 = Themed(androidx.compose.ui.graphics.Color(0x2EFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val color2 = Themed(androidx.compose.ui.graphics.Color(0x42FFFFFF), androidx.compose.ui.graphics.Color(0x42FFFFFF))
+        val factor0 = 0.6f
+        val factor1 = 0.6f
+        val speed = 18.0f
+        val lumThreshold = 0.45f
+        val lumIntensity = 0.6f
+        object Level3 {
+            val bottom = (4.9).dp
+            val sdf = (10.4).dp
+        }
+        object Level4 {
+            val bottom = (4.9).dp
+            val sdf = (10.4).dp
+        }
+        object Level5 {
+            val bottom = (11.2).dp
+            val sdf = (20).dp
+        }
+    }
+    object Material {
+        object BottomBar {
+            val radius = 25.0f
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0xB3666666), androidx.compose.ui.graphics.Color(0x80666666))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.Overlay)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0xB3262626))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Luminosity)
+        }
+        object SecondaryButton {
+            val radius = 25.0f
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0xCCFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.SrcOver, androidx.compose.ui.graphics.BlendMode.SrcOver)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x00FFFFFF), androidx.compose.ui.graphics.Color(0x00FFFFFF))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.SrcOver, androidx.compose.ui.graphics.BlendMode.SrcOver)
+        }
+        object TransparentButton {
+            val radius = 25.0f
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0x3F333333), androidx.compose.ui.graphics.Color(0x3F333333))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x3FFFFFFF), androidx.compose.ui.graphics.Color(0x3FFFFFFF))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Luminosity)
+        }
+        object PrimaryButton {
+            val radius = 10.0f
+            val disabledAlpha1 = 77
+            val disabledC2 = androidx.compose.ui.graphics.Color(0x19FFFFFF)
+            val alpha1 = Themed(229, 230)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x00FFFFFF), androidx.compose.ui.graphics.Color(0x19FFFFFF))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
+        }
+        object Stroke {
+            object Capsule3 {
+                val edgeAlpha = Themed(0.25f, 0.8f)
+                val edgeWidth = Themed((2.5).dp, (2.5).dp)
+                val fadeIn = Themed(0.1f, 0.03f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object ContentCapsule1 {
+                val edgeAlpha = Themed(0.3f, 0.26f)
+                val edgeWidth = Themed((2.8).dp, (2.8).dp)
+                val fadeIn = Themed(0.1f, 0.08f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 0.8f)
+            }
+            object ContentCapsule2 {
+                val edgeAlpha = Themed(0.5f, 0.5f)
+                val edgeWidth = Themed((2.8).dp, (2.8).dp)
+                val fadeIn = Themed(0.1f, 0.05f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object ContentCapsule3 {
+                val edgeAlpha = Themed(0.5f, 0.5f)
+                val edgeWidth = Themed((2.8).dp, (2.8).dp)
+                val fadeIn = Themed(0.05f, 0.05f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+        }
+        object DialogWindow {
+            val blurRadius = 200.0f
+            val blurType = 2
+            val cornerWeight = 3.0f
+            val mode = Themed(3, 2)
+            val blend = Themed(androidx.compose.ui.graphics.Color(0x509F9F9F), androidx.compose.ui.graphics.Color(0xB2292929))
+            val mix = Themed(androidx.compose.ui.graphics.Color(0xDC909090), androidx.compose.ui.graphics.Color(0x8C777777))
+        }
+    }
+    object Spotlight {
+        val glow = CoSpring(0.0f, 0.15f)
+        val extinguish = CoSpring(0.0f, 0.4f)
+        val follow = CoSpring(0.15f, 0.35f)
+        object OpaqueMedium2 {
+            val radiusStart = 100.0f
+            val radiusEnd = 500.0f
+            val lightHeight = 200.0f
+            val ambient = 0.4f
+            val diffuse = 0.4f
+            val noise = 0.08f
+            val blend = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Plus)
+            val intensity = Themed(1.0f, 0.15f)
+        }
+        object OpaqueMedium1 {
+            val radiusStart = 100.0f
+            val radiusEnd = 500.0f
+            val lightHeight = 200.0f
+            val ambient = 0.4f
+            val diffuse = 0.4f
+            val noise = 0.08f
+            val blend = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
+            val intensity = Themed(0.6f, 0.8f)
+        }
+        object TransparentMedium1 {
+            val radiusStart = 100.0f
+            val radiusEnd = 500.0f
+            val lightHeight = 200.0f
+            val ambient = 0.4f
+            val diffuse = 0.4f
+            val noise = 0.08f
+            val blend = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
+            val intensity = Themed(0.5f, 0.3f)
+        }
+    }
+    object TouchMotion {
+        val deadZone = 5.0f
+        val rubberMax = (28).dp
+        val rubberCoef = 0.05f
+        val deformMax = 1.2f
+        val deformK1 = 350000.0f
+        val deformK2 = 15.0f
+        val deformMinArea = 38416.0f
+        val deformDist = (150).dp
+        val deformCoef = 0.55f
+        val pressAreaMin = (20).dp
+        val pressAreaMax = (150).dp
+        val pressScaleMin = 0.85f
+        val pressScaleMax = 0.97f
+        val pressAspectMin = 2.0f
+        val pressAspectMax = 15.0f
+        val pressAspectScaleMax = 1.0f
+        val follow = CoSpring(0.15f, 0.15f)
+        val candyPress = CoSpring(0.0f, 0.3f)
+        val candyRelease = CoSpring(0.5f, 0.5f)
+        val jellyPress = CoSpring(0.0f, 0.25f)
+        val jellyRelease = CoSpring(0.6f, 0.5f)
+        val handUpBounce = 0.65f
+        val handUpResponseSmall = 0.42f
+        val handUpResponseLarge = 0.45f
+        val handUpAreaSmall = (56).dp
+        val handUpAreaLarge = (100).dp
+        val deformSnap = 0.002f
+    }
+    object FloatingNavBar {
+        val height = (56).dp
+        val padding = (12).dp
+        val itemSpacing = (8).dp
+        val itemMaxWidth = (70).dp
+        val itemHeight = (48).dp
+        val iconSize = (24).dp
+        val iconTop = (4).dp
+        val titleGap = (2).dp
+        val titleSize = (10).dp
+        val titleWeight = 500
+        val barPaddingH = (16).dp
+        val barPaddingTop = (16).dp
+        val toNavBar = (8).dp
+        val accessorySize = (56).dp
+        val accessoryGap = (12).dp
+        val iconFadeIn = 200
+        val iconFadeOut = 100
+        val showAlpha = CoSpring(0.0f, 0.2f)
+        val showScale = CoSpring(0.35f, 0.35f)
+        val hiddenScale = 0.8f
+        val resize = CoSpring(0.35f, 0.55f)
+    }
+    object Switch {
+        val width = (44).dp
+        val height = (24).dp
+        val thumbSize = (18).dp
+        val thumbPadding = (3).dp
+        val thumbShadowRadius = (2).dp
+        val thumbShadowDy = (1).dp
+        val thumbShadowColor = androidx.compose.ui.graphics.Color(0x19000000)
+        val thumb = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val thumbDisabled = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val stretchMax = 1.3f
+        val stretchPeak = 0.3473f
+        val toggle = CoSpring(0.3f, 0.4f)
+        val dragFollow = CoSpring(0.0f, 0.3f)
+        val dragSnap = CoSpring(0.2f, 0.4f)
+        val pressMask = CoSpring(0.0f, 0.3f)
+        val flingVelocity = (250).dp
+        val flingMinDistance = (1).dp
+        val disabledOnAlpha = 77
+    }
+    object Button {
+        val largeHeight = (44).dp
+        val largeMinWidth = (132).dp
+        val largePaddingH = (12).dp
+        val largePaddingV = (8).dp
+        val smallHeight = (28).dp
+        val smallMinWidth = (52).dp
+        val smallPaddingH = (12).dp
+        val smallPaddingV = (4).dp
+        val largeText = CoTypeStyle((16).sp, (19.2).sp, 500)
+        val smallText = CoTypeStyle((14).sp, (15.4).sp, 500)
+        val fontScaleMax = 1.35f
+        val disabledAlpha = 77
+        val secondaryBg = Themed(androidx.compose.ui.graphics.Color(0xFFEBEBEB), androidx.compose.ui.graphics.Color(0xFF343434))
+        val secondaryDisabledBg = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val transparentBg = androidx.compose.ui.graphics.Color(0x33FFFFFF)
+        val onPrimaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x28FFFFFF))
+        val secondaryTextDisabled = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x28FFFFFF))
+        val transparentTextDisabled = androidx.compose.ui.graphics.Color(0x4DFFFFFF)
+        val pressMask = CoSpring(0.0f, 0.3f)
+        val pressMaskMinProgress = 0.7f
+    }
+}
