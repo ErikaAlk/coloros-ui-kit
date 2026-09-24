@@ -53,7 +53,7 @@ import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
-import click.erikaalk.coloroskit.material.coWindowEdge
+import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import kotlinx.coroutines.coroutineScope
@@ -121,7 +121,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
             val stroke = MaterialState.strokeEnabled(LocalContext.current)
             Column(
                 Modifier.fillMaxWidth()
-                    .coWindowEdge(ShadowEdge.WINDOW, ShadowEdge.popupStroke(dark), P.cornerRadius, P.cornerWeight, enabled = blurred && stroke)
+                    .coShadowEdge(ShadowEdge.WINDOW, ShadowEdge.popupStroke(dark), P.cornerWeight, P.cornerRadius, enabled = blurred && stroke)
                     .padding(vertical = P.listPaddingV),
             ) {
                 items.forEach { item -> MenuRow(item) { item.onClick(); onDismissRequest() } }

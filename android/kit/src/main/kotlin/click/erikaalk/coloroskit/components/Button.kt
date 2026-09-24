@@ -1,5 +1,13 @@
 package click.erikaalk.coloroskit.components
 
+import click.erikaalk.coloroskit.tokens.LocalCoDark
+import click.erikaalk.coloroskit.material.coShadowEdge
+import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.bridge.ShadowEdge
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.heightIn
@@ -74,26 +82,16 @@ fun CoButton(
     val large = size == CoButtonSize.Large
     val shape = CoCapsuleShape
     val interaction = remember { MutableInteractionSource() }
-    val materialOn = MaterialState.blurEnabled(LocalContext.current)
-
-    CoMaterialSurface(
-        material = { ctx, dark ->
-            when (type) {
-                CoButtonType.Primary -> SystemMaterial.Presets.primaryButton(ctx, dark, primary.toArgb(), enabled)
-                CoButtonType.Secondary -> SystemMaterial.Presets.secondaryButton(ctx, dark, enabled)
-                CoButtonType.Transparent -> SystemMaterial.Presets.transparentButton(ctx, dark, enabled)
-            }
-        },
-        fallbackColor = bg,
-        shape = shape,
-        modifier = modifier
-            .heightIn(min = if (large) B.largeHeight else B.smallHeight)
-            .widthIn(min = if (large) B.largeMinWidth else B.smallMinWidth)
-            .coTouchMotion(enabled = enabled)
-            .coSpotlight(spot, shape, enabled = enabled)
-            .clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
-            .semantics { role = Role.Button },
-    ) {
+    val ctx = LocalContext.current
+    val materialOn = MaterialState.blurEnabled(ctx)
+    val touch = modifier
+        .heightIn(min = if (large) B.largeHeight else B.smallHeight)
+        .widthIn(min = if (large) B.largeMinWidth else B.smallMinWidth)
+        .coTouchMotion(enabled = enabled)
+        .coSpotlight(spot, shape, enabled = enabled)
+        .clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
+        .semantics { role = Role.Button }
+    val content: @Composable BoxScope.() -> Unit = {
         // 材质开启时 COUI 关闭按压遮罩（spec 05）；关闭时遮罩弹簧 (0,0.3)，松手前至少涨到 70%
         if (!materialOn) CoPressMask(interaction, shape, B.pressMask, B.pressMaskMinProgress, Modifier.matchParentSize())
         BasicText(
@@ -107,6 +105,37 @@ fun CoButton(
             style = capped(if (large) B.largeText else B.smallText).copy(color = fg, textAlign = TextAlign.Center),
         )
     }
+
+    if (LocalCoDrawableMaterial.current) {
+        // 软件材质模式（对话框等窗口内）：不开视图模糊，画半透明底色，文字之上画软件边缘光（COUIButton.mIsDrawMaterialEffect）
+        val blurOn = MaterialState.viewMaterialSupported && materialOn
+        val fill = if (!blurOn || !enabled) bg else when (type) {
+            CoButtonType.Primary -> primary
+            CoButtonType.Secondary -> B.drawableSecondaryBg.current
+            CoButtonType.Transparent -> B.drawableTransparentBg.current
+        }
+        Box(
+            touch.clip(shape).background(fill)
+                .coShadowEdge(ShadowEdge.CAPSULE, ShadowEdge.buttonStroke(type.ordinal, enabled, LocalCoDark.current), weight = 1f,
+                    enabled = blurOn && MaterialState.strokeEnabled(ctx), above = true),
+            content = content,
+        )
+        return
+    }
+
+    CoMaterialSurface(
+        material = { ctx, dark ->
+            when (type) {
+                CoButtonType.Primary -> SystemMaterial.Presets.primaryButton(ctx, dark, primary.toArgb(), enabled)
+                CoButtonType.Secondary -> SystemMaterial.Presets.secondaryButton(ctx, dark, enabled)
+                CoButtonType.Transparent -> SystemMaterial.Presets.transparentButton(ctx, dark, enabled)
+            }
+        },
+        fallbackColor = bg,
+        shape = shape,
+        modifier = touch,
+        content = content,
+    )
 }
 
 /** 字号跟随系统缩放，但封顶 1.35 倍（COUIChangeTextUtil G4）。 */

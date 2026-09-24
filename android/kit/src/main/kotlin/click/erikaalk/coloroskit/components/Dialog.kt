@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +55,8 @@ import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
-import click.erikaalk.coloroskit.material.coWindowEdge
+import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
@@ -151,7 +153,9 @@ fun CoAlertDialog(
                 if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current, shape))
                 // 开模糊时 COUI 在内容下方画软件边缘光（EDGE_2 + SHADOW_0，weight 3）
                 val stroke = MaterialState.strokeEnabled(LocalContext.current)
-                Column(Modifier.fillMaxWidth().coWindowEdge(ShadowEdge.DIALOG, ShadowEdge.dialogStroke(dark), radius, D.cornerWeight, enabled = blurred && stroke)) {
+                // 窗口内的按钮等控件走软件材质模式（半透明底 + 软件边缘光），与 COUI 对话框一致
+                CompositionLocalProvider(LocalCoDrawableMaterial provides true) {
+                Column(Modifier.fillMaxWidth().coShadowEdge(ShadowEdge.DIALOG, ShadowEdge.dialogStroke(dark), D.cornerWeight, radius, enabled = blurred && stroke)) {
                     title?.let {
                         BasicText(
                             it,
@@ -170,6 +174,7 @@ fun CoAlertDialog(
                     }
                     content?.invoke()
                     if (buttons.isNotEmpty()) ButtonBar(buttons) { b -> close { b.onClick(); onDismissRequest() } }
+                }
                 }
             }
         }

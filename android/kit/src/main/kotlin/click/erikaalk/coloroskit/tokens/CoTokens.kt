@@ -463,6 +463,8 @@ object CoTokens {
         val disabledOnAlpha = 77
     }
     object Button {
+        val drawableSecondaryBg = Themed(androidx.compose.ui.graphics.Color(0xA6FFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val drawableTransparentBg = Themed(androidx.compose.ui.graphics.Color(0x33FFFFFF), androidx.compose.ui.graphics.Color(0x19FFFFFF))
         val largeHeight = (44).dp
         val largeMinWidth = (132).dp
         val largePaddingH = (12).dp

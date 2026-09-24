@@ -630,6 +630,8 @@ final class CoTokensSwitch {
 
 final class CoTokensButton {
   const CoTokensButton._();
+  final drawableSecondaryBg = const Themed(Color(0xA6FFFFFF), Color(0x33FFFFFF));
+  final drawableTransparentBg = const Themed(Color(0x33FFFFFF), Color(0x19FFFFFF));
   final largeHeight = 44.0;
   final largeMinWidth = 132.0;
   final largePaddingH = 12.0;

@@ -985,6 +985,8 @@
     "disabledOnAlpha": 77
   },
   "button": {
+    "drawableSecondaryBg": {"light": "#A6FFFFFF", "dark": "#33FFFFFF"},
+    "drawableTransparentBg": {"light": "#33FFFFFF", "dark": "#19FFFFFF"},
     "largeHeight": "44dp",
     "largeMinWidth": "132dp",
     "largePaddingH": "12dp",

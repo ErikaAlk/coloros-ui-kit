@@ -130,12 +130,40 @@ half4 main(float2 frag) {
             g.refW, g.refH, g.alpha, g.offsetY, g.scaleX, g.scaleY, g.fadeIn, g.curveMix)
     } }
 
-    /** 一组描边参数（edgeAlpha, edgeWidth dp, shadowFadeIn, shadowFadeScale），取自 token windowEdge。 */
-    class Stroke(val alpha: Float, val widthDp: Float, val fadeIn: Float, val fadeScale: Float)
+    /** 胶囊：EDGE_0 + SHADOW_0（weight 1）。 */
+    val CAPSULE = BridgeTokens.Material.ShadowEdge.Edge0.let { e -> BridgeTokens.Material.ShadowEdge.Glow0.let { g ->
+        Style(e.refW, e.refH, e.nearSolid, e.nearFade, e.farSolid, e.farFade, e.alphaNear, e.alphaFar, e.nearFull, e.nearTail, e.farFull, e.farTail,
+            g.refW, g.refH, g.alpha, g.offsetY, g.scaleX, g.scaleY, g.fadeIn, g.curveMix)
+    } }
 
-    fun dialogStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Dialog.let { Stroke(it.edgeAlpha.of(dark), it.edgeWidth.of(dark), it.fadeIn.of(dark), it.fadeScale.of(dark)) }
-    fun panelStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Panel.let { Stroke(it.edgeAlpha.of(dark), it.edgeWidth.of(dark), it.fadeIn.of(dark), it.fadeScale.of(dark)) }
-    fun popupStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Popup.let { Stroke(it.edgeAlpha.of(dark), it.edgeWidth.of(dark), it.fadeIn.of(dark), it.fadeScale.of(dark)) }
+    /** 圆：EDGE_1 + SHADOW_1（weight 2）。 */
+    val CIRCLE = BridgeTokens.Material.ShadowEdge.Edge1.let { e -> BridgeTokens.Material.ShadowEdge.Glow1.let { g ->
+        Style(e.refW, e.refH, e.nearSolid, e.nearFade, e.farSolid, e.farFade, e.alphaNear, e.alphaFar, e.nearFull, e.nearTail, e.farFull, e.farTail,
+            g.refW, g.refH, g.alpha, g.offsetY, g.scaleX, g.scaleY, g.fadeIn, g.curveMix)
+    } }
+
+    /** 一组描边参数（edgeAlpha, edgeWidth dp, shadowFadeIn, shadowFadeScale），取自 token softStroke / windowEdge。 */
+    class Stroke(val alpha: Float, val widthDp: Float, val fadeIn: Float, val fadeScale: Float) {
+        companion object {
+            fun of(alpha: BThemed<Float>, width: BThemed<Float>, fadeIn: BThemed<Float>, fadeScale: BThemed<Float>, dark: Boolean) =
+                Stroke(alpha.of(dark), width.of(dark), fadeIn.of(dark), fadeScale.of(dark))
+        }
+    }
+
+    /** 按钮在软件材质模式（窗口内）下的边缘光：主 CONTENT_4、次 CONTENT_5、透明 CONTENT_6（COUIButton.initShadowEdgeParamsWithoutBlur）。 */
+    fun buttonStroke(type: Int, enabled: Boolean, dark: Boolean): Stroke =
+        when (type) {
+            0 -> if (enabled) BridgeTokens.Material.SoftStroke.Content4.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+                 else BridgeTokens.Material.SoftStroke.Content4Disabled.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+            1 -> if (enabled) BridgeTokens.Material.SoftStroke.Content5.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+                 else BridgeTokens.Material.SoftStroke.Content5Disabled.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+            else -> if (enabled) BridgeTokens.Material.SoftStroke.Content6.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+                    else BridgeTokens.Material.SoftStroke.Content6Disabled.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+        }
+
+    fun dialogStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Dialog.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+    fun panelStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Panel.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
+    fun popupStroke(dark: Boolean) = BridgeTokens.Material.WindowEdge.Popup.let { Stroke.of(it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeScale, dark) }
 
     /**
      * 按尺寸算好 uniform 并写进 [shader]。长度单位 px；[radii] 依次为左上、右上、右下、左下。
