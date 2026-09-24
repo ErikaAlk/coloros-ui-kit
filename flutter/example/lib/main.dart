@@ -54,6 +54,7 @@ class _DemoScreenState extends State<DemoScreen> {
   bool _check = true;
   int _chip = 0;
   int _segment = 1;
+  int _segment2 = 0;
   double _seek = 0.4;
   int _snooze = 3;
   int _hour = 7;
@@ -201,7 +202,14 @@ class _DemoScreenState extends State<DemoScreen> {
                 SizedBox(width: double.infinity, child: Wrap(spacing: 8, children: [
                   for (final (i, t) in ['全部', '闹钟', '计时', '禁用'].indexed) CoChip(text: t, selected: _chip == i, enabled: i != 3, onTap: () => setState(() => _chip = i)),
                 ])),
-                CoSegmentedButton(items: const ['日', '周', '月'], selectedIndex: _segment, onSelect: (i) => setState(() => _segment = i)),
+                SizedBox(
+                width: double.infinity,
+                child: CoSegmentedButton(items: const ['日', '周', '月'], selectedIndex: _segment, onSelect: (i) => setState(() => _segment = i)),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: CoSegmentedButton(items: const ['全部', '进行中', '已完成的闹钟'], selectedIndex: _segment2, onSelect: (i) => setState(() => _segment2 = i)),
+              ),
                 CoSeekBar(value: _seek, onChanged: (v) => setState(() => _seek = v)),
               ]),
               const SizedBox(height: 12),

@@ -1373,7 +1373,7 @@
     }
   },
   "segment": {
-    "$comment": "COUISegmentButtonLayout（spec 05 §5）：指示器位置弹簧 (0.1, 0.4)，按压高度 (0.5, 0.6) 最低 0.9 倍；拖动跨段选中振动 302",
+    "$comment": "COUISegmentButtonLayout（spec 05 §5）：指示器位置弹簧 (0.1, 0.4)，按压高度 (0.5, 0.6) 最低 0.9 倍；拖动跨段选中振动 302；段宽按文字 + 2×12dp（至少 52dp），撑满时先给窄段自身宽度、宽段平分，都窄于均分则等宽，剩余空间平分给除最宽外的各段；指示器宽度弹簧 response 0.6→0.4、bounce 由长变短 0.5→0.1（按 (|Δw|/max)² 插值），由短变长 bounce 0.5 且最多超出 7dp（Tiny 5dp），起始速度 1000px/s；切换时高度弹簧起始速度 −500px/s、最低 0.9 倍",
     "height": "40dp",
     "heightTiny": "32dp",
     "minSegmentWidth": "52dp",
@@ -1403,7 +1403,15 @@
       "bounce": 0.5,
       "response": 0.6
     },
-    "pressScale": 0.9
+    "pressScale": 0.9,
+    "extraWidth": "7dp",
+    "extraWidthTiny": "5dp",
+    "widthResponse": 0.6,
+    "widthResponseMin": 0.4,
+    "widthBounce": 0.5,
+    "widthBounceMin": 0.1,
+    "widthVelocity": 1000.0,
+    "heightVelocity": -500.0
   },
   "seekBar": {
     "$comment": "COUISeekBar（spec 05 §6）：轨道 20dp 胶囊，按下 ×1.4；滑块白点嵌在进度胶囊末端；振动 拖动 305、到端 306；松手速度超过 100px/s（上限 8000）继续甩动，线性阻尼 15（速度按 e^(−15t) 衰减）；按压光斑 OPAQUE_MEDIUM_1 裁在轨道内",

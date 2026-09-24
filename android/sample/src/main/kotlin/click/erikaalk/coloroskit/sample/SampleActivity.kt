@@ -152,6 +152,7 @@ private fun SampleScreen() {
     var check1 by rememberSaveable { mutableStateOf(true) }
     var chip by rememberSaveable { mutableIntStateOf(0) }
     var segment by rememberSaveable { mutableIntStateOf(1) }
+    var segment2 by rememberSaveable { mutableIntStateOf(0) }
     var seek by rememberSaveable { mutableFloatStateOf(0.4f) }
     val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
@@ -227,7 +228,8 @@ private fun SampleScreen() {
                             CoChip(t, chip == i, { chip = i }, enabled = i != 3)
                         }
                     }
-                    CoSegmentedButton(listOf("日", "周", "月"), segment, { segment = it })
+                    CoSegmentedButton(listOf("日", "周", "月"), segment, { segment = it }, Modifier.fillMaxWidth())
+                    CoSegmentedButton(listOf("全部", "进行中", "已完成的闹钟"), segment2, { segment2 = it })
                     CoSeekBar(seek, { seek = it })
                 }
             }

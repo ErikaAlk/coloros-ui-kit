@@ -27,3 +27,4 @@
 - Flutter 自绘材质加焦散（`shaders/caustic.frag`）：悬浮栏、附属圆钮、顶栏按钮的下沿画一圈白光，画在材质下面由模糊一起处理，跟随描边开关。系统算法不公开，按开 / 关焦散的截图差值拟合（token `caustic.softPeak`），黑背景上与系统逐行误差 ≤ 2；很亮的背景上偏亮（没做亮度阈值）。新增 Flutter A/B 入口 `example/lib/main_ab.dart`。
 - 滑块：松手速度超过 100px/s 继续甩动（线性阻尼 15，上限 8000px/s，到端停下）；按压光斑 OPAQUE_MEDIUM_1 裁在随按压放大的轨道里。Flutter 的光斑组件公开为 `CoSpotlight`。
 - 修复 Flutter 自绘光斑按压时的一条斜细线：Impeller 画 OVERLAY 这类高级混合会在覆盖区域对角线上多混一次；光斑改为 BackdropFilter + 着色器自算混合，亮度逐像素不变。
+- 分段按钮：段宽照 COUI 分配（不再固定等宽，父容器定宽时才撑满）；指示器宽度单独弹簧，由短变长冲过头最多 7dp，由长变短阻尼随宽度差加大；切换时高度先压后弹。修复 Compose 版第二次点选无效（手势里读到的是旧的选中项）。`distribute` / `coDistribute` 各有单元测试。

@@ -712,6 +712,14 @@ object CoTokens {
         val move = CoSpring(0.1f, 0.4f)
         val press = CoSpring(0.5f, 0.6f)
         val pressScale = 0.9f
+        val extraWidth = (7).dp
+        val extraWidthTiny = (5).dp
+        val widthResponse = 0.6f
+        val widthResponseMin = 0.4f
+        val widthBounce = 0.5f
+        val widthBounceMin = 0.1f
+        val widthVelocity = 1000.0f
+        val heightVelocity = -500.0f
     }
     object SeekBar {
         val trackHeight = (20).dp

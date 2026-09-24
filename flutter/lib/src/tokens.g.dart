@@ -930,6 +930,14 @@ final class CoTokensSegment {
   final move = const CoSpring(0.1, 0.4);
   final press = const CoSpring(0.5, 0.6);
   final pressScale = 0.9;
+  final extraWidth = 7.0;
+  final extraWidthTiny = 5.0;
+  final widthResponse = 0.6;
+  final widthResponseMin = 0.4;
+  final widthBounce = 0.5;
+  final widthBounceMin = 0.1;
+  final widthVelocity = 1000.0;
+  final heightVelocity = -500.0;
 }
 
 final class CoTokensSeekBar {
