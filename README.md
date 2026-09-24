@@ -15,10 +15,10 @@
 | Compose：主题、跟手动画、聚光、材质表面 | 可用 |
 | Compose：悬浮底栏（含附属圆钮）、开关、按钮 | 可用，与系统组件 A/B 对比过 |
 | Compose：对话框、弹出菜单、列表卡片 | 可用，对照时钟设置页、蓝牙改名对话框验证 |
-| Compose：面板、Chip、分段按钮、顶栏、搜索框等 | 未做 |
 | Flutter：主题、跟手动画、聚光、材质表面、悬浮底栏、开关、按钮 | 可用，PJZ110 实测（系统材质走平台视图混合组合） |
 | Flutter：对话框、弹出菜单（窗口类材质 + 边缘光，按钮走软件材质模式） | 可用，与 Compose 系统模糊版对比过 |
-| Flutter：列表卡片、面板、顶栏等 | 未做 |
+| Flutter：列表卡片（CoListItem、CoCardGroup、CoCategoryTitle） | 可用，对照时钟设置页 |
+| Flutter / Compose：面板、顶栏、Chip、分段按钮等 | 未做 |
 
 ## 在应用里使用（Compose）
 

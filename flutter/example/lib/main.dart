@@ -63,6 +63,7 @@ class _DemoScreenState extends State<DemoScreen> {
           trailing,
         ]);
     Widget card(List<Widget> children) => Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: ShapeDecoration(color: c.card.of(dark), shape: coSmoothShape(20)),
           child: Column(children: [for (final w in children) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)]),
@@ -73,9 +74,10 @@ class _DemoScreenState extends State<DemoScreen> {
       color: c.bgGrouped.of(dark),
       child: Stack(children: [
         ListView(
-          padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 160),
+          // 列表卡片自带 16dp 边距，其他项各自加
+          padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + 16, 0, 160),
           children: [
-            Text(items[tab].label, style: text.displayS.toTextStyle(color: c.label1.of(dark))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(items[tab].label, style: text.displayS.toTextStyle(color: c.label1.of(dark)))),
             const SizedBox(height: 12),
             card([
               row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
@@ -137,9 +139,26 @@ class _DemoScreenState extends State<DemoScreen> {
                 ),
               ),
             ]),
+            const CoCategoryTitle('闹钟'),
+            Builder(
+              builder: (context) => CoListItem(
+                title: '响铃时长',
+                position: CoCardPosition.head,
+                trailing: CoTrailingMenu(_durations[_duration]),
+                onTap: () {
+                  final box = context.findRenderObject()! as RenderBox;
+                  showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: [
+                    for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
+                  ]);
+                },
+              ),
+            ),
+            CoListItem(title: '默认铃声', position: CoCardPosition.middle, trailing: const CoTrailingStatus('Cloudscape'), onTap: () {}),
+            CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.middle, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
+            CoListItem(title: '日期和时间', summary: '系统时间、双时钟', position: CoCardPosition.tail, trailing: const CoTrailingArrow(), onTap: () {}),
             for (var i = 0; i < _swatches.length * 3; i++)
               Container(
-                margin: const EdgeInsets.only(top: 12),
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 height: 120,
                 alignment: i % 3 == 1 ? Alignment.center : Alignment.bottomLeft,
                 padding: const EdgeInsets.all(16),

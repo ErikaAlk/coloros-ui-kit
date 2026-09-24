@@ -5,6 +5,7 @@ export 'src/components/button.dart';
 export 'src/components/dialog.dart';
 export 'src/components/popup_menu.dart';
 export 'src/components/floating_navigation_bar.dart';
+export 'src/components/list.dart';
 export 'src/components/switch.dart';
 export 'src/material_surface.dart';
 export 'src/native.dart';

@@ -14,3 +14,4 @@
 - Flutter：光斑改为原生绘制（与材质同一渲染节点），修复“一坨白光”；跟手动画、光斑、开关拖动改用 `CoSprings`，修复按压卡顿。
 - 边缘光与内发光：按 COUI 软件着色器（COUIShadowEdgeDrawable）的算法重写，Compose 用 AGSL（bridge `ShadowEdge`），Flutter 用 GLSL（`shaders/shadow_edge.frag`）。Compose 对话框、弹出菜单加上窗口类边缘光（`Modifier.coWindowEdge`）；Flutter 自绘材质的底栏、附属圆钮、按钮加上边缘光，使用 COUI 给软件路径的预设。参数全部进 token（`material.shadowEdge / softStroke / windowEdge`）。
 - Flutter：`showCoDialog`（底部 / 居中）、`showCoMenu` / `CoMenuAnchor`、窗口类材质 `CoWindowSurface`（模糊 → mix 叠色 → blend 按 mode 混合，顺序由真机像素推定）与软件材质模式 `CoDrawableMaterial`。
+- Flutter：列表卡片 `CoListItem` / `CoCardGroup` / `CoCategoryTitle`，行尾部件 `CoTrailingArrow / Status / Menu / Switch`。
