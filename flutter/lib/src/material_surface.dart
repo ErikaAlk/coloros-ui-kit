@@ -54,6 +54,81 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
   }
 }
 
+/// 焦散（spec 02 §2.5）：悬浮栏 level4、附属圆钮 level5 用 color_2，顶栏按钮 level2 用 color_1；其他预设没有。
+({Color color, double bottom, double sdf})? _causticFor(CoMaterialPreset p, bool dark) {
+  final c = CoTokens.caustic;
+  return switch (p) {
+    CoMaterialPreset.floatingBar => (color: c.color2.of(dark), bottom: c.level4.bottom, sdf: c.level4.sdf),
+    CoMaterialPreset.accessory => (color: c.color2.of(dark), bottom: c.level5.bottom, sdf: c.level5.sdf),
+    CoMaterialPreset.topBarCircle || CoMaterialPreset.topBarCapsule => (color: c.color1.of(dark), bottom: c.level2.bottom, sdf: c.level2.sdf),
+    _ => null,
+  };
+}
+
+/// 自绘焦散：在 [child]（自绘材质）下面画 shaders/caustic.frag，BackdropFilter 会把它一起模糊、混色，和系统"焦散在视图下面"一致。
+/// 光在轮廓外 bottom 内、轮廓内 bottom + sdf 内衰减到 0，只沿轮廓朝下的部分。
+/// ponytail: 用加法混合，没做系统在亮背景（亮度 > 0.45）上的减弱；亮背景上会偏亮一点
+class _CausticGlow extends StatefulWidget {
+  const _CausticGlow({required this.spec, required this.child});
+
+  final ({Color color, double bottom, double sdf}) spec;
+  final Widget child;
+
+  @override
+  State<_CausticGlow> createState() => _CausticGlowState();
+}
+
+class _CausticGlowState extends State<_CausticGlow> {
+  static Future<ui.FragmentProgram>? _program;
+  ui.FragmentShader? _shader;
+
+  @override
+  void initState() {
+    super.initState();
+    _program ??= ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/caustic.frag');
+    _program!.then((p) {
+      if (mounted) setState(() => _shader = p.fragmentShader());
+    });
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shader = _shader;
+    if (shader == null) return widget.child;
+    // 只随尺寸、主题变化：单独缓存成一层
+    final glow = RepaintBoundary(child: CustomPaint(painter: _CausticPainter(shader, widget.spec), child: const SizedBox.expand()));
+    return Stack(fit: StackFit.passthrough, clipBehavior: Clip.none, children: [Positioned.fill(child: IgnorePointer(child: glow)), widget.child]);
+  }
+}
+
+class _CausticPainter extends CustomPainter {
+  _CausticPainter(this.shader, this.spec);
+
+  final ui.FragmentShader shader;
+  final ({Color color, double bottom, double sdf}) spec;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = spec.color, a = c.a * CoTokens.caustic.softPeak;
+    final u = [size.width, size.height, 1000.0, spec.bottom, spec.bottom + spec.sdf, c.r * a, c.g * a, c.b * a, a];
+    for (var i = 0; i < u.length; i++) {
+      shader.setFloat(i, u[i]);
+    }
+    canvas.drawRect((Offset.zero & size).inflate(spec.bottom), Paint()
+      ..shader = shader
+      ..blendMode = BlendMode.plus);
+  }
+
+  @override
+  bool shouldRepaint(_CausticPainter o) => o.spec != spec;
+}
+
 class _ShadowPainter extends CustomPainter {
   _ShadowPainter(this.shape, this.color, this.elevation);
 
@@ -160,7 +235,7 @@ class CoMaterialSurface extends StatelessWidget {
               : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
           final r = _recipe(preset, dark, enabled);
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
-          surface = ClipPath(
+          final blurred = ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
             child: BackdropFilter(
               filter: ui.ImageFilter.compose(
@@ -170,6 +245,9 @@ class CoMaterialSurface extends StatelessWidget {
               child: edged,
             ),
           );
+          // 焦散跟描边开关走（isCausticShadowEffectEnable：描边开且 OS ≥ 40.12）
+          final caustic = s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark);
+          surface = caustic == null ? blurred : _CausticGlow(spec: caustic, child: blurred);
         }
         final shadow = _shadowFor(preset, s.materialOff);
         final shadowed = shadow == null ? surface : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: surface);

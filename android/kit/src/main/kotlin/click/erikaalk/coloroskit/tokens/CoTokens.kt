@@ -123,6 +123,7 @@ object CoTokens {
             val bottom = (11.2).dp
             val sdf = (20).dp
         }
+        val softPeak = 0.42f
     }
     object Material {
         object TopBar {

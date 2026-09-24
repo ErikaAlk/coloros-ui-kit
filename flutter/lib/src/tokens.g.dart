@@ -187,6 +187,7 @@ final class CoTokensCaustic {
   final CoTokensCausticLevel3 level3 = const CoTokensCausticLevel3._();
   final CoTokensCausticLevel4 level4 = const CoTokensCausticLevel4._();
   final CoTokensCausticLevel5 level5 = const CoTokensCausticLevel5._();
+  final softPeak = 0.42;
 }
 
 final class CoTokensMaterialTopBar {

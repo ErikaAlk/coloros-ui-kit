@@ -90,7 +90,9 @@ python tools/gen_tokens.py
 cd android && ./gradlew.bat :sample:assembleDebug
 ```
 
-产物在 `android/sample/build/outputs/apk/debug/`。Flutter 示例：`cd flutter/example && flutter build apk --debug`。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
+产物在 `android/sample/build/outputs/apk/debug/`。Flutter 示例：`cd flutter/example && flutter build apk --debug`。
+
+A/B 对比：Compose 示例加 `--ez bg true` 启动，用 adb push 到应用 `files/bg.png` 的图当背景、只放悬浮栏；Flutter 用 `flutter build apk --profile -t lib/main_ab.dart`，画同样的测试图案（黑、灰阶、色相）。两边同屏截图后逐像素比材质、边缘光、焦散。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
 
 ## 注意
 

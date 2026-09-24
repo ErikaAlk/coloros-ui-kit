@@ -265,6 +265,7 @@
     }
   },
   "caustic": {
+    "$comment": "softPeak 为 Flutter 自绘近似用：轮廓边上的亮度 = 颜色 α × 0.42，由 PJZ110 上开 / 关焦散两张截图的差值拟合",
     "color1": {
       "light": "#2EFFFFFF",
       "dark": "#33FFFFFF"
@@ -290,7 +291,8 @@
     "level5": {
       "bottom": "11.2dp",
       "sdf": "20dp"
-    }
+    },
+    "softPeak": 0.42
   },
   "material": {
     "topBar": {

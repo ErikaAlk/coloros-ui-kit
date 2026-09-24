@@ -26,3 +26,4 @@ flutter:
     - shaders/spotlight.frag
     - shaders/shadow_edge.frag
     - shaders/gradient_blur.frag
+    - shaders/caustic.frag

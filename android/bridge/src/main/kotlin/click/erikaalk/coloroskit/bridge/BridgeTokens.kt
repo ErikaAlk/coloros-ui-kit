@@ -62,6 +62,7 @@ object BridgeTokens {
             val bottom = 11.2f
             val sdf = 20.0f
         }
+        val softPeak = 0.42f
     }
     object Material {
         object TopBar {
