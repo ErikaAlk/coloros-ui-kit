@@ -19,3 +19,4 @@
 - 顶栏滚动背景改为系统应用用的渐变模糊（无硬边）：Compose 直接调 `OplusRenderEffect.createGradientBlurEffect`；Flutter 用按行变半径的可分离模糊着色器 `shaders/gradient_blur.frag`（半径 30px·(1 − t³)，覆盖层比顶栏多 24dp）。
 - Compose 面板 `CoBottomSheet`：全宽贴底、上两角圆角，拖动手柄 / 下滑关闭（速度 > 500px/s 或过中点），进出场弹簧按高度插值；可选窗口模糊 + 软件边缘光。
 - Flutter 边缘光单独缓存成一层（RepaintBoundary），滚动时不再每帧重跑着色器。
+- Flutter 面板 `showCoBottomSheet`（与 Compose 版同规则），面板的边缘光画在内容之上。

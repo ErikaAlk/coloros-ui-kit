@@ -53,6 +53,25 @@ class _DemoScreenState extends State<DemoScreen> {
   int _duration = 1;
   final _scroll = ScrollController();
 
+  Widget _sheet(BuildContext context) {
+    final t = CoTokens.type;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('设置闹钟', style: t.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context)))),
+      CoCardGroup(items: [
+        CoListItem(title: '响铃时长', position: CoCardPosition.head, trailing: CoTrailingMenu(_durations[_duration]), onTap: () {}),
+        CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.tail, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
+      ]),
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          Expanded(child: CoButton(text: '取消', type: CoButtonType.secondary, onPressed: () => Navigator.of(context).maybePop())),
+          const SizedBox(width: 8),
+          Expanded(child: CoButton(text: '完成', onPressed: () => Navigator.of(context).maybePop())),
+        ]),
+      ),
+    ]);
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -134,6 +153,14 @@ class _DemoScreenState extends State<DemoScreen> {
                     const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
                   ]),
                 ),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, builder: _sheet)),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, blur: true, builder: _sheet)),
               ),
               row(
                 '响铃时长',

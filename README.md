@@ -19,7 +19,8 @@
 | Flutter：对话框、弹出菜单（窗口类材质 + 边缘光，按钮走软件材质模式） | 可用，与 Compose 系统模糊版对比过 |
 | Flutter：列表卡片（CoListItem、CoCardGroup、CoCategoryTitle） | 可用，对照时钟设置页 |
 | 顶栏 CoTopBar（材质圆钮 / 胶囊文字键、滚动模糊背景） | Compose、Flutter 可用，对照时钟设置页 |
-| 面板、Chip、分段按钮、复选框、滑块等 | 未做 |
+| 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
+| Chip、分段按钮、复选框、滑块等 | 未做 |
 
 ## 在应用里使用（Compose）
 

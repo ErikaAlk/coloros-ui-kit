@@ -1,6 +1,7 @@
 /// ColorOS 17（COUI）设计规范的 Flutter 组件。参数来自 tokens/coloros17.json（与 Compose 库同源）。
 library;
 
+export 'src/components/bottom_sheet.dart';
 export 'src/components/button.dart';
 export 'src/components/dialog.dart';
 export 'src/components/popup_menu.dart';

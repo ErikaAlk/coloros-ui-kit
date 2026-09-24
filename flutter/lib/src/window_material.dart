@@ -74,7 +74,10 @@ class CoWindowSurface extends StatelessWidget {
               outer: ui.ColorFilter.mode(blend, _mode(mode)),
               inner: ui.ImageFilter.compose(outer: ui.ColorFilter.mode(mix, BlendMode.srcOver), inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)),
             ),
-            child: s.viewMaterial && !s.stroke ? content : CoShadowEdge(spec: edge, topCornersOnly: topCornersOnly, child: content),
+            // 对话框、弹出列表把边缘光画在内容之下；面板（COUIPanelPercentFrameLayout）画在全部内容之上
+            child: s.viewMaterial && !s.stroke
+                ? content
+                : CoShadowEdge(spec: edge, topCornersOnly: topCornersOnly, foreground: kind == CoWindowKind.panel, child: content),
           ),
         );
       },
