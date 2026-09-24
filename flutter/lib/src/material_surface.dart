@@ -33,6 +33,36 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
   };
 }
 
+/// 外阴影（颜色, 高度 dp）：悬浮栏与附属圆钮为焦散下阴影（等级 7），顶栏按钮为等级 6；材质关闭时悬浮栏退回 fallbackLevel2。
+/// ponytail: 用 Flutter 的 drawShadow（与 Android 同一套 Skia 阴影），没有复现 OplusView 覆盖的光源几何
+(Color, double)? _shadowFor(CoMaterialPreset p, bool materialOff) {
+  final s = CoTokens.shadow;
+  switch (p) {
+    case CoMaterialPreset.floatingBar:
+    case CoMaterialPreset.accessory:
+      return materialOff ? (s.fallbackLevel2.color, s.fallbackLevel2.elevation) : (Color.fromARGB(s.causticDown.alpha, 0, 0, 0), s.causticDown.elevation);
+    case CoMaterialPreset.topBarCircle:
+    case CoMaterialPreset.topBarCapsule:
+      return materialOff ? null : (Color.fromARGB(s.causticUpper.alpha, 0, 0, 0), s.causticUpper.elevation);
+    default:
+      return null;
+  }
+}
+
+class _ShadowPainter extends CustomPainter {
+  _ShadowPainter(this.shape, this.color, this.elevation);
+
+  final ShapeBorder shape;
+  final Color color;
+  final double elevation;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawShadow(shape.getOuterPath(Offset.zero & size), color, elevation, true);
+
+  @override
+  bool shouldRepaint(_ShadowPainter o) => o.color != color || o.elevation != elevation || o.shape != shape;
+}
+
 /// 自绘材质的配方：blur 半径（px）+ 两层混色，与系统材质参数相同。
 ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled) {
   final m = CoTokens.material;
@@ -137,9 +167,11 @@ class CoMaterialSurface extends StatelessWidget {
             ),
           );
         }
+        final shadow = _shadowFor(preset, s.materialOff);
+        final shadowed = shadow == null ? surface : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: surface);
         final spot = spotlight;
-        if (spot == null || s.materialOff) return surface;
-        return _DartSpotlight(spec: spot, shape: shape, child: surface);
+        if (spot == null || s.materialOff) return shadowed;
+        return _DartSpotlight(spec: spot, shape: shape, child: shadowed);
       },
     );
   }
