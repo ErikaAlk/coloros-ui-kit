@@ -136,7 +136,9 @@ class _CoShadowEdgeState extends State<CoShadowEdge> {
     final shader = _shader;
     if (shader == null) return widget.child;
     final painter = _EdgePainter(shader, widget.spec, MediaQuery.devicePixelRatioOf(context), widget.topCornersOnly);
-    return CustomPaint(painter: widget.foreground ? null : painter, foregroundPainter: widget.foreground ? painter : null, child: widget.child);
+    // 边缘光只随尺寸、主题变化：单独缓存成一层，滚动、动画时不再每帧重跑着色器
+    final edge = RepaintBoundary(child: CustomPaint(painter: painter, child: const SizedBox.expand()));
+    return Stack(fit: StackFit.passthrough, children: widget.foreground ? [widget.child, Positioned.fill(child: IgnorePointer(child: edge))] : [Positioned.fill(child: edge), widget.child]);
   }
 }
 

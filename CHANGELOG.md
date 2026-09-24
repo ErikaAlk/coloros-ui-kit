@@ -16,3 +16,6 @@
 - Flutter：`showCoDialog`（底部 / 居中）、`showCoMenu` / `CoMenuAnchor`、窗口类材质 `CoWindowSurface`（模糊 → mix 叠色 → blend 按 mode 混合，顺序由真机像素推定）与软件材质模式 `CoDrawableMaterial`。
 - Flutter：列表卡片 `CoListItem` / `CoCardGroup` / `CoCategoryTitle`，行尾部件 `CoTrailingArrow / Status / Menu / Switch`。
 - 顶栏 `CoTopBar` / `CoBarButton` / `CoBackIcon`（Compose、Flutter）：导航键与菜单项是 TOP_BAR 材质按钮（CIRCLE_1 / CAPSULE_1 描边 + 焦散 level2 + 外阴影等级 6），滚动后背景按 30dp 渐显为页面底色 × α + 50px 模糊。token 新增 material.topBar / topBarBlur、stroke.capsule1 / circle1、caustic.level2、topBar。
+- 顶栏滚动背景改为系统应用用的渐变模糊（无硬边）：Compose 直接调 `OplusRenderEffect.createGradientBlurEffect`；Flutter 用按行变半径的可分离模糊着色器 `shaders/gradient_blur.frag`（半径 30px·(1 − t³)，覆盖层比顶栏多 24dp）。
+- Compose 面板 `CoBottomSheet`：全宽贴底、上两角圆角，拖动手柄 / 下滑关闭（速度 > 500px/s 或过中点），进出场弹簧按高度插值；可选窗口模糊 + 软件边缘光。
+- Flutter 边缘光单独缓存成一层（RepaintBoundary），滚动时不再每帧重跑着色器。

@@ -27,6 +27,7 @@ import click.erikaalk.coloroskit.components.coScrolledPx
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
 import click.erikaalk.coloroskit.components.CoTopBar
+import click.erikaalk.coloroskit.components.CoBottomSheet
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,6 +115,7 @@ private fun SampleScreen() {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var duration by rememberSaveable { mutableIntStateOf(1) }
     var gradual by rememberSaveable { mutableStateOf(true) }
+    var sheet by rememberSaveable { mutableIntStateOf(0) }
     val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
 
@@ -164,6 +166,8 @@ private fun SampleScreen() {
                 Card {
                     CoButton("底部对话框", { dialog = "bottom" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
                     CoButton("居中对话框", { dialog = "center" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("面板", { sheet = 1 }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("模糊面板", { sheet = 2 }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CoText("响铃时长", Modifier.weight(1f))
                         Box {
@@ -206,6 +210,17 @@ private fun SampleScreen() {
                     CoDialogButton("取消") {},
                 ),
             )
+        }
+        if (sheet != 0) CoBottomSheet(onDismissRequest = { sheet = 0 }, blur = sheet == 2) {
+            CoText("设置闹钟", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp), style = CoTokens.Type.headlineS)
+            CoCardGroup {
+                item("响铃时长", trailing = CoTrailing.Menu(durations[duration])) {}
+                item("铃声渐响", summary = "闹钟响铃时逐渐增大至设定音量", trailing = CoTrailing.Switch(gradual) { gradual = it })
+            }
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CoButton("取消", { sheet = 0 }, Modifier.weight(1f), type = CoButtonType.Secondary)
+                CoButton("完成", { sheet = 0 }, Modifier.weight(1f))
+            }
         }
         CoTopBar(
             title = navItems[tab].label,

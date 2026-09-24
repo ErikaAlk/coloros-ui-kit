@@ -234,6 +234,29 @@ object SystemMaterial {
         return RenderEffect.createColorFilterEffect(BlendModeColorFilter(b.c2, b.m2), l1)
     }
 
+    /**
+     * 顶栏渐变模糊背景（AppBarBlurHelper.setUpGradientBlurBackground，系统应用的默认做法）：
+     * 页面底色自下而上的渐变作背景 + OplusRenderEffect.createGradientBlurEffect 纵向渐变模糊，透明度与半径同乘 [fraction]。
+     * [view] 应比顶栏向下多出 token 的 extraHeight，模糊和底色在这段里淡出，没有硬边。返回 false 表示渐变模糊不可用。
+     */
+    fun gradientBlurBackground(view: View, pageColor: Int, dark: Boolean, fraction: Float): Boolean {
+        val t = BridgeTokens.Material.TopBarBlur
+        val f = fraction.coerceIn(0f, 1f)
+        fun c(a: Float) = (pageColor and 0x00FFFFFF) or ((Color.alpha(pageColor) * a * f).toInt().coerceIn(0, 255) shl 24)
+        val g = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0, 0))
+        if (dark) g.setColors(intArrayOf(c(0f), c(t.gradientTopAlpha.of(true))), floatArrayOf(0f, 1f))
+        else g.setColors(intArrayOf(c(0f), c(t.gradientMidAlpha), c(t.gradientTopAlpha.of(false))), floatArrayOf(0f, t.gradientMidPos, 1f))
+        view.background = g
+        if (!MaterialState.viewMaterialSupported || !MaterialState.blurEnabled(view.context) || f <= 0f) {
+            setBackgroundEffect(view, null)
+            return false
+        }
+        val effect = call("com.oplus.graphics.OplusRenderEffect", "createGradientBlurEffect",
+            F to t.gradientStart * f, F to t.gradientEnd * f, java.lang.Boolean.TYPE to true, F to t.gradientSpeed) as? RenderEffect ?: return false
+        setBackgroundEffect(view, effect)
+        return true
+    }
+
     private fun setBackgroundEffect(view: View, effect: RenderEffect?) {
         call("com.oplus.view.OplusViewBackgroundRenderEffect", "setBackgroundRenderEffect", RenderEffect::class.java to effect, View::class.java to view)
     }

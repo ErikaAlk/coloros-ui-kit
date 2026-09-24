@@ -1,0 +1,179 @@
+package click.erikaalk.coloroskit.components
+
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.ShadowEdge
+import click.erikaalk.coloroskit.bridge.SmoothPath
+import click.erikaalk.coloroskit.bridge.SystemMaterial
+import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.coShadowEdge
+import click.erikaalk.coloroskit.tokens.CoSpring
+import click.erikaalk.coloroskit.tokens.CoTokens
+import click.erikaalk.coloroskit.tokens.LocalCoDark
+import kotlinx.coroutines.launch
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+private val P = CoTokens.Panel
+
+/**
+ * ColorOS 17 面板（COUIBottomSheetDialog，spec 04 §2）。全宽贴底、只圆上两角，直接满高展开（按内容高度，顶部至少留 40dp）。
+ * 默认实色 surface（相册里只有 1 处面板开模糊）；[blur] 为 true 时用窗口级模糊 + 软件边缘光，里面的按钮走软件材质模式。
+ * 拖动手柄或面板下滑关闭：向下速度 > 500px/s，或顶边低于展开位置与屏幕底部的中点；否则弹回。
+ * ponytail: 内容自己能滚动时没有和面板拖动做嵌套滚动衔接，需要时接 nestedScroll。
+ */
+@Composable
+fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val dark = LocalCoDark.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val offset = remember { Animatable(100_000f) } // 面板下移量 px；0 为展开，测量前放在屏幕外
+    var sheetH by remember { mutableFloatStateOf(0f) }
+    var parentH by remember { mutableFloatStateOf(1f) }
+    var closing by remember { mutableStateOf(false) }
+    val dismissV = P.dismissVelocity // px/s
+    val dragMax = with(density) { P.dragMax.toPx() }
+
+    // 进出场弹簧的 response 按面板高度占比插值（bounce 0）
+    fun spec(enter: Boolean) = (sheetH / parentH).coerceIn(0f, 1f).let { r ->
+        val (lo, hi) = if (enter) P.enterResponseMin to P.enterResponseMax else P.exitResponseMin to P.exitResponseMax
+        CoSpring(0f, lo + (hi - lo) * r).spec<Float>(0.5f)
+    }
+    fun close() {
+        if (closing) return
+        closing = true
+        scope.launch { offset.animateTo(sheetH, spec(enter = false)); onDismissRequest() }
+    }
+
+    Dialog(onDismissRequest = ::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            window?.run {
+                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                setBackgroundDrawable(ColorDrawable(0))
+                clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) // 遮罩是独立的 scrim，alpha 跟进出场进度走
+                setWindowAnimations(0)
+            }
+        }
+        val scrim = CoTokens.Color.scrim.current
+        val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        Box(Modifier.fillMaxSize().onSizeChanged { parentH = it.height.toFloat() }) {
+            Box(
+                Modifier.fillMaxSize()
+                    .drawBehind {
+                        val p = if (sheetH > 0f) (1f - offset.value / sheetH).coerceIn(0f, 1f) else 0f
+                        drawRect(scrim.copy(alpha = scrim.alpha * p))
+                    }
+                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = ::close),
+            )
+            val smooth = SmoothPath.available
+            val radius = if (smooth) P.cornerRadius else P.cornerRadiusNoSmooth
+            val shape = CoSmoothShape(radius, P.cornerWeight, bottom = false)
+            var blurred by remember { mutableStateOf(false) }
+            val stroke = MaterialState.strokeEnabled(LocalContext.current)
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .heightIn(max = with(density) { (parentH.toDp() - statusTop - P.topMin) }.coerceAtLeast(P.handleAreaHeight))
+                    .onSizeChanged {
+                        val first = sheetH == 0f
+                        sheetH = it.height.toFloat()
+                        if (first) scope.launch { offset.snapTo(sheetH); offset.animateTo(0f, spec(enter = true)) }
+                    }
+                    .offset { IntOffset(0, offset.value.roundToInt()) }
+                    .draggable(
+                        rememberDraggableState { d ->
+                            // 越过顶部后位移乘 0.2，最多 28dp
+                            val next = if (offset.value + d < 0f) max(-dragMax, offset.value + d * P.dragDamping) else offset.value + d
+                            scope.launch { offset.snapTo(next) }
+                        },
+                        Orientation.Vertical,
+                        enabled = !closing,
+                        onDragStopped = { v ->
+                            if (v > dismissV || offset.value > sheetH / 2f) close()
+                            else scope.launch { offset.animateTo(0f, P.settle.spec(0.5f)) }
+                        },
+                    )
+                    .clip(shape)
+                    .clickable(remember { MutableInteractionSource() }, indication = null) {}, // 吃掉面板内点击
+            ) {
+                if (blur) AndroidView(
+                    factory = { View(it) },
+                    modifier = Modifier.matchParentSize(),
+                    update = { v ->
+                        v.post {
+                            val r = with(density) { radius.toPx() }
+                            blurred = SystemMaterial.windowBlur(v, r, SystemMaterial.Presets.panelWindow(dark), floatArrayOf(r, r, 0f, 0f))
+                        }
+                    },
+                )
+                if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current))
+                CompositionLocalProvider(LocalCoDrawableMaterial provides blurred) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            // COUIPanelPercentFrameLayout 在全部内容之上画边缘光（EDGE_2 + SHADOW_2）
+                            .coShadowEdge(ShadowEdge.WINDOW, ShadowEdge.panelStroke(dark), P.cornerWeight, radius, enabled = blurred && stroke, above = true, topCornersOnly = true)
+                            .windowInsetsPadding(WindowInsets.navigationBars),
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(P.handleAreaHeight)) {
+                            Box(
+                                Modifier.align(Alignment.TopCenter).padding(top = P.handleTop).size(P.handleWidth, P.handleHeight)
+                                    .background(CoTokens.Color.controlTrack.current, CircleShape),
+                            )
+                        }
+                        content()
+                    }
+                }
+            }
+        }
+    }
+}

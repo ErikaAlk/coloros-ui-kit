@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -65,7 +67,8 @@ class CoBarAction(
 
 /**
  * ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
- * 放在页面最上层、内容滚到它下面；[scrolledPx] 返回内容已滚动的距离，背景按 30dp 渐显为"页面底色 × α + 50px 模糊"。
+ * 放在页面最上层、内容滚到它下面；[scrolledPx] 返回内容已滚动的距离，背景按 30dp 渐显。
+ * 背景是系统应用用的渐变模糊：比顶栏多出 24dp，模糊半径和页面底色都向下渐变到 0，没有硬边（AppBarBlurHelper）。
  */
 @Composable
 fun CoTopBar(
@@ -79,8 +82,9 @@ fun CoTopBar(
     val distance = with(density) { T.blurDistance.toPx() }
     // 进度量化成 10 档：档位变了才重设系统材质，滚动时不每帧反射调用
     val step by remember(distance) { derivedStateOf { ((scrolledPx() / distance).coerceIn(0f, 1f) * 10).roundToInt() } }
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(modifier.fillMaxWidth()) {
-        TopBarBackground(step / 10f, Modifier.matchParentSize())
+        TopBarBackground(step / 10f, statusTop + T.height)
         Row(
             Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().height(T.height).padding(horizontal = T.paddingH),
             verticalAlignment = Alignment.CenterVertically,
@@ -99,25 +103,20 @@ fun CoTopBar(
 fun LazyListState.coScrolledPx(): Float = if (firstVisibleItemIndex > 0) Float.MAX_VALUE else firstVisibleItemScrollOffset.toFloat()
 
 @Composable
-private fun TopBarBackground(fraction: Float, modifier: Modifier) {
+private fun TopBarBackground(fraction: Float, barHeight: Dp) {
     val dark = LocalCoDark.current
     val page = CoTokens.Color.bgGrouped.current
     var applied by remember { mutableStateOf(false) }
-    Box(modifier) {
-        AndroidView(
-            factory = { View(it) },
-            modifier = Modifier.matchParentSize(),
-            update = { v ->
-                val f = fraction
-                v.post {
-                    applied = f > 0f && SystemMaterial.apply(v, SystemMaterial.Presets.topBarBackground(dark, page.toArgb(), f))
-                    if (!applied) SystemMaterial.clear(v)
-                }
-            },
-        )
-        // 模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
-        if (!applied && fraction > 0f) Box(Modifier.matchParentSize().background(page.copy(alpha = fraction)))
-    }
+    AndroidView(
+        factory = { View(it) },
+        modifier = Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight),
+        update = { v ->
+            val f = fraction
+            v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f) }
+        },
+    )
+    // 渐变模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
+    if (!applied && fraction > 0f) Box(Modifier.fillMaxWidth().height(barHeight).background(page.copy(alpha = fraction)))
 }
 
 /** 顶栏材质按钮（ToolbarMaterialEffectDelegate）：TOP_BAR 材质 + CIRCLE_1 / CAPSULE_1 描边 + 焦散，聚光 OPAQUE_SMALL_2（数值同 MEDIUM_2）。 */

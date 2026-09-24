@@ -135,6 +135,13 @@ object CoTokens {
         object TopBarBlur {
             val radius = 50.0f
             val alpha = Themed(0.8f, 0.6f)
+            val gradientStart = 30.0f
+            val gradientEnd = 0.0f
+            val gradientSpeed = 3.0f
+            val gradientMidPos = 0.4f
+            val gradientMidAlpha = 0.7f
+            val gradientTopAlpha = Themed(1.0f, 0.4f)
+            val extraHeight = (24).dp
         }
         object BottomBar {
             val radius = 25.0f
@@ -613,5 +620,23 @@ object CoTokens {
         val titleGap = (10).dp
         val blurDistance = (30).dp
         val iconSize = (24).dp
+    }
+    object Panel {
+        val cornerRadius = (45).dp
+        val cornerRadiusNoSmooth = (32).dp
+        val cornerWeight = 3.0f
+        val handleWidth = (36).dp
+        val handleHeight = (4).dp
+        val handleTop = (12).dp
+        val handleAreaHeight = (24).dp
+        val topMin = (40).dp
+        val dragDamping = 0.2f
+        val dragMax = (28).dp
+        val dismissVelocity = 500.0f
+        val settle = CoSpring(0.0f, 0.4f)
+        val enterResponseMin = 0.25f
+        val enterResponseMax = 0.45f
+        val exitResponseMin = 0.18f
+        val exitResponseMax = 0.37f
     }
 }

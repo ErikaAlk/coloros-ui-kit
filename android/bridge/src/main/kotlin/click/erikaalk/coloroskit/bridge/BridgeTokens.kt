@@ -74,6 +74,13 @@ object BridgeTokens {
         object TopBarBlur {
             val radius = 50.0f
             val alpha = BThemed(0.8f, 0.6f)
+            val gradientStart = 30.0f
+            val gradientEnd = 0.0f
+            val gradientSpeed = 3.0f
+            val gradientMidPos = 0.4f
+            val gradientMidAlpha = 0.7f
+            val gradientTopAlpha = BThemed(1.0f, 0.4f)
+            val extraHeight = 24.0f
         }
         object BottomBar {
             val radius = 25.0f

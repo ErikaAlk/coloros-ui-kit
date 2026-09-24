@@ -23,6 +23,7 @@ abstract final class CoTokens {
   static final CoTokensPopupMenu popupMenu = const CoTokensPopupMenu._();
   static final CoTokensList list = const CoTokensList._();
   static final CoTokensTopBar topBar = const CoTokensTopBar._();
+  static final CoTokensPanel panel = const CoTokensPanel._();
 }
 
 final class CoTokensMeta {
@@ -189,6 +190,13 @@ final class CoTokensMaterialTopBarBlur {
   const CoTokensMaterialTopBarBlur._();
   final radius = 50.0;
   final alpha = const Themed(0.8, 0.6);
+  final gradientStart = 30.0;
+  final gradientEnd = 0.0;
+  final gradientSpeed = 3.0;
+  final gradientMidPos = 0.4;
+  final gradientMidAlpha = 0.7;
+  final gradientTopAlpha = const Themed(1.0, 0.4);
+  final extraHeight = 24.0;
 }
 
 final class CoTokensMaterialBottomBar {
@@ -804,4 +812,24 @@ final class CoTokensTopBar {
   final titleGap = 10.0;
   final blurDistance = 30.0;
   final iconSize = 24.0;
+}
+
+final class CoTokensPanel {
+  const CoTokensPanel._();
+  final cornerRadius = 45.0;
+  final cornerRadiusNoSmooth = 32.0;
+  final cornerWeight = 3.0;
+  final handleWidth = 36.0;
+  final handleHeight = 4.0;
+  final handleTop = 12.0;
+  final handleAreaHeight = 24.0;
+  final topMin = 40.0;
+  final dragDamping = 0.2;
+  final dragMax = 28.0;
+  final dismissVelocity = 500.0;
+  final settle = const CoSpring(0.0, 0.4);
+  final enterResponseMin = 0.25;
+  final enterResponseMax = 0.45;
+  final exitResponseMin = 0.18;
+  final exitResponseMax = 0.37;
 }

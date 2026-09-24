@@ -313,7 +313,7 @@
         "dark": "blend:OVERLAY"
       }
     },
-    "topBarBlur": {"$comment": "顶栏滚动模糊（AppBarBlurHelper.setUpNormalBlurBackground）：页面底色 × alpha + 50px 模糊", "radius": "50px", "alpha": {"light": 0.8, "dark": 0.6}},
+    "topBarBlur": {"$comment": "顶栏滚动模糊（AppBarBlurHelper）。系统应用用渐变模糊：覆盖层比顶栏多 24dp，OplusRenderEffect.createGradientBlurEffect(30→0px, 纵向, 速度 3) + 页面底色自下而上渐变（浅 α 0/0.7/1 于 0/0.4/1，深 α 0/0.4）；普通模糊为页面底色 × alpha + 50px", "radius": "50px", "alpha": {"light": 0.8, "dark": 0.6}, "gradientStart": "30px", "gradientEnd": "0px", "gradientSpeed": 3.0, "gradientMidPos": 0.4, "gradientMidAlpha": 0.7, "gradientTopAlpha": {"light": 1.0, "dark": 0.4}, "extraHeight": "24dp"},
     "bottomBar": {
       "radius": "25px",
       "c1": {
@@ -1237,5 +1237,27 @@
     "titleGap": "10dp",
     "blurDistance": "30dp",
     "iconSize": "24dp"
+  },
+  "panel": {
+    "$comment": "COUIBottomSheetDialog（spec 04 §2）：小屏全宽贴底、只圆上两角；默认实色 surface，可选窗口模糊；直接满高展开（skipCollapsed）",
+    "cornerRadius": "45dp",
+    "cornerRadiusNoSmooth": "32dp",
+    "cornerWeight": 3.0,
+    "handleWidth": "36dp",
+    "handleHeight": "4dp",
+    "handleTop": "12dp",
+    "handleAreaHeight": "24dp",
+    "topMin": "40dp",
+    "dragDamping": 0.2,
+    "dragMax": "28dp",
+    "dismissVelocity": "500px",
+    "settle": {
+      "bounce": 0.0,
+      "response": 0.4
+    },
+    "enterResponseMin": 0.25,
+    "enterResponseMax": 0.45,
+    "exitResponseMin": 0.18,
+    "exitResponseMax": 0.37
   }
 }
