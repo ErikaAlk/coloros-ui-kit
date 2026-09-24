@@ -19,6 +19,8 @@ abstract final class CoTokens {
   static final CoTokensFloatingNavBar floatingNavBar = const CoTokensFloatingNavBar._();
   static final CoTokensSwitch switch_ = const CoTokensSwitch._();
   static final CoTokensButton button = const CoTokensButton._();
+  static final CoTokensDialog dialog = const CoTokensDialog._();
+  static final CoTokensPopupMenu popupMenu = const CoTokensPopupMenu._();
 }
 
 final class CoTokensMeta {
@@ -256,6 +258,26 @@ final class CoTokensMaterialDialogWindow {
   final mix = const Themed(Color(0xDC909090), Color(0x8C777777));
 }
 
+final class CoTokensMaterialPopupWindow {
+  const CoTokensMaterialPopupWindow._();
+  final blurRadius = 160.0;
+  final blurType = 2;
+  final cornerWeight = 2.5;
+  final mode = const Themed(4, 4);
+  final blend = const Themed(Color(0xBFEEEEEE), Color(0x99262626));
+  final mix = const Themed(Color(0x99CDCDCD), Color(0x99262626));
+}
+
+final class CoTokensMaterialPanelWindow {
+  const CoTokensMaterialPanelWindow._();
+  final blurRadius = 400.0;
+  final blurType = 2;
+  final cornerWeight = 3.0;
+  final mode = const Themed(3, 2);
+  final blend = const Themed(Color(0x376E6E6E), Color(0xB30F0F0F));
+  final mix = const Themed(Color(0xDCC8C8C8), Color(0xA4515151));
+}
+
 final class CoTokensMaterial {
   const CoTokensMaterial._();
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
@@ -264,6 +286,8 @@ final class CoTokensMaterial {
   final CoTokensMaterialPrimaryButton primaryButton = const CoTokensMaterialPrimaryButton._();
   final CoTokensMaterialStroke stroke = const CoTokensMaterialStroke._();
   final CoTokensMaterialDialogWindow dialogWindow = const CoTokensMaterialDialogWindow._();
+  final CoTokensMaterialPopupWindow popupWindow = const CoTokensMaterialPopupWindow._();
+  final CoTokensMaterialPanelWindow panelWindow = const CoTokensMaterialPanelWindow._();
 }
 
 final class CoTokensSpotlightOpaqueMedium2 {
@@ -412,4 +436,61 @@ final class CoTokensButton {
   final transparentTextDisabled = const Color(0x4DFFFFFF);
   final pressMask = const CoSpring(0.0, 0.3);
   final pressMaskMinProgress = 0.7;
+}
+
+final class CoTokensDialog {
+  const CoTokensDialog._();
+  final maxWidth = 360.0;
+  final insetH = 16.0;
+  final insetBottom = 32.0;
+  final maxHeight = 600.0;
+  final cornerRadius = 45.0;
+  final cornerRadiusNoSmooth = 32.0;
+  final cornerWeight = 3.0;
+  final dim = const Themed(0.2, 0.6);
+  final titleSize = 18.0;
+  final titleLineHeight = 24.0;
+  final titleWeight = 600;
+  final titleTop = 24.0;
+  final titleBottom = 6.0;
+  final paddingH = 24.0;
+  final messageSize = 13.0;
+  final messageLineHeight = 18.0;
+  final messageBottom = 16.0;
+  final buttonBarH = 16.0;
+  final buttonGap = 4.0;
+  final buttonBarTop = 4.0;
+  final buttonBarBottom = 16.0;
+  final buttonMinHeight = 44.0;
+  final buttonTextColor = const Themed(Color(0xFF0080FF), Color(0xFF5C9DFF));
+  final buttonTextDanger = const Themed(Color(0xFFDB382C), Color(0xFFFF6C61));
+  final enterDuration = const Duration(milliseconds: 250);
+  final exitDurationCenter = const Duration(milliseconds: 150);
+  final exitDurationBottom = const Duration(milliseconds: 250);
+  final enterScale = 0.8;
+}
+
+final class CoTokensPopupMenu {
+  const CoTokensPopupMenu._();
+  final minWidth = 168.0;
+  final maxWidth = 256.0;
+  final iconWidth = 196.0;
+  final itemMinHeight = 40.0;
+  final itemPaddingV = 8.0;
+  final itemPaddingH = 20.0;
+  final iconSize = 20.0;
+  final textSize = 16.0;
+  final listPaddingV = 8.0;
+  final cornerRadius = 28.0;
+  final cornerWeight = 2.5;
+  final anchorGap = 8.0;
+  final screenMarginTop = 16.0;
+  final screenMarginBottom = 32.0;
+  final fallbackElevation = 30.0;
+  final enterPath = const CoSpring(0.13, 0.29);
+  final enterScale = const CoSpring(0.2, 0.4);
+  final enterAlpha = const CoSpring(0.0, 0.27);
+  final exitPath = const CoSpring(0.0, 0.26);
+  final exitScale = const CoSpring(0.0, 0.21);
+  final exitAlpha = const CoSpring(0.0, 0.23);
 }

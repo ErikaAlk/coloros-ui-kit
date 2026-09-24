@@ -127,5 +127,21 @@ object BridgeTokens {
             val blend = BThemed(0x509F9F9F.toInt(), 0xB2292929.toInt())
             val mix = BThemed(0xDC909090.toInt(), 0x8C777777.toInt())
         }
+        object PopupWindow {
+            val blurRadius = 160.0f
+            val blurType = 2
+            val cornerWeight = 2.5f
+            val mode = BThemed(4, 4)
+            val blend = BThemed(0xBFEEEEEE.toInt(), 0x99262626.toInt())
+            val mix = BThemed(0x99CDCDCD.toInt(), 0x99262626.toInt())
+        }
+        object PanelWindow {
+            val blurRadius = 400.0f
+            val blurType = 2
+            val cornerWeight = 3.0f
+            val mode = BThemed(3, 2)
+            val blend = BThemed(0x376E6E6E.toInt(), 0xB30F0F0F.toInt())
+            val mix = BThemed(0xDCC8C8C8.toInt(), 0xA4515151.toInt())
+        }
     }
 }

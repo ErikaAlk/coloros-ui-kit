@@ -56,6 +56,7 @@ fun CoButton(
     type: CoButtonType = CoButtonType.Primary,
     size: CoButtonSize = CoButtonSize.Large,
     enabled: Boolean = true,
+    textColor: Color? = null,
 ) {
     val c = CoTokens.Color
     val primary = c.primary.current
@@ -64,7 +65,7 @@ fun CoButton(
         CoButtonType.Secondary -> if (enabled) B.secondaryBg.current else B.secondaryDisabledBg.current
         CoButtonType.Transparent -> B.transparentBg
     }
-    val fg = when (type) {
+    val fg = textColor?.takeIf { enabled } ?: when (type) {
         CoButtonType.Primary -> if (enabled) c.onPrimary.current else B.onPrimaryDisabled.current
         CoButtonType.Secondary -> if (enabled) c.label1.current else B.secondaryTextDisabled.current
         CoButtonType.Transparent -> if (enabled) Color.White else B.transparentTextDisabled

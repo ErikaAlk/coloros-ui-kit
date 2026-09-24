@@ -474,6 +474,42 @@
         "light": "#DC909090",
         "dark": "#8C777777"
       }
+    },
+    "popupWindow": {
+      "$comment": "COUIPopupListWindow，SDR 屏参数（HDR 屏另有一套，spec 04 §3）",
+      "blurRadius": "160px",
+      "blurType": 2,
+      "cornerWeight": 2.5,
+      "mode": {
+        "light": 4,
+        "dark": 4
+      },
+      "blend": {
+        "light": "#BFEEEEEE",
+        "dark": "#99262626"
+      },
+      "mix": {
+        "light": "#99CDCDCD",
+        "dark": "#99262626"
+      }
+    },
+    "panelWindow": {
+      "$comment": "COUIBottomSheetDialog（需 OPLUS api ≥ 40）",
+      "blurRadius": "400px",
+      "blurType": 2,
+      "cornerWeight": 3.0,
+      "mode": {
+        "light": 3,
+        "dark": 2
+      },
+      "blend": {
+        "light": "#376E6E6E",
+        "dark": "#B30F0F0F"
+      },
+      "mix": {
+        "light": "#DCC8C8C8",
+        "dark": "#A4515151"
+      }
     }
   },
   "spotlight": {
@@ -695,5 +731,87 @@
       "response": 0.3
     },
     "pressMaskMinProgress": 0.7
+  },
+  "dialog": {
+    "$comment": "COUIAlertDialogBuilder，spec 04 §1",
+    "maxWidth": "360dp",
+    "insetH": "16dp",
+    "insetBottom": "32dp",
+    "maxHeight": "600dp",
+    "cornerRadius": "45dp",
+    "cornerRadiusNoSmooth": "32dp",
+    "cornerWeight": 3.0,
+    "dim": {
+      "light": 0.2,
+      "dark": 0.6
+    },
+    "titleSize": "18sp",
+    "titleLineHeight": "24sp",
+    "titleWeight": 600,
+    "titleTop": "24dp",
+    "titleBottom": "6dp",
+    "paddingH": "24dp",
+    "messageSize": "13sp",
+    "messageLineHeight": "18sp",
+    "messageBottom": "16dp",
+    "buttonBarH": "16dp",
+    "buttonGap": "4dp",
+    "buttonBarTop": "4dp",
+    "buttonBarBottom": "16dp",
+    "buttonMinHeight": "44dp",
+    "buttonTextColor": {
+      "light": "#FF0080FF",
+      "dark": "#FF5C9DFF"
+    },
+    "buttonTextDanger": {
+      "light": "#FFDB382C",
+      "dark": "#FFFF6C61"
+    },
+    "enterDuration": "250ms",
+    "exitDurationCenter": "150ms",
+    "exitDurationBottom": "250ms",
+    "enterScale": 0.8
+  },
+  "popupMenu": {
+    "$comment": "COUIPopupListWindow，spec 04 §3",
+    "minWidth": "168dp",
+    "maxWidth": "256dp",
+    "iconWidth": "196dp",
+    "itemMinHeight": "40dp",
+    "itemPaddingV": "8dp",
+    "itemPaddingH": "20dp",
+    "iconSize": "20dp",
+    "textSize": "16sp",
+    "listPaddingV": "8dp",
+    "cornerRadius": "28dp",
+    "cornerWeight": 2.5,
+    "anchorGap": "8dp",
+    "screenMarginTop": "16dp",
+    "screenMarginBottom": "32dp",
+    "fallbackElevation": "30dp",
+    "enterPath": {
+      "bounce": 0.13,
+      "response": 0.29
+    },
+    "enterScale": {
+      "bounce": 0.2,
+      "response": 0.4
+    },
+    "enterAlpha": {
+      "bounce": 0.0,
+      "response": 0.27
+    },
+    "exitPath": {
+      "bounce": 0.0,
+      "response": 0.26
+    },
+    "exitScale": {
+      "bounce": 0.0,
+      "response": 0.21
+    },
+    "exitAlpha": {
+      "bounce": 0.0,
+      "response": 0.23
+    }
   }
 }

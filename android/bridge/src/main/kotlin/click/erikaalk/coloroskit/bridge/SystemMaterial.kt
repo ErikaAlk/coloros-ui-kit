@@ -28,6 +28,9 @@ data class CausticSpec(val color: Int, val bottomPx: Int, val sdfPx: Float)
 /** 外阴影（ShadowUtils 的光源几何）。 */
 data class ShadowSpec(val elevationPx: Float, val alpha: Int, val lightYPx: Float, val lightZPx: Float, val lightRPx: Float)
 
+/** 窗口级模糊（OplusBlurParam）：mode 2 OVERLAY / 3 COLORDODGE / 4 GLOW_OVERLAY。颜色为 ARGB。 */
+data class WindowBlurSpec(val blurRadiusPx: Int, val blurType: Int, val mode: Int, val blend: Int, val mix: Int, val cornerWeight: Float)
+
 /** 一个视图的完整材质。null 的层不设置。 */
 data class ViewMaterial(
     val blur: BlurSpec?,
@@ -63,6 +66,21 @@ object SystemMaterial {
 
         private fun causticDown(ctx: Context) = BridgeTokens.Shadow.CausticDown.let {
             ShadowSpec(it.elevation * d(ctx), it.alpha, it.lightY * d(ctx), it.lightZ * d(ctx), it.lightR * d(ctx))
+        }
+
+        /** 对话框窗口（COUIAlertDialogBuilder）。 */
+        fun dialogWindow(dark: Boolean) = BridgeTokens.Material.DialogWindow.let {
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
+        }
+
+        /** 弹出菜单窗口（COUIPopupListWindow，SDR 屏）。 */
+        fun popupWindow(dark: Boolean) = BridgeTokens.Material.PopupWindow.let {
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
+        }
+
+        /** 面板窗口（COUIBottomSheetDialog）。 */
+        fun panelWindow(dark: Boolean) = BridgeTokens.Material.PanelWindow.let {
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
         }
 
         /** 悬浮导航栏胶囊：BOTTOM_BAR 模糊 + CAPSULE_3 + 焦散 level4 + 焦散下阴影。 */
@@ -209,25 +227,25 @@ object SystemMaterial {
     // ---------- 窗口级（弹窗） ----------
 
     /**
-     * 给独立窗口里的 [target] 挂窗口级模糊（COUIBackgroundBlurBuilder 那套）。target 要已 attach；窗口背景需透明。
-     * 返回 false 表示不可用。
+     * 给独立窗口里的 [target] 挂窗口级模糊（COUIBackgroundBlurBuilder 那套），模糊的是窗口背后的内容。
+     * target 要已 attach（否则 ViewRootImpl 为空）；窗口背景需透明。返回 false 表示不可用，调用方画实色。
      */
-    fun windowBlur(target: View, cornerRadiusPx: Float): Boolean {
+    fun windowBlur(target: View, cornerRadiusPx: Float, spec: WindowBlurSpec, corners: FloatArray? = null): Boolean {
         if (!MaterialState.windowBlurEnabled(target.context)) return false
-        val dark = isDark(target.context)
-        val w = BridgeTokens.Material.DialogWindow
         fun floats(c: Int) = floatArrayOf(((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f, ((c ushr 24) and 255) / 255f)
         val vrm = new("com.oplus.view.ViewRootManager", View::class.java to target) ?: return false
         val drawable = callOn(vrm, "getBackgroundBlurDrawable") as? Drawable ?: return false
         target.background = drawable
         val param = new("com.oplus.graphics.OplusBlurParam") ?: return false
-        callOn(param, "setBlurType", I to w.blurType)
-        callOn(param, "setMaterialParams", I to w.mode.of(dark), FloatArray::class.java to floats(w.blend.of(dark)), FloatArray::class.java to floats(w.mix.of(dark)))
-        callOn(param, "setSmoothCornerWeight", F to w.cornerWeight)
-        callOn(param, "setSmoothCornerType", I to 1)
+        callOn(param, "setBlurType", I to spec.blurType)
+        callOn(param, "setMaterialParams", I to spec.mode, FloatArray::class.java to floats(spec.blend), FloatArray::class.java to floats(spec.mix))
+        callOn(param, "setSmoothCornerWeight", F to spec.cornerWeight)
+        if (MaterialState.atLeast(38, 41)) callOn(param, "setSmoothCornerType", I to 1)
         callOn(vrm, "setBlurParams", param.javaClass to param)
-        callOn(vrm, "setBlurRadius", I to w.blurRadius.toInt())
-        callOn(vrm, "setCornerRadius", F to cornerRadiusPx)
+        callOn(vrm, "setBlurRadius", I to spec.blurRadiusPx)
+        // corners：左上、右上、左下、右下（底部面板只圆上两角）
+        if (corners != null) callOn(vrm, "setCornerRadius", F to corners[0], F to corners[1], F to corners[2], F to corners[3])
+        else callOn(vrm, "setCornerRadius", F to cornerRadiusPx)
         target.invalidate()
         return true
     }

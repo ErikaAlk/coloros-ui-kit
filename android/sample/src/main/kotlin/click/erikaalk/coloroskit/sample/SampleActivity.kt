@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,12 @@ import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoText
 import click.erikaalk.coloroskit.CoTheme
 import click.erikaalk.coloroskit.components.CoAccessory
+import click.erikaalk.coloroskit.components.CoAlertDialog
+import click.erikaalk.coloroskit.components.CoDialogButton
+import click.erikaalk.coloroskit.components.CoDialogButtonRole
+import click.erikaalk.coloroskit.components.CoDialogPlacement
+import click.erikaalk.coloroskit.components.CoMenuItem
+import click.erikaalk.coloroskit.components.CoPopupMenu
 import click.erikaalk.coloroskit.components.CoButton
 import click.erikaalk.coloroskit.components.CoButtonSize
 import click.erikaalk.coloroskit.components.CoButtonType
@@ -94,6 +101,10 @@ private fun SampleScreen() {
     var accessoryStyle by rememberSaveable { mutableStateOf(false) }
     var s1 by rememberSaveable { mutableStateOf(true) }
     var s2 by rememberSaveable { mutableStateOf(false) }
+    var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var duration by rememberSaveable { mutableIntStateOf(1) }
+    val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
 
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
@@ -139,6 +150,19 @@ private fun SampleScreen() {
                     }
                 }
             }
+            item {
+                Card {
+                    CoButton("底部对话框", { dialog = "bottom" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("居中对话框", { dialog = "center" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("响铃时长", Modifier.weight(1f))
+                        Box {
+                            CoText(durations[duration], Modifier.clickable { menuOpen = true }, color = c.label2.current)
+                            CoPopupMenu(menuOpen, { menuOpen = false }, durations.mapIndexed { i, t -> CoMenuItem(t, checked = i == duration) { duration = i } })
+                        }
+                    }
+                }
+            }
             items(swatches.size * 3) { i ->
                 val (a, b) = swatches[i % swatches.size]
                 Box(
@@ -149,6 +173,18 @@ private fun SampleScreen() {
                     else CoText("卡片 ${i + 1}", Modifier.align(Alignment.BottomStart).padding(16.dp), CoTokens.Type.headlineM, Color.White)
                 }
             }
+        }
+        dialog?.let { kind ->
+            CoAlertDialog(
+                onDismissRequest = { dialog = null },
+                title = "删除这条闹钟？",
+                message = "删除后无法恢复。",
+                placement = if (kind == "center") CoDialogPlacement.Center else CoDialogPlacement.Bottom,
+                buttons = listOf(
+                    CoDialogButton("删除", CoDialogButtonRole.Danger) {},
+                    CoDialogButton("取消") {},
+                ),
+            )
         }
         CoFloatingNavigationBar(
             items = if (accessoryStyle) navItems.take(3) else navItems,

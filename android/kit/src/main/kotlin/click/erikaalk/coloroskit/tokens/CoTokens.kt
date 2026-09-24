@@ -188,6 +188,22 @@ object CoTokens {
             val blend = Themed(androidx.compose.ui.graphics.Color(0x509F9F9F), androidx.compose.ui.graphics.Color(0xB2292929))
             val mix = Themed(androidx.compose.ui.graphics.Color(0xDC909090), androidx.compose.ui.graphics.Color(0x8C777777))
         }
+        object PopupWindow {
+            val blurRadius = 160.0f
+            val blurType = 2
+            val cornerWeight = 2.5f
+            val mode = Themed(4, 4)
+            val blend = Themed(androidx.compose.ui.graphics.Color(0xBFEEEEEE), androidx.compose.ui.graphics.Color(0x99262626))
+            val mix = Themed(androidx.compose.ui.graphics.Color(0x99CDCDCD), androidx.compose.ui.graphics.Color(0x99262626))
+        }
+        object PanelWindow {
+            val blurRadius = 400.0f
+            val blurType = 2
+            val cornerWeight = 3.0f
+            val mode = Themed(3, 2)
+            val blend = Themed(androidx.compose.ui.graphics.Color(0x376E6E6E), androidx.compose.ui.graphics.Color(0xB30F0F0F))
+            val mix = Themed(androidx.compose.ui.graphics.Color(0xDCC8C8C8), androidx.compose.ui.graphics.Color(0xA4515151))
+        }
     }
     object Spotlight {
         val glow = CoSpring(0.0f, 0.15f)
@@ -317,5 +333,58 @@ object CoTokens {
         val transparentTextDisabled = androidx.compose.ui.graphics.Color(0x4DFFFFFF)
         val pressMask = CoSpring(0.0f, 0.3f)
         val pressMaskMinProgress = 0.7f
+    }
+    object Dialog {
+        val maxWidth = (360).dp
+        val insetH = (16).dp
+        val insetBottom = (32).dp
+        val maxHeight = (600).dp
+        val cornerRadius = (45).dp
+        val cornerRadiusNoSmooth = (32).dp
+        val cornerWeight = 3.0f
+        val dim = Themed(0.2f, 0.6f)
+        val titleSize = (18).sp
+        val titleLineHeight = (24).sp
+        val titleWeight = 600
+        val titleTop = (24).dp
+        val titleBottom = (6).dp
+        val paddingH = (24).dp
+        val messageSize = (13).sp
+        val messageLineHeight = (18).sp
+        val messageBottom = (16).dp
+        val buttonBarH = (16).dp
+        val buttonGap = (4).dp
+        val buttonBarTop = (4).dp
+        val buttonBarBottom = (16).dp
+        val buttonMinHeight = (44).dp
+        val buttonTextColor = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF5C9DFF))
+        val buttonTextDanger = Themed(androidx.compose.ui.graphics.Color(0xFFDB382C), androidx.compose.ui.graphics.Color(0xFFFF6C61))
+        val enterDuration = 250
+        val exitDurationCenter = 150
+        val exitDurationBottom = 250
+        val enterScale = 0.8f
+    }
+    object PopupMenu {
+        val minWidth = (168).dp
+        val maxWidth = (256).dp
+        val iconWidth = (196).dp
+        val itemMinHeight = (40).dp
+        val itemPaddingV = (8).dp
+        val itemPaddingH = (20).dp
+        val iconSize = (20).dp
+        val textSize = (16).sp
+        val listPaddingV = (8).dp
+        val cornerRadius = (28).dp
+        val cornerWeight = 2.5f
+        val anchorGap = (8).dp
+        val screenMarginTop = (16).dp
+        val screenMarginBottom = (32).dp
+        val fallbackElevation = (30).dp
+        val enterPath = CoSpring(0.13f, 0.29f)
+        val enterScale = CoSpring(0.2f, 0.4f)
+        val enterAlpha = CoSpring(0.0f, 0.27f)
+        val exitPath = CoSpring(0.0f, 0.26f)
+        val exitScale = CoSpring(0.0f, 0.21f)
+        val exitAlpha = CoSpring(0.0f, 0.23f)
     }
 }
