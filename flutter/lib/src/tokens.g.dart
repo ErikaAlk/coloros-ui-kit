@@ -28,6 +28,11 @@ abstract final class CoTokens {
   static final CoTokensChip chip = const CoTokensChip._();
   static final CoTokensSegment segment = const CoTokensSegment._();
   static final CoTokensSeekBar seekBar = const CoTokensSeekBar._();
+  static final CoTokensInput input = const CoTokensInput._();
+  static final CoTokensProgress progress = const CoTokensProgress._();
+  static final CoTokensSnackBar snackBar = const CoTokensSnackBar._();
+  static final CoTokensRedDot redDot = const CoTokensRedDot._();
+  static final CoTokensStepper stepper = const CoTokensStepper._();
 }
 
 final class CoTokensMeta {
@@ -914,4 +919,83 @@ final class CoTokensSeekBar {
   final thumbShrink = const CoSpring(0.0, 0.5);
   final jump = const CoSpring(0.0, 0.3);
   final follow = const CoSpring(0.0, 0.15);
+}
+
+final class CoTokensInput {
+  const CoTokensInput._();
+  final textSize = 15.0;
+  final paddingV = 15.0;
+  final hintFloatSize = 10.0;
+  final hintTop = 12.0;
+  final line = const Themed(Color(0x1F000000), Color(0x33FFFFFF));
+  final lineDisabled = const Themed(Color(0x19000000), Color(0x19FFFFFF));
+  final lineFocusWidth = 1.0;
+  final focusDuration = const Duration(milliseconds: 250);
+  final hintDuration = const Duration(milliseconds: 200);
+  final textDisabled = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final errorTextSize = 10.0;
+  final errorGap = 4.0;
+  final errorColorDuration = const Duration(milliseconds: 217);
+  final shakeAmplitude = 5.33;
+  final shakeDuration = const Duration(milliseconds: 450);
+  final clearSize = 22.0;
+  final clearGap = 8.0;
+}
+
+final class CoTokensProgress {
+  const CoTokensProgress._();
+  final barHeight = 4.0;
+  final track = const Themed(Color(0x1F000000), Color(0x33FFFFFF));
+  final ringTrack = const Themed(Color(0x260080FF), Color(0x401A8CFF));
+  final ringSmall = 18.0;
+  final ringSmallStroke = 2.67;
+  final ringLarge = 26.0;
+  final ringLargeStroke = 3.33;
+  final spinDuration = const Duration(milliseconds: 1000);
+  final arcMin = 60.0;
+  final arcMax = 120.0;
+}
+
+final class CoTokensSnackBar {
+  const CoTokensSnackBar._();
+  final bg = const Themed(Color(0xFFFFFFFF), Color(0xFF333333));
+  final textSize = 14.0;
+  final textWeight = 500;
+  final paddingH = 16.0;
+  final paddingV = 10.0;
+  final multiLineRadius = 16.0;
+  final actionMaxWidth = 110.0;
+  final marginBottom = 88.0;
+  final marginBottomSmall = 64.0;
+  final shadowElevation = 26.0;
+  final shadowColor = const Color(0xEE000000);
+  final enter = const CoSpring(0.0, 0.3);
+  final exit = const CoSpring(0.0, 0.25);
+  final scaleFrom = 0.8;
+  final duration = const Duration(milliseconds: 2500);
+}
+
+final class CoTokensRedDot {
+  const CoTokensRedDot._();
+  final dot = 6.0;
+  final height = 16.0;
+  final width1 = 16.0;
+  final width2 = 20.0;
+  final width3 = 26.0;
+  final bg = const Themed(Color(0xFFEB3B2F), Color(0xFFEB493D));
+  final text = const Color(0xFFFFFFFF);
+  final textSize = 10.0;
+  final duration = const Duration(milliseconds: 520);
+}
+
+final class CoTokensStepper {
+  const CoTokensStepper._();
+  final buttonSize = 32.0;
+  final buttonBg = const Themed(Color(0x14000000), Color(0x1AFFFFFF));
+  final iconStroke = 1.6;
+  final iconSize = 14.0;
+  final numberSize = 18.0;
+  final numberMinWidth = 44.0;
+  final numberGap = 12.0;
+  final repeat = const Duration(milliseconds: 100);
 }

@@ -21,3 +21,4 @@
 - Flutter 边缘光单独缓存成一层（RepaintBoundary），滚动时不再每帧重跑着色器。
 - Flutter 面板 `showCoBottomSheet`（与 Compose 版同规则），面板的边缘光画在内容之上。
 - 复选框 `CoCheckBox`（三态、放大 1.08 + 对勾描画）、`CoChip`（颜色弹簧）、`CoSegmentedButton`（指示器弹簧、拖动跨段 302）、`CoSeekBar`（20dp 胶囊按下 ×1.4、白点滑块、305/306 逐格振动），Compose 与 Flutter 同规则；token 新增 checkbox / chip / segment / seekBar。Flutter 振动只有 302 在非 ColorOS 上退回普通点击。
+- 输入框 `CoTextField`（提示浮起、聚焦下划线展开、错误色 + 抖动 + 说明、清除键）、`CoProgressBar` / `CoCircleProgress` / `CoLoading`、`CoSnackBar`（Compose 为 `CoSnackBarState` + `CoSnackBarHost`，Flutter 为 `showCoSnackBar`）、`CoRedDot`（纯点与 1–3 位数字胶囊）、`CoStepper`（边界禁用、长按连续步进、308 振动），Compose 与 Flutter 同规则；token 新增 input / progress / snackBar / redDot / stepper。

@@ -21,7 +21,8 @@
 | 顶栏 CoTopBar（材质圆钮 / 胶囊文字键、滚动模糊背景） | Compose、Flutter 可用，对照时钟设置页 |
 | 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
 | 复选框、Chip、分段按钮、滑块 | Compose、Flutter 可用（交互上机验证） |
-| 进度与加载、Snackbar、气泡提示、输入框、滚轮选择器、步进器、悬浮按钮、红点、标签 | 未做 |
+| 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
+| 气泡提示、滚轮选择器、悬浮按钮、标签 | 未做 |
 
 ## 在应用里使用（Compose）
 

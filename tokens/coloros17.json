@@ -1399,5 +1399,109 @@
       "bounce": 0.0,
       "response": 0.15
     }
+  },
+  "input": {
+    "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error",
+    "textSize": "15sp",
+    "paddingV": "15dp",
+    "hintFloatSize": "10sp",
+    "hintTop": "12dp",
+    "line": {
+      "light": "#1F000000",
+      "dark": "#33FFFFFF"
+    },
+    "lineDisabled": {
+      "light": "#19000000",
+      "dark": "#19FFFFFF"
+    },
+    "lineFocusWidth": "1dp",
+    "focusDuration": "250ms",
+    "hintDuration": "200ms",
+    "textDisabled": {
+      "light": "#42000000",
+      "dark": "#4DFFFFFF"
+    },
+    "errorTextSize": "10sp",
+    "errorGap": "4dp",
+    "errorColorDuration": "217ms",
+    "shakeAmplitude": "5.33dp",
+    "shakeDuration": "450ms",
+    "clearSize": "22dp",
+    "clearGap": "8dp"
+  },
+  "progress": {
+    "$comment": "进度条与加载（spec 05 §7）：水平进度条轨道 divider、进度主题色；加载圈 1000ms 一圈，弧长 60°–120° 往复",
+    "barHeight": "4dp",
+    "track": {
+      "light": "#1F000000",
+      "dark": "#33FFFFFF"
+    },
+    "ringTrack": {
+      "light": "#260080FF",
+      "dark": "#401A8CFF"
+    },
+    "ringSmall": "18dp",
+    "ringSmallStroke": "2.67dp",
+    "ringLarge": "26dp",
+    "ringLargeStroke": "3.33dp",
+    "spinDuration": "1000ms",
+    "arcMin": 60.0,
+    "arcMax": 120.0
+  },
+  "snackBar": {
+    "$comment": "COUISnackBar（spec 04 §4）：普通视图、底部居中、无模糊；单行胶囊，多行圆角 16dp；进场 0.8→1 + 淡入 (0,0.3)，出场 (0,0.25)",
+    "bg": {
+      "light": "#FFFFFFFF",
+      "dark": "#FF333333"
+    },
+    "textSize": "14sp",
+    "textWeight": 500,
+    "paddingH": "16dp",
+    "paddingV": "10dp",
+    "multiLineRadius": "16dp",
+    "actionMaxWidth": "110dp",
+    "marginBottom": "88dp",
+    "marginBottomSmall": "64dp",
+    "shadowElevation": "26dp",
+    "shadowColor": "#EE000000",
+    "enter": {
+      "bounce": 0.0,
+      "response": 0.3
+    },
+    "exit": {
+      "bounce": 0.0,
+      "response": 0.25
+    },
+    "scaleFrom": 0.8,
+    "duration": "2500ms"
+  },
+  "redDot": {
+    "$comment": "COUIHintRedDot（spec 05 §12）：纯点 6dp；数字胶囊高 16dp，宽 1/2/3 位 16/20/26dp；出现消失 scale 520ms",
+    "dot": "6dp",
+    "height": "16dp",
+    "width1": "16dp",
+    "width2": "20dp",
+    "width3": "26dp",
+    "bg": {
+      "light": "#FFEB3B2F",
+      "dark": "#FFEB493D"
+    },
+    "text": "#FFFFFFFF",
+    "textSize": "10dp",
+    "duration": "520ms"
+  },
+  "stepper": {
+    "$comment": "COUIStepperView（spec 05 §9）：圆形按钮 32dp，数字 18sp medium，长按每 100ms 一步，每步振动 308",
+    "buttonSize": "32dp",
+    "buttonBg": {
+      "light": "#14000000",
+      "dark": "#1AFFFFFF"
+    },
+    "iconStroke": "1.6dp",
+    "iconSize": "14dp",
+    "numberSize": "18sp",
+    "numberMinWidth": "44dp",
+    "numberGap": "12dp",
+    "repeat": "100ms"
   }
 }

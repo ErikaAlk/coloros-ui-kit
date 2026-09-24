@@ -27,6 +27,17 @@ import click.erikaalk.coloroskit.components.coScrolledPx
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
 import click.erikaalk.coloroskit.components.CoTopBar
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import click.erikaalk.coloroskit.components.showCoSnackBar
+import click.erikaalk.coloroskit.components.CoSnackBarHost
+import click.erikaalk.coloroskit.components.CoSnackBarState
+import click.erikaalk.coloroskit.components.CoStepper
+import click.erikaalk.coloroskit.components.CoRedDot
+import click.erikaalk.coloroskit.components.CoCircleProgress
+import click.erikaalk.coloroskit.components.CoLoading
+import click.erikaalk.coloroskit.components.CoProgressBar
+import click.erikaalk.coloroskit.components.CoTextField
 import androidx.compose.runtime.mutableFloatStateOf
 import click.erikaalk.coloroskit.components.CoSeekBar
 import click.erikaalk.coloroskit.components.CoSegmentedButton
@@ -122,6 +133,11 @@ private fun SampleScreen() {
     var duration by rememberSaveable { mutableIntStateOf(1) }
     var gradual by rememberSaveable { mutableStateOf(true) }
     var sheet by rememberSaveable { mutableIntStateOf(0) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf("") }
+    var snooze by rememberSaveable { mutableIntStateOf(3) }
+    val snack = remember { CoSnackBarState() }
+    val snackScope = rememberCoroutineScope()
     var check1 by rememberSaveable { mutableStateOf(true) }
     var chip by rememberSaveable { mutableIntStateOf(0) }
     var segment by rememberSaveable { mutableIntStateOf(1) }
@@ -205,6 +221,22 @@ private fun SampleScreen() {
                 }
             }
             item {
+                Card {
+                    CoTextField(name, { name = it }, label = "闹钟名称")
+                    CoTextField(code, { code = it }, label = "验证码", error = if (code.isNotEmpty() && code.length < 4) "至少 4 位" else null)
+                    CoProgressBar(seek)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CoLoading(); CoLoading(large = true); CoCircleProgress(seek, large = true)
+                        CoRedDot(); CoRedDot(3); CoRedDot(42); CoRedDot(1200)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("贪睡次数", Modifier.weight(1f))
+                        CoStepper(snooze, { snooze = it }, min = 0, max = 10)
+                    }
+                    CoButton("显示 Snackbar", { snackScope.showCoSnackBar(snack, "已删除 1 个闹钟", "撤销") {} }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                }
+            }
+            item {
                 Column {
                     CoCategoryTitle("闹钟")
                     CoCardGroup {
@@ -249,6 +281,7 @@ private fun SampleScreen() {
                 CoButton("完成", { sheet = 0 }, Modifier.weight(1f))
             }
         }
+        CoSnackBarHost(snack, Modifier.align(Alignment.BottomCenter))
         CoTopBar(
             title = navItems[tab].label,
             navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),

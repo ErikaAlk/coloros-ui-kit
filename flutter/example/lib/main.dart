@@ -55,6 +55,9 @@ class _DemoScreenState extends State<DemoScreen> {
   int _chip = 0;
   int _segment = 1;
   double _seek = 0.4;
+  int _snooze = 3;
+  final _name = TextEditingController();
+  final _code = TextEditingController();
   final _scroll = ScrollController();
 
   Widget _sheet(BuildContext context) {
@@ -79,6 +82,8 @@ class _DemoScreenState extends State<DemoScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _name.dispose();
+    _code.dispose();
     super.dispose();
   }
   static const _durations = ['1 分钟', '5 分钟', '10 分钟', '15 分钟', '20 分钟', '30 分钟'];
@@ -103,125 +108,164 @@ class _DemoScreenState extends State<DemoScreen> {
     return ColoredBox(
       color: c.bgGrouped.of(dark),
       child: Stack(children: [
-        ListView(
-          controller: _scroll,
-          // 列表卡片自带 16dp 边距，其他项各自加
-          padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.height + 8, 0, 160),
-          children: [
-            card([
-              row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
-              row('开关', CoSwitch(value: _s1, onChanged: (v) => setState(() => _s1 = v))),
-              row('另一个开关', CoSwitch(value: _s2, onChanged: (v) => setState(() => _s2 = v))),
-              row(
-                '禁用',
-                const Row(mainAxisSize: MainAxisSize.min, children: [
-                  CoSwitch(value: true, onChanged: null, enabled: false),
-                  SizedBox(width: 12),
-                  CoSwitch(value: false, onChanged: null, enabled: false),
+        // 没有 Scaffold：键盘弹出时自己收缩视口，聚焦的输入框才会被滚到可见处
+        Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: ListView(
+            controller: _scroll,
+            // 列表卡片自带 16dp 边距，其他项各自加
+            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.height + 8, 0, 160),
+            children: [
+              card([
+                row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
+                row('开关', CoSwitch(value: _s1, onChanged: (v) => setState(() => _s1 = v))),
+                row('另一个开关', CoSwitch(value: _s2, onChanged: (v) => setState(() => _s2 = v))),
+                row(
+                  '禁用',
+                  const Row(mainAxisSize: MainAxisSize.min, children: [
+                    CoSwitch(value: true, onChanged: null, enabled: false),
+                    SizedBox(width: 12),
+                    CoSwitch(value: false, onChanged: null, enabled: false),
+                  ]),
+                  dim: true,
+                ),
+              ]),
+              const SizedBox(height: 12),
+              card([
+                SizedBox(width: double.infinity, child: CoButton(text: '主按钮', onPressed: () {})),
+                SizedBox(width: double.infinity, child: CoButton(text: '次按钮', type: CoButtonType.secondary, onPressed: () {})),
+                Row(children: [
+                  CoButton(text: '小按钮', size: CoButtonSize.small, onPressed: () {}),
+                  const SizedBox(width: 8),
+                  CoButton(text: '小次按钮', type: CoButtonType.secondary, size: CoButtonSize.small, onPressed: () {}),
+                  const SizedBox(width: 8),
+                  const CoButton(text: '禁用', size: CoButtonSize.small, onPressed: null),
                 ]),
-                dim: true,
-              ),
-            ]),
-            const SizedBox(height: 12),
-            card([
-              SizedBox(width: double.infinity, child: CoButton(text: '主按钮', onPressed: () {})),
-              SizedBox(width: double.infinity, child: CoButton(text: '次按钮', type: CoButtonType.secondary, onPressed: () {})),
-              Row(children: [
-                CoButton(text: '小按钮', size: CoButtonSize.small, onPressed: () {}),
-                const SizedBox(width: 8),
-                CoButton(text: '小次按钮', type: CoButtonType.secondary, size: CoButtonSize.small, onPressed: () {}),
-                const SizedBox(width: 8),
-                const CoButton(text: '禁用', size: CoButtonSize.small, onPressed: null),
               ]),
-            ]),
-            const SizedBox(height: 12),
-            card([
-              SizedBox(
-                width: double.infinity,
-                child: CoButton(
-                  text: '底部对话框',
-                  type: CoButtonType.secondary,
-                  onPressed: () => showCoDialog(context, title: '删除这条闹钟？', message: '删除后无法恢复。', buttons: [
-                    const CoDialogButton('删除', role: CoDialogButtonRole.danger),
-                    const CoDialogButton('取消'),
-                  ]),
+              const SizedBox(height: 12),
+              card([
+                SizedBox(
+                  width: double.infinity,
+                  child: CoButton(
+                    text: '底部对话框',
+                    type: CoButtonType.secondary,
+                    onPressed: () => showCoDialog(context, title: '删除这条闹钟？', message: '删除后无法恢复。', buttons: [
+                      const CoDialogButton('删除', role: CoDialogButtonRole.danger),
+                      const CoDialogButton('取消'),
+                    ]),
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: CoButton(
-                  text: '居中对话框',
-                  type: CoButtonType.secondary,
-                  onPressed: () => showCoDialog(context, placement: CoDialogPlacement.center, title: '开启位置信息', message: '用于显示所在城市的天气。', buttons: [
-                    const CoDialogButton('不允许'),
-                    const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
-                  ]),
+                SizedBox(
+                  width: double.infinity,
+                  child: CoButton(
+                    text: '居中对话框',
+                    type: CoButtonType.secondary,
+                    onPressed: () => showCoDialog(context, placement: CoDialogPlacement.center, title: '开启位置信息', message: '用于显示所在城市的天气。', buttons: [
+                      const CoDialogButton('不允许'),
+                      const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
+                    ]),
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, builder: _sheet)),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, blur: true, builder: _sheet)),
-              ),
-              row(
-                '响铃时长',
-                CoMenuAnchor(
-                  items: [
-                    for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
-                  ],
-                  child: Text(_durations[_duration], style: text.bodyL.toTextStyle(color: c.label2.of(dark))),
+                SizedBox(
+                  width: double.infinity,
+                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, builder: _sheet)),
                 ),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            card([
-              Row(children: [
-                CoCheckBox.checked(checked: _check, onChanged: (v) => setState(() => _check = v)),
-                const SizedBox(width: 16),
-                CoCheckBox(state: CoCheckState.partial, onTap: () {}),
-                const SizedBox(width: 16),
-                CoCheckBox.checked(checked: true, onChanged: null, enabled: false),
-                const SizedBox(width: 16),
-                CoCheckBox.checked(checked: false, onChanged: null, enabled: false),
+                SizedBox(
+                  width: double.infinity,
+                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, blur: true, builder: _sheet)),
+                ),
+                row(
+                  '响铃时长',
+                  CoMenuAnchor(
+                    items: [
+                      for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
+                    ],
+                    child: Text(_durations[_duration], style: text.bodyL.toTextStyle(color: c.label2.of(dark))),
+                  ),
+                ),
               ]),
-              SizedBox(width: double.infinity, child: Wrap(spacing: 8, children: [
-                for (final (i, t) in ['全部', '闹钟', '计时', '禁用'].indexed) CoChip(text: t, selected: _chip == i, enabled: i != 3, onTap: () => setState(() => _chip = i)),
-              ])),
-              CoSegmentedButton(items: const ['日', '周', '月'], selectedIndex: _segment, onSelect: (i) => setState(() => _segment = i)),
-              CoSeekBar(value: _seek, onChanged: (v) => setState(() => _seek = v)),
-            ]),
-            const CoCategoryTitle('闹钟'),
-            Builder(
-              builder: (context) => CoListItem(
-                title: '响铃时长',
-                position: CoCardPosition.head,
-                trailing: CoTrailingMenu(_durations[_duration]),
-                onTap: () {
-                  final box = context.findRenderObject()! as RenderBox;
-                  showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: [
-                    for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
-                  ]);
-                },
+              const SizedBox(height: 12),
+              card([
+                Row(children: [
+                  CoCheckBox.checked(checked: _check, onChanged: (v) => setState(() => _check = v)),
+                  const SizedBox(width: 16),
+                  CoCheckBox(state: CoCheckState.partial, onTap: () {}),
+                  const SizedBox(width: 16),
+                  CoCheckBox.checked(checked: true, onChanged: null, enabled: false),
+                  const SizedBox(width: 16),
+                  CoCheckBox.checked(checked: false, onChanged: null, enabled: false),
+                ]),
+                SizedBox(width: double.infinity, child: Wrap(spacing: 8, children: [
+                  for (final (i, t) in ['全部', '闹钟', '计时', '禁用'].indexed) CoChip(text: t, selected: _chip == i, enabled: i != 3, onTap: () => setState(() => _chip = i)),
+                ])),
+                CoSegmentedButton(items: const ['日', '周', '月'], selectedIndex: _segment, onSelect: (i) => setState(() => _segment = i)),
+                CoSeekBar(value: _seek, onChanged: (v) => setState(() => _seek = v)),
+              ]),
+              const SizedBox(height: 12),
+              card([
+                CoTextField(controller: _name, label: '闹钟名称'),
+                CoTextField(
+                  controller: _code,
+                  label: '验证码',
+                  error: _code.text.isNotEmpty && _code.text.length < 4 ? '至少 4 位' : null,
+                  onChanged: (_) => setState(() {}),
+                ),
+                CoProgressBar(value: _seek),
+                Row(children: [
+                  const CoLoading(),
+                  const SizedBox(width: 16),
+                  const CoLoading(large: true),
+                  const SizedBox(width: 16),
+                  CoCircleProgress(value: _seek, large: true),
+                  const SizedBox(width: 16),
+                  const CoRedDot(),
+                  const SizedBox(width: 16),
+                  const CoRedDot(count: 3),
+                  const SizedBox(width: 16),
+                  const CoRedDot(count: 42),
+                  const SizedBox(width: 16),
+                  const CoRedDot(count: 1200),
+                ]),
+                row('贪睡次数', CoStepper(value: _snooze, min: 0, max: 10, onChanged: (v) => setState(() => _snooze = v))),
+                SizedBox(
+                  width: double.infinity,
+                  child: CoButton(
+                    text: '显示 Snackbar',
+                    type: CoButtonType.secondary,
+                    onPressed: () => showCoSnackBar(context, '已删除 1 个闹钟', actionText: '撤销', onAction: () {}),
+                  ),
+                ),
+              ]),
+              const CoCategoryTitle('闹钟'),
+              Builder(
+                builder: (context) => CoListItem(
+                  title: '响铃时长',
+                  position: CoCardPosition.head,
+                  trailing: CoTrailingMenu(_durations[_duration]),
+                  onTap: () {
+                    final box = context.findRenderObject()! as RenderBox;
+                    showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: [
+                      for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == _duration, onTap: () => setState(() => _duration = i)),
+                    ]);
+                  },
+                ),
               ),
-            ),
-            CoListItem(title: '默认铃声', position: CoCardPosition.middle, trailing: const CoTrailingStatus('Cloudscape'), onTap: () {}),
-            CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.middle, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
-            CoListItem(title: '日期和时间', summary: '系统时间、双时钟', position: CoCardPosition.tail, trailing: const CoTrailingArrow(), onTap: () {}),
-            for (var i = 0; i < _swatches.length * 3; i++)
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                height: 120,
-                alignment: i % 3 == 1 ? Alignment.center : Alignment.bottomLeft,
-                padding: const EdgeInsets.all(16),
-                decoration: ShapeDecoration(gradient: LinearGradient(colors: _swatches[i % _swatches.length]), shape: coSmoothShape(20)),
-                child: i % 3 == 1
-                    ? CoButton(text: '透明按钮', type: CoButtonType.transparent, onPressed: () {})
-                    : Text('卡片 ${i + 1}', style: text.headlineM.toTextStyle(color: const Color(0xFFFFFFFF))),
-              ),
-          ],
+              CoListItem(title: '默认铃声', position: CoCardPosition.middle, trailing: const CoTrailingStatus('Cloudscape'), onTap: () {}),
+              CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.middle, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
+              CoListItem(title: '日期和时间', summary: '系统时间、双时钟', position: CoCardPosition.tail, trailing: const CoTrailingArrow(), onTap: () {}),
+              for (var i = 0; i < _swatches.length * 3; i++)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  height: 120,
+                  alignment: i % 3 == 1 ? Alignment.center : Alignment.bottomLeft,
+                  padding: const EdgeInsets.all(16),
+                  decoration: ShapeDecoration(gradient: LinearGradient(colors: _swatches[i % _swatches.length]), shape: coSmoothShape(20)),
+                  child: i % 3 == 1
+                      ? CoButton(text: '透明按钮', type: CoButtonType.transparent, onPressed: () {})
+                      : Text('卡片 ${i + 1}', style: text.headlineM.toTextStyle(color: const Color(0xFFFFFFFF))),
+                ),
+            ],
+          ),
         ),
         Align(
           alignment: Alignment.topCenter,

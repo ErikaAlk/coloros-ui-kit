@@ -709,4 +709,73 @@ object CoTokens {
         val jump = CoSpring(0.0f, 0.3f)
         val follow = CoSpring(0.0f, 0.15f)
     }
+    object Input {
+        val textSize = (15).sp
+        val paddingV = (15).dp
+        val hintFloatSize = (10).sp
+        val hintTop = (12).dp
+        val line = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val lineDisabled = Themed(androidx.compose.ui.graphics.Color(0x19000000), androidx.compose.ui.graphics.Color(0x19FFFFFF))
+        val lineFocusWidth = (1).dp
+        val focusDuration = 250
+        val hintDuration = 200
+        val textDisabled = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val errorTextSize = (10).sp
+        val errorGap = (4).dp
+        val errorColorDuration = 217
+        val shakeAmplitude = (5.33).dp
+        val shakeDuration = 450
+        val clearSize = (22).dp
+        val clearGap = (8).dp
+    }
+    object Progress {
+        val barHeight = (4).dp
+        val track = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val ringTrack = Themed(androidx.compose.ui.graphics.Color(0x260080FF), androidx.compose.ui.graphics.Color(0x401A8CFF))
+        val ringSmall = (18).dp
+        val ringSmallStroke = (2.67).dp
+        val ringLarge = (26).dp
+        val ringLargeStroke = (3.33).dp
+        val spinDuration = 1000
+        val arcMin = 60.0f
+        val arcMax = 120.0f
+    }
+    object SnackBar {
+        val bg = Themed(androidx.compose.ui.graphics.Color(0xFFFFFFFF), androidx.compose.ui.graphics.Color(0xFF333333))
+        val textSize = (14).sp
+        val textWeight = 500
+        val paddingH = (16).dp
+        val paddingV = (10).dp
+        val multiLineRadius = (16).dp
+        val actionMaxWidth = (110).dp
+        val marginBottom = (88).dp
+        val marginBottomSmall = (64).dp
+        val shadowElevation = (26).dp
+        val shadowColor = androidx.compose.ui.graphics.Color(0xEE000000)
+        val enter = CoSpring(0.0f, 0.3f)
+        val exit = CoSpring(0.0f, 0.25f)
+        val scaleFrom = 0.8f
+        val duration = 2500
+    }
+    object RedDot {
+        val dot = (6).dp
+        val height = (16).dp
+        val width1 = (16).dp
+        val width2 = (20).dp
+        val width3 = (26).dp
+        val bg = Themed(androidx.compose.ui.graphics.Color(0xFFEB3B2F), androidx.compose.ui.graphics.Color(0xFFEB493D))
+        val text = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val textSize = (10).dp
+        val duration = 520
+    }
+    object Stepper {
+        val buttonSize = (32).dp
+        val buttonBg = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val iconStroke = (1.6).dp
+        val iconSize = (14).dp
+        val numberSize = (18).sp
+        val numberMinWidth = (44).dp
+        val numberGap = (12).dp
+        val repeat = 100
+    }
 }
