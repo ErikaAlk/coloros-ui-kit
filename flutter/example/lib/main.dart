@@ -56,6 +56,9 @@ class _DemoScreenState extends State<DemoScreen> {
   int _segment = 1;
   double _seek = 0.4;
   int _snooze = 3;
+  int _hour = 7;
+  int _minute = 30;
+  bool _fabOpen = false;
   final _name = TextEditingController();
   final _code = TextEditingController();
   final _scroll = ScrollController();
@@ -236,6 +239,31 @@ class _DemoScreenState extends State<DemoScreen> {
                   ),
                 ),
               ]),
+              const SizedBox(height: 12),
+              card([
+                row(
+                  '气泡提示',
+                  Builder(
+                    builder: (context) => CoButton(
+                      text: '显示',
+                      type: CoButtonType.secondary,
+                      size: CoButtonSize.small,
+                      onPressed: () {
+                        final box = context.findRenderObject()! as RenderBox;
+                        showCoToolTip(context, anchor: box.localToGlobal(Offset.zero) & box.size, text: '长按卡片可以拖动排序');
+                      },
+                    ),
+                  ),
+                ),
+                Row(children: [
+                  Expanded(
+                      child: CoNumberPicker(
+                          value: _hour, min: 0, max: 23, wrap: true, format: (v) => v.toString().padLeft(2, '0'), onChanged: (v) => setState(() => _hour = v))),
+                  Expanded(
+                      child: CoNumberPicker(
+                          value: _minute, min: 0, max: 59, wrap: true, format: (v) => v.toString().padLeft(2, '0'), onChanged: (v) => setState(() => _minute = v))),
+                ]),
+              ]),
               const CoCategoryTitle('闹钟'),
               Builder(
                 builder: (context) => CoListItem(
@@ -274,6 +302,18 @@ class _DemoScreenState extends State<DemoScreen> {
             controller: _scroll,
             navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
             actions: [CoBarAction(semanticLabel: '更多', onTap: () {}, icon: (t) => Icon(Icons.more_vert, size: 24, color: t))],
+          ),
+        ),
+        Positioned(
+          right: 16,
+          bottom: MediaQuery.paddingOf(context).bottom + 88,
+          child: CoFloatingButton(
+            onPressed: () => setState(() => _fabOpen = !_fabOpen),
+            expanded: _fabOpen,
+            items: [
+              CoFabItem(label: '新建闹钟', icon: (t) => Icon(Icons.edit, color: t), onTap: () => setState(() => _fabOpen = false)),
+              CoFabItem(label: '分享', icon: (t) => Icon(Icons.share, color: t), onTap: () => setState(() => _fabOpen = false)),
+            ],
           ),
         ),
         Align(

@@ -371,6 +371,24 @@
         "dark": "blend:LUMINOSITY"
       }
     },
+    "fab": {
+      "$comment": "TYPE_FRAMEWORK_FAB：与主按钮同一配方，亮色层 2 多一层 #1A 白 OVERLAY",
+      "radius": "10px",
+      "disabledAlpha1": 77,
+      "disabledC2": "#19FFFFFF",
+      "alpha1": {
+        "light": 229,
+        "dark": 230
+      },
+      "c2": {
+        "light": "#1AFFFFFF",
+        "dark": "#19FFFFFF"
+      },
+      "m2": {
+        "light": "blend:OVERLAY",
+        "dark": "blend:OVERLAY"
+      }
+    },
     "primaryButton": {
       "$comment": "层 1 = 主色改 alpha 后 SRC_OVER（COUIMaterialThemeBlurEffect）",
       "radius": "10px",
@@ -410,6 +428,28 @@
         },
         "fadeScale": {
           "light": 1.15,
+          "dark": 1.0
+        }
+      },
+      "circle2": {
+        "edgeAlpha": {
+          "light": 0.25,
+          "dark": 0.25
+        },
+        "edgeWidth": {
+          "light": "2.5dp",
+          "dark": "2.5dp"
+        },
+        "fadeIn": {
+          "light": 0.3,
+          "dark": 0.3
+        },
+        "fadeOut": {
+          "light": 1.0,
+          "dark": 1.0
+        },
+        "fadeScale": {
+          "light": 1.0,
           "dark": 1.0
         }
       },
@@ -1503,5 +1543,88 @@
     "numberMinWidth": "44dp",
     "numberGap": "12dp",
     "repeat": "100ms"
+  },
+  "toolTip": {
+    "$comment": "COUIToolTips（spec 04 §5）：主题色底白字（couiTextBodyS），内边距 13dp，平滑圆角 17dp 权重 3；箭头 20×10dp、尖端圆角 2dp，嵌入气泡 0.33dp；距屏幕边 16dp；缩放以箭头为轴心",
+    "bg": {
+      "light": "#FF0080FF",
+      "dark": "#FF1A8CFF"
+    },
+    "text": "#FFFFFFFF",
+    "padding": "13dp",
+    "radius": "17dp",
+    "cornerWeight": 3.0,
+    "screenMargin": "16dp",
+    "arrowWidth": "20dp",
+    "arrowHeight": "10dp",
+    "arrowTipRadius": "2dp",
+    "arrowEmbed": "0.33dp",
+    "shadowElevation": "24dp",
+    "shadowColor": "#E0000000",
+    "enterScale": {
+      "bounce": 0.2,
+      "response": 0.4
+    },
+    "enterAlpha": {
+      "bounce": 0.2,
+      "response": 0.3
+    },
+    "exitDuration": "320ms"
+  },
+  "picker": {
+    "$comment": "COUINumberPicker（spec 05 §8）：可见 3 行、行高 45dp；中心带内外两档字号与颜色（dp，不随系统字体缩放），带边 ±24dp 各一条 1px 线、左右缩进 16dp；抬手速度 ×1.6 限 750–5000px/s，样条减速时长 ×1.5，吸附 300ms",
+    "rowHeight": "45dp",
+    "rows": 3,
+    "textSize": "16dp",
+    "selectedTextSize": "20dp",
+    "textWeight": 500,
+    "color": {
+      "light": "#42000000",
+      "dark": "#4DFFFFFF"
+    },
+    "selectedColor": {
+      "light": "#FF000000",
+      "dark": "#E6FFFFFF"
+    },
+    "bandHalf": "24dp",
+    "lineInset": "16dp",
+    "line": {
+      "light": "#1F000000",
+      "dark": "#33FFFFFF"
+    },
+    "flingScale": 1.6,
+    "flingMin": 750,
+    "flingMax": 5000,
+    "flingDurationScale": 1.5,
+    "snapDuration": "300ms",
+    "minWidth": "64dp"
+  },
+  "fab": {
+    "$comment": "COUIFloatingButton（spec 05 §11）：主按钮与子项 56dp；标签 12sp、内边距 8/4dp、最宽 220dp、最多 2 行，距按钮 12dp；子项距主按钮 32dp、彼此 16dp。图标 24dp、线宽 2dp 为自定（未核实）",
+    "size": "56dp",
+    "iconSize": "24dp",
+    "iconStroke": "2dp",
+    "disabledBg": {
+      "light": "#FFB2D8FF",
+      "dark": "#FF3D6082"
+    },
+    "labelGap": "12dp",
+    "itemFirstGap": "32dp",
+    "itemGap": "16dp",
+    "labelTextSize": "12sp",
+    "labelPaddingH": "8dp",
+    "labelPaddingV": "4dp",
+    "labelMaxWidth": "220dp",
+    "labelText": "#FFFFFFFF",
+    "rotation": 45.0,
+    "rotateDuration": "300ms",
+    "itemDuration": "300ms",
+    "itemStagger": "50ms",
+    "itemScaleFrom": 0.6,
+    "itemSpring": {
+      "bounce": 0.2,
+      "response": 0.28
+    },
+    "showDuration": "350ms"
   }
 }

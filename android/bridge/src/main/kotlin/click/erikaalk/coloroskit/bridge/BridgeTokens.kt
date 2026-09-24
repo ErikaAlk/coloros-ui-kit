@@ -103,6 +103,14 @@ object BridgeTokens {
             val c2 = BThemed(0x3FFFFFFF.toInt(), 0x3FFFFFFF.toInt())
             val m2 = BThemed(android.graphics.BlendMode.LUMINOSITY, android.graphics.BlendMode.LUMINOSITY)
         }
+        object Fab {
+            val radius = 10.0f
+            val disabledAlpha1 = 77
+            val disabledC2 = 0x19FFFFFF.toInt()
+            val alpha1 = BThemed(229, 230)
+            val c2 = BThemed(0x1AFFFFFF.toInt(), 0x19FFFFFF.toInt())
+            val m2 = BThemed(android.graphics.BlendMode.OVERLAY, android.graphics.BlendMode.OVERLAY)
+        }
         object PrimaryButton {
             val radius = 10.0f
             val disabledAlpha1 = 77
@@ -118,6 +126,13 @@ object BridgeTokens {
                 val fadeIn = BThemed(0.1f, 0.01f)
                 val fadeOut = BThemed(1.0f, 1.0f)
                 val fadeScale = BThemed(1.15f, 1.0f)
+            }
+            object Circle2 {
+                val edgeAlpha = BThemed(0.25f, 0.25f)
+                val edgeWidth = BThemed(2.5f, 2.5f)
+                val fadeIn = BThemed(0.3f, 0.3f)
+                val fadeOut = BThemed(1.0f, 1.0f)
+                val fadeScale = BThemed(1.0f, 1.0f)
             }
             object Circle1 {
                 val edgeAlpha = BThemed(0.2f, 0.6f)

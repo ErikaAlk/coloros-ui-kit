@@ -33,6 +33,9 @@ abstract final class CoTokens {
   static final CoTokensSnackBar snackBar = const CoTokensSnackBar._();
   static final CoTokensRedDot redDot = const CoTokensRedDot._();
   static final CoTokensStepper stepper = const CoTokensStepper._();
+  static final CoTokensToolTip toolTip = const CoTokensToolTip._();
+  static final CoTokensPicker picker = const CoTokensPicker._();
+  static final CoTokensFab fab = const CoTokensFab._();
 }
 
 final class CoTokensMeta {
@@ -235,6 +238,16 @@ final class CoTokensMaterialTransparentButton {
   final m2 = const Themed(BlendMode.luminosity, BlendMode.luminosity);
 }
 
+final class CoTokensMaterialFab {
+  const CoTokensMaterialFab._();
+  final radius = 10.0;
+  final disabledAlpha1 = 77;
+  final disabledC2 = const Color(0x19FFFFFF);
+  final alpha1 = const Themed(229, 230);
+  final c2 = const Themed(Color(0x1AFFFFFF), Color(0x19FFFFFF));
+  final m2 = const Themed(BlendMode.overlay, BlendMode.overlay);
+}
+
 final class CoTokensMaterialPrimaryButton {
   const CoTokensMaterialPrimaryButton._();
   final radius = 10.0;
@@ -252,6 +265,15 @@ final class CoTokensMaterialStrokeCapsule1 {
   final fadeIn = const Themed(0.1, 0.01);
   final fadeOut = const Themed(1.0, 1.0);
   final fadeScale = const Themed(1.15, 1.0);
+}
+
+final class CoTokensMaterialStrokeCircle2 {
+  const CoTokensMaterialStrokeCircle2._();
+  final edgeAlpha = const Themed(0.25, 0.25);
+  final edgeWidth = const Themed(2.5, 2.5);
+  final fadeIn = const Themed(0.3, 0.3);
+  final fadeOut = const Themed(1.0, 1.0);
+  final fadeScale = const Themed(1.0, 1.0);
 }
 
 final class CoTokensMaterialStrokeCircle1 {
@@ -302,6 +324,7 @@ final class CoTokensMaterialStrokeContentCapsule3 {
 final class CoTokensMaterialStroke {
   const CoTokensMaterialStroke._();
   final CoTokensMaterialStrokeCapsule1 capsule1 = const CoTokensMaterialStrokeCapsule1._();
+  final CoTokensMaterialStrokeCircle2 circle2 = const CoTokensMaterialStrokeCircle2._();
   final CoTokensMaterialStrokeCircle1 circle1 = const CoTokensMaterialStrokeCircle1._();
   final CoTokensMaterialStrokeCapsule3 capsule3 = const CoTokensMaterialStrokeCapsule3._();
   final CoTokensMaterialStrokeContentCapsule1 contentCapsule1 = const CoTokensMaterialStrokeContentCapsule1._();
@@ -556,6 +579,7 @@ final class CoTokensMaterial {
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
   final CoTokensMaterialSecondaryButton secondaryButton = const CoTokensMaterialSecondaryButton._();
   final CoTokensMaterialTransparentButton transparentButton = const CoTokensMaterialTransparentButton._();
+  final CoTokensMaterialFab fab = const CoTokensMaterialFab._();
   final CoTokensMaterialPrimaryButton primaryButton = const CoTokensMaterialPrimaryButton._();
   final CoTokensMaterialStroke stroke = const CoTokensMaterialStroke._();
   final CoTokensMaterialDialogWindow dialogWindow = const CoTokensMaterialDialogWindow._();
@@ -998,4 +1022,66 @@ final class CoTokensStepper {
   final numberMinWidth = 44.0;
   final numberGap = 12.0;
   final repeat = const Duration(milliseconds: 100);
+}
+
+final class CoTokensToolTip {
+  const CoTokensToolTip._();
+  final bg = const Themed(Color(0xFF0080FF), Color(0xFF1A8CFF));
+  final text = const Color(0xFFFFFFFF);
+  final padding = 13.0;
+  final radius = 17.0;
+  final cornerWeight = 3.0;
+  final screenMargin = 16.0;
+  final arrowWidth = 20.0;
+  final arrowHeight = 10.0;
+  final arrowTipRadius = 2.0;
+  final arrowEmbed = 0.33;
+  final shadowElevation = 24.0;
+  final shadowColor = const Color(0xE0000000);
+  final enterScale = const CoSpring(0.2, 0.4);
+  final enterAlpha = const CoSpring(0.2, 0.3);
+  final exitDuration = const Duration(milliseconds: 320);
+}
+
+final class CoTokensPicker {
+  const CoTokensPicker._();
+  final rowHeight = 45.0;
+  final rows = 3;
+  final textSize = 16.0;
+  final selectedTextSize = 20.0;
+  final textWeight = 500;
+  final color = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final selectedColor = const Themed(Color(0xFF000000), Color(0xE6FFFFFF));
+  final bandHalf = 24.0;
+  final lineInset = 16.0;
+  final line = const Themed(Color(0x1F000000), Color(0x33FFFFFF));
+  final flingScale = 1.6;
+  final flingMin = 750;
+  final flingMax = 5000;
+  final flingDurationScale = 1.5;
+  final snapDuration = const Duration(milliseconds: 300);
+  final minWidth = 64.0;
+}
+
+final class CoTokensFab {
+  const CoTokensFab._();
+  final size = 56.0;
+  final iconSize = 24.0;
+  final iconStroke = 2.0;
+  final disabledBg = const Themed(Color(0xFFB2D8FF), Color(0xFF3D6082));
+  final labelGap = 12.0;
+  final itemFirstGap = 32.0;
+  final itemGap = 16.0;
+  final labelTextSize = 12.0;
+  final labelPaddingH = 8.0;
+  final labelPaddingV = 4.0;
+  final labelMaxWidth = 220.0;
+  final labelText = const Color(0xFFFFFFFF);
+  final rotation = 45.0;
+  final rotateDuration = const Duration(milliseconds: 300);
+  final itemDuration = const Duration(milliseconds: 300);
+  final itemStagger = const Duration(milliseconds: 50);
+  final itemScaleFrom = 0.6;
+  final itemSpring = const CoSpring(0.2, 0.28);
+  final showDuration = const Duration(milliseconds: 350);
 }

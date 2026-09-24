@@ -123,6 +123,8 @@ private class MaterialPlatformView(
                 "transparentButton" -> SystemMaterial.Presets.transparentButton(context, dark, enabled)
                 "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true)
                 "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false)
+                "fab" -> SystemMaterial.Presets.fab(context, dark, primary, enabled)
+                "fabLabel" -> SystemMaterial.Presets.fab(context, dark, primary, enabled, label = true)
                 else -> SystemMaterial.Presets.floatingBar(context, dark)
             }
             SystemMaterial.apply(view, m)

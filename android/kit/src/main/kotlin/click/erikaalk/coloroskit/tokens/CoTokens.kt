@@ -164,6 +164,14 @@ object CoTokens {
             val c2 = Themed(androidx.compose.ui.graphics.Color(0x3FFFFFFF), androidx.compose.ui.graphics.Color(0x3FFFFFFF))
             val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Luminosity)
         }
+        object Fab {
+            val radius = 10.0f
+            val disabledAlpha1 = 77
+            val disabledC2 = androidx.compose.ui.graphics.Color(0x19FFFFFF)
+            val alpha1 = Themed(229, 230)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x1AFFFFFF), androidx.compose.ui.graphics.Color(0x19FFFFFF))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
+        }
         object PrimaryButton {
             val radius = 10.0f
             val disabledAlpha1 = 77
@@ -179,6 +187,13 @@ object CoTokens {
                 val fadeIn = Themed(0.1f, 0.01f)
                 val fadeOut = Themed(1.0f, 1.0f)
                 val fadeScale = Themed(1.15f, 1.0f)
+            }
+            object Circle2 {
+                val edgeAlpha = Themed(0.25f, 0.25f)
+                val edgeWidth = Themed((2.5).dp, (2.5).dp)
+                val fadeIn = Themed(0.3f, 0.3f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
             }
             object Circle1 {
                 val edgeAlpha = Themed(0.2f, 0.6f)
@@ -777,5 +792,61 @@ object CoTokens {
         val numberMinWidth = (44).dp
         val numberGap = (12).dp
         val repeat = 100
+    }
+    object ToolTip {
+        val bg = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF1A8CFF))
+        val text = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val padding = (13).dp
+        val radius = (17).dp
+        val cornerWeight = 3.0f
+        val screenMargin = (16).dp
+        val arrowWidth = (20).dp
+        val arrowHeight = (10).dp
+        val arrowTipRadius = (2).dp
+        val arrowEmbed = (0.33).dp
+        val shadowElevation = (24).dp
+        val shadowColor = androidx.compose.ui.graphics.Color(0xE0000000)
+        val enterScale = CoSpring(0.2f, 0.4f)
+        val enterAlpha = CoSpring(0.2f, 0.3f)
+        val exitDuration = 320
+    }
+    object Picker {
+        val rowHeight = (45).dp
+        val rows = 3
+        val textSize = (16).dp
+        val selectedTextSize = (20).dp
+        val textWeight = 500
+        val color = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val selectedColor = Themed(androidx.compose.ui.graphics.Color(0xFF000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val bandHalf = (24).dp
+        val lineInset = (16).dp
+        val line = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val flingScale = 1.6f
+        val flingMin = 750
+        val flingMax = 5000
+        val flingDurationScale = 1.5f
+        val snapDuration = 300
+        val minWidth = (64).dp
+    }
+    object Fab {
+        val size = (56).dp
+        val iconSize = (24).dp
+        val iconStroke = (2).dp
+        val disabledBg = Themed(androidx.compose.ui.graphics.Color(0xFFB2D8FF), androidx.compose.ui.graphics.Color(0xFF3D6082))
+        val labelGap = (12).dp
+        val itemFirstGap = (32).dp
+        val itemGap = (16).dp
+        val labelTextSize = (12).sp
+        val labelPaddingH = (8).dp
+        val labelPaddingV = (4).dp
+        val labelMaxWidth = (220).dp
+        val labelText = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val rotation = 45.0f
+        val rotateDuration = 300
+        val itemDuration = 300
+        val itemStagger = 50
+        val itemScaleFrom = 0.6f
+        val itemSpring = CoSpring(0.2f, 0.28f)
+        val showDuration = 350
     }
 }

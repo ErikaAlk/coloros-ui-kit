@@ -15,10 +15,10 @@ import 'tokens.g.dart';
 
 /// 视图级材质预设（与原生端 SystemMaterial.Presets 同名）。
 /// 顺序有意义：primaryButton 及之后的预设把边缘光画在内容之上。
-enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton, topBarCircle, topBarCapsule }
+enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton, topBarCircle, topBarCapsule, fab, fabLabel }
 
 /// 自绘材质的边缘光：用 COUI 喂给软件着色器的预设（带 * 的类型），不是系统原生渲染用的 framework 预设。
-/// 附属圆钮在 COUI 里没有软件预设，借用顶栏圆钮的 CIRCLE_4。
+/// 附属圆钮、FAB 在 COUI 里没有软件预设，圆形借用顶栏圆钮的 CIRCLE_4，FAB 标签借用主按钮的 CONTENT_4。
 CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
   final s = CoTokens.material.softStroke;
   return switch (p) {
@@ -30,10 +30,12 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
     // 顶栏按钮的软件预设（COUI 在窗口内用）：圆 CIRCLE_4，胶囊 CAPSULE_8
     CoMaterialPreset.topBarCircle => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
     CoMaterialPreset.topBarCapsule => CoEdgeSpec.capsule(CoStroke.of(s.capsule8, dark)),
+    CoMaterialPreset.fab => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
+    CoMaterialPreset.fabLabel => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content4 : s.content4Disabled, dark)),
   };
 }
 
-/// 外阴影（颜色, 高度 dp）：悬浮栏与附属圆钮为焦散下阴影（等级 7），顶栏按钮为等级 6；材质关闭时悬浮栏退回 fallbackLevel2。
+/// 外阴影（颜色, 高度 dp）：悬浮栏与附属圆钮为焦散下阴影（等级 7），顶栏按钮为等级 6；材质关闭时悬浮栏退回 fallbackLevel2。FAB 始终是 fallbackLevel2（12dp）。
 /// ponytail: 用 Flutter 的 drawShadow（与 Android 同一套 Skia 阴影），没有复现 OplusView 覆盖的光源几何
 (Color, double)? _shadowFor(CoMaterialPreset p, bool materialOff) {
   final s = CoTokens.shadow;
@@ -44,6 +46,9 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
     case CoMaterialPreset.topBarCircle:
     case CoMaterialPreset.topBarCapsule:
       return materialOff ? null : (Color.fromARGB(s.causticUpper.alpha, 0, 0, 0), s.causticUpper.elevation);
+    case CoMaterialPreset.fab:
+    case CoMaterialPreset.fabLabel:
+      return (s.fallbackLevel2.color, s.fallbackLevel2.elevation);
     default:
       return null;
   }
@@ -66,22 +71,21 @@ class _ShadowPainter extends CustomPainter {
 /// 自绘材质的配方：blur 半径（px）+ 两层混色，与系统材质参数相同。
 ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled) {
   final m = CoTokens.material;
+  // 主题色模糊（主按钮、FAB）：层 1 = 主色改 alpha 后 SRC_OVER（与 SystemMaterial.Presets.primaryButton / fab 相同）
+  ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) theme(double radius, int alpha, Color c2, BlendMode m2) =>
+      (radiusPx: radius, c1: CoTokens.color.primary.of(dark).withAlpha(alpha), m1: BlendMode.srcOver, c2: c2, m2: m2);
   switch (p) {
     case CoMaterialPreset.floatingBar:
     case CoMaterialPreset.accessory:
       final b = m.bottomBar;
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
     case CoMaterialPreset.primaryButton:
-      // 层 1 = 主色改 alpha 后 SRC_OVER（与 SystemMaterial.Presets.primaryButton 相同）
       final b = m.primaryButton;
-      final primary = CoTokens.color.primary.of(dark);
-      return (
-        radiusPx: b.radius,
-        c1: primary.withAlpha(enabled ? b.alpha1.of(dark) : b.disabledAlpha1),
-        m1: BlendMode.srcOver,
-        c2: enabled ? b.c2.of(dark) : b.disabledC2,
-        m2: b.m2.of(dark),
-      );
+      return theme(b.radius, enabled ? b.alpha1.of(dark) : b.disabledAlpha1, enabled ? b.c2.of(dark) : b.disabledC2, b.m2.of(dark));
+    case CoMaterialPreset.fab:
+    case CoMaterialPreset.fabLabel:
+      final b = m.fab;
+      return theme(b.radius, enabled ? b.alpha1.of(dark) : b.disabledAlpha1, enabled ? b.c2.of(dark) : b.disabledC2, b.m2.of(dark));
     case CoMaterialPreset.secondaryButton:
       final b = m.secondaryButton;
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));

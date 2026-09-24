@@ -22,7 +22,8 @@
 | 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
 | 复选框、Chip、分段按钮、滑块 | Compose、Flutter 可用（交互上机验证） |
 | 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
-| 气泡提示、滚轮选择器、悬浮按钮、标签 | 未做 |
+| 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证） |
+| 标签 | 不单独封装：COUITagView 没有预设样式，就是图标 + 10dp 白字 + 使用方给的底色，用 Box / Container 组合 |
 
 ## 在应用里使用（Compose）
 

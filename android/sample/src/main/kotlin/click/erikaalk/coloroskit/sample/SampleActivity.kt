@@ -33,6 +33,13 @@ import click.erikaalk.coloroskit.components.showCoSnackBar
 import click.erikaalk.coloroskit.components.CoSnackBarHost
 import click.erikaalk.coloroskit.components.CoSnackBarState
 import click.erikaalk.coloroskit.components.CoStepper
+import click.erikaalk.coloroskit.components.CoToolTip
+import click.erikaalk.coloroskit.components.CoNumberPicker
+import click.erikaalk.coloroskit.components.CoFloatingButton
+import click.erikaalk.coloroskit.components.CoFabItem
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.layout.navigationBarsPadding
 import click.erikaalk.coloroskit.components.CoRedDot
 import click.erikaalk.coloroskit.components.CoCircleProgress
 import click.erikaalk.coloroskit.components.CoLoading
@@ -136,6 +143,10 @@ private fun SampleScreen() {
     var name by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     var snooze by rememberSaveable { mutableIntStateOf(3) }
+    var tip by rememberSaveable { mutableStateOf(false) }
+    var hour by rememberSaveable { mutableIntStateOf(7) }
+    var minute by rememberSaveable { mutableIntStateOf(30) }
+    var fabOpen by rememberSaveable { mutableStateOf(false) }
     val snack = remember { CoSnackBarState() }
     val snackScope = rememberCoroutineScope()
     var check1 by rememberSaveable { mutableStateOf(true) }
@@ -237,6 +248,20 @@ private fun SampleScreen() {
                 }
             }
             item {
+                Card {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoText("气泡提示", Modifier.weight(1f))
+                        CoToolTip("长按卡片可以拖动排序", tip, { tip = false }) {
+                            CoButton("显示", { tip = true }, type = CoButtonType.Secondary, size = CoButtonSize.Small)
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CoNumberPicker(hour, { hour = it }, 0..23, Modifier.weight(1f), wrap = true, format = { "%02d".format(it) })
+                        CoNumberPicker(minute, { minute = it }, 0..59, Modifier.weight(1f), wrap = true, format = { "%02d".format(it) })
+                    }
+                }
+            }
+            item {
                 Column {
                     CoCategoryTitle("闹钟")
                     CoCardGroup {
@@ -287,6 +312,15 @@ private fun SampleScreen() {
             navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),
             actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
             scrolledPx = { listState.coScrolledPx() },
+        )
+        CoFloatingButton(
+            onClick = { fabOpen = !fabOpen },
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 16.dp, bottom = 88.dp),
+            items = listOf(
+                CoFabItem("新建闹钟", { Image(Icons.Filled.Edit, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
+                CoFabItem("分享", { Image(Icons.Filled.Share, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
+            ),
+            expanded = fabOpen,
         )
         CoFloatingNavigationBar(
             items = if (accessoryStyle) navItems.take(3) else navItems,

@@ -142,6 +142,23 @@ object SystemMaterial {
             )
         }
 
+        /**
+         * 悬浮按钮（COUIFloatingButton）：TYPE_FRAMEWORK_FAB 模糊 + CIRCLE_2，权重 2。
+         * [label] 为子项标签：同一模糊，描边换 CONTENT_CAPSULE_1（COUIFloatingButtonLabel）。
+         */
+        fun fab(ctx: Context, dark: Boolean, primary: Int, enabled: Boolean, label: Boolean = false) = BridgeTokens.Material.Fab.let { p ->
+            val a = if (enabled) p.alpha1.of(dark) else p.disabledAlpha1
+            ViewMaterial(
+                blur = BlurSpec(p.radius, (primary and 0x00FFFFFF) or (a shl 24), BlendMode.SRC_OVER, if (enabled) p.c2.of(dark) else p.disabledC2, p.m2.of(dark)),
+                stroke = when {
+                    !enabled -> null
+                    label -> BridgeTokens.Material.Stroke.ContentCapsule1.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
+                    else -> BridgeTokens.Material.Stroke.Circle2.let { stroke(ctx, dark, 2, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
+                },
+                cornerWeight = BridgeTokens.Radius.weightCircle, caustic = null, shadow = null,
+            )
+        }
+
         /** 次按钮：CONTENT_SECONDARY_BUTTON 模糊 + CONTENT_CAPSULE_2。 */
         fun secondaryButton(ctx: Context, dark: Boolean, enabled: Boolean) = BridgeTokens.Material.SecondaryButton.let { b ->
             ViewMaterial(
