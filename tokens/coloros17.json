@@ -1406,7 +1406,7 @@
     "pressScale": 0.9
   },
   "seekBar": {
-    "$comment": "COUISeekBar（spec 05 §6）：轨道 20dp 胶囊，按下 ×1.4；滑块白点嵌在进度胶囊末端；振动 拖动 305、到端 306",
+    "$comment": "COUISeekBar（spec 05 §6）：轨道 20dp 胶囊，按下 ×1.4；滑块白点嵌在进度胶囊末端；振动 拖动 305、到端 306；松手速度超过 100px/s（上限 8000）继续甩动，线性阻尼 15（速度按 e^(−15t) 衰减）；按压光斑 OPAQUE_MEDIUM_1 裁在轨道内",
     "trackHeight": "20dp",
     "pressedScale": 1.4,
     "thumbRadius": "6dp",
@@ -1446,7 +1446,10 @@
     "follow": {
       "bounce": 0.0,
       "response": 0.15
-    }
+    },
+    "flingMin": 100,
+    "flingMax": 8000,
+    "flingDamping": 15.0
   },
   "input": {
     "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error",

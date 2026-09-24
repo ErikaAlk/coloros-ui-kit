@@ -253,7 +253,7 @@ class CoMaterialSurface extends StatelessWidget {
         final shadowed = shadow == null ? surface : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: surface);
         final spot = spotlight;
         if (spot == null || s.materialOff) return shadowed;
-        return _DartSpotlight(spec: spot, shape: shape, child: shadowed);
+        return CoSpotlight(spec: spot, shape: shape, child: shadowed);
       },
     );
   }
@@ -392,19 +392,23 @@ class CoSpotlightSpec {
   }();
 }
 
-/// 非 ColorOS 路径的光斑：画在 [child] 之上并裁剪在 [shape] 内（同一 Flutter 图层里，混合模式才有效）。
-class _DartSpotlight extends StatefulWidget {
-  const _DartSpotlight({required this.spec, required this.shape, required this.child});
+/// 按压时跟手的光斑（COUISpotLightEffectDrawable）：画在 [child] 之上并裁剪在 [shape] 内。
+/// [shape] 按胶囊 / 圆 / 圆角矩形处理：取它的包围盒，圆角为短边一半。
+/// 光斑亮着时挂一层 BackdropFilter（shaders/spotlight.frag 读背后像素自己算 OVERLAY / PLUS），平时没有额外开销；
+/// 放在 Opacity 这类离屏图层里时位置会对不上。ColorOS 上用户关了材质或省电时不画。
+/// [CoMaterialSurface] 已自带，单独用于滑块这类不是材质表面的控件。
+class CoSpotlight extends StatefulWidget {
+  const CoSpotlight({super.key, required this.spec, required this.shape, required this.child});
 
   final CoSpotlightSpec spec;
   final ShapeBorder shape;
   final Widget child;
 
   @override
-  State<_DartSpotlight> createState() => _DartSpotlightState();
+  State<CoSpotlight> createState() => _CoSpotlightState();
 }
 
-class _DartSpotlightState extends State<_DartSpotlight> with SingleTickerProviderStateMixin {
+class _CoSpotlightState extends State<CoSpotlight> with SingleTickerProviderStateMixin {
   static Future<ui.FragmentProgram>? _program;
   ui.FragmentShader? _shader;
   late final _s = CoSprings(this);
@@ -443,7 +447,7 @@ class _DartSpotlightState extends State<_DartSpotlight> with SingleTickerProvide
   @override
   Widget build(BuildContext context) {
     final shader = _shader;
-    if (shader == null) return widget.child;
+    if (shader == null || !ui.ImageFilter.isShaderFilterSupported || CoNative.materialState.value.materialOff) return widget.child;
     final sp = CoTokens.spotlight;
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -465,78 +469,43 @@ class _DartSpotlightState extends State<_DartSpotlight> with SingleTickerProvide
       },
       onPointerUp: (e) => _release(e.pointer),
       onPointerCancel: (e) => _release(e.pointer),
-      child: AnimatedBuilder(
-        animation: _s,
-        builder: (context, child) => CustomPaint(
-          foregroundPainter: _SpotPainter(
-            shader: shader,
-            spec: widget.spec,
-            dark: CoTheme.darkOf(context),
-            dpr: MediaQuery.devicePixelRatioOf(context),
-            shape: widget.shape,
-            pos: Offset(_x.value, _y.value),
-            releasing: _releasing,
-            glow: _glow.value,
-            fade: _fade.value,
-          ),
-          child: child,
-        ),
-        child: widget.child,
-      ),
+      child: Stack(fit: StackFit.passthrough, children: [
+        widget.child,
+        Positioned.fill(child: IgnorePointer(child: AnimatedBuilder(animation: _s, builder: (context, _) => _spot(shader)))),
+      ]),
     );
   }
-}
 
-class _SpotPainter extends CustomPainter {
-  _SpotPainter({
-    required this.shader,
-    required this.spec,
-    required this.dark,
-    required this.dpr,
-    required this.shape,
-    required this.pos,
-    required this.releasing,
-    required this.glow,
-    required this.fade,
-  });
-
-  final ui.FragmentShader shader;
-  final CoSpotlightSpec spec;
-  final bool dark;
-  final double dpr, glow, fade;
-  final ShapeBorder shape;
-  final Offset pos;
-  final bool releasing;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final end = spec.intensity.of(dark);
-    final double intensity;
-    final double radiusPx;
-    if (releasing) {
-      intensity = end * fade;
-      radiusPx = spec.radiusEnd + (1 - fade) * 2 * spec.radiusEnd;
-    } else {
-      intensity = end * glow;
-      radiusPx = spec.radiusStart + (spec.radiusEnd - spec.radiusStart) * glow;
-    }
-    if (intensity <= 0.001) return;
+  /// 光斑亮着时才挂 BackdropFilter。输入纹理是整屏物理像素，按控件在屏幕上的实际位置（含按压缩放）换算。
+  Widget _spot(ui.FragmentShader shader) {
+    final spec = widget.spec, dark = CoTheme.darkOf(context);
+    final intensity = spec.intensity.of(dark) * (_releasing ? _fade.value : _glow.value);
+    final box = context.findRenderObject() as RenderBox?;
+    if (intensity <= 0.001 || box == null || !box.hasSize) return const SizedBox.shrink();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    Offset g(Offset local) => box.localToGlobal(local) * dpr;
+    final size = box.size;
+    final clip = widget.shape.getOuterPath(Offset.zero & size).getBounds();
+    final tl = g(clip.topLeft), br = g(clip.bottomRight);
+    final scale = (br.dx - tl.dx) / (clip.width * dpr); // 按压缩放；光斑参数本来就是 px
+    final radius = _releasing
+        ? spec.radiusEnd + (1 - _fade.value) * 2 * spec.radiusEnd
+        : spec.radiusStart + (spec.radiusEnd - spec.radiusStart) * _glow.value;
+    final light = g(Offset(_x.value * size.width, _y.value * size.height));
     shader
-      ..setFloat(0, pos.dx * size.width)
-      ..setFloat(1, pos.dy * size.height)
-      ..setFloat(2, spec.lightHeight / dpr)
-      ..setFloat(3, radiusPx / dpr)
-      ..setFloat(4, intensity)
-      ..setFloat(5, spec.ambient)
-      ..setFloat(6, spec.diffuse);
-    canvas.save();
-    canvas.clipPath(shape.getOuterPath(Offset.zero & size));
-    canvas.drawRect(Offset.zero & size, Paint()
-      ..shader = shader
-      ..blendMode = spec.blend.of(dark));
-    canvas.restore();
+      ..setFloat(2, light.dx)
+      ..setFloat(3, light.dy)
+      ..setFloat(4, spec.lightHeight * scale)
+      ..setFloat(5, radius * scale)
+      ..setFloat(6, intensity)
+      ..setFloat(7, spec.ambient)
+      ..setFloat(8, spec.diffuse)
+      ..setFloat(9, tl.dx)
+      ..setFloat(10, tl.dy)
+      ..setFloat(11, br.dx)
+      ..setFloat(12, br.dy)
+      ..setFloat(13, (br - tl).dx.abs() < (br - tl).dy.abs() ? (br.dx - tl.dx) / 2 : (br.dy - tl.dy) / 2)
+      ..setFloat(14, spec.blend.of(dark) == BlendMode.plus ? 1 : 0);
+    return ClipRect(child: BackdropFilter(filter: ui.ImageFilter.shader(shader), child: const SizedBox.expand()));
   }
-
-  @override
-  bool shouldRepaint(_SpotPainter o) => true;
 }

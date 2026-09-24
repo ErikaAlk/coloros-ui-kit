@@ -25,3 +25,5 @@
 - 滚轮选择器 `CoNumberPicker`（3 行、中心带两档字号、Android 样条滑行 + 对齐整行、点上下行走一格、每换值振动 308）、气泡提示（Compose `CoToolTip`，Flutter `showCoToolTip`；箭头指向锚点中心、以箭尖为轴心缩放）、悬浮按钮 `CoFloatingButton` / `CoFabItem`（TYPE_FRAMEWORK_FAB 模糊 + CIRCLE_2，子项自下而上错开弹出），Compose 与 Flutter 同规则；token 新增 toolTip / picker / fab、material.fab、stroke.circle2，材质桥新增 `Presets.fab`。标签不单独封装。
 - 顶栏大标题（`largeTitle`）：展开区 110dp，标题 32dp 随滚动平移并缩到 24dp 落进顶栏（COUIEase），收完后背景模糊才渐显；停在半收起处吸附到最近一端（Compose 传 `snap`，Flutter 自动）。展开位置按 PJZ110 时钟首页实测。
 - Flutter 自绘材质加焦散（`shaders/caustic.frag`）：悬浮栏、附属圆钮、顶栏按钮的下沿画一圈白光，画在材质下面由模糊一起处理，跟随描边开关。系统算法不公开，按开 / 关焦散的截图差值拟合（token `caustic.softPeak`），黑背景上与系统逐行误差 ≤ 2；很亮的背景上偏亮（没做亮度阈值）。新增 Flutter A/B 入口 `example/lib/main_ab.dart`。
+- 滑块：松手速度超过 100px/s 继续甩动（线性阻尼 15，上限 8000px/s，到端停下）；按压光斑 OPAQUE_MEDIUM_1 裁在随按压放大的轨道里。Flutter 的光斑组件公开为 `CoSpotlight`。
+- 修复 Flutter 自绘光斑按压时的一条斜细线：Impeller 画 OVERLAY 这类高级混合会在覆盖区域对角线上多混一次；光斑改为 BackdropFilter + 着色器自算混合，亮度逐像素不变。

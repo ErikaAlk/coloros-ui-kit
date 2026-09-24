@@ -42,5 +42,6 @@ flutter/              Dart 包 coloros_ui_kit + example
 - 系统材质模式走平台视图混合组合（`initExpensiveAndroidView`），默认 surface 模式即可（实测）。平台视图四边比材质大 `_outset`（40dp）给外阴影留位置，删掉会出现齐边黑框。把原生 View 直接叠在 FlutterView 上则必须 `RenderMode.texture`。
 - Flutter 光斑在原生侧画：由材质 View 自己的 onDraw 绘制（插件 `MaterialView` + `Spotlight`），Dart 只转发触点。画在 Flutter 图层只剩白光；画在兄弟 View 里混合丢失；给父容器开硬件层会让材质退化（spec 09 §3）。
 - Flutter 跟手类动画用 `CoSprings`（runtime.dart），不要每个触摸事件调一次 `AnimationController.animateWith`：它从 t=0 重启，事件和帧一样密时值卡住不动（2026-09-24 光斑、跟手、开关拖动都因此卡顿）。
+- Flutter（Impeller）用 OVERLAY 这类高级混合绘制时，会在覆盖区域（几何包围盒与父级裁剪的交集）的对角线上多混一次，露出一条细线；和几何怎么剖分无关。自绘光斑因此改成 BackdropFilter + `ImageFilter.shader`，在着色器里读背后像素自己算混合（`shaders/spotlight.frag`）。新写的 Flutter 效果不要用 `Paint.blendMode` 的高级混合（2026-09-24 实测）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
 - 测试机 PJZ110（ColorOS V17.0.0，API 37，density 4.0），adb 无线 `192.168.0.147:37379`（端口会变，先 `adb devices`）。

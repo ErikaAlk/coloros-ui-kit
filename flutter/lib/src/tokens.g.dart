@@ -950,6 +950,9 @@ final class CoTokensSeekBar {
   final thumbShrink = const CoSpring(0.0, 0.5);
   final jump = const CoSpring(0.0, 0.3);
   final follow = const CoSpring(0.0, 0.15);
+  final flingMin = 100;
+  final flingMax = 8000;
+  final flingDamping = 15.0;
 }
 
 final class CoTokensInput {

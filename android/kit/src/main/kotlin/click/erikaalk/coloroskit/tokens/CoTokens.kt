@@ -730,6 +730,9 @@ object CoTokens {
         val thumbShrink = CoSpring(0.0f, 0.5f)
         val jump = CoSpring(0.0f, 0.3f)
         val follow = CoSpring(0.0f, 0.15f)
+        val flingMin = 100
+        val flingMax = 8000
+        val flingDamping = 15.0f
     }
     object Input {
         val textSize = (15).sp
