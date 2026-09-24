@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -48,8 +49,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.coWindowEdge
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import kotlinx.coroutines.coroutineScope
@@ -113,7 +117,13 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
                 update = { v -> v.post { blurred = SystemMaterial.windowBlur(v, with(density) { P.cornerRadius.toPx() }, SystemMaterial.Presets.popupWindow(dark)) } },
             )
             if (!blurred) Box(Modifier.matchParentSize().shadow(P.fallbackElevation, shape).background(CoTokens.Color.surfaceTop.current, shape))
-            Column(Modifier.padding(vertical = P.listPaddingV)) {
+            // 开模糊时 COUI 在列表下方画软件边缘光（EDGE_2 + SHADOW_2）
+            val stroke = MaterialState.strokeEnabled(LocalContext.current)
+            Column(
+                Modifier.fillMaxWidth()
+                    .coWindowEdge(ShadowEdge.WINDOW, ShadowEdge.popupStroke(dark), P.cornerRadius, P.cornerWeight, enabled = blurred && stroke)
+                    .padding(vertical = P.listPaddingV),
+            ) {
                 items.forEach { item -> MenuRow(item) { item.onClick(); onDismissRequest() } }
             }
         }

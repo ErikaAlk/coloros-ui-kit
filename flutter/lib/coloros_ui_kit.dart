@@ -8,6 +8,7 @@ export 'src/material_surface.dart';
 export 'src/native.dart';
 export 'src/runtime.dart';
 export 'src/scroll.dart';
+export 'src/shadow_edge.dart' show CoShadowEdge, CoEdgeSpec, CoStroke;
 export 'src/theme.dart';
 export 'src/tokens.g.dart';
 export 'src/touch_motion.dart';

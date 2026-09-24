@@ -8,13 +8,27 @@ import 'package:flutter/widgets.dart';
 
 import 'native.dart';
 import 'runtime.dart';
+import 'shadow_edge.dart';
 import 'theme.dart';
 import 'tokens.g.dart';
 
 /// 视图级材质预设（与原生端 SystemMaterial.Presets 同名）。
 enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton }
 
-/// 非 ColorOS 设备上用 BackdropFilter 近似的配方：blur 半径（px）+ 两层混色，与系统参数相同。
+/// 自绘材质的边缘光：用 COUI 喂给软件着色器的预设（带 * 的类型），不是系统原生渲染用的 framework 预设。
+/// 附属圆钮在 COUI 里没有软件预设，借用顶栏圆钮的 CIRCLE_4。
+CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
+  final s = CoTokens.material.softStroke;
+  return switch (p) {
+    CoMaterialPreset.floatingBar => CoEdgeSpec.capsule(CoStroke.of(s.capsule12, dark)),
+    CoMaterialPreset.accessory => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
+    CoMaterialPreset.primaryButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content4 : s.content4Disabled, dark)),
+    CoMaterialPreset.secondaryButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content5 : s.content5Disabled, dark)),
+    CoMaterialPreset.transparentButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content6 : s.content6Disabled, dark)),
+  };
+}
+
+/// 自绘材质的配方：blur 半径（px）+ 两层混色，与系统材质参数相同。
 ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled) {
   final m = CoTokens.material;
   switch (p) {
@@ -82,6 +96,10 @@ class CoMaterialSurface extends StatelessWidget {
         if (s.materialOff || !approximate) {
           surface = DecoratedBox(decoration: ShapeDecoration(color: fallbackColor, shape: shape), child: child);
         } else {
+          // 边缘光：按钮画在文字之上，悬浮栏画在图标之下（COUI 的绘制时机，spec 02 §5.3）；ColorOS 上随系统描边开关
+          final edged = s.viewMaterial && !s.stroke
+              ? child
+              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
           final r = _recipe(preset, dark, enabled);
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           surface = ClipPath(
@@ -91,7 +109,7 @@ class CoMaterialSurface extends StatelessWidget {
                 outer: ui.ColorFilter.mode(r.c2, r.m2),
                 inner: ui.ImageFilter.compose(outer: ui.ColorFilter.mode(r.c1, r.m1), inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)),
               ),
-              child: child,
+              child: edged,
             ),
           );
         }

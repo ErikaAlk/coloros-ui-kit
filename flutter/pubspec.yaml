@@ -24,3 +24,4 @@ flutter:
         pluginClass: ColorosUiKitPlugin
   shaders:
     - shaders/spotlight.frag
+    - shaders/shadow_edge.frag

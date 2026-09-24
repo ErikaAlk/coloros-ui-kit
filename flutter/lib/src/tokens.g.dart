@@ -279,6 +279,216 @@ final class CoTokensMaterialPanelWindow {
   final mix = const Themed(Color(0xDCC8C8C8), Color(0xA4515151));
 }
 
+final class CoTokensMaterialShadowEdgeEdge0 {
+  const CoTokensMaterialShadowEdgeEdge0._();
+  final refW = 400.0;
+  final refH = 100.0;
+  final nearSolid = 2.0;
+  final nearFade = 6.0;
+  final farSolid = 2.0;
+  final farFade = 3.0;
+  final alphaNear = 0.7;
+  final alphaFar = 1.0;
+  final nearFull = 0.2;
+  final nearTail = 0.4;
+  final farFull = 0.15;
+  final farTail = 0.35;
+}
+
+final class CoTokensMaterialShadowEdgeEdge1 {
+  const CoTokensMaterialShadowEdgeEdge1._();
+  final refW = 160.0;
+  final refH = 160.0;
+  final nearSolid = 2.0;
+  final nearFade = 6.0;
+  final farSolid = 2.0;
+  final farFade = 3.0;
+  final alphaNear = 0.7;
+  final alphaFar = 1.0;
+  final nearFull = 0.06;
+  final nearTail = 0.4;
+  final farFull = 0.01;
+  final farTail = 0.28;
+}
+
+final class CoTokensMaterialShadowEdgeEdge2 {
+  const CoTokensMaterialShadowEdgeEdge2._();
+  final refW = 600.0;
+  final refH = 200.0;
+  final nearSolid = 2.0;
+  final nearFade = 8.0;
+  final farSolid = 2.0;
+  final farFade = 2.0;
+  final alphaNear = 0.7;
+  final alphaFar = 0.6;
+  final nearFull = 0.18;
+  final nearTail = 0.35;
+  final farFull = 0.25;
+  final farTail = 0.25;
+}
+
+final class CoTokensMaterialShadowEdgeGlow0 {
+  const CoTokensMaterialShadowEdgeGlow0._();
+  final refW = 400.0;
+  final refH = 100.0;
+  final alpha = 1.0;
+  final offsetY = 20.0;
+  final scaleX = 1.3;
+  final scaleY = 1.15;
+  final fadeIn = 120.0;
+  final curveMix = 0.9;
+}
+
+final class CoTokensMaterialShadowEdgeGlow1 {
+  const CoTokensMaterialShadowEdgeGlow1._();
+  final refW = 160.0;
+  final refH = 160.0;
+  final alpha = 0.4;
+  final offsetY = 20.0;
+  final scaleX = 1.4;
+  final scaleY = 1.35;
+  final fadeIn = 140.0;
+  final curveMix = 0.9;
+}
+
+final class CoTokensMaterialShadowEdgeGlow2 {
+  const CoTokensMaterialShadowEdgeGlow2._();
+  final refW = 600.0;
+  final refH = 600.0;
+  final alpha = 0.6;
+  final offsetY = 10.0;
+  final scaleX = 1.1;
+  final scaleY = 1.07;
+  final fadeIn = 86.0;
+  final curveMix = 0.7;
+}
+
+final class CoTokensMaterialShadowEdge {
+  const CoTokensMaterialShadowEdge._();
+  final CoTokensMaterialShadowEdgeEdge0 edge0 = const CoTokensMaterialShadowEdgeEdge0._();
+  final CoTokensMaterialShadowEdgeEdge1 edge1 = const CoTokensMaterialShadowEdgeEdge1._();
+  final CoTokensMaterialShadowEdgeEdge2 edge2 = const CoTokensMaterialShadowEdgeEdge2._();
+  final CoTokensMaterialShadowEdgeGlow0 glow0 = const CoTokensMaterialShadowEdgeGlow0._();
+  final CoTokensMaterialShadowEdgeGlow1 glow1 = const CoTokensMaterialShadowEdgeGlow1._();
+  final CoTokensMaterialShadowEdgeGlow2 glow2 = const CoTokensMaterialShadowEdgeGlow2._();
+}
+
+final class CoTokensMaterialSoftStrokeCapsule12 {
+  const CoTokensMaterialSoftStrokeCapsule12._();
+  final edgeAlpha = const Themed(0.8, 0.15);
+  final edgeWidth = const Themed(2.0, 2.0);
+  final fadeIn = const Themed(0.1, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeCapsule8 {
+  const CoTokensMaterialSoftStrokeCapsule8._();
+  final edgeAlpha = const Themed(0.8, 0.15);
+  final edgeWidth = const Themed(1.8, 1.8);
+  final fadeIn = const Themed(0.1, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeCircle4 {
+  const CoTokensMaterialSoftStrokeCircle4._();
+  final edgeAlpha = const Themed(0.8, 0.15);
+  final edgeWidth = const Themed(1.8, 1.8);
+  final fadeIn = const Themed(0.1, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent4 {
+  const CoTokensMaterialSoftStrokeContent4._();
+  final edgeAlpha = const Themed(0.3, 0.25);
+  final edgeWidth = const Themed(2.5, 2.5);
+  final fadeIn = const Themed(0.1, 0.1);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent4Disabled {
+  const CoTokensMaterialSoftStrokeContent4Disabled._();
+  final edgeAlpha = const Themed(0.3, 0.05);
+  final edgeWidth = const Themed(2.5, 2.5);
+  final fadeIn = const Themed(0.04, 0.06);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent5 {
+  const CoTokensMaterialSoftStrokeContent5._();
+  final edgeAlpha = const Themed(0.8, 0.1);
+  final edgeWidth = const Themed(3.0, 3.0);
+  final fadeIn = const Themed(0.05, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent5Disabled {
+  const CoTokensMaterialSoftStrokeContent5Disabled._();
+  final edgeAlpha = const Themed(0.24, 0.03);
+  final edgeWidth = const Themed(3.0, 3.0);
+  final fadeIn = const Themed(0.05, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent6 {
+  const CoTokensMaterialSoftStrokeContent6._();
+  final edgeAlpha = const Themed(0.5, 0.15);
+  final edgeWidth = const Themed(3.0, 3.0);
+  final fadeIn = const Themed(0.01, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStrokeContent6Disabled {
+  const CoTokensMaterialSoftStrokeContent6Disabled._();
+  final edgeAlpha = const Themed(0.15, 0.045);
+  final edgeWidth = const Themed(3.0, 3.0);
+  final fadeIn = const Themed(0.01, 0.01);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialSoftStroke {
+  const CoTokensMaterialSoftStroke._();
+  final CoTokensMaterialSoftStrokeCapsule12 capsule12 = const CoTokensMaterialSoftStrokeCapsule12._();
+  final CoTokensMaterialSoftStrokeCapsule8 capsule8 = const CoTokensMaterialSoftStrokeCapsule8._();
+  final CoTokensMaterialSoftStrokeCircle4 circle4 = const CoTokensMaterialSoftStrokeCircle4._();
+  final CoTokensMaterialSoftStrokeContent4 content4 = const CoTokensMaterialSoftStrokeContent4._();
+  final CoTokensMaterialSoftStrokeContent4Disabled content4Disabled = const CoTokensMaterialSoftStrokeContent4Disabled._();
+  final CoTokensMaterialSoftStrokeContent5 content5 = const CoTokensMaterialSoftStrokeContent5._();
+  final CoTokensMaterialSoftStrokeContent5Disabled content5Disabled = const CoTokensMaterialSoftStrokeContent5Disabled._();
+  final CoTokensMaterialSoftStrokeContent6 content6 = const CoTokensMaterialSoftStrokeContent6._();
+  final CoTokensMaterialSoftStrokeContent6Disabled content6Disabled = const CoTokensMaterialSoftStrokeContent6Disabled._();
+}
+
+final class CoTokensMaterialWindowEdgeDialog {
+  const CoTokensMaterialWindowEdgeDialog._();
+  final edgeAlpha = const Themed(0.6, 0.3);
+  final edgeWidth = const Themed(4.0, 2.0);
+  final fadeIn = const Themed(0.4, 0.03);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialWindowEdgePanel {
+  const CoTokensMaterialWindowEdgePanel._();
+  final edgeAlpha = const Themed(0.8, 0.15);
+  final edgeWidth = const Themed(4.0, 2.0);
+  final fadeIn = const Themed(0.4, 0.1);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialWindowEdgePopup {
+  const CoTokensMaterialWindowEdgePopup._();
+  final edgeAlpha = const Themed(0.9, 0.4);
+  final edgeWidth = const Themed(4.0, 2.0);
+  final fadeIn = const Themed(0.9, 0.1);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialWindowEdge {
+  const CoTokensMaterialWindowEdge._();
+  final CoTokensMaterialWindowEdgeDialog dialog = const CoTokensMaterialWindowEdgeDialog._();
+  final CoTokensMaterialWindowEdgePanel panel = const CoTokensMaterialWindowEdgePanel._();
+  final CoTokensMaterialWindowEdgePopup popup = const CoTokensMaterialWindowEdgePopup._();
+}
+
 final class CoTokensMaterial {
   const CoTokensMaterial._();
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
@@ -289,6 +499,9 @@ final class CoTokensMaterial {
   final CoTokensMaterialDialogWindow dialogWindow = const CoTokensMaterialDialogWindow._();
   final CoTokensMaterialPopupWindow popupWindow = const CoTokensMaterialPopupWindow._();
   final CoTokensMaterialPanelWindow panelWindow = const CoTokensMaterialPanelWindow._();
+  final CoTokensMaterialShadowEdge shadowEdge = const CoTokensMaterialShadowEdge._();
+  final CoTokensMaterialSoftStroke softStroke = const CoTokensMaterialSoftStroke._();
+  final CoTokensMaterialWindowEdge windowEdge = const CoTokensMaterialWindowEdge._();
 }
 
 final class CoTokensSpotlightOpaqueMedium2 {

@@ -204,6 +204,156 @@ object CoTokens {
             val blend = Themed(androidx.compose.ui.graphics.Color(0x376E6E6E), androidx.compose.ui.graphics.Color(0xB30F0F0F))
             val mix = Themed(androidx.compose.ui.graphics.Color(0xDCC8C8C8), androidx.compose.ui.graphics.Color(0xA4515151))
         }
+        object ShadowEdge {
+            object Edge0 {
+                val refW = 400.0f
+                val refH = 100.0f
+                val nearSolid = 2.0f
+                val nearFade = 6.0f
+                val farSolid = 2.0f
+                val farFade = 3.0f
+                val alphaNear = 0.7f
+                val alphaFar = 1.0f
+                val nearFull = 0.2f
+                val nearTail = 0.4f
+                val farFull = 0.15f
+                val farTail = 0.35f
+            }
+            object Edge1 {
+                val refW = 160.0f
+                val refH = 160.0f
+                val nearSolid = 2.0f
+                val nearFade = 6.0f
+                val farSolid = 2.0f
+                val farFade = 3.0f
+                val alphaNear = 0.7f
+                val alphaFar = 1.0f
+                val nearFull = 0.06f
+                val nearTail = 0.4f
+                val farFull = 0.01f
+                val farTail = 0.28f
+            }
+            object Edge2 {
+                val refW = 600.0f
+                val refH = 200.0f
+                val nearSolid = 2.0f
+                val nearFade = 8.0f
+                val farSolid = 2.0f
+                val farFade = 2.0f
+                val alphaNear = 0.7f
+                val alphaFar = 0.6f
+                val nearFull = 0.18f
+                val nearTail = 0.35f
+                val farFull = 0.25f
+                val farTail = 0.25f
+            }
+            object Glow0 {
+                val refW = 400.0f
+                val refH = 100.0f
+                val alpha = 1.0f
+                val offsetY = 20.0f
+                val scaleX = 1.3f
+                val scaleY = 1.15f
+                val fadeIn = 120.0f
+                val curveMix = 0.9f
+            }
+            object Glow1 {
+                val refW = 160.0f
+                val refH = 160.0f
+                val alpha = 0.4f
+                val offsetY = 20.0f
+                val scaleX = 1.4f
+                val scaleY = 1.35f
+                val fadeIn = 140.0f
+                val curveMix = 0.9f
+            }
+            object Glow2 {
+                val refW = 600.0f
+                val refH = 600.0f
+                val alpha = 0.6f
+                val offsetY = 10.0f
+                val scaleX = 1.1f
+                val scaleY = 1.07f
+                val fadeIn = 86.0f
+                val curveMix = 0.7f
+            }
+        }
+        object SoftStroke {
+            object Capsule12 {
+                val edgeAlpha = Themed(0.8f, 0.15f)
+                val edgeWidth = Themed((2).dp, (2).dp)
+                val fadeIn = Themed(0.1f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Capsule8 {
+                val edgeAlpha = Themed(0.8f, 0.15f)
+                val edgeWidth = Themed((1.8).dp, (1.8).dp)
+                val fadeIn = Themed(0.1f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Circle4 {
+                val edgeAlpha = Themed(0.8f, 0.15f)
+                val edgeWidth = Themed((1.8).dp, (1.8).dp)
+                val fadeIn = Themed(0.1f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content4 {
+                val edgeAlpha = Themed(0.3f, 0.25f)
+                val edgeWidth = Themed((2.5).dp, (2.5).dp)
+                val fadeIn = Themed(0.1f, 0.1f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content4Disabled {
+                val edgeAlpha = Themed(0.3f, 0.05f)
+                val edgeWidth = Themed((2.5).dp, (2.5).dp)
+                val fadeIn = Themed(0.04f, 0.06f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content5 {
+                val edgeAlpha = Themed(0.8f, 0.1f)
+                val edgeWidth = Themed((3).dp, (3).dp)
+                val fadeIn = Themed(0.05f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content5Disabled {
+                val edgeAlpha = Themed(0.24f, 0.03f)
+                val edgeWidth = Themed((3).dp, (3).dp)
+                val fadeIn = Themed(0.05f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content6 {
+                val edgeAlpha = Themed(0.5f, 0.15f)
+                val edgeWidth = Themed((3).dp, (3).dp)
+                val fadeIn = Themed(0.01f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Content6Disabled {
+                val edgeAlpha = Themed(0.15f, 0.045f)
+                val edgeWidth = Themed((3).dp, (3).dp)
+                val fadeIn = Themed(0.01f, 0.01f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+        }
+        object WindowEdge {
+            object Dialog {
+                val edgeAlpha = Themed(0.6f, 0.3f)
+                val edgeWidth = Themed((4).dp, (2).dp)
+                val fadeIn = Themed(0.4f, 0.03f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Panel {
+                val edgeAlpha = Themed(0.8f, 0.15f)
+                val edgeWidth = Themed((4).dp, (2).dp)
+                val fadeIn = Themed(0.4f, 0.1f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+            object Popup {
+                val edgeAlpha = Themed(0.9f, 0.4f)
+                val edgeWidth = Themed((4).dp, (2).dp)
+                val fadeIn = Themed(0.9f, 0.1f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+        }
     }
     object Spotlight {
         val glow = CoSpring(0.0f, 0.15f)

@@ -510,6 +510,303 @@
         "light": "#DCC8C8C8",
         "dark": "#A4515151"
       }
+    },
+    "shadowEdge": {
+      "$comment": "COUIShadowEdgeDrawable 着色器样式（GradientStrokeStylePresets / InnerShadowStylePresets，亮暗相同）。长度为 0.34dp 设计单位，ref 为参考尺寸；算法见 spec 02 §5.3",
+      "edge0": {
+        "refW": 400.0,
+        "refH": 100.0,
+        "nearSolid": 2.0,
+        "nearFade": 6.0,
+        "farSolid": 2.0,
+        "farFade": 3.0,
+        "alphaNear": 0.7,
+        "alphaFar": 1.0,
+        "nearFull": 0.2,
+        "nearTail": 0.4,
+        "farFull": 0.15,
+        "farTail": 0.35
+      },
+      "edge1": {
+        "refW": 160.0,
+        "refH": 160.0,
+        "nearSolid": 2.0,
+        "nearFade": 6.0,
+        "farSolid": 2.0,
+        "farFade": 3.0,
+        "alphaNear": 0.7,
+        "alphaFar": 1.0,
+        "nearFull": 0.06,
+        "nearTail": 0.4,
+        "farFull": 0.01,
+        "farTail": 0.28
+      },
+      "edge2": {
+        "refW": 600.0,
+        "refH": 200.0,
+        "nearSolid": 2.0,
+        "nearFade": 8.0,
+        "farSolid": 2.0,
+        "farFade": 2.0,
+        "alphaNear": 0.7,
+        "alphaFar": 0.6,
+        "nearFull": 0.18,
+        "nearTail": 0.35,
+        "farFull": 0.25,
+        "farTail": 0.25
+      },
+      "glow0": {
+        "refW": 400.0,
+        "refH": 100.0,
+        "alpha": 1.0,
+        "offsetY": 20.0,
+        "scaleX": 1.3,
+        "scaleY": 1.15,
+        "fadeIn": 120.0,
+        "curveMix": 0.9
+      },
+      "glow1": {
+        "refW": 160.0,
+        "refH": 160.0,
+        "alpha": 0.4,
+        "offsetY": 20.0,
+        "scaleX": 1.4,
+        "scaleY": 1.35,
+        "fadeIn": 140.0,
+        "curveMix": 0.9
+      },
+      "glow2": {
+        "refW": 600.0,
+        "refH": 600.0,
+        "alpha": 0.6,
+        "offsetY": 10.0,
+        "scaleX": 1.1,
+        "scaleY": 1.07,
+        "fadeIn": 86.0,
+        "curveMix": 0.7
+      }
+    },
+    "softStroke": {
+      "$comment": "软件边缘光预设（StrokeEffectType 带 * 的类型，喂给 COUIShadowEdgeDrawable）：(edgeAlpha, edgeWidth, shadowFadeIn, shadowFadeScale)，spec 02 §2.2",
+      "capsule12": {
+        "edgeAlpha": {
+          "light": 0.8,
+          "dark": 0.15
+        },
+        "edgeWidth": {
+          "light": "2.0dp",
+          "dark": "2.0dp"
+        },
+        "fadeIn": {
+          "light": 0.1,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "capsule8": {
+        "edgeAlpha": {
+          "light": 0.8,
+          "dark": 0.15
+        },
+        "edgeWidth": {
+          "light": "1.8dp",
+          "dark": "1.8dp"
+        },
+        "fadeIn": {
+          "light": 0.1,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "circle4": {
+        "edgeAlpha": {
+          "light": 0.8,
+          "dark": 0.15
+        },
+        "edgeWidth": {
+          "light": "1.8dp",
+          "dark": "1.8dp"
+        },
+        "fadeIn": {
+          "light": 0.1,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content4": {
+        "edgeAlpha": {
+          "light": 0.3,
+          "dark": 0.25
+        },
+        "edgeWidth": {
+          "light": "2.5dp",
+          "dark": "2.5dp"
+        },
+        "fadeIn": {
+          "light": 0.1,
+          "dark": 0.1
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content4Disabled": {
+        "edgeAlpha": {
+          "light": 0.3,
+          "dark": 0.05
+        },
+        "edgeWidth": {
+          "light": "2.5dp",
+          "dark": "2.5dp"
+        },
+        "fadeIn": {
+          "light": 0.04,
+          "dark": 0.06
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content5": {
+        "edgeAlpha": {
+          "light": 0.8,
+          "dark": 0.1
+        },
+        "edgeWidth": {
+          "light": "3.0dp",
+          "dark": "3.0dp"
+        },
+        "fadeIn": {
+          "light": 0.05,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content5Disabled": {
+        "edgeAlpha": {
+          "light": 0.24,
+          "dark": 0.03
+        },
+        "edgeWidth": {
+          "light": "3.0dp",
+          "dark": "3.0dp"
+        },
+        "fadeIn": {
+          "light": 0.05,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content6": {
+        "edgeAlpha": {
+          "light": 0.5,
+          "dark": 0.15
+        },
+        "edgeWidth": {
+          "light": "3.0dp",
+          "dark": "3.0dp"
+        },
+        "fadeIn": {
+          "light": 0.01,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "content6Disabled": {
+        "edgeAlpha": {
+          "light": 0.15,
+          "dark": 0.045
+        },
+        "edgeWidth": {
+          "light": "3.0dp",
+          "dark": "3.0dp"
+        },
+        "fadeIn": {
+          "light": 0.01,
+          "dark": 0.01
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      }
+    },
+    "windowEdge": {
+      "$comment": "窗口类组件的软件边缘光（spec 02 §4）：对话框 EDGE_2 + SHADOW_0，面板和弹出列表 EDGE_2 + SHADOW_2",
+      "dialog": {
+        "edgeAlpha": {
+          "light": 0.6,
+          "dark": 0.3
+        },
+        "edgeWidth": {
+          "light": "4.0dp",
+          "dark": "2.0dp"
+        },
+        "fadeIn": {
+          "light": 0.4,
+          "dark": 0.03
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "panel": {
+        "edgeAlpha": {
+          "light": 0.8,
+          "dark": 0.15
+        },
+        "edgeWidth": {
+          "light": "4.0dp",
+          "dark": "2.0dp"
+        },
+        "fadeIn": {
+          "light": 0.4,
+          "dark": 0.1
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
+      "popup": {
+        "edgeAlpha": {
+          "light": 0.9,
+          "dark": 0.4
+        },
+        "edgeWidth": {
+          "light": "4.0dp",
+          "dark": "2.0dp"
+        },
+        "fadeIn": {
+          "light": 0.9,
+          "dark": 0.1
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      }
     }
   },
   "spotlight": {

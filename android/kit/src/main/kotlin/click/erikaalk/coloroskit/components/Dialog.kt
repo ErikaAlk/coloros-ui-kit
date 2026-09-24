@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
@@ -48,9 +49,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.coWindowEdge
 import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
@@ -145,8 +149,9 @@ fun CoAlertDialog(
                     },
                 )
                 if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current, shape))
-                // ponytail: COUI 开模糊时还会画 COUIShadowEdgeDrawable 边缘光（亮 4dp/0.6，暗 2dp/0.3），这里暂未画
-                Column(Modifier.fillMaxWidth()) {
+                // 开模糊时 COUI 在内容下方画软件边缘光（EDGE_2 + SHADOW_0，weight 3）
+                val stroke = MaterialState.strokeEnabled(LocalContext.current)
+                Column(Modifier.fillMaxWidth().coWindowEdge(ShadowEdge.DIALOG, ShadowEdge.dialogStroke(dark), radius, D.cornerWeight, enabled = blurred && stroke)) {
                     title?.let {
                         BasicText(
                             it,
