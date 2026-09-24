@@ -51,6 +51,13 @@ class _DemoScreenState extends State<DemoScreen> {
   bool _s1 = true;
   bool _s2 = false;
   int _duration = 1;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
   static const _durations = ['1 分钟', '5 分钟', '10 分钟', '15 分钟', '20 分钟', '30 分钟'];
 
   @override
@@ -74,11 +81,10 @@ class _DemoScreenState extends State<DemoScreen> {
       color: c.bgGrouped.of(dark),
       child: Stack(children: [
         ListView(
+          controller: _scroll,
           // 列表卡片自带 16dp 边距，其他项各自加
-          padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + 16, 0, 160),
+          padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.height + 8, 0, 160),
           children: [
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(items[tab].label, style: text.displayS.toTextStyle(color: c.label1.of(dark)))),
-            const SizedBox(height: 12),
             card([
               row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
               row('开关', CoSwitch(value: _s1, onChanged: (v) => setState(() => _s1 = v))),
@@ -168,6 +174,15 @@ class _DemoScreenState extends State<DemoScreen> {
                     : Text('卡片 ${i + 1}', style: text.headlineM.toTextStyle(color: const Color(0xFFFFFFFF))),
               ),
           ],
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: CoTopBar(
+            title: items[tab].label,
+            controller: _scroll,
+            navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
+            actions: [CoBarAction(semanticLabel: '更多', onTap: () {}, icon: (t) => Icon(Icons.more_vert, size: 24, color: t))],
+          ),
         ),
         Align(
           alignment: Alignment.bottomCenter,

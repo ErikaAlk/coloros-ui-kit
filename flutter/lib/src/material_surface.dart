@@ -14,7 +14,8 @@ import 'theme.dart';
 import 'tokens.g.dart';
 
 /// 视图级材质预设（与原生端 SystemMaterial.Presets 同名）。
-enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton }
+/// 顺序有意义：primaryButton 及之后的预设把边缘光画在内容之上。
+enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton, topBarCircle, topBarCapsule }
 
 /// 自绘材质的边缘光：用 COUI 喂给软件着色器的预设（带 * 的类型），不是系统原生渲染用的 framework 预设。
 /// 附属圆钮在 COUI 里没有软件预设，借用顶栏圆钮的 CIRCLE_4。
@@ -26,6 +27,9 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
     CoMaterialPreset.primaryButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content4 : s.content4Disabled, dark)),
     CoMaterialPreset.secondaryButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content5 : s.content5Disabled, dark)),
     CoMaterialPreset.transparentButton => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content6 : s.content6Disabled, dark)),
+    // 顶栏按钮的软件预设（COUI 在窗口内用）：圆 CIRCLE_4，胶囊 CAPSULE_8
+    CoMaterialPreset.topBarCircle => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
+    CoMaterialPreset.topBarCapsule => CoEdgeSpec.capsule(CoStroke.of(s.capsule8, dark)),
   };
 }
 
@@ -53,6 +57,10 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
     case CoMaterialPreset.transparentButton:
       final b = m.transparentButton;
+      return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
+    case CoMaterialPreset.topBarCircle:
+    case CoMaterialPreset.topBarCapsule:
+      final b = m.topBar; // 半径 0：只叠两层色
       return (radiusPx: b.radius, c1: b.c1.of(dark), m1: b.m1.of(dark), c2: b.c2.of(dark), m2: b.m2.of(dark));
   }
 }

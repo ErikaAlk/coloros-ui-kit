@@ -104,7 +104,7 @@ private class MaterialPlatformView(
 ) : PlatformView {
     private val view = MaterialView(context)
     val spotlight = if (spot != null && Build.VERSION.SDK_INT >= 33)
-        Spotlight(view, spot, if (preset == "accessory") BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule) else null
+        Spotlight(view, spot, if (preset == "accessory" || preset == "topBarCircle") BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule) else null
     private val root = FrameLayout(context).apply {
         val o = (outsetDp * resources.displayMetrics.density).toInt()
         addView(view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply { setMargins(o, o, o, o) })
@@ -119,6 +119,8 @@ private class MaterialPlatformView(
                 "primaryButton" -> SystemMaterial.Presets.primaryButton(context, dark, primary, enabled)
                 "secondaryButton" -> SystemMaterial.Presets.secondaryButton(context, dark, enabled)
                 "transparentButton" -> SystemMaterial.Presets.transparentButton(context, dark, enabled)
+                "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true)
+                "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false)
                 else -> SystemMaterial.Presets.floatingBar(context, dark)
             }
             SystemMaterial.apply(view, m)

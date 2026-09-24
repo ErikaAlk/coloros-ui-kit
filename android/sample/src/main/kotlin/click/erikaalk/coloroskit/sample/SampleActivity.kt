@@ -23,6 +23,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import click.erikaalk.coloroskit.components.coScrolledPx
+import click.erikaalk.coloroskit.components.CoBackIcon
+import click.erikaalk.coloroskit.components.CoBarAction
+import click.erikaalk.coloroskit.components.CoTopBar
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -112,14 +118,15 @@ private fun SampleScreen() {
     val c = CoTokens.Color
 
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
+        val listState = rememberLazyListState()
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height + 8.dp,
                 bottom = 160.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { CoText(navItems[tab].label, Modifier.padding(horizontal = 16.dp), style = CoTokens.Type.displayS) }
             item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,6 +207,12 @@ private fun SampleScreen() {
                 ),
             )
         }
+        CoTopBar(
+            title = navItems[tab].label,
+            navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),
+            actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
+            scrolledPx = { listState.coScrolledPx() },
+        )
         CoFloatingNavigationBar(
             items = if (accessoryStyle) navItems.take(3) else navItems,
             selectedIndex = tab.coerceAtMost(if (accessoryStyle) 2 else 3),

@@ -22,6 +22,7 @@ abstract final class CoTokens {
   static final CoTokensDialog dialog = const CoTokensDialog._();
   static final CoTokensPopupMenu popupMenu = const CoTokensPopupMenu._();
   static final CoTokensList list = const CoTokensList._();
+  static final CoTokensTopBar topBar = const CoTokensTopBar._();
 }
 
 final class CoTokensMeta {
@@ -136,6 +137,12 @@ final class CoTokensShadow {
   final CoTokensShadowFallbackLevel2 fallbackLevel2 = const CoTokensShadowFallbackLevel2._();
 }
 
+final class CoTokensCausticLevel2 {
+  const CoTokensCausticLevel2._();
+  final bottom = 4.9;
+  final sdf = 9.23;
+}
+
 final class CoTokensCausticLevel3 {
   const CoTokensCausticLevel3._();
   final bottom = 4.9;
@@ -163,9 +170,25 @@ final class CoTokensCaustic {
   final speed = 18.0;
   final lumThreshold = 0.45;
   final lumIntensity = 0.6;
+  final CoTokensCausticLevel2 level2 = const CoTokensCausticLevel2._();
   final CoTokensCausticLevel3 level3 = const CoTokensCausticLevel3._();
   final CoTokensCausticLevel4 level4 = const CoTokensCausticLevel4._();
   final CoTokensCausticLevel5 level5 = const CoTokensCausticLevel5._();
+}
+
+final class CoTokensMaterialTopBar {
+  const CoTokensMaterialTopBar._();
+  final radius = 0.0;
+  final c1 = const Themed(Color(0x66333333), Color(0xCC262626));
+  final m1 = const Themed(BlendMode.colorDodge, BlendMode.srcOver);
+  final c2 = const Themed(Color(0x99F5F5F5), Color(0xB37F7F7F));
+  final m2 = const Themed(BlendMode.luminosity, BlendMode.overlay);
+}
+
+final class CoTokensMaterialTopBarBlur {
+  const CoTokensMaterialTopBarBlur._();
+  final radius = 50.0;
+  final alpha = const Themed(0.8, 0.6);
 }
 
 final class CoTokensMaterialBottomBar {
@@ -203,6 +226,24 @@ final class CoTokensMaterialPrimaryButton {
   final alpha1 = const Themed(229, 230);
   final c2 = const Themed(Color(0x00FFFFFF), Color(0x19FFFFFF));
   final m2 = const Themed(BlendMode.overlay, BlendMode.overlay);
+}
+
+final class CoTokensMaterialStrokeCapsule1 {
+  const CoTokensMaterialStrokeCapsule1._();
+  final edgeAlpha = const Themed(0.2, 0.6);
+  final edgeWidth = const Themed(2.2, 2.2);
+  final fadeIn = const Themed(0.1, 0.01);
+  final fadeOut = const Themed(1.0, 1.0);
+  final fadeScale = const Themed(1.15, 1.0);
+}
+
+final class CoTokensMaterialStrokeCircle1 {
+  const CoTokensMaterialStrokeCircle1._();
+  final edgeAlpha = const Themed(0.2, 0.6);
+  final edgeWidth = const Themed(1.9, 1.9);
+  final fadeIn = const Themed(0.15, 0.1);
+  final fadeOut = const Themed(1.0, 1.0);
+  final fadeScale = const Themed(1.0, 1.0);
 }
 
 final class CoTokensMaterialStrokeCapsule3 {
@@ -243,6 +284,8 @@ final class CoTokensMaterialStrokeContentCapsule3 {
 
 final class CoTokensMaterialStroke {
   const CoTokensMaterialStroke._();
+  final CoTokensMaterialStrokeCapsule1 capsule1 = const CoTokensMaterialStrokeCapsule1._();
+  final CoTokensMaterialStrokeCircle1 circle1 = const CoTokensMaterialStrokeCircle1._();
   final CoTokensMaterialStrokeCapsule3 capsule3 = const CoTokensMaterialStrokeCapsule3._();
   final CoTokensMaterialStrokeContentCapsule1 contentCapsule1 = const CoTokensMaterialStrokeContentCapsule1._();
   final CoTokensMaterialStrokeContentCapsule2 contentCapsule2 = const CoTokensMaterialStrokeContentCapsule2._();
@@ -491,6 +534,8 @@ final class CoTokensMaterialWindowEdge {
 
 final class CoTokensMaterial {
   const CoTokensMaterial._();
+  final CoTokensMaterialTopBar topBar = const CoTokensMaterialTopBar._();
+  final CoTokensMaterialTopBarBlur topBarBlur = const CoTokensMaterialTopBarBlur._();
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
   final CoTokensMaterialSecondaryButton secondaryButton = const CoTokensMaterialSecondaryButton._();
   final CoTokensMaterialTransparentButton transparentButton = const CoTokensMaterialTransparentButton._();
@@ -746,4 +791,17 @@ final class CoTokensList {
   final categoryIndent = 32.0;
   final groupTop = 16.0;
   final listBottomPadding = 32.0;
+}
+
+final class CoTokensTopBar {
+  const CoTokensTopBar._();
+  final height = 52.0;
+  final paddingH = 16.0;
+  final buttonSize = 40.0;
+  final buttonGap = 8.0;
+  final textButtonMinWidth = 60.0;
+  final textButtonPaddingH = 12.0;
+  final titleGap = 10.0;
+  final blurDistance = 30.0;
+  final iconSize = 24.0;
 }

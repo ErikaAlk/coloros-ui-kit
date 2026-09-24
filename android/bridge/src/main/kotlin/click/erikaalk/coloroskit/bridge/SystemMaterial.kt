@@ -68,6 +68,37 @@ object SystemMaterial {
             ShadowSpec(it.elevation * d(ctx), it.alpha, it.lightY * d(ctx), it.lightZ * d(ctx), it.lightR * d(ctx))
         }
 
+        private fun causticUpper(ctx: Context) = BridgeTokens.Shadow.CausticUpper.let {
+            ShadowSpec(it.elevation * d(ctx), it.alpha, it.lightY * d(ctx), it.lightZ * d(ctx), it.lightR * d(ctx))
+        }
+
+        /**
+         * 顶栏按钮（ToolbarMaterialEffectDelegate，默认预设）：TOP_BAR（半径 0，只叠两层色）+ 圆 CIRCLE_1 / 胶囊 CAPSULE_1
+         * + 焦散 level2（color_1）+ 外阴影等级 6。
+         */
+        fun topBarButton(ctx: Context, dark: Boolean, circle: Boolean) = BridgeTokens.Material.TopBar.let { t ->
+            ViewMaterial(
+                blur = blur(t.radius, t.c1, t.m1, t.c2, t.m2, dark),
+                stroke = if (circle) BridgeTokens.Material.Stroke.Circle1.let { stroke(ctx, dark, 2, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
+                else BridgeTokens.Material.Stroke.Capsule1.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) },
+                cornerWeight = if (circle) BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule,
+                caustic = BridgeTokens.Caustic.let { CausticSpec(it.color1.of(dark), (BridgeTokens.Caustic.Level2.bottom * d(ctx)).toInt(), BridgeTokens.Caustic.Level2.sdf * d(ctx)) },
+                shadow = causticUpper(ctx),
+            )
+        }
+
+        /**
+         * 顶栏滚动模糊背景（AppBarBlurHelper 普通模糊）：页面底色 × α 后 SRC_OVER + 50px 模糊，α 与模糊半径同乘 [fraction]。
+         * 矩形，不设平滑圆角（cornerWeight 0）。
+         */
+        fun topBarBackground(dark: Boolean, pageColor: Int, fraction: Float): ViewMaterial {
+            val a = (android.graphics.Color.alpha(pageColor) * BridgeTokens.Material.TopBarBlur.alpha.of(dark) * fraction).toInt().coerceIn(0, 255)
+            return ViewMaterial(
+                blur = BlurSpec(BridgeTokens.Material.TopBarBlur.radius * fraction, (pageColor and 0x00FFFFFF) or (a shl 24), BlendMode.SRC_OVER, 0, BlendMode.SRC_OVER),
+                stroke = null, cornerWeight = 0f, caustic = null, shadow = null,
+            )
+        }
+
         /** 对话框窗口（COUIAlertDialogBuilder）。 */
         fun dialogWindow(dark: Boolean) = BridgeTokens.Material.DialogWindow.let {
             WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
@@ -166,7 +197,7 @@ object SystemMaterial {
         }
 
         val sizeDependent = { v: View ->
-            if (blurOn || strokeOn) {
+            if ((blurOn || strokeOn) && m.cornerWeight > 0f) {
                 v.clipToOutline = false
                 val corner = new("com.oplus.view.material.OplusMaterialCornerParams", F to minOf(v.width, v.height) / 2f, F to m.cornerWeight)
                 call(UTIL, "setCornerParams", View::class.java to v, cls("com.oplus.view.material.OplusMaterialCornerParams") to corner)

@@ -46,6 +46,10 @@ object BridgeTokens {
         val speed = 18.0f
         val lumThreshold = 0.45f
         val lumIntensity = 0.6f
+        object Level2 {
+            val bottom = 4.9f
+            val sdf = 9.23f
+        }
         object Level3 {
             val bottom = 4.9f
             val sdf = 10.4f
@@ -60,6 +64,17 @@ object BridgeTokens {
         }
     }
     object Material {
+        object TopBar {
+            val radius = 0.0f
+            val c1 = BThemed(0x66333333.toInt(), 0xCC262626.toInt())
+            val m1 = BThemed(android.graphics.BlendMode.COLOR_DODGE, android.graphics.BlendMode.SRC_OVER)
+            val c2 = BThemed(0x99F5F5F5.toInt(), 0xB37F7F7F.toInt())
+            val m2 = BThemed(android.graphics.BlendMode.LUMINOSITY, android.graphics.BlendMode.OVERLAY)
+        }
+        object TopBarBlur {
+            val radius = 50.0f
+            val alpha = BThemed(0.8f, 0.6f)
+        }
         object BottomBar {
             val radius = 25.0f
             val c1 = BThemed(0xB3666666.toInt(), 0x80666666.toInt())
@@ -90,6 +105,20 @@ object BridgeTokens {
             val m2 = BThemed(android.graphics.BlendMode.OVERLAY, android.graphics.BlendMode.OVERLAY)
         }
         object Stroke {
+            object Capsule1 {
+                val edgeAlpha = BThemed(0.2f, 0.6f)
+                val edgeWidth = BThemed(2.2f, 2.2f)
+                val fadeIn = BThemed(0.1f, 0.01f)
+                val fadeOut = BThemed(1.0f, 1.0f)
+                val fadeScale = BThemed(1.15f, 1.0f)
+            }
+            object Circle1 {
+                val edgeAlpha = BThemed(0.2f, 0.6f)
+                val edgeWidth = BThemed(1.9f, 1.9f)
+                val fadeIn = BThemed(0.15f, 0.1f)
+                val fadeOut = BThemed(1.0f, 1.0f)
+                val fadeScale = BThemed(1.0f, 1.0f)
+            }
             object Capsule3 {
                 val edgeAlpha = BThemed(0.25f, 0.8f)
                 val edgeWidth = BThemed(2.5f, 2.5f)

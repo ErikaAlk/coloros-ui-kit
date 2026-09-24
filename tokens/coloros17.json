@@ -278,6 +278,7 @@
     "speed": 18.0,
     "lumThreshold": 0.45,
     "lumIntensity": 0.6,
+    "level2": {"bottom": "4.9dp", "sdf": "9.23dp"},
     "level3": {
       "bottom": "4.9dp",
       "sdf": "10.4dp"
@@ -292,6 +293,27 @@
     }
   },
   "material": {
+    "topBar": {
+      "$comment": "顶栏按钮 FRAMEWORK_TOP_BAR（spec 03 §6、02 §2.1）；半径 0 即不模糊，只叠两层色",
+      "radius": "0px",
+      "c1": {
+        "light": "#66333333",
+        "dark": "#CC262626"
+      },
+      "m1": {
+        "light": "blend:COLOR_DODGE",
+        "dark": "blend:SRC_OVER"
+      },
+      "c2": {
+        "light": "#99F5F5F5",
+        "dark": "#B37F7F7F"
+      },
+      "m2": {
+        "light": "blend:LUMINOSITY",
+        "dark": "blend:OVERLAY"
+      }
+    },
+    "topBarBlur": {"$comment": "顶栏滚动模糊（AppBarBlurHelper.setUpNormalBlurBackground）：页面底色 × alpha + 50px 模糊", "radius": "50px", "alpha": {"light": 0.8, "dark": 0.6}},
     "bottomBar": {
       "radius": "25px",
       "c1": {
@@ -369,6 +391,50 @@
     },
     "stroke": {
       "$comment": "(edgeAlpha, edgeWidth, shadowFadeIn, shadowFadeOut, shadowFadeScale)；strokeType 1 胶囊 2 圆",
+      "capsule1": {
+        "edgeAlpha": {
+          "light": 0.2,
+          "dark": 0.6
+        },
+        "edgeWidth": {
+          "light": "2.2dp",
+          "dark": "2.2dp"
+        },
+        "fadeIn": {
+          "light": 0.1,
+          "dark": 0.01
+        },
+        "fadeOut": {
+          "light": 1.0,
+          "dark": 1.0
+        },
+        "fadeScale": {
+          "light": 1.15,
+          "dark": 1.0
+        }
+      },
+      "circle1": {
+        "edgeAlpha": {
+          "light": 0.2,
+          "dark": 0.6
+        },
+        "edgeWidth": {
+          "light": "1.9dp",
+          "dark": "1.9dp"
+        },
+        "fadeIn": {
+          "light": 0.15,
+          "dark": 0.1
+        },
+        "fadeOut": {
+          "light": 1.0,
+          "dark": 1.0
+        },
+        "fadeScale": {
+          "light": 1.0,
+          "dark": 1.0
+        }
+      },
       "capsule3": {
         "edgeAlpha": {
           "light": 0.25,
@@ -1159,5 +1225,17 @@
     "categoryIndent": "32dp",
     "groupTop": "16dp",
     "listBottomPadding": "32dp"
+  },
+  "topBar": {
+    "$comment": "COUIToolbar（spec 03 §6）：OS17 上导航键、菜单项各自是材质按钮；滚动后背景用页面底色 × α + 50px 模糊，α = min(1, 滚动距离 / 30dp)。titleGap 按时钟设置页真机测量",
+    "height": "52dp",
+    "paddingH": "16dp",
+    "buttonSize": "40dp",
+    "buttonGap": "8dp",
+    "textButtonMinWidth": "60dp",
+    "textButtonPaddingH": "12dp",
+    "titleGap": "10dp",
+    "blurDistance": "30dp",
+    "iconSize": "24dp"
   }
 }

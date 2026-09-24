@@ -107,6 +107,10 @@ object CoTokens {
         val speed = 18.0f
         val lumThreshold = 0.45f
         val lumIntensity = 0.6f
+        object Level2 {
+            val bottom = (4.9).dp
+            val sdf = (9.23).dp
+        }
         object Level3 {
             val bottom = (4.9).dp
             val sdf = (10.4).dp
@@ -121,6 +125,17 @@ object CoTokens {
         }
     }
     object Material {
+        object TopBar {
+            val radius = 0.0f
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0x66333333), androidx.compose.ui.graphics.Color(0xCC262626))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.SrcOver)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0xB37F7F7F))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Overlay)
+        }
+        object TopBarBlur {
+            val radius = 50.0f
+            val alpha = Themed(0.8f, 0.6f)
+        }
         object BottomBar {
             val radius = 25.0f
             val c1 = Themed(androidx.compose.ui.graphics.Color(0xB3666666), androidx.compose.ui.graphics.Color(0x80666666))
@@ -151,6 +166,20 @@ object CoTokens {
             val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Overlay, androidx.compose.ui.graphics.BlendMode.Overlay)
         }
         object Stroke {
+            object Capsule1 {
+                val edgeAlpha = Themed(0.2f, 0.6f)
+                val edgeWidth = Themed((2.2).dp, (2.2).dp)
+                val fadeIn = Themed(0.1f, 0.01f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.15f, 1.0f)
+            }
+            object Circle1 {
+                val edgeAlpha = Themed(0.2f, 0.6f)
+                val edgeWidth = Themed((1.9).dp, (1.9).dp)
+                val fadeIn = Themed(0.15f, 0.1f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
             object Capsule3 {
                 val edgeAlpha = Themed(0.25f, 0.8f)
                 val edgeWidth = Themed((2.5).dp, (2.5).dp)
@@ -573,5 +602,16 @@ object CoTokens {
         val categoryIndent = (32).dp
         val groupTop = (16).dp
         val listBottomPadding = (32).dp
+    }
+    object TopBar {
+        val height = (52).dp
+        val paddingH = (16).dp
+        val buttonSize = (40).dp
+        val buttonGap = (8).dp
+        val textButtonMinWidth = (60).dp
+        val textButtonPaddingH = (12).dp
+        val titleGap = (10).dp
+        val blurDistance = (30).dp
+        val iconSize = (24).dp
     }
 }
