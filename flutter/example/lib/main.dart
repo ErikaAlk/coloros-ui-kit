@@ -117,7 +117,7 @@ class _DemoScreenState extends State<DemoScreen> {
           child: ListView(
             controller: _scroll,
             // 列表卡片自带 16dp 边距，其他项各自加
-            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.height + 8, 0, 160),
+            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
             children: [
               card([
                 row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
@@ -300,6 +300,7 @@ class _DemoScreenState extends State<DemoScreen> {
           child: CoTopBar(
             title: items[tab].label,
             controller: _scroll,
+            largeTitle: true,
             navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
             actions: [CoBarAction(semanticLabel: '更多', onTap: () {}, icon: (t) => Icon(Icons.more_vert, size: 24, color: t))],
           ),

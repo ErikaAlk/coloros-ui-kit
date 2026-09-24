@@ -635,6 +635,12 @@ object CoTokens {
         val titleGap = (10).dp
         val blurDistance = (30).dp
         val iconSize = (24).dp
+        val largeTitleHeight = (110).dp
+        val largeTitleSize = (32).dp
+        val largeTitleCollapsedSize = (24).dp
+        val largeTitleWeight = 600
+        val largeTitleCenter = (72.5).dp
+        val largeTitleSnap = CoSpring(0.0f, 0.25f)
     }
     object Panel {
         val cornerRadius = (45).dp

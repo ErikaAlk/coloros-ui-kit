@@ -20,7 +20,17 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -51,6 +61,7 @@ import click.erikaalk.coloroskit.material.CoMaterialSurface
 import click.erikaalk.coloroskit.material.SpotlightSpec
 import click.erikaalk.coloroskit.material.coSpotlight
 import click.erikaalk.coloroskit.motion.coTouchMotion
+import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import kotlin.math.roundToInt
@@ -69,6 +80,10 @@ class CoBarAction(
  * ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
  * 放在页面最上层、内容滚到它下面；[scrolledPx] 返回内容已滚动的距离，背景按 30dp 渐显。
  * 背景是系统应用用的渐变模糊：比顶栏多出 24dp，模糊半径和页面底色都向下渐变到 0，没有硬边（AppBarBlurHelper）。
+ *
+ * [largeTitle] 为 true 时是大标题（COUICollapsingToolbarLayout）：展开区 110dp，内容顶部要留 状态栏 + [CoTokens.TopBar.largeTitleHeight]；
+ * 标题 32dp 随滚动上移并缩到 24dp，落进顶栏（有导航键时落在它右边），收完之后背景模糊才开始渐显。
+ * 传 [snap] 时，滚动停在半收起处会吸附到最近的一端。
  */
 @Composable
 fun CoTopBar(
@@ -77,12 +92,24 @@ fun CoTopBar(
     navigation: CoBarAction? = null,
     actions: List<CoBarAction> = emptyList(),
     scrolledPx: () -> Float = { 0f },
+    largeTitle: Boolean = false,
+    snap: ScrollableState? = null,
 ) {
     val density = LocalDensity.current
     val distance = with(density) { T.blurDistance.toPx() }
+    // 大标题先收起（110 − 52 = 58dp），收完再算背景渐显
+    val range = if (largeTitle) with(density) { (T.largeTitleHeight - T.height).toPx() } else 0f
     // 进度量化成 10 档：档位变了才重设系统材质，滚动时不每帧反射调用
-    val step by remember(distance) { derivedStateOf { ((scrolledPx() / distance).coerceIn(0f, 1f) * 10).roundToInt() } }
+    val step by remember(distance, range) { derivedStateOf { (((scrolledPx() - range) / distance).coerceIn(0f, 1f) * 10).roundToInt() } }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    if (largeTitle && snap != null) {
+        LaunchedEffect(snap, range) {
+            snapshotFlow { snap.isScrollInProgress }.collect { scrolling ->
+                val s = scrolledPx()
+                if (!scrolling && s > 0f && s < range) snap.animateScrollBy(if (s < range / 2) -s else range - s, T.largeTitleSnap.spec())
+            }
+        }
+    }
     Box(modifier.fillMaxWidth()) {
         TopBarBackground(step / 10f, statusTop + T.height)
         Row(
@@ -90,13 +117,45 @@ fun CoTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             navigation?.let { CoBarButton(it); Spacer(Modifier.width(T.titleGap)) }
-            BasicText(
+            if (largeTitle) Spacer(Modifier.weight(1f))
+            else BasicText(
                 title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = CoTokens.Type.headlineS.toTextStyle().copy(color = CoTokens.Color.label1.current),
             )
             actions.forEach { Spacer(Modifier.width(T.buttonGap)); CoBarButton(it) }
         }
+        if (largeTitle) LargeTitle(title, navigation != null, range, scrolledPx)
     }
+}
+
+/** 大标题：按 32dp 排版，滚动时只改图层的平移和缩放（不重排、不重组），收起后 24dp 落进顶栏。 */
+@Composable
+private fun LargeTitle(title: String, hasNavigation: Boolean, range: Float, scrolledPx: () -> Float) {
+    val density = LocalDensity.current
+    val ease = remember { CubicBezierEasing(0.33f, 0f, 0.67f, 1f) }
+    val x0 = with(density) { T.paddingH.toPx() }
+    val x1 = with(density) { (T.paddingH + if (hasNavigation) T.buttonSize + T.titleGap else 0.dp).toPx() }
+    val y0 = with(density) { T.largeTitleCenter.toPx() }
+    val y1 = with(density) { (T.height / 2).toPx() }
+    val scale = T.largeTitleCollapsedSize / T.largeTitleSize
+    BasicText(
+        title,
+        Modifier.windowInsetsPadding(WindowInsets.statusBars)
+            .padding(end = T.paddingH * 2) // 平移 16dp 后右侧仍留 16dp
+            .graphicsLayer {
+                val f = ease.transform((scrolledPx() / range).coerceIn(0f, 1f))
+                transformOrigin = TransformOrigin(0f, 0.5f)
+                translationX = x0 + (x1 - x0) * f
+                translationY = y0 + (y1 - y0) * f - size.height / 2
+                scaleX = 1f + (scale - 1f) * f; scaleY = scaleX
+            }
+            .semantics { heading() },
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = TextStyle(
+            fontSize = with(density) { T.largeTitleSize.toSp() }, fontWeight = FontWeight(T.largeTitleWeight),
+            color = CoTokens.Color.label1.current, lineHeightStyle = CoFullLineHeight,
+        ),
+    )
 }
 
 /** 内容滚动距离（px），给 [CoTopBar] 的 scrolledPx 用。首项滚出后按"已滚很远"处理。 */

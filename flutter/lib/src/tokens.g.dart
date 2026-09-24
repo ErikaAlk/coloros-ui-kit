@@ -845,6 +845,12 @@ final class CoTokensTopBar {
   final titleGap = 10.0;
   final blurDistance = 30.0;
   final iconSize = 24.0;
+  final largeTitleHeight = 110.0;
+  final largeTitleSize = 32.0;
+  final largeTitleCollapsedSize = 24.0;
+  final largeTitleWeight = 600;
+  final largeTitleCenter = 72.5;
+  final largeTitleSnap = const CoSpring(0.0, 0.25);
 }
 
 final class CoTokensPanel {

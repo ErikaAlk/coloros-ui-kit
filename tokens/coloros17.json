@@ -1267,7 +1267,7 @@
     "listBottomPadding": "32dp"
   },
   "topBar": {
-    "$comment": "COUIToolbar（spec 03 §6）：OS17 上导航键、菜单项各自是材质按钮；滚动后背景用页面底色 × α + 50px 模糊，α = min(1, 滚动距离 / 30dp)。titleGap 按时钟设置页真机测量",
+    "$comment": "COUIToolbar（spec 03 §6）：OS17 上导航键、菜单项各自是材质按钮；滚动后背景用页面底色 × α + 50px 模糊，α = min(1, 滚动距离 / 30dp)。titleGap 按时钟设置页真机测量；大标题（COUICollapsingToolbarLayout）：展开区 110dp，标题 32dp semibold 收起到 24dp，位置与字号按 COUIEase(0.33,0,0.67,1)，停在半收起时吸附；展开态字形中心距顶栏顶 72.5dp 为 PJZ110 时钟首页实测",
     "height": "52dp",
     "paddingH": "16dp",
     "buttonSize": "40dp",
@@ -1276,7 +1276,13 @@
     "textButtonPaddingH": "12dp",
     "titleGap": "10dp",
     "blurDistance": "30dp",
-    "iconSize": "24dp"
+    "iconSize": "24dp",
+    "largeTitleHeight": "110dp",
+    "largeTitleSize": "32dp",
+    "largeTitleCollapsedSize": "24dp",
+    "largeTitleWeight": 600,
+    "largeTitleCenter": "72.5dp",
+    "largeTitleSnap": {"bounce": 0.0, "response": 0.25}
   },
   "panel": {
     "$comment": "COUIBottomSheetDialog（spec 04 §2）：小屏全宽贴底、只圆上两角；默认实色 surface，可选窗口模糊；直接满高展开（skipCollapsed）",

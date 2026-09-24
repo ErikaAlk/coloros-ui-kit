@@ -161,7 +161,7 @@ private fun SampleScreen() {
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height + 8.dp,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,
                 bottom = 160.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -312,6 +312,8 @@ private fun SampleScreen() {
             navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),
             actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
             scrolledPx = { listState.coScrolledPx() },
+            largeTitle = true,
+            snap = listState,
         )
         CoFloatingButton(
             onClick = { fabOpen = !fabOpen },

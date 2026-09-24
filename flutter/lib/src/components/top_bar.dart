@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -24,13 +25,17 @@ class CoBarAction {
 /// ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
 /// 放在页面最上层、内容滚到它下面；传 [controller] 后背景按滚动 30dp 渐显。
 /// 背景是系统应用用的渐变模糊：比顶栏多出 24dp，模糊和页面底色向下淡出，没有硬边（AppBarBlurHelper）。
+///
+/// [largeTitle] 为 true 时是大标题（COUICollapsingToolbarLayout）：展开区 110dp，内容顶部要留 状态栏 + `CoTokens.topBar.largeTitleHeight`；
+/// 标题 32dp 随滚动上移并缩到 24dp，落进顶栏（有导航键时落在它右边），收完之后背景模糊才开始渐显；停在半收起处会吸附到最近的一端。
 class CoTopBar extends StatelessWidget {
-  const CoTopBar({super.key, required this.title, this.navigation, this.actions = const [], this.controller});
+  const CoTopBar({super.key, required this.title, this.navigation, this.actions = const [], this.controller, this.largeTitle = false});
 
   final String title;
   final CoBarAction? navigation;
   final List<CoBarAction> actions;
   final ScrollController? controller;
+  final bool largeTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,9 @@ class CoTopBar extends StatelessWidget {
           child: Row(children: [
             if (navigation != null) ...[CoBarButton(navigation!), SizedBox(width: _t.titleGap)],
             Expanded(
-              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context))),
+              child: largeTitle
+                  ? const SizedBox.shrink()
+                  : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context))),
             ),
             for (final a in actions) ...[SizedBox(width: _t.buttonGap), CoBarButton(a)],
           ]),
@@ -51,22 +58,130 @@ class CoTopBar extends StatelessWidget {
       ),
     );
     final c = controller;
-    if (c == null) return bar;
-    return AnimatedBuilder(
+    // 大标题先收起（110 − 52 = 58dp），收完再算背景渐显
+    final range = largeTitle ? _t.largeTitleHeight - _t.height : 0.0;
+    if (c == null) return largeTitle ? Stack(children: [bar, _largeTitle(context, 0)]) : bar;
+    final built = AnimatedBuilder(
       animation: c,
       builder: (context, child) {
         final offset = c.hasClients ? c.offset : 0.0;
         // 量化成 10 档，滚动中背景只在档位变化时重建
-        final f = ((offset / _t.blurDistance).clamp(0.0, 1.0) * 10).round() / 10;
+        final f = (((offset - range) / _t.blurDistance).clamp(0.0, 1.0) * 10).round() / 10;
         final h = MediaQuery.paddingOf(context).top + _t.height;
         return Stack(clipBehavior: Clip.none, children: [
           Positioned(left: 0, right: 0, top: 0, height: h + CoTokens.material.topBarBlur.extraHeight, child: _TopBarBackground(f, h)),
           child!,
+          if (largeTitle) _largeTitle(context, const Cubic(0.33, 0, 0.67, 1).transform((offset / range).clamp(0.0, 1.0))),
         ]);
       },
       child: bar,
     );
+    return largeTitle ? _LargeTitleSnap(controller: c, range: range, child: built) : built;
   }
+
+  /// 大标题：按 32dp 排版，收起进度 [t] 只改平移和缩放（绕左侧中点），收起后 24dp 落进顶栏。
+  Widget _largeTitle(BuildContext context, double t) {
+    final x0 = _t.paddingH, x1 = _t.paddingH + (navigation != null ? _t.buttonSize + _t.titleGap : 0);
+    final y0 = _t.largeTitleCenter, y1 = _t.height / 2;
+    final scale = 1 + (_t.largeTitleCollapsedSize / _t.largeTitleSize - 1) * t;
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: MediaQuery.paddingOf(context).top,
+      child: IgnorePointer(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Transform.translate(
+            offset: Offset(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t),
+            child: FractionalTranslation(
+              translation: const Offset(0, -0.5),
+              child: Transform.scale(
+                scale: scale,
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(right: _t.paddingH * 2), // 平移 16dp 后右侧仍留 16dp
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(
+                        fontSize: _t.largeTitleSize,
+                        fontWeight: FontWeight.w600,
+                        fontVariations: [FontVariation('wght', _t.largeTitleWeight.toDouble())],
+                        color: CoTokens.color.label1.resolve(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 大标题吸附（COUI scrollFlags snap）：滚动停在半收起处时滑到最近的一端，弹簧 (0, 0.25)。
+class _LargeTitleSnap extends StatefulWidget {
+  const _LargeTitleSnap({required this.controller, required this.range, required this.child});
+
+  final ScrollController controller;
+  final double range;
+  final Widget child;
+
+  @override
+  State<_LargeTitleSnap> createState() => _LargeTitleSnapState();
+}
+
+class _LargeTitleSnapState extends State<_LargeTitleSnap> {
+  ScrollPosition? _pos;
+
+  void _attach() {
+    final p = widget.controller.hasClients ? widget.controller.position : null;
+    if (p == _pos) return;
+    _pos?.isScrollingNotifier.removeListener(_onScrolling);
+    _pos = p?..isScrollingNotifier.addListener(_onScrolling);
+  }
+
+  void _onScrolling() {
+    final p = _pos;
+    if (p == null || p.isScrollingNotifier.value) return;
+    final s = p.pixels, r = widget.range;
+    if (s > 0 && s < r) {
+      const d = Duration(milliseconds: 300);
+      p.animateTo(s < r / 2 ? 0 : r, duration: d, curve: _CriticalSpring(2 * math.pi / _t.largeTitleSnap.response * d.inMilliseconds / 1000));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _attach();
+    });
+    return widget.child;
+  }
+
+  @override
+  void dispose() {
+    _pos?.isScrollingNotifier.removeListener(_onScrolling);
+    super.dispose();
+  }
+}
+
+/// 临界阻尼弹簧（bounce 0）的位移曲线，[wt] = ω × 时长；截断到时长并归一化。
+class _CriticalSpring extends Curve {
+  const _CriticalSpring(this.wt);
+
+  final double wt;
+
+  double _x(double t) => 1 - (1 + wt * t) * math.exp(-wt * t);
+
+  @override
+  double transformInternal(double t) => _x(t) / _x(1);
 }
 
 class _TopBarBackground extends StatefulWidget {
