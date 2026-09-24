@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'runtime.dart';
@@ -92,19 +91,12 @@ class CoTouchMotion extends StatefulWidget {
   State<CoTouchMotion> createState() => _CoTouchMotionState();
 }
 
-class _CoTouchMotionState extends State<CoTouchMotion> with TickerProviderStateMixin {
-  late final _press = AnimationController.unbounded(vsync: this, value: 1);
-  late final _defX = AnimationController.unbounded(vsync: this, value: 1);
-  late final _defY = AnimationController.unbounded(vsync: this, value: 1);
-  late final _tx = AnimationController.unbounded(vsync: this);
-  late final _ty = AnimationController.unbounded(vsync: this);
+class _CoTouchMotionState extends State<CoTouchMotion> with SingleTickerProviderStateMixin {
+  late final _s = CoSprings(this);
+  late final _press = _s.add(1), _defX = _s.add(1), _defY = _s.add(1), _tx = _s.add(0), _ty = _s.add(0);
   CoTouchPhysics? _p;
   Offset _start = Offset.zero;
   int? _pointer;
-
-  void _spring(AnimationController c, double target, CoSpring s, {bool fromRest = false}) {
-    c.animateWith(SpringSimulation(s.description, c.value, target, fromRest ? 0 : c.velocity, tolerance: const Tolerance(distance: 0.0005, velocity: 0.01)));
-  }
 
   void _down(PointerDownEvent e) {
     if (!widget.enabled || _pointer != null) return;
@@ -114,7 +106,7 @@ class _CoTouchMotionState extends State<CoTouchMotion> with TickerProviderStateM
     final p = _p = CoTouchPhysics(box.size.width, box.size.height, MediaQuery.devicePixelRatioOf(context));
     // 动画中途再次按下：用反函数反推起点，衔接不跳变
     _start = e.localPosition - Offset(p.rubberInverse(_tx.value), p.rubberInverse(_ty.value));
-    if (widget.press) _spring(_press, p.pressTarget, p.pressIn, fromRest: true);
+    if (widget.press) _press.animateTo(p.pressTarget, p.pressIn, fromRest: true);
   }
 
   void _move(PointerMoveEvent e) {
@@ -124,13 +116,13 @@ class _CoTouchMotionState extends State<CoTouchMotion> with TickerProviderStateM
     final dead = _t.deadZone / p.dpr;
     if (d.dx.abs() < dead && d.dy.abs() < dead) return;
     if (widget.rubber) {
-      _spring(_tx, p.rubber(d.dx), _t.follow);
-      _spring(_ty, p.rubber(d.dy), _t.follow);
+      _tx.animateTo(p.rubber(d.dx), _t.follow);
+      _ty.animateTo(p.rubber(d.dy), _t.follow);
     }
     if (widget.deform) {
       final (sx, sy) = p.deform(d.dx, d.dy);
-      _spring(_defX, sx, _t.follow);
-      _spring(_defY, sy, _t.follow);
+      _defX.animateTo(sx, _t.follow);
+      _defY.animateTo(sy, _t.follow);
     }
   }
 
@@ -139,23 +131,21 @@ class _CoTouchMotionState extends State<CoTouchMotion> with TickerProviderStateM
     if (e.pointer != _pointer || p == null) return;
     _pointer = null;
     // 松手：COUI 的回弹初速度实际为 0，从静止开始（spec 08 §5）
-    _spring(_tx, 0, p.handUp, fromRest: true);
-    _spring(_ty, 0, p.handUp, fromRest: true);
+    _tx.animateTo(0, p.handUp, fromRest: true);
+    _ty.animateTo(0, p.handUp, fromRest: true);
     for (final c in [_defX, _defY]) {
       if ((c.value - 1).abs() < _t.deformSnap) {
-        c.value = 1;
+        c.snap(1);
       } else {
-        _spring(c, 1, p.handUp, fromRest: true);
+        c.animateTo(1, p.handUp, fromRest: true);
       }
     }
-    _spring(_press, 1, p.pressOut, fromRest: true);
+    _press.animateTo(1, p.pressOut, fromRest: true);
   }
 
   @override
   void dispose() {
-    for (final c in [_press, _defX, _defY, _tx, _ty]) {
-      c.dispose();
-    }
+    _s.dispose();
     super.dispose();
   }
 
@@ -168,7 +158,7 @@ class _CoTouchMotionState extends State<CoTouchMotion> with TickerProviderStateM
       onPointerUp: _up,
       onPointerCancel: _up,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_press, _defX, _defY, _tx, _ty]),
+        animation: _s,
         builder: (context, child) => Transform(
           alignment: Alignment.center,
           transform: Matrix4.identity()

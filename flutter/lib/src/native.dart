@@ -45,6 +45,11 @@ abstract final class CoNative {
     }).catchError((Object _) {});
   }
 
+  /// 把触点转发给平台视图 [id] 里的原生光斑。[type]：0 按下、1 移动、2 抬起；[p] 为相对材质左上角的逻辑像素。
+  static void spot(int id, int type, Offset p) {
+    _channel.invokeMethod('spot', [id, type, p.dx, p.dy]).catchError((Object _) {});
+  }
+
   /// OPLUS 振动（302 = GRANULAR_SHORT_VIBRATE）；非 ColorOS 上原生端退回普通点击振动。
   static Future<void> haptic([int type = 302]) async {
     try {

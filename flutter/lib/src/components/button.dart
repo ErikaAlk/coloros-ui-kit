@@ -17,14 +17,7 @@ enum CoButtonSize { large, small }
 /// ColorOS 17 按钮（COUIButton，spec 05 §1）。胶囊形；系统材质开着时底色由材质提供，否则实色 + 按压蒙层。
 /// 跟手动画三单元全开（与 COUIButton 一致）。触控高度照 COUI：大 44dp、小 28dp。
 class CoButton extends StatelessWidget {
-  const CoButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    this.type = CoButtonType.primary,
-    this.size = CoButtonSize.large,
-    this.textColor,
-  });
+  const CoButton({super.key, required this.text, required this.onPressed, this.type = CoButtonType.primary, this.size = CoButtonSize.large, this.textColor});
 
   final String text;
   final VoidCallback? onPressed;
@@ -44,7 +37,8 @@ class CoButton extends StatelessWidget {
       CoButtonType.secondary => (enabled ? _b.secondaryBg : _b.secondaryDisabledBg).of(dark),
       CoButtonType.transparent => _b.transparentBg,
     };
-    final fg = (enabled ? textColor : null) ??
+    final fg =
+        (enabled ? textColor : null) ??
         switch (type) {
           CoButtonType.primary => enabled ? c.onPrimary.of(dark) : _b.onPrimaryDisabled.of(dark),
           CoButtonType.secondary => enabled ? c.label1.of(dark) : _b.secondaryTextDisabled.of(dark),
@@ -79,26 +73,22 @@ class CoButton extends StatelessWidget {
       enabled: enabled,
       child: CoTouchMotion(
         enabled: enabled,
-        child: CoSpotlight(
-          spec: spot,
-          shape: coCapsuleShape,
-          enabled: enabled,
-          child: GestureDetector(
-            onTap: onPressed,
-            behavior: HitTestBehavior.opaque,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: large ? _b.largeHeight : _b.smallHeight, minWidth: large ? _b.largeMinWidth : _b.smallMinWidth),
-              child: CoMaterialSurface(
-                preset: preset,
-                fallbackColor: bg,
-                shape: coCapsuleShape,
-                enabled: enabled,
-                child: ValueListenableBuilder(
-                  valueListenable: CoNative.materialState,
-                  // 材质开启时 COUI 关闭按压蒙层（spec 05）
-                  builder: (context, s, child) => s.useNative ? child! : CoPressMask(shape: coCapsuleShape, child: child!),
-                  child: Center(widthFactor: 1, heightFactor: 1, child: label),
-                ),
+        child: GestureDetector(
+          onTap: onPressed,
+          behavior: HitTestBehavior.opaque,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: large ? _b.largeHeight : _b.smallHeight, minWidth: large ? _b.largeMinWidth : _b.smallMinWidth),
+            child: CoMaterialSurface(
+              preset: preset,
+              fallbackColor: bg,
+              shape: coCapsuleShape,
+              spotlight: enabled ? spot : null,
+              enabled: enabled,
+              child: ValueListenableBuilder(
+                valueListenable: CoNative.materialState,
+                // 材质开启时 COUI 关闭按压蒙层（spec 05）
+                builder: (context, s, child) => s.useNative ? child! : CoPressMask(shape: coCapsuleShape, child: child!),
+                child: Center(widthFactor: 1, heightFactor: 1, child: label),
               ),
             ),
           ),
@@ -147,7 +137,10 @@ class _CoPressMaskState extends State<CoPressMask> with SingleTickerProviderStat
         animation: _a,
         builder: (context, child) => DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(shape: widget.shape, color: mask.withValues(alpha: mask.a * _a.value.clamp(0.0, 1.0))),
+          decoration: ShapeDecoration(
+            shape: widget.shape,
+            color: mask.withValues(alpha: mask.a * _a.value.clamp(0.0, 1.0)),
+          ),
           child: child,
         ),
         child: widget.child,

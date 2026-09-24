@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../native.dart';
@@ -23,28 +22,26 @@ class CoSwitch extends StatefulWidget {
   State<CoSwitch> createState() => _CoSwitchState();
 }
 
-class _CoSwitchState extends State<CoSwitch> with TickerProviderStateMixin {
+class _CoSwitchState extends State<CoSwitch> with SingleTickerProviderStateMixin {
   static final double _travel = _s.width - _s.thumbPadding * 2 - _s.thumbSize;
-  late final _pos = AnimationController.unbounded(vsync: this, value: widget.value ? _travel : 0);
-  late final _press = AnimationController.unbounded(vsync: this);
+  late final _sp = CoSprings(this);
+  late final _pos = _sp.add(widget.value ? _travel : 0), _press = _sp.add(0);
   double? _stretchFrom; // 点击切换时的起点（拉伸只在点击时出现）
-  bool _dragging = false;
+  bool _skipStretch = false; // 拖动松手引起的切换：滑块已在归位，不再拉伸
   double _dragStart = 0;
 
   bool get _interactive => widget.enabled && widget.onChanged != null;
 
-  void _spring(AnimationController c, double to, CoSpring s) =>
-      c.animateWith(SpringSimulation(s.description, c.value, to, c.velocity, tolerance: const Tolerance(distance: 0.025)));
-
   @override
   void didUpdateWidget(CoSwitch old) {
     super.didUpdateWidget(old);
-    if (old.value != widget.value && !_dragging) {
-      _stretchFrom = _pos.value;
-      _pos.animateWith(SpringSimulation(_s.toggle.description, _pos.value, widget.value ? _travel : 0, _pos.velocity)).then((_) {
-        if (mounted) setState(() => _stretchFrom = null);
-      });
+    if (old.value == widget.value) return;
+    if (_skipStretch) {
+      _skipStretch = false;
+      return;
     }
+    _stretchFrom = _pos.value;
+    _pos.animateTo(widget.value ? _travel : 0, _s.toggle);
   }
 
   void _commit(bool v) {
@@ -55,8 +52,7 @@ class _CoSwitchState extends State<CoSwitch> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _pos.dispose();
-    _press.dispose();
+    _sp.dispose();
     super.dispose();
   }
 
@@ -72,32 +68,34 @@ class _CoSwitchState extends State<CoSwitch> with TickerProviderStateMixin {
       enabled: widget.enabled,
       onTap: _interactive ? () => _commit(!widget.value) : null,
       child: GestureDetector(
-        onTapDown: _interactive ? (_) => _spring(_press, 1, _s.pressMask) : null,
-        onTapCancel: _interactive ? () => _spring(_press, 0, _s.pressMask) : null,
-        onTapUp: _interactive ? (_) => _spring(_press, 0, _s.pressMask) : null,
+        onTapDown: _interactive ? (_) => _press.animateTo(1, _s.pressMask) : null,
+        onTapCancel: _interactive ? () => _press.animateTo(0, _s.pressMask) : null,
+        onTapUp: _interactive ? (_) => _press.animateTo(0, _s.pressMask) : null,
         onTap: _interactive ? () => _commit(!widget.value) : null,
         onHorizontalDragStart: _interactive
             ? (d) {
-                _dragging = true;
+                _stretchFrom = null;
+                _skipStretch = false;
                 _dragStart = _pos.value - d.localPosition.dx * _travel / _s.width;
-                _spring(_press, 1, _s.pressMask);
+                _press.animateTo(1, _s.pressMask);
               }
             : null,
         onHorizontalDragUpdate: _interactive
-            ? (d) => _spring(_pos, (_dragStart + d.localPosition.dx * _travel / _s.width).clamp(0.0, _travel), _s.dragFollow)
+            ? (d) => _pos.animateTo((_dragStart + d.localPosition.dx * _travel / _s.width).clamp(0.0, _travel), _s.dragFollow)
             : null,
         onHorizontalDragEnd: _interactive
             ? (d) {
                 final v = d.velocity.pixelsPerSecond.dx;
                 final endOn = v.abs() >= _s.flingVelocity ? v > 0 : _pos.value >= _travel / 2;
-                _spring(_press, 0, _s.pressMask);
-                _pos.animateWith(SpringSimulation(_s.dragSnap.description, _pos.value, endOn ? _travel : 0, _pos.velocity)).then((_) => _dragging = false);
+                _press.animateTo(0, _s.pressMask);
+                _pos.animateTo(endOn ? _travel : 0, _s.dragSnap);
+                _skipStretch = endOn != widget.value;
                 _commit(endOn);
               }
             : null,
         dragStartBehavior: DragStartBehavior.down,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_pos, _press]),
+          animation: _sp,
           builder: (context, _) => CustomPaint(
             size: Size(_s.width, _s.height),
             painter: _SwitchPainter(

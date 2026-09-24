@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.SpotlightShader
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import click.erikaalk.coloroskit.tokens.Themed
@@ -45,25 +46,6 @@ class SpotlightSpec(
     }
 }
 
-// 按 spec 02 §2.4 的算法描述自行实现：漫反射 = 光高/距离，乘平滑衰减、1.5 与强度；alpha = 亮度。
-// ponytail: 省略了 noise/dither 颗粒（强度 0.08，肉眼几乎不可见），需要时在这里加 softLight 噪声。
-private const val AGSL = """
-uniform float2 uLight;
-uniform float uHeight;
-uniform float uRadius;
-uniform float uIntensity;
-uniform float uAmbient;
-uniform float uDiffuse;
-half4 main(float2 p) {
-    float d = distance(p, uLight);
-    if (d >= uRadius) return half4(0);
-    float diff = uHeight / sqrt(d * d + uHeight * uHeight);
-    float att = 1.0 - smoothstep(0.0, 1.0, d / uRadius);
-    float v = clamp((uAmbient + uDiffuse * diff) * att * 1.5 * uIntensity, 0.0, 1.0);
-    return half4(v, v, v, v);
-}
-"""
-
 /**
  * 按压时跟手的光斑（COUISpotLightEffectDrawable），画在内容之上并裁剪在 [shape] 内。
  * 需要 Android 13（RuntimeShader）且系统材质模糊开启；否则什么也不画。
@@ -77,7 +59,7 @@ fun Modifier.coSpotlight(spec: SpotlightSpec, shape: Shape, enabled: Boolean = t
     var releasing by remember { mutableStateOf(false) }
     val posX = remember { Animatable(0.5f, 0.001f) }
     val posY = remember { Animatable(0.5f, 0.001f) }
-    val shader = remember { RuntimeShader(AGSL) }
+    val shader = remember { RuntimeShader(SpotlightShader.AGSL) }
     val S = CoTokens.Spotlight
 
     this

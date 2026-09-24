@@ -2,12 +2,23 @@ package click.erikaalk.coloroskit.flutter
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.BlendMode
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RuntimeShader
+import android.os.Build
+import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.FrameLayout
+import click.erikaalk.coloroskit.bridge.BridgeTokens
 import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.SmoothPath
+import click.erikaalk.coloroskit.bridge.SpotlightShader
 import click.erikaalk.coloroskit.bridge.SystemMaterial
+import kotlin.math.PI
+import kotlin.math.abs
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -53,6 +64,11 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "materialState" -> result.success(state())
+            "spot" -> {
+                val a = call.arguments as List<*>
+                materialViews[(a[0] as Number).toInt()]?.spotlight?.pointer((a[1] as Number).toInt(), (a[2] as Number).toFloat(), (a[3] as Number).toFloat())
+                result.success(null)
+            }
             "haptic" -> {
                 val v = activity?.window?.decorView
                 // COUI 用 OPLUS 私有常量（302 等）；非 ColorOS 上返回 false，退回 CLOCK_TICK
@@ -70,23 +86,33 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
     override fun onDetachedFromActivity() { activity = null }
 }
 
+/** 活着的材质平台视图，按平台视图 id 索引（只在主线程读写），用于把光斑触点路由过去。 */
+private val materialViews = HashMap<Int, MaterialPlatformView>()
+
 private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
         val p = args as? Map<*, *> ?: emptyMap<String, Any>()
-        return MaterialPlatformView(context, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
-            (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f)
+        return MaterialPlatformView(context, viewId, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
+            (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f,
+            p["spot"] as? Map<*, *>)
     }
 }
 
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
-private class MaterialPlatformView(context: Context, preset: String, dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float) : PlatformView {
-    private val view = View(context)
+private class MaterialPlatformView(
+    context: Context, private val id: Int, preset: String, dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
+) : PlatformView {
+    private val view = MaterialView(context)
+    val spotlight = if (spot != null && Build.VERSION.SDK_INT >= 33)
+        Spotlight(view, spot, if (preset == "accessory") BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule) else null
     private val root = FrameLayout(context).apply {
         val o = (outsetDp * resources.displayMetrics.density).toInt()
         addView(view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply { setMargins(o, o, o, o) })
     }
 
     init {
+        materialViews[id] = this
+        view.spotlight = spotlight
         view.post {
             val m = when (preset) {
                 "accessory" -> SystemMaterial.Presets.accessory(context, dark)
@@ -100,5 +126,139 @@ private class MaterialPlatformView(context: Context, preset: String, dark: Boole
     }
 
     override fun getView(): View = root
-    override fun dispose() = SystemMaterial.clear(view)
+    override fun dispose() {
+        materialViews.remove(id)
+        spotlight?.stop()
+        SystemMaterial.clear(view)
+    }
+}
+
+/**
+ * 挂材质的 View，光斑画在它自己的内容里（材质是背景效果，内容在其上，和 COUI 一样同处一个渲染节点）。
+ * 光斑放在兄弟 View 或 Flutter 图层里都不行：前者非 SRC_OVER 的混合整个丢失，后者只剩一层白。
+ * 也不能给父容器开硬件层：材质在离屏层里采样不到背后内容，会退化成实色。
+ */
+private class MaterialView(context: Context) : View(context) {
+    var spotlight: Spotlight? = null
+
+    override fun onDraw(canvas: Canvas) {
+        spotlight?.draw(canvas, width, height)
+    }
+}
+
+/** COUI 弹簧（bounce, response），逐帧积分；改目标不重启、保留速度。 */
+private class SpringValue(var value: Float) {
+    private var target = value
+    private var v = 0f
+    private var bounce = 0f
+    private var response = 0.3f
+
+    fun to(t: Float, spring: FloatArray, fromRest: Boolean = false) {
+        target = t; bounce = spring[0]; response = spring[1]
+        if (fromRest) v = 0f
+    }
+
+    fun snap(x: Float) { value = x; target = x; v = 0f }
+
+    fun step(dt: Float): Boolean {
+        if (value == target && v == 0f) return false
+        val w = (2 * PI / (if (response == 0f) 1f else response)).toFloat()
+        val z = 1 - bounce
+        var t = dt
+        while (t > 0f) {
+            val h = minOf(t, 1 / 480f)
+            v += (-w * w * (value - target) - 2 * z * w * v) * h
+            value += v * h
+            t -= h
+        }
+        if (abs(value - target) < 1e-3f && abs(v) < 1e-2f) { value = target; v = 0f }
+        return true
+    }
+}
+
+/**
+ * 原生光斑（COUISpotLightEffect），由 [host] 在 onDraw 里调用 [draw]。
+ * 参数由 Dart 按 token 传入（px），弹簧在这里逐帧跑，Dart 只转发触点。
+ */
+private class Spotlight(private val host: View, spec: Map<*, *>, private val cornerWeight: Float) {
+    private fun num(spec: Map<*, *>, k: String) = (spec[k] as Number).toFloat()
+    private fun spring(spec: Map<*, *>, k: String) = (spec[k] as List<*>).map { (it as Number).toFloat() }.toFloatArray()
+
+    private val intensity = num(spec, "intensity")
+    private val radiusStart = num(spec, "radiusStart")
+    private val radiusEnd = num(spec, "radiusEnd")
+    private val lightHeight = num(spec, "lightHeight")
+    private val ambient = num(spec, "ambient")
+    private val diffuse = num(spec, "diffuse")
+    private val glowSpring = spring(spec, "glow")
+    private val extinguishSpring = spring(spec, "extinguish")
+    private val followSpring = spring(spec, "follow")
+
+    private val shader = RuntimeShader(SpotlightShader.AGSL)
+    private val paint = Paint().apply {
+        shader = this@Spotlight.shader
+        blendMode = runCatching { BlendMode.valueOf((spec["blend"] as String).uppercase()) }.getOrDefault(BlendMode.OVERLAY)
+    }
+    private val glow = SpringValue(0f)
+    private val fade = SpringValue(0f)
+    private val x = SpringValue(0f)
+    private val y = SpringValue(0f)
+    private var releasing = false
+    private var clip: Path? = null
+    private var clipW = 0
+    private var clipH = 0
+    private var lastNanos = 0L
+    private var running = false
+    private val frame = Choreographer.FrameCallback { tick(it) }
+
+    /** [type]：0 按下、1 移动、2 抬起；坐标为相对材质左上角的 dp。 */
+    fun pointer(type: Int, xDp: Float, yDp: Float) {
+        val d = host.resources.displayMetrics.density
+        when (type) {
+            0 -> { releasing = false; x.snap(xDp * d); y.snap(yDp * d); glow.snap(0f); glow.to(1f, glowSpring) }
+            1 -> { x.to(xDp * d, followSpring); y.to(yDp * d, followSpring) }
+            else -> { releasing = true; fade.snap(glow.value); fade.to(0f, extinguishSpring, fromRest = true) }
+        }
+        if (!running) {
+            running = true
+            lastNanos = 0L
+            Choreographer.getInstance().postFrameCallback(frame)
+        }
+    }
+
+    fun stop() {
+        Choreographer.getInstance().removeFrameCallback(frame)
+        running = false
+    }
+
+    private fun tick(now: Long) {
+        val dt = if (lastNanos == 0L) 0f else (now - lastNanos) / 1e9f
+        lastNanos = now
+        var moving = false
+        for (s in arrayOf(glow, fade, x, y)) if (s.step(dt)) moving = true
+        host.invalidate()
+        if (moving) Choreographer.getInstance().postFrameCallback(frame) else running = false
+    }
+
+    fun draw(canvas: Canvas, w: Int, h: Int) {
+        val (i, r) = if (releasing) intensity * fade.value to radiusEnd + (1 - fade.value) * 2 * radiusEnd
+        else intensity * glow.value to radiusStart + (radiusEnd - radiusStart) * glow.value
+        if (i <= 0.001f || w == 0 || h == 0) return
+        if (clip == null || w != clipW || h != clipH) {
+            val cr = minOf(w, h) / 2f
+            clip = SmoothPath.roundRect(w.toFloat(), h.toFloat(), cr, cornerWeight)
+                ?: Path().apply { addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), cr, cr, Path.Direction.CW) }
+            clipW = w; clipH = h
+        }
+        shader.setFloatUniform("uLight", x.value, y.value)
+        shader.setFloatUniform("uHeight", lightHeight)
+        shader.setFloatUniform("uRadius", r)
+        shader.setFloatUniform("uIntensity", i)
+        shader.setFloatUniform("uAmbient", ambient)
+        shader.setFloatUniform("uDiffuse", diffuse)
+        canvas.save()
+        canvas.clipPath(clip!!)
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+        canvas.restore()
+    }
 }
