@@ -1,0 +1,127 @@
+import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/widgets.dart';
+
+void main() => runApp(const DemoApp());
+
+class DemoApp extends StatelessWidget {
+  const DemoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return WidgetsApp(
+      color: const Color(0xFF0080FF),
+      debugShowCheckedModeBanner: false,
+      builder: (context, _) => CoTheme.system(child: const DemoScreen()),
+    );
+  }
+}
+
+Widget Function(bool, Color) _icon(IconData on, IconData off) => (selected, tint) => Icon(selected ? on : off, size: 24, color: tint);
+
+final _items = [
+  CoNavItem(label: '首页', icon: _icon(Icons.home, Icons.home_outlined)),
+  CoNavItem(label: '收藏', icon: _icon(Icons.favorite, Icons.favorite_border)),
+  CoNavItem(label: '我的', icon: _icon(Icons.person, Icons.person_outline)),
+  CoNavItem(label: '设置', icon: _icon(Icons.settings, Icons.settings_outlined)),
+];
+
+const _swatches = [
+  [Color(0xFFFF5F6D), Color(0xFFFFC371)],
+  [Color(0xFF2193B0), Color(0xFF6DD5ED)],
+  [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
+  [Color(0xFF11998E), Color(0xFF38EF7D)],
+  [Color(0xFFFC466B), Color(0xFF3F5EFB)],
+  [Color(0xFFF7971E), Color(0xFFFFD200)],
+];
+
+class DemoScreen extends StatefulWidget {
+  const DemoScreen({super.key});
+
+  @override
+  State<DemoScreen> createState() => _DemoScreenState();
+}
+
+class _DemoScreenState extends State<DemoScreen> {
+  int _tab = 0;
+  bool _accessory = false;
+  bool _s1 = true;
+  bool _s2 = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CoTokens.color;
+    final text = CoTokens.type;
+    final dark = CoTheme.darkOf(context);
+    Widget row(String label, Widget trailing, {bool dim = false}) => Row(children: [
+          Expanded(child: Text(label, style: text.bodyL.toTextStyle(color: (dim ? c.label3 : c.label1).of(dark)))),
+          trailing,
+        ]);
+    Widget card(List<Widget> children) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: ShapeDecoration(color: c.card.of(dark), shape: coSmoothShape(20)),
+          child: Column(children: [for (final w in children) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)]),
+        );
+    final items = _accessory ? _items.take(3).toList() : _items;
+    final tab = _tab.clamp(0, items.length - 1);
+    return ColoredBox(
+      color: c.bgGrouped.of(dark),
+      child: Stack(children: [
+        ListView(
+          padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 160),
+          children: [
+            Text(items[tab].label, style: text.displayS.toTextStyle(color: c.label1.of(dark))),
+            const SizedBox(height: 12),
+            card([
+              row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
+              row('开关', CoSwitch(value: _s1, onChanged: (v) => setState(() => _s1 = v))),
+              row('另一个开关', CoSwitch(value: _s2, onChanged: (v) => setState(() => _s2 = v))),
+              row(
+                '禁用',
+                const Row(mainAxisSize: MainAxisSize.min, children: [
+                  CoSwitch(value: true, onChanged: null, enabled: false),
+                  SizedBox(width: 12),
+                  CoSwitch(value: false, onChanged: null, enabled: false),
+                ]),
+                dim: true,
+              ),
+            ]),
+            const SizedBox(height: 12),
+            card([
+              SizedBox(width: double.infinity, child: CoButton(text: '主按钮', onPressed: () {})),
+              SizedBox(width: double.infinity, child: CoButton(text: '次按钮', type: CoButtonType.secondary, onPressed: () {})),
+              Row(children: [
+                CoButton(text: '小按钮', size: CoButtonSize.small, onPressed: () {}),
+                const SizedBox(width: 8),
+                CoButton(text: '小次按钮', type: CoButtonType.secondary, size: CoButtonSize.small, onPressed: () {}),
+                const SizedBox(width: 8),
+                const CoButton(text: '禁用', size: CoButtonSize.small, onPressed: null),
+              ]),
+            ]),
+            for (var i = 0; i < _swatches.length * 3; i++)
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                height: 120,
+                alignment: i % 3 == 1 ? Alignment.center : Alignment.bottomLeft,
+                padding: const EdgeInsets.all(16),
+                decoration: ShapeDecoration(gradient: LinearGradient(colors: _swatches[i % _swatches.length]), shape: coSmoothShape(20)),
+                child: i % 3 == 1
+                    ? CoButton(text: '透明按钮', type: CoButtonType.transparent, onPressed: () {})
+                    : Text('卡片 ${i + 1}', style: text.headlineM.toTextStyle(color: const Color(0xFFFFFFFF))),
+              ),
+          ],
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: CoFloatingNavigationBar(
+            items: items,
+            selectedIndex: tab,
+            onSelect: (i) => setState(() => _tab = i),
+            startAccessory: _accessory ? CoAccessory(semanticLabel: '菜单', onTap: () {}, icon: (t) => Icon(Icons.menu, color: t)) : null,
+            endAccessory: _accessory ? CoAccessory(semanticLabel: '搜索', onTap: () {}, icon: (t) => Icon(Icons.search, color: t)) : null,
+          ),
+        ),
+      ]),
+    );
+  }
+}

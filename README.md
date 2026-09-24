@@ -14,8 +14,10 @@
 | 系统材质桥（视图级、窗口级、平滑圆角） | 可用，PJZ110 / ColorOS V17.0.0 实测 |
 | Compose：主题、跟手动画、聚光、材质表面 | 可用 |
 | Compose：悬浮底栏（含附属圆钮）、开关、按钮 | 可用，与系统组件 A/B 对比过 |
-| Compose：弹出菜单、对话框、面板、Chip、分段按钮、列表卡片、顶栏等 | 未做 |
-| Flutter 包 | 只有生成的 token，组件未做 |
+| Compose：对话框、弹出菜单、列表卡片 | 已写，未上机验证 |
+| Compose：面板、Chip、分段按钮、顶栏、搜索框等 | 未做 |
+| Flutter：主题、跟手动画、聚光、材质表面、悬浮底栏、开关、按钮 | 可用，PJZ110 实测（系统材质走平台视图混合组合） |
+| Flutter：对话框、弹出菜单、列表卡片等 | 未做 |
 
 ## 在应用里使用（Compose）
 
@@ -41,6 +43,31 @@ CoTheme {
 
 宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
 
+## 在应用里使用（Flutter）
+
+```yaml
+# pubspec.yaml
+dependencies:
+  coloros_ui_kit:
+    path: ../coloros-ui-kit/flutter
+```
+
+宿主 Android 工程要求：AGP 9.4.1 / Kotlin 2.4.20 / Gradle 9.7.1，`compileSdk = 37`，`minSdk = 26`。插件不自带 AGP，跟随宿主。
+
+```dart
+CoTheme.system(
+  child: Stack(children: [
+    content,
+    Align(
+      alignment: Alignment.bottomCenter,
+      child: CoFloatingNavigationBar(items: items, selectedIndex: i, onSelect: (v) => setState(() => i = v)),
+    ),
+  ]),
+)
+```
+
+FlutterActivity 保持默认渲染模式即可。完整示例见 `flutter/example`。
+
 ## 修改设计参数
 
 ```bash
@@ -55,7 +82,7 @@ python tools/gen_tokens.py
 cd android && ./gradlew.bat :sample:assembleDebug
 ```
 
-产物在 `android/sample/build/outputs/apk/debug/`。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
+产物在 `android/sample/build/outputs/apk/debug/`。Flutter 示例：`cd flutter/example && flutter build apk --debug`。在 Claude Code 沙箱里构建前要设 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Windows\Temp`。
 
 ## 注意
 

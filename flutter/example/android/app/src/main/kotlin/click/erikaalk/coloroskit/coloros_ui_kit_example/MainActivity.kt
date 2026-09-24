@@ -1,0 +1,5 @@
+package click.erikaalk.coloroskit.coloros_ui_kit_example
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

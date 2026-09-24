@@ -1,0 +1,227 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../material_surface.dart';
+import '../shapes.dart';
+import '../theme.dart';
+import '../tokens.g.dart';
+import '../touch_motion.dart';
+
+final _n = CoTokens.floatingNavBar;
+
+/// 导航项。图标由应用提供：selected 为 true 时画实心图形，否则线框（COUI 选中态换图形、不换品牌色）。
+class CoNavItem {
+  const CoNavItem({required this.label, required this.icon, this.enabled = true});
+
+  final String label;
+  final bool enabled;
+  final Widget Function(bool selected, Color tint) icon;
+}
+
+/// 附属圆钮（相册样式，胶囊两侧）。COUI 不给它设无障碍描述，这里要求必填。
+class CoAccessory {
+  const CoAccessory({required this.semanticLabel, required this.onTap, required this.icon});
+
+  final String semanticLabel;
+  final VoidCallback onTap;
+  final Widget Function(Color tint) icon;
+}
+
+/// ColorOS 17 底部悬浮导航栏（spec 03 §1–2）。放在页面底部（Stack 里 bottom 对齐），它自己处理导航条 inset。
+class CoFloatingNavigationBar extends StatelessWidget {
+  const CoFloatingNavigationBar({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelect,
+    this.startAccessory,
+    this.endAccessory,
+    this.dispatchWhenAlreadySelected = false,
+  });
+
+  final List<CoNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final CoAccessory? startAccessory, endAccessory;
+  final bool dispatchWhenAlreadySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_n.barPaddingH, _n.barPaddingTop, _n.barPaddingH, bottom + _n.toNavBar),
+      child: LayoutBuilder(builder: (context, c) {
+        final room = (startAccessory != null ? _n.accessorySize + _n.accessoryGap : 0) + (endAccessory != null ? _n.accessorySize + _n.accessoryGap : 0);
+        final n = items.length;
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        // item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px
+        final raw = (c.maxWidth - room - _n.padding * 2 - _n.itemSpacing * (n - 1)) / n;
+        final itemW = (math.min(_n.itemMaxWidth, raw) * dpr).floorToDouble() / dpr;
+        final capsuleW = _n.padding * 2 + itemW * n + _n.itemSpacing * (n - 1);
+        return SizedBox(
+          height: _n.height,
+          child: Stack(alignment: Alignment.center, children: [
+            if (startAccessory != null) Align(alignment: Alignment.centerLeft, child: _AccessoryButton(startAccessory!)),
+            if (endAccessory != null) Align(alignment: Alignment.centerRight, child: _AccessoryButton(endAccessory!)),
+            SizedBox(width: capsuleW, height: _n.height, child: _Capsule(this, itemW)),
+          ]),
+        );
+      }),
+    );
+  }
+}
+
+class _Capsule extends StatefulWidget {
+  const _Capsule(this.bar, this.itemW);
+
+  final CoFloatingNavigationBar bar;
+  final double itemW;
+
+  @override
+  State<_Capsule> createState() => _CapsuleState();
+}
+
+class _CapsuleState extends State<_Capsule> {
+  int? _pressed; // 按住横向滑动时经过的项立即变为选中（只改视觉），抬手对最终项派发一次
+  int? _down;
+  bool _slidOff = false;
+
+  int? _indexAt(double x) {
+    final items = widget.bar.items;
+    final i = ((x - _n.padding) / (widget.itemW + _n.itemSpacing)).floor().clamp(0, items.length - 1);
+    return items[i].enabled ? i : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = widget.bar;
+    final shown = _pressed ?? bar.selectedIndex;
+    return CoTouchMotion(
+      child: CoSpotlight(
+        spec: CoSpotlightSpec.opaqueMedium2,
+        shape: coCapsuleShape,
+        child: Listener(
+          onPointerDown: (e) => setState(() {
+            _down = _indexAt(e.localPosition.dx);
+            _pressed = _down ?? _pressed;
+            _slidOff = false;
+          }),
+          onPointerMove: (e) {
+            final i = _indexAt(e.localPosition.dx);
+            if (i != null && i != _pressed) setState(() => _pressed = i);
+            if (i != null && i != _down) _slidOff = true;
+          },
+          onPointerUp: (_) {
+            final t = _pressed;
+            if (t != null && (t != bar.selectedIndex || (bar.dispatchWhenAlreadySelected && !_slidOff))) bar.onSelect(t);
+            setState(() => _pressed = null);
+          },
+          onPointerCancel: (_) => setState(() => _pressed = null),
+          child: CoMaterialSurface(
+            preset: CoMaterialPreset.floatingBar,
+            fallbackColor: CoTokens.color.bar.resolve(context),
+            shape: coCapsuleShape,
+            child: Semantics(
+              container: true,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: _n.padding),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < bar.items.length; i++) ...[
+                      if (i > 0) SizedBox(width: _n.itemSpacing),
+                      Semantics(
+                        selected: i == bar.selectedIndex,
+                        button: true,
+                        onTap: i == bar.selectedIndex || !bar.items[i].enabled ? null : () => bar.onSelect(i),
+                        child: _NavItem(bar.items[i], i == shown, widget.itemW),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem(this.item, this.selected, this.width);
+
+  final CoNavItem item;
+  final bool selected;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CoTokens.color;
+    final dark = CoTheme.darkOf(context);
+    final label = !item.enabled ? c.label3.of(dark) : (selected ? c.label1.of(dark) : c.label1Variant.of(dark));
+    final tint = item.enabled ? c.label1.of(dark) : c.label3.of(dark);
+    return SizedBox(
+      width: width,
+      height: _n.itemHeight,
+      child: Column(children: [
+        SizedBox(height: _n.iconTop),
+        SizedBox.square(
+          dimension: _n.iconSize,
+          // 两态图形交叉淡入 200ms、淡出 100ms（spec 01 §6）
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: selected ? 1 : 0),
+            duration: selected ? _n.iconFadeIn : _n.iconFadeOut,
+            builder: (context, a, _) => Stack(children: [
+              Opacity(opacity: 1 - a, child: item.icon(false, tint)),
+              Opacity(opacity: a, child: item.icon(true, tint)),
+            ]),
+          ),
+        ),
+        SizedBox(height: _n.titleGap),
+        Text(
+          item.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // COUI 标题固定 10dp，不随系统字号缩放（用户决定照原样）
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(fontSize: _n.titleSize, fontWeight: FontWeight.w500, color: label, height: 1.2),
+        ),
+      ]),
+    );
+  }
+}
+
+class _AccessoryButton extends StatelessWidget {
+  const _AccessoryButton(this.a);
+
+  final CoAccessory a;
+
+  @override
+  Widget build(BuildContext context) {
+    final circle = coCapsuleShape;
+    return Semantics(
+      label: a.semanticLabel,
+      button: true,
+      child: CoTouchMotion(
+        child: CoSpotlight(
+          spec: CoSpotlightSpec.opaqueMedium2,
+          shape: circle,
+          child: GestureDetector(
+            onTap: a.onTap,
+            child: SizedBox.square(
+              dimension: _n.accessorySize,
+              child: CoMaterialSurface(
+                preset: CoMaterialPreset.accessory,
+                fallbackColor: CoTokens.color.bar.resolve(context),
+                shape: circle,
+                child: Center(child: a.icon(CoTokens.color.label1.resolve(context))),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

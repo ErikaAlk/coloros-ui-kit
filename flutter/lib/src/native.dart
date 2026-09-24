@@ -1,0 +1,56 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+/// 系统材质的开关状态（来自原生端 MaterialState，系统设置变化时自动更新）。
+@immutable
+class CoMaterialState {
+  const CoMaterialState({this.viewMaterial = false, this.blur = false, this.stroke = false, this.windowBlur = false, this.smoothCorner = false});
+
+  factory CoMaterialState.fromMap(Map<Object?, Object?> m) => CoMaterialState(
+        viewMaterial: m['viewMaterial'] == true,
+        blur: m['blur'] == true,
+        stroke: m['stroke'] == true,
+        windowBlur: m['windowBlur'] == true,
+        smoothCorner: m['smoothCorner'] == true,
+      );
+
+  /// 系统版本支持视图级材质（ColorOS 17，OPLUS 40.2+）。
+  final bool viewMaterial;
+
+  /// 用户开着材质模糊且不在省电模式。
+  final bool blur;
+  final bool stroke;
+  final bool windowBlur;
+  final bool smoothCorner;
+
+  /// 该不该用原生系统材质。
+  bool get useNative => viewMaterial && blur;
+}
+
+/// 原生端入口。非 Android 或插件不可用时保持默认（全部关闭），组件走 Dart 近似。
+abstract final class CoNative {
+  static const _channel = MethodChannel('coloros_ui_kit');
+  static final ValueNotifier<CoMaterialState> materialState = ValueNotifier(const CoMaterialState());
+  static bool _started = false;
+
+  /// 首次使用时拉一次状态并监听变化；组件内部会调用，应用一般不用管。
+  static void ensureStarted() {
+    if (_started || defaultTargetPlatform != TargetPlatform.android || kIsWeb) return;
+    _started = true;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'materialStateChanged') materialState.value = CoMaterialState.fromMap(call.arguments as Map);
+    });
+    _channel.invokeMapMethod<Object?, Object?>('materialState').then((m) {
+      if (m != null) materialState.value = CoMaterialState.fromMap(m);
+    }).catchError((Object _) {});
+  }
+
+  /// OPLUS 振动（302 = GRANULAR_SHORT_VIBRATE）；非 ColorOS 上原生端退回普通点击振动。
+  static Future<void> haptic([int type = 302]) async {
+    try {
+      await _channel.invokeMethod('haptic', type);
+    } catch (_) {
+      await HapticFeedback.selectionClick();
+    }
+  }
+}

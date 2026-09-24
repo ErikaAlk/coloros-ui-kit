@@ -1,0 +1,26 @@
+name: coloros_ui_kit
+description: ColorOS 17（COUI）设计规范的 Flutter 组件；token 与 Compose 库同源，ColorOS 上直接使用系统材质。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: click.erikaalk.coloroskit.flutter
+        pluginClass: ColorosUiKitPlugin
+  shaders:
+    - shaders/spotlight.frag

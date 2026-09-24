@@ -12,3 +12,7 @@ flutter/example/build/
 flutter/example/.dart_tool/
 # Python
 __pycache__/
+flutter/pubspec.lock
+flutter/example/android/.gradle/
+flutter/example/android/app/.cxx/
+.flutter-plugins-dependencies
