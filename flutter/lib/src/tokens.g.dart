@@ -24,6 +24,10 @@ abstract final class CoTokens {
   static final CoTokensList list = const CoTokensList._();
   static final CoTokensTopBar topBar = const CoTokensTopBar._();
   static final CoTokensPanel panel = const CoTokensPanel._();
+  static final CoTokensCheckbox checkbox = const CoTokensCheckbox._();
+  static final CoTokensChip chip = const CoTokensChip._();
+  static final CoTokensSegment segment = const CoTokensSegment._();
+  static final CoTokensSeekBar seekBar = const CoTokensSeekBar._();
 }
 
 final class CoTokensMeta {
@@ -832,4 +836,82 @@ final class CoTokensPanel {
   final enterResponseMax = 0.45;
   final exitResponseMin = 0.18;
   final exitResponseMax = 0.37;
+}
+
+final class CoTokensCheckbox {
+  const CoTokensCheckbox._();
+  final iconSize = 24.0;
+  final boxUnchecked = 16.4;
+  final stroke = 1.3;
+  final radiusUnchecked = 3.2;
+  final boxChecked = 18.0;
+  final radiusChecked = 4.0;
+  final markStroke = 1.3;
+  final dashWidth = 10.0;
+  final dashHeight = 1.6;
+  final textGap = 8.0;
+  final uncheckedColor = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final uncheckedDisabled = const Themed(Color(0x14000000), Color(0x26FFFFFF));
+  final mark = const Color(0xFFFFFFFF);
+  final markDisabled = const Themed(Color(0x8AFFFFFF), Color(0x29FFFFFF));
+  final duration = const Duration(milliseconds: 300);
+  final scalePeak = 1.08;
+}
+
+final class CoTokensChip {
+  const CoTokensChip._();
+  final height = 28.0;
+  final heightLarge = 32.0;
+  final textSize = 12.0;
+  final textSizeLarge = 14.0;
+  final paddingH = 12.0;
+  final minWidth = 52.0;
+  final maxWidth = 300.0;
+  final gap = 8.0;
+  final bg = const Themed(Color(0x14000000), Color(0x26FFFFFF));
+  final text = const Themed(Color(0xE6000000), Color(0xE6FFFFFF));
+  final selectedText = const Color(0xFFFFFFFF);
+  final disabledBg = const Themed(Color(0x14000000), Color(0x1AFFFFFF));
+  final disabledText = const Themed(Color(0x42000000), Color(0x29FFFFFF));
+  final disabledSelectedText = const Themed(Color(0x8AFFFFFF), Color(0x29FFFFFF));
+  final colorSpring = const CoSpring(0.0, 0.3);
+}
+
+final class CoTokensSegment {
+  const CoTokensSegment._();
+  final height = 40.0;
+  final heightTiny = 32.0;
+  final minSegmentWidth = 52.0;
+  final paddingH = 12.0;
+  final textSize = 14.0;
+  final textWeight = 500;
+  final indicatorInset = 4.0;
+  final indicatorInsetTiny = 2.0;
+  final bg = const Themed(Color(0x0F000000), Color(0x1FFFFFFF));
+  final indicator = const Themed(Color(0xB2FFFFFF), Color(0x33FFFFFF));
+  final shadowOffset = 2.0;
+  final shadow = const Themed(Color(0x0D000000), Color(0x14000000));
+  final move = const CoSpring(0.1, 0.4);
+  final press = const CoSpring(0.5, 0.6);
+  final pressScale = 0.9;
+}
+
+final class CoTokensSeekBar {
+  const CoTokensSeekBar._();
+  final trackHeight = 20.0;
+  final pressedScale = 1.4;
+  final thumbRadius = 6.0;
+  final thumbRadiusPressed = 8.0;
+  final paddingH = 14.0;
+  final thumbShadowRadius = 4.0;
+  final thumbShadowY = 2.0;
+  final thumbShadow = const Themed(Color(0x1A000000), Color(0x40000000));
+  final track = const Themed(Color(0x1F000000), Color(0x33FFFFFF));
+  final thumb = const Color(0xFFFFFFFF);
+  final thumbDisabled = const Themed(Color(0x8AFFFFFF), Color(0x29FFFFFF));
+  final trackSpring = const CoSpring(0.0, 0.5);
+  final thumbGrow = const CoSpring(0.3, 0.5);
+  final thumbShrink = const CoSpring(0.0, 0.5);
+  final jump = const CoSpring(0.0, 0.3);
+  final follow = const CoSpring(0.0, 0.15);
 }

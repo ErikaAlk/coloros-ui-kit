@@ -51,6 +51,10 @@ class _DemoScreenState extends State<DemoScreen> {
   bool _s1 = true;
   bool _s2 = false;
   int _duration = 1;
+  bool _check = true;
+  int _chip = 0;
+  int _segment = 1;
+  double _seek = 0.4;
   final _scroll = ScrollController();
 
   Widget _sheet(BuildContext context) {
@@ -171,6 +175,23 @@ class _DemoScreenState extends State<DemoScreen> {
                   child: Text(_durations[_duration], style: text.bodyL.toTextStyle(color: c.label2.of(dark))),
                 ),
               ),
+            ]),
+            const SizedBox(height: 12),
+            card([
+              Row(children: [
+                CoCheckBox.checked(checked: _check, onChanged: (v) => setState(() => _check = v)),
+                const SizedBox(width: 16),
+                CoCheckBox(state: CoCheckState.partial, onTap: () {}),
+                const SizedBox(width: 16),
+                CoCheckBox.checked(checked: true, onChanged: null, enabled: false),
+                const SizedBox(width: 16),
+                CoCheckBox.checked(checked: false, onChanged: null, enabled: false),
+              ]),
+              SizedBox(width: double.infinity, child: Wrap(spacing: 8, children: [
+                for (final (i, t) in ['全部', '闹钟', '计时', '禁用'].indexed) CoChip(text: t, selected: _chip == i, enabled: i != 3, onTap: () => setState(() => _chip = i)),
+              ])),
+              CoSegmentedButton(items: const ['日', '周', '月'], selectedIndex: _segment, onSelect: (i) => setState(() => _segment = i)),
+              CoSeekBar(value: _seek, onChanged: (v) => setState(() => _seek = v)),
             ]),
             const CoCategoryTitle('闹钟'),
             Builder(

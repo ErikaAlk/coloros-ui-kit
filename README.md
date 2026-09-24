@@ -20,7 +20,8 @@
 | Flutter：列表卡片（CoListItem、CoCardGroup、CoCategoryTitle） | 可用，对照时钟设置页 |
 | 顶栏 CoTopBar（材质圆钮 / 胶囊文字键、滚动模糊背景） | Compose、Flutter 可用，对照时钟设置页 |
 | 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
-| Chip、分段按钮、复选框、滑块等 | 未做 |
+| 复选框、Chip、分段按钮、滑块 | Compose、Flutter 可用（交互上机验证） |
+| 进度与加载、Snackbar、气泡提示、输入框、滚轮选择器、步进器、悬浮按钮、红点、标签 | 未做 |
 
 ## 在应用里使用（Compose）
 

@@ -639,4 +639,74 @@ object CoTokens {
         val exitResponseMin = 0.18f
         val exitResponseMax = 0.37f
     }
+    object Checkbox {
+        val iconSize = (24).dp
+        val boxUnchecked = (16.4).dp
+        val stroke = (1.3).dp
+        val radiusUnchecked = (3.2).dp
+        val boxChecked = (18).dp
+        val radiusChecked = (4).dp
+        val markStroke = (1.3).dp
+        val dashWidth = (10).dp
+        val dashHeight = (1.6).dp
+        val textGap = (8).dp
+        val uncheckedColor = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val uncheckedDisabled = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x26FFFFFF))
+        val mark = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val markDisabled = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val duration = 300
+        val scalePeak = 1.08f
+    }
+    object Chip {
+        val height = (28).dp
+        val heightLarge = (32).dp
+        val textSize = (12).sp
+        val textSizeLarge = (14).sp
+        val paddingH = (12).dp
+        val minWidth = (52).dp
+        val maxWidth = (300).dp
+        val gap = (8).dp
+        val bg = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x26FFFFFF))
+        val text = Themed(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val selectedText = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val disabledBg = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val disabledText = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val disabledSelectedText = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val colorSpring = CoSpring(0.0f, 0.3f)
+    }
+    object Segment {
+        val height = (40).dp
+        val heightTiny = (32).dp
+        val minSegmentWidth = (52).dp
+        val paddingH = (12).dp
+        val textSize = (14).sp
+        val textWeight = 500
+        val indicatorInset = (4).dp
+        val indicatorInsetTiny = (2).dp
+        val bg = Themed(androidx.compose.ui.graphics.Color(0x0F000000), androidx.compose.ui.graphics.Color(0x1FFFFFFF))
+        val indicator = Themed(androidx.compose.ui.graphics.Color(0xB2FFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val shadowOffset = (2).dp
+        val shadow = Themed(androidx.compose.ui.graphics.Color(0x0D000000), androidx.compose.ui.graphics.Color(0x14000000))
+        val move = CoSpring(0.1f, 0.4f)
+        val press = CoSpring(0.5f, 0.6f)
+        val pressScale = 0.9f
+    }
+    object SeekBar {
+        val trackHeight = (20).dp
+        val pressedScale = 1.4f
+        val thumbRadius = (6).dp
+        val thumbRadiusPressed = (8).dp
+        val paddingH = (14).dp
+        val thumbShadowRadius = (4).dp
+        val thumbShadowY = (2).dp
+        val thumbShadow = Themed(androidx.compose.ui.graphics.Color(0x1A000000), androidx.compose.ui.graphics.Color(0x40000000))
+        val track = Themed(androidx.compose.ui.graphics.Color(0x1F000000), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        val thumb = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val thumbDisabled = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val trackSpring = CoSpring(0.0f, 0.5f)
+        val thumbGrow = CoSpring(0.3f, 0.5f)
+        val thumbShrink = CoSpring(0.0f, 0.5f)
+        val jump = CoSpring(0.0f, 0.3f)
+        val follow = CoSpring(0.0f, 0.15f)
+    }
 }

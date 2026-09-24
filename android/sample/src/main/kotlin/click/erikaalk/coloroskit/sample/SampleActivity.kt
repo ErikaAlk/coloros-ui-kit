@@ -27,6 +27,12 @@ import click.erikaalk.coloroskit.components.coScrolledPx
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
 import click.erikaalk.coloroskit.components.CoTopBar
+import androidx.compose.runtime.mutableFloatStateOf
+import click.erikaalk.coloroskit.components.CoSeekBar
+import click.erikaalk.coloroskit.components.CoSegmentedButton
+import click.erikaalk.coloroskit.components.CoChip
+import click.erikaalk.coloroskit.components.CoCheckState
+import click.erikaalk.coloroskit.components.CoCheckBox
 import click.erikaalk.coloroskit.components.CoBottomSheet
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -116,6 +122,10 @@ private fun SampleScreen() {
     var duration by rememberSaveable { mutableIntStateOf(1) }
     var gradual by rememberSaveable { mutableStateOf(true) }
     var sheet by rememberSaveable { mutableIntStateOf(0) }
+    var check1 by rememberSaveable { mutableStateOf(true) }
+    var chip by rememberSaveable { mutableIntStateOf(0) }
+    var segment by rememberSaveable { mutableIntStateOf(1) }
+    var seek by rememberSaveable { mutableFloatStateOf(0.4f) }
     val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
 
@@ -175,6 +185,23 @@ private fun SampleScreen() {
                             CoPopupMenu(menuOpen, { menuOpen = false }, durations.mapIndexed { i, t -> CoMenuItem(t, checked = i == duration) { duration = i } })
                         }
                     }
+                }
+            }
+            item {
+                Card {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CoCheckBox(check1, { check1 = it })
+                        CoCheckBox(CoCheckState.Partial, {})
+                        CoCheckBox(true, null, enabled = false)
+                        CoCheckBox(false, null, enabled = false)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("全部", "闹钟", "计时", "禁用").forEachIndexed { i, t ->
+                            CoChip(t, chip == i, { chip = i }, enabled = i != 3)
+                        }
+                    }
+                    CoSegmentedButton(listOf("日", "周", "月"), segment, { segment = it })
+                    CoSeekBar(seek, { seek = it })
                 }
             }
             item {

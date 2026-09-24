@@ -20,3 +20,4 @@
 - Compose 面板 `CoBottomSheet`：全宽贴底、上两角圆角，拖动手柄 / 下滑关闭（速度 > 500px/s 或过中点），进出场弹簧按高度插值；可选窗口模糊 + 软件边缘光。
 - Flutter 边缘光单独缓存成一层（RepaintBoundary），滚动时不再每帧重跑着色器。
 - Flutter 面板 `showCoBottomSheet`（与 Compose 版同规则），面板的边缘光画在内容之上。
+- 复选框 `CoCheckBox`（三态、放大 1.08 + 对勾描画）、`CoChip`（颜色弹簧）、`CoSegmentedButton`（指示器弹簧、拖动跨段 302）、`CoSeekBar`（20dp 胶囊按下 ×1.4、白点滑块、305/306 逐格振动），Compose 与 Flutter 同规则；token 新增 checkbox / chip / segment / seekBar。Flutter 振动只有 302 在非 ColorOS 上退回普通点击。

@@ -1259,5 +1259,145 @@
     "enterResponseMax": 0.45,
     "exitResponseMin": 0.18,
     "exitResponseMax": 0.37
+  },
+  "checkbox": {
+    "$comment": "COUICheckBox（spec 05 §3）：三态，toggle 时未选 / 半选 → 全选，全选 → 未选。AVD 300ms cubic(0.3,0,0.1,1)",
+    "iconSize": "24dp",
+    "boxUnchecked": "16.4dp",
+    "stroke": "1.3dp",
+    "radiusUnchecked": "3.2dp",
+    "boxChecked": "18dp",
+    "radiusChecked": "4dp",
+    "markStroke": "1.3dp",
+    "dashWidth": "10dp",
+    "dashHeight": "1.6dp",
+    "textGap": "8dp",
+    "uncheckedColor": {
+      "light": "#42000000",
+      "dark": "#4DFFFFFF"
+    },
+    "uncheckedDisabled": {
+      "light": "#14000000",
+      "dark": "#26FFFFFF"
+    },
+    "mark": "#FFFFFFFF",
+    "markDisabled": {
+      "light": "#8AFFFFFF",
+      "dark": "#29FFFFFF"
+    },
+    "duration": "300ms",
+    "scalePeak": 1.08
+  },
+  "chip": {
+    "$comment": "COUIChip（spec 05 §4）：胶囊，选中切换颜色弹簧 (0, 0.3)，禁用瞬切",
+    "height": "28dp",
+    "heightLarge": "32dp",
+    "textSize": "12sp",
+    "textSizeLarge": "14sp",
+    "paddingH": "12dp",
+    "minWidth": "52dp",
+    "maxWidth": "300dp",
+    "gap": "8dp",
+    "bg": {
+      "light": "#14000000",
+      "dark": "#26FFFFFF"
+    },
+    "text": {
+      "light": "#E6000000",
+      "dark": "#E6FFFFFF"
+    },
+    "selectedText": "#FFFFFFFF",
+    "disabledBg": {
+      "light": "#14000000",
+      "dark": "#1AFFFFFF"
+    },
+    "disabledText": {
+      "light": "#42000000",
+      "dark": "#29FFFFFF"
+    },
+    "disabledSelectedText": {
+      "light": "#8AFFFFFF",
+      "dark": "#29FFFFFF"
+    },
+    "colorSpring": {
+      "bounce": 0.0,
+      "response": 0.3
+    }
+  },
+  "segment": {
+    "$comment": "COUISegmentButtonLayout（spec 05 §5）：指示器位置弹簧 (0.1, 0.4)，按压高度 (0.5, 0.6) 最低 0.9 倍；拖动跨段选中振动 302",
+    "height": "40dp",
+    "heightTiny": "32dp",
+    "minSegmentWidth": "52dp",
+    "paddingH": "12dp",
+    "textSize": "14sp",
+    "textWeight": 500,
+    "indicatorInset": "4dp",
+    "indicatorInsetTiny": "2dp",
+    "bg": {
+      "light": "#0F000000",
+      "dark": "#1FFFFFFF"
+    },
+    "indicator": {
+      "light": "#B2FFFFFF",
+      "dark": "#33FFFFFF"
+    },
+    "shadowOffset": "2dp",
+    "shadow": {
+      "light": "#0D000000",
+      "dark": "#14000000"
+    },
+    "move": {
+      "bounce": 0.1,
+      "response": 0.4
+    },
+    "press": {
+      "bounce": 0.5,
+      "response": 0.6
+    },
+    "pressScale": 0.9
+  },
+  "seekBar": {
+    "$comment": "COUISeekBar（spec 05 §6）：轨道 20dp 胶囊，按下 ×1.4；滑块白点嵌在进度胶囊末端；振动 拖动 305、到端 306",
+    "trackHeight": "20dp",
+    "pressedScale": 1.4,
+    "thumbRadius": "6dp",
+    "thumbRadiusPressed": "8dp",
+    "paddingH": "14dp",
+    "thumbShadowRadius": "4dp",
+    "thumbShadowY": "2dp",
+    "thumbShadow": {
+      "light": "#1A000000",
+      "dark": "#40000000"
+    },
+    "track": {
+      "light": "#1F000000",
+      "dark": "#33FFFFFF"
+    },
+    "thumb": "#FFFFFFFF",
+    "thumbDisabled": {
+      "light": "#8AFFFFFF",
+      "dark": "#29FFFFFF"
+    },
+    "trackSpring": {
+      "bounce": 0.0,
+      "response": 0.5
+    },
+    "thumbGrow": {
+      "bounce": 0.3,
+      "response": 0.5
+    },
+    "thumbShrink": {
+      "bounce": 0.0,
+      "response": 0.5
+    },
+    "jump": {
+      "bounce": 0.0,
+      "response": 0.3
+    },
+    "follow": {
+      "bounce": 0.0,
+      "response": 0.15
+    }
   }
 }

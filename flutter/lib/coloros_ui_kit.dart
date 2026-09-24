@@ -3,8 +3,12 @@ library;
 
 export 'src/components/bottom_sheet.dart';
 export 'src/components/button.dart';
+export 'src/components/checkbox.dart';
+export 'src/components/chip.dart';
 export 'src/components/dialog.dart';
 export 'src/components/popup_menu.dart';
+export 'src/components/seek_bar.dart';
+export 'src/components/segmented_button.dart';
 export 'src/components/floating_navigation_bar.dart';
 export 'src/components/list.dart';
 export 'src/components/switch.dart';

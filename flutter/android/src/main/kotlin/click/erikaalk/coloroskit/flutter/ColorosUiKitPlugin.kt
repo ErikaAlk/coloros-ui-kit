@@ -71,9 +71,11 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
             }
             "haptic" -> {
                 val v = activity?.window?.decorView
-                // COUI 用 OPLUS 私有常量（302 等）；非 ColorOS 上返回 false，退回 CLOCK_TICK
-                val ok = v?.performHapticFeedback(call.arguments as? Int ?: 302) ?: false
-                if (!ok) v?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                // COUI 用 OPLUS 私有常量（302 等）；非 ColorOS 上返回 false。只有 302（单次切换）退回 CLOCK_TICK，
+                // 滑块逐格的 305 / 306 不退回，免得拖动时连振
+                val type = call.arguments as? Int ?: 302
+                val ok = v?.performHapticFeedback(type) ?: false
+                if (!ok && type == 302) v?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 result.success(ok)
             }
             else -> result.notImplemented()
