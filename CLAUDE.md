@@ -44,5 +44,6 @@ flutter/              Dart 包 coloros_ui_kit + example
 - Flutter 跟手类动画用 `CoSprings`（runtime.dart），不要每个触摸事件调一次 `AnimationController.animateWith`：它从 t=0 重启，事件和帧一样密时值卡住不动（2026-09-24 光斑、跟手、开关拖动都因此卡顿）。
 - Flutter 自绘材质每个 BackdropFilter 都要整屏拷一次背景（1440×3168），示例页顶部十几个材质按钮时滚动掉帧 22%、raster p90 13ms；关掉自绘模糊只剩 2–4%。同一容器里互不重叠、背景先画的材质控件用 `BackdropGroup` + `BackdropFilter.grouped` 共用一次快照，降到约 6%、raster p90 9.4ms（2026-09-24 实测）。不要给整页包一个组：快照在组内第一个滤镜处拍，之后画的内容进不了后面滤镜的输入。剩下的大头是顶栏渐变模糊的两遍全屏着色器，减采样数无效（成本在带宽）。之前以为的“冷启动第一次滚动卡”其实是不同区域内容成本不同，同一段反复滚结果一样。
 - Flutter（Impeller）用 OVERLAY 这类高级混合绘制时，会在覆盖区域（几何包围盒与父级裁剪的交集）的对角线上多混一次，露出一条细线；和几何怎么剖分无关。自绘光斑因此改成 BackdropFilter + `ImageFilter.shader`，在着色器里读背后像素自己算混合（`shaders/spotlight.frag`）。新写的 Flutter 效果不要用 `Paint.blendMode` 的高级混合（2026-09-24 实测）。
+- Dart 代码是手写的 160 列紧凑风格，仓库不用 `dart format`：别对文件跑它，会把整份重排成 tall 风格、diff 爆掉（2026-09-24 两次误跑）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
 - 测试机 PJZ110（ColorOS V17.0.0，API 37，density 4.0），adb 无线 `192.168.0.147:37379`（端口会变，先 `adb devices`）。
