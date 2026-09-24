@@ -813,5 +813,49 @@
       "bounce": 0.0,
       "response": 0.23
     }
+  },
+  "list": {
+    "$comment": "卡片化列表 / 列表项 / 分组标题，spec 06 §2–3",
+    "cardMarginH": "16dp",
+    "cardRadius": "24dp",
+    "cardRadiusNoSmooth": "20dp",
+    "cardWeight": 2.5,
+    "edgePadding": "2dp",
+    "itemMinHeight": "48dp",
+    "paddingH": "16dp",
+    "paddingV": "10dp",
+    "title": {
+      "size": "16sp",
+      "lineHeight": "17sp",
+      "weight": 500
+    },
+    "summary": {
+      "size": "13sp",
+      "lineHeight": "15sp",
+      "weight": 400
+    },
+    "iconPaddingV": "14dp",
+    "iconGap": "16dp",
+    "statusSize": "14dp",
+    "statusMaxWidth": "162dp",
+    "statusGap": "24dp",
+    "arrowWidth": "12dp",
+    "arrowHeight": "24dp",
+    "arrowStroke": "1.4dp",
+    "arrowGap": "4dp",
+    "switchGap": "16dp",
+    "divider": "0.33dp",
+    "pressMask": {
+      "bounce": 0.0,
+      "response": 0.3
+    },
+    "pressMaskMinProgress": 0.7,
+    "categorySize": "12sp",
+    "categoryLineHeight": "16sp",
+    "categoryWeight": 500,
+    "categoryMarginV": "8dp",
+    "categoryIndent": "32dp",
+    "groupTop": "16dp",
+    "listBottomPadding": "32dp"
   }
 }

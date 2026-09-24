@@ -56,6 +56,9 @@ import click.erikaalk.coloroskit.CoText
 import click.erikaalk.coloroskit.CoTheme
 import click.erikaalk.coloroskit.components.CoAccessory
 import click.erikaalk.coloroskit.components.CoAlertDialog
+import click.erikaalk.coloroskit.components.CoCardGroup
+import click.erikaalk.coloroskit.components.CoCategoryTitle
+import click.erikaalk.coloroskit.components.CoTrailing
 import click.erikaalk.coloroskit.components.CoDialogButton
 import click.erikaalk.coloroskit.components.CoDialogButtonRole
 import click.erikaalk.coloroskit.components.CoDialogPlacement
@@ -104,6 +107,7 @@ private fun SampleScreen() {
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var duration by rememberSaveable { mutableIntStateOf(1) }
+    var gradual by rememberSaveable { mutableStateOf(true) }
     val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
 
@@ -160,6 +164,17 @@ private fun SampleScreen() {
                             CoText(durations[duration], Modifier.clickable { menuOpen = true }, color = c.label2.current)
                             CoPopupMenu(menuOpen, { menuOpen = false }, durations.mapIndexed { i, t -> CoMenuItem(t, checked = i == duration) { duration = i } })
                         }
+                    }
+                }
+            }
+            item {
+                Column {
+                    CoCategoryTitle("闹钟")
+                    CoCardGroup {
+                        item("响铃时长", trailing = CoTrailing.Status(durations[duration])) { menuOpen = true }
+                        item("默认铃声", trailing = CoTrailing.Status("Cloudscape")) {}
+                        item("铃声渐响", summary = "闹钟响铃时逐渐增大至设定音量", trailing = CoTrailing.Switch(gradual) { gradual = it })
+                        item("日期和时间", summary = "系统时间、双时钟", trailing = CoTrailing.Arrow) {}
                     }
                 }
             }

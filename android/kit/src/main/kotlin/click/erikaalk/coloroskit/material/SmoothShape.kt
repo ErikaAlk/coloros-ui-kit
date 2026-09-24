@@ -18,15 +18,25 @@ import kotlin.math.min
  * ColorOS 上用系统路径，精确一致；其他设备退回普通圆角。
  * ponytail: 非 ColorOS 回退是普通圆角；要更像就移植 COUIShapePath 的连续曲率贝塞尔（系数见 spec 01 §4）。
  */
-class CoSmoothShape(private val radius: Dp?, private val weight: Float) : Shape {
+class CoSmoothShape(
+    private val radius: Dp?,
+    private val weight: Float,
+    private val top: Boolean = true,
+    private val bottom: Boolean = true,
+) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val r = radius?.let { with(density) { it.toPx() } }?.coerceAtMost(min(size.width, size.height) / 2) ?: (min(size.width, size.height) / 2)
-        SmoothPath.roundRect(size.width, size.height, r, weight)?.let { return Outline.Generic(it.asComposePath()) }
-        return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r)))
+        val t = if (top) r else 0f
+        val b = if (bottom) r else 0f
+        val path = if (top && bottom) SmoothPath.roundRect(size.width, size.height, r, weight)
+        else SmoothPath.roundRect(size.width, size.height, t, t, b, b, weight)
+        path?.let { return Outline.Generic(it.asComposePath()) }
+        return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(t), CornerRadius(t), CornerRadius(b), CornerRadius(b)))
     }
 
-    override fun equals(other: Any?) = other is CoSmoothShape && other.radius == radius && other.weight == weight
-    override fun hashCode() = 31 * radius.hashCode() + weight.hashCode()
+    override fun equals(other: Any?) =
+        other is CoSmoothShape && other.radius == radius && other.weight == weight && other.top == top && other.bottom == bottom
+    override fun hashCode() = ((31 * radius.hashCode() + weight.hashCode()) * 31 + top.hashCode()) * 31 + bottom.hashCode()
 }
 
 /** 胶囊：系统把"半径 ≥ 短边一半"按全圆处理，权重 1.0。 */

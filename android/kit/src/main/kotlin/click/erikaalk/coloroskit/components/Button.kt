@@ -1,19 +1,13 @@
 package click.erikaalk.coloroskit.components
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +26,7 @@ import androidx.compose.ui.unit.TextUnit
 import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoMaterialSurface
+import click.erikaalk.coloroskit.material.CoPressMask
 import click.erikaalk.coloroskit.material.SpotlightSpec
 import click.erikaalk.coloroskit.material.coSpotlight
 import click.erikaalk.coloroskit.motion.coTouchMotion
@@ -99,7 +94,7 @@ fun CoButton(
             .semantics { role = Role.Button },
     ) {
         // 材质开启时 COUI 关闭按压遮罩（spec 05）；关闭时遮罩弹簧 (0,0.3)，松手前至少涨到 70%
-        if (!materialOn) PressMask(interaction, shape, Modifier.matchParentSize())
+        if (!materialOn) CoPressMask(interaction, shape, B.pressMask, B.pressMaskMinProgress, Modifier.matchParentSize())
         BasicText(
             text,
             modifier = Modifier.align(Alignment.Center).padding(
@@ -120,19 +115,4 @@ private fun capped(t: CoTypeStyle): TextStyle {
     val k = min(1f, B.fontScaleMax / fs)
     fun TextUnit.k() = this * k
     return TextStyle(fontSize = t.size.k(), lineHeight = t.lineHeight.k(), fontWeight = FontWeight(t.weight))
-}
-
-@Composable
-private fun PressMask(interaction: MutableInteractionSource, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier) {
-    val pressed by interaction.collectIsPressedAsState()
-    val a = remember { Animatable(0f) }
-    LaunchedEffect(pressed) {
-        if (pressed) a.animateTo(1f, B.pressMask.spec())
-        else {
-            if (a.value < B.pressMaskMinProgress) a.animateTo(B.pressMaskMinProgress, B.pressMask.spec())
-            a.animateTo(0f, B.pressMask.spec())
-        }
-    }
-    val mask = CoTokens.Color.press.current
-    Box(modifier.background(mask.copy(alpha = mask.alpha * a.value), shape))
 }

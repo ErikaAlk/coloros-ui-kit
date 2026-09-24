@@ -387,4 +387,36 @@ object CoTokens {
         val exitScale = CoSpring(0.0f, 0.21f)
         val exitAlpha = CoSpring(0.0f, 0.23f)
     }
+    object List {
+        val cardMarginH = (16).dp
+        val cardRadius = (24).dp
+        val cardRadiusNoSmooth = (20).dp
+        val cardWeight = 2.5f
+        val edgePadding = (2).dp
+        val itemMinHeight = (48).dp
+        val paddingH = (16).dp
+        val paddingV = (10).dp
+        val title = CoTypeStyle((16).sp, (17).sp, 500)
+        val summary = CoTypeStyle((13).sp, (15).sp, 400)
+        val iconPaddingV = (14).dp
+        val iconGap = (16).dp
+        val statusSize = (14).dp
+        val statusMaxWidth = (162).dp
+        val statusGap = (24).dp
+        val arrowWidth = (12).dp
+        val arrowHeight = (24).dp
+        val arrowStroke = (1.4).dp
+        val arrowGap = (4).dp
+        val switchGap = (16).dp
+        val divider = (0.33).dp
+        val pressMask = CoSpring(0.0f, 0.3f)
+        val pressMaskMinProgress = 0.7f
+        val categorySize = (12).sp
+        val categoryLineHeight = (16).sp
+        val categoryWeight = 500
+        val categoryMarginV = (8).dp
+        val categoryIndent = (32).dp
+        val groupTop = (16).dp
+        val listBottomPadding = (32).dp
+    }
 }

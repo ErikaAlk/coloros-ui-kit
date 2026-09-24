@@ -21,6 +21,7 @@ abstract final class CoTokens {
   static final CoTokensButton button = const CoTokensButton._();
   static final CoTokensDialog dialog = const CoTokensDialog._();
   static final CoTokensPopupMenu popupMenu = const CoTokensPopupMenu._();
+  static final CoTokensList list = const CoTokensList._();
 }
 
 final class CoTokensMeta {
@@ -493,4 +494,38 @@ final class CoTokensPopupMenu {
   final exitPath = const CoSpring(0.0, 0.26);
   final exitScale = const CoSpring(0.0, 0.21);
   final exitAlpha = const CoSpring(0.0, 0.23);
+}
+
+final class CoTokensList {
+  const CoTokensList._();
+  final cardMarginH = 16.0;
+  final cardRadius = 24.0;
+  final cardRadiusNoSmooth = 20.0;
+  final cardWeight = 2.5;
+  final edgePadding = 2.0;
+  final itemMinHeight = 48.0;
+  final paddingH = 16.0;
+  final paddingV = 10.0;
+  final title = const CoTypeStyle(16.0, 17.0, 500);
+  final summary = const CoTypeStyle(13.0, 15.0, 400);
+  final iconPaddingV = 14.0;
+  final iconGap = 16.0;
+  final statusSize = 14.0;
+  final statusMaxWidth = 162.0;
+  final statusGap = 24.0;
+  final arrowWidth = 12.0;
+  final arrowHeight = 24.0;
+  final arrowStroke = 1.4;
+  final arrowGap = 4.0;
+  final switchGap = 16.0;
+  final divider = 0.33;
+  final pressMask = const CoSpring(0.0, 0.3);
+  final pressMaskMinProgress = 0.7;
+  final categorySize = 12.0;
+  final categoryLineHeight = 16.0;
+  final categoryWeight = 500;
+  final categoryMarginV = 8.0;
+  final categoryIndent = 32.0;
+  final groupTop = 16.0;
+  final listBottomPadding = 32.0;
 }
