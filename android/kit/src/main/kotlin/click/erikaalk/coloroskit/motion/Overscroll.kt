@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import click.erikaalk.coloroskit.tokens.CoTokens
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -39,6 +41,10 @@ internal class CoBounceOverscroll : OverscrollEffect {
     var offset by mutableStateOf(Offset.Zero)
     var size = IntSize.Zero
 
+    // 正在跑的回位动画。手指再拖或者再甩一次时先停掉它：两边同时改偏移会互相拽，
+    // 偏移一直归不了零，松手时就被当成「还在越界」，这一甩被回弹吃掉、列表翻不下去（2026-09-25 真机录屏）
+    private var release: Job? = null
+
     override val isInProgress: Boolean get() = offset != Offset.Zero
 
     private fun gain(o: Float, len: Int) = CoTokens.List.overscrollGain * (1f - abs(o) / len.coerceAtLeast(1)).coerceAtLeast(0f)
@@ -51,6 +57,10 @@ internal class CoBounceOverscroll : OverscrollEffect {
     }
 
     override fun applyToScroll(delta: Offset, source: NestedScrollSource, performScroll: (Offset) -> Offset): Offset {
+        if (source == NestedScrollSource.UserInput) {
+            release?.cancel()
+            release = null
+        }
         val (ox, cx) = relax(offset.x, delta.x, size.width)
         val (oy, cy) = relax(offset.y, delta.y, size.height)
         val relaxed = Offset(cx, cy)
@@ -65,15 +75,23 @@ internal class CoBounceOverscroll : OverscrollEffect {
     }
 
     override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
-        // 越界中松手：直接回位，不再惯性滚动；否则惯性滚到头的剩余速度变成一次越界再回位。
-        // performFling 返回的是「消耗了多少」（Compose OverscrollEffect 的约定），剩余 = 总速度 − 消耗。
-        // 以前把返回值当成剩余：列表中间每次快速甩完，都拿整个甩动速度再弹一次（2026-09-25 真机录屏确认）
-        val left = if (offset != Offset.Zero) velocity else velocity - performFling(velocity)
-        if (offset == Offset.Zero && left == Velocity.Zero) return
+        release?.cancel()
+        // 越界中往外甩（继续拉）：不再惯性，从当前位置直接回位、不带松手速度（COUI springBack，过阻尼无回冲）；
+        //   带上速度的话，快速一拉内容会被再甩出去一大截才回来。
+        // 越界中往回甩（甩到顶后马上往下翻）：照常惯性。惯性的前几帧经 applyToScroll 的 relax 先把越界收掉，再滚列表；
+        //   以前直接丢掉这一甩，列表翻不下去，只剩一下回弹（2026-09-25 真机录屏）。
+        // 没越界：惯性滚到头剩下的速度变成一次越界再回位。performFling 返回的是「消耗了多少」（Compose 的约定），
+        //   剩余 = 总速度 − 消耗；以前当成剩余，列表中间每次快速甩完都拿整个甩动速度再弹一次（同日录屏确认）。
+        val inward = offset.x * velocity.x + offset.y * velocity.y < 0f
+        val left = if (offset != Offset.Zero && !inward) Velocity.Zero else velocity - performFling(velocity)
+        // 惯性没把越界收完（往回甩得太轻）也一样：从原地回位，不带速度
+        val initial = if (offset != Offset.Zero) Velocity.Zero else left
+        if (offset == Offset.Zero && initial == Velocity.Zero) return
         val spec = CoTokens.List.overscrollRelease.spec<Float>(0.5f)
         coroutineScope {
-            launch { animate(offset.x, 0f, left.x, spec) { v, _ -> offset = offset.copy(x = v) } }
-            launch { animate(offset.y, 0f, left.y, spec) { v, _ -> offset = offset.copy(y = v) } }
+            release = coroutineContext.job
+            launch { animate(offset.x, 0f, initial.x, spec) { v, _ -> offset = offset.copy(x = v) } }
+            launch { animate(offset.y, 0f, initial.y, spec) { v, _ -> offset = offset.copy(y = v) } }
         }
     }
 
