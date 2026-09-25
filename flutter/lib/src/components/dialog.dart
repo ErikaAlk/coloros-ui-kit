@@ -161,7 +161,7 @@ class _ButtonBar extends StatelessWidget {
           type: b.role == CoDialogButtonRole.recommended ? CoButtonType.primary : CoButtonType.secondary,
           textColor: switch (b.role) {
             CoDialogButtonRole.danger => _d.buttonTextDanger.of(dark),
-            CoDialogButtonRole.normal => _d.buttonTextColor.of(dark),
+            CoDialogButtonRole.normal => CoThemeColor.of(context).primaryText.of(dark), // = buttonTextColor（蓝主题下的值）
             CoDialogButtonRole.recommended => null,
           },
           onPressed: () {

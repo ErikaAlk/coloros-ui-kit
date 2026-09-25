@@ -95,7 +95,7 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
                 ),
               ),
               child: CustomPaint(
-                painter: _TipPainter(above: above, arrowX: arrowX, color: _t.bg.of(dark)),
+                painter: _TipPainter(above: above, arrowX: arrowX, color: CoThemeColor.of(context).primary.of(dark)), // = toolTip.bg（蓝主题下的值）
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad, pad + (above ? 0 : arrowH), pad, pad + (above ? arrowH : 0)),
                   child: Text(widget.text, style: style),

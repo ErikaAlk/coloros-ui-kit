@@ -1,0 +1,31 @@
+import 'dart:io';
+
+import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // 主题色只有一个入口 CoThemeColor.of。组件直接读 CoTokens.color.primary* 不会报错，只会在别的主题色的应用里悄悄画出一块蓝，所以按源码扫一遍。
+  test('组件的主题色都从 CoThemeColor.of 取', () {
+    final direct = RegExp(r'(CoTokens\.color|\bc)\.(primary|primaryText|primaryContainer|primaryDisabled|focus|focusOutline)\b');
+    final offenders = <String>[
+      for (final f in Directory('lib/src').listSync(recursive: true).whereType<File>())
+        if (f.path.endsWith('.dart') && !f.path.endsWith('tokens.g.dart') && !f.path.endsWith('theme.dart'))
+          for (final (i, line) in f.readAsLinesSync().indexed)
+            if (direct.hasMatch(line)) '${f.path}:${i + 1}',
+    ];
+    expect(offenders, isEmpty, reason: '这些地方绕过了主题色');
+  });
+
+  testWidgets('CoTheme 传入的主题色能取到，不传为 COUI 蓝', (tester) async {
+    CoThemeColor? got;
+    Widget probe() => Builder(builder: (context) {
+          got = CoThemeColor.of(context);
+          return const SizedBox();
+        });
+    await tester.pumpWidget(CoTheme(dark: false, themeColor: CoThemeColor.orange, child: probe()));
+    expect(got!.primary.light, const Color(0xFFFF7700));
+    await tester.pumpWidget(CoTheme(dark: false, child: probe()));
+    expect(identical(got, CoThemeColor.blue), isTrue);
+  });
+}

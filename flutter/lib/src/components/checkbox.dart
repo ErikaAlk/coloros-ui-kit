@@ -51,6 +51,7 @@ class _CoCheckBoxState extends State<CoCheckBox> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final c = CoTokens.color;
+    final t = CoThemeColor.of(context);
     final dark = CoTheme.darkOf(context);
     final interactive = widget.enabled && widget.onTap != null;
     final curve = CurvedAnimation(parent: _p, curve: const Cubic(0.3, 0, 0.1, 1));
@@ -73,7 +74,7 @@ class _CoCheckBoxState extends State<CoCheckBox> with TickerProviderStateMixin {
               checking: widget.state != CoCheckState.off,
               partial: widget.state == CoCheckState.partial,
               press: _press.value.clamp(0.0, 1.0),
-              primary: (widget.enabled ? c.primary : c.primaryDisabled).of(dark),
+              primary: (widget.enabled ? t.primary : t.primaryDisabled).of(dark),
               outline: (widget.enabled ? _k.uncheckedColor : _k.uncheckedDisabled).of(dark),
               mark: widget.enabled ? _k.mark : _k.markDisabled.of(dark),
               pressColor: c.press.of(dark),

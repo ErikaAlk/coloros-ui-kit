@@ -10,7 +10,8 @@
 - 大标题吸附（Compose）：松手到惯性开始之间的空档可能被当成「停了」，等一帧再复查。**这是按代码推断的竞态，真机上没复现过**；用户看到的「一快就弹」实际是越界回弹的速度用错了（见上一条）。
 - 卡片列表中间行（上下都不圆）直接用矩形裁剪，不再反射生成平滑路径。
 - 示例应用的 release 包用 debug 签名，看滚动性能用它：debug 包可调试，ART 不做预编译，Compose 明显卡。
-- **应用主题色（Compose，Flutter 还没跟）**：`CoThemeColor` + `CoTheme(themeColor = …)`，默认蓝，新增 COUI 橙（`Theme.COUI.Orange`，token `themeColor.orange`）。开关、按钮、Chip、复选框、滑块、进度、输入框、悬浮按钮、对话框按钮、Snackbar、气泡提示、空状态都改从主题色取；`ThemeColorTest` 扫源码，防止组件再直接读蓝色常量。
+- **应用主题色（Compose；Flutter 见下一条）**：`CoThemeColor` + `CoTheme(themeColor = …)`，默认蓝，新增 COUI 橙（`Theme.COUI.Orange`，token `themeColor.orange`）。开关、按钮、Chip、复选框、滑块、进度、输入框、悬浮按钮、对话框按钮、Snackbar、气泡提示、空状态都改从主题色取；`ThemeColorTest` 扫源码，防止组件再直接读蓝色常量。
+- **应用主题色（Flutter）**：`CoThemeColor`（`blue` / `orange`，也可自己构造）+ `CoTheme(themeColor: …)` / `CoTheme.system(themeColor: …)`，组件里用 `CoThemeColor.of(context)` 取。与 Compose 同一批组件改从主题色取；主按钮和悬浮按钮的材质混色（自绘配方、软件材质填充、传给系统材质的 primary）也跟随主题色。`test/theme_color_test.dart` 扫源码防止组件再直接读蓝色常量。
 - **Minto 接入时补的通用件（Compose，Flutter 还没跟）**：`CoCardRow`（内容自定的卡片行，和 `CoListItem` 共用外框）、`CoTrailing.Custom`（可带箭头）、`CoCardGroupScope.row`、`CoCard`、空状态 `CoEmptyState`（token `emptyState`）、面板顶栏 `CoPanelTitleBar`、`CoBarAction.menu / enabled`（顶栏按钮挂溢出菜单、禁用态）、`CoChip` 前置图标（token `chip.iconSize / iconGap`）、`CoProgressBar` 颜色参数、`CoTextField` 的 `keyboardActions`、`LocalCoBottomSheetClose`（面板内容里调它先播退场再关，取消 / 提交成功都走它）。
 - 修（Compose）：面板和对话框窗口不铺到挖孔区，挖孔屏上状态栏露一条黑边；系统材质不可用时弹出菜单的回退阴影被窗口裁成方块、菜单被推离锚点；内容只比屏幕高一点时松手整页弹回顶部、最后几行看不到（停在内容末尾时不再吸附，Compose 与 Flutter 同规则，`LargeTitleSnapTest`）；大标题吸附动画被手指打断后吸附整个停掉（`CancellationException` 冲出了收集协程）。
 

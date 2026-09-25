@@ -215,7 +215,7 @@ class _FabSurface extends StatelessWidget {
     final dark = CoTheme.darkOf(context);
     return CoMaterialSurface(
       preset: label ? CoMaterialPreset.fabLabel : CoMaterialPreset.fab,
-      fallbackColor: enabled ? CoTokens.color.primary.of(dark) : _f.disabledBg.of(dark),
+      fallbackColor: enabled ? CoThemeColor.of(context).primary.of(dark) : _f.disabledBg.of(dark),
       shape: coCapsuleShape,
       enabled: enabled,
       child: child,
