@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlin.math.PI
 import kotlin.math.sin
@@ -49,7 +50,7 @@ fun CoCheckBox(state: CoCheckState, onClick: (() -> Unit)?, modifier: Modifier =
     val press = remember { Animatable(0f) }
     LaunchedEffect(pressed) { press.animateTo(if (pressed) 1f else 0f, CoTokens.List.pressMask.spec()) }
 
-    val primary = if (enabled) c.primary.current else c.primaryDisabled.current
+    val primary = coThemeColor.let { if (enabled) it.primary.current else it.primaryDisabled.current }
     val outline = if (enabled) K.uncheckedColor.current else K.uncheckedDisabled.current
     val mark = if (enabled) K.mark else K.markDisabled.current
     val pressColor = c.press.current

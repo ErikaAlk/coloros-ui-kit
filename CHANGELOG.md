@@ -4,6 +4,7 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
+- **应用主题色（Compose，Flutter 还没跟）**：`CoThemeColor` + `CoTheme(themeColor = …)`，默认蓝，新增 COUI 橙（`Theme.COUI.Orange`，token `themeColor.orange`）。开关、按钮、Chip、复选框、滑块、进度、输入框、悬浮按钮、对话框按钮、Snackbar、气泡提示、空状态都改从主题色取；`ThemeColorTest` 扫源码，防止组件再直接读蓝色常量。
 - **Minto 接入时补的通用件（Compose，Flutter 还没跟）**：`CoCardRow`（内容自定的卡片行，和 `CoListItem` 共用外框）、`CoTrailing.Custom`（可带箭头）、`CoCardGroupScope.row`、`CoCard`、空状态 `CoEmptyState`（token `emptyState`）、面板顶栏 `CoPanelTitleBar`、`CoBarAction.menu / enabled`（顶栏按钮挂溢出菜单、禁用态）、`CoChip` 前置图标（token `chip.iconSize / iconGap`）、`CoProgressBar` 颜色参数、`CoTextField` 的 `keyboardActions`、`LocalCoBottomSheetClose`（面板内容里调它先播退场再关，取消 / 提交成功都走它）。
 - 修（Compose）：面板和对话框窗口不铺到挖孔区，挖孔屏上状态栏露一条黑边；系统材质不可用时弹出菜单的回退阴影被窗口裁成方块、菜单被推离锚点；内容只比屏幕高一点时大标题停在半收起；大标题吸附动画被手指打断后吸附整个停掉（`CancellationException` 冲出了收集协程）。
 

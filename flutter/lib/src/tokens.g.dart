@@ -9,6 +9,7 @@ import 'runtime.dart';
 abstract final class CoTokens {
   static final CoTokensMeta meta = const CoTokensMeta._();
   static final CoTokensColor color = const CoTokensColor._();
+  static final CoTokensThemeColor themeColor = const CoTokensThemeColor._();
   static final CoTokensType type = const CoTokensType._();
   static final CoTokensRadius radius = const CoTokensRadius._();
   static final CoTokensShadow shadow = const CoTokensShadow._();
@@ -80,6 +81,21 @@ final class CoTokensColor {
   final scrim = const Themed(Color(0x33000000), Color(0x99000000));
   final error = const Themed(Color(0xFFDB382C), Color(0xFFFF6C61));
   final success = const Themed(Color(0xFF00BD13), Color(0xFF24B232));
+}
+
+final class CoTokensThemeColorOrange {
+  const CoTokensThemeColorOrange._();
+  final primary = const Themed(Color(0xFFFF7700), Color(0xFFF08222));
+  final primaryText = const Themed(Color(0xFFEB6E00), Color(0xFFF08222));
+  final primaryContainer = const Themed(Color(0x26FF7700), Color(0x40F08222));
+  final primaryDisabled = const Themed(Color(0x4DFF7700), Color(0x66F08222));
+  final focus = const Themed(Color(0x1FFF7700), Color(0x33F08222));
+  final focusOutline = const Themed(Color(0x66EB6E00), Color(0x66F08222));
+}
+
+final class CoTokensThemeColor {
+  const CoTokensThemeColor._();
+  final CoTokensThemeColorOrange orange = const CoTokensThemeColorOrange._();
 }
 
 final class CoTokensType {

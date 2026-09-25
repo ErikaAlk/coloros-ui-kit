@@ -138,6 +138,35 @@
       "dark": "#FF24B232"
     }
   },
+  "themeColor": {
+    "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应，onPrimary 各主题都是白。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
+    "orange": {
+      "primary": {
+        "light": "#FFFF7700",
+        "dark": "#FFF08222"
+      },
+      "primaryText": {
+        "light": "#FFEB6E00",
+        "dark": "#FFF08222"
+      },
+      "primaryContainer": {
+        "light": "#26FF7700",
+        "dark": "#40F08222"
+      },
+      "primaryDisabled": {
+        "light": "#4DFF7700",
+        "dark": "#66F08222"
+      },
+      "focus": {
+        "light": "#1FFF7700",
+        "dark": "#33F08222"
+      },
+      "focusOutline": {
+        "light": "#66EB6E00",
+        "dark": "#66F08222"
+      }
+    }
+  },
   "type": {
     "displayL": {
       "size": "72sp",

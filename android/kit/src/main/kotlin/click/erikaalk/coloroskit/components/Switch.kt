@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -85,7 +86,7 @@ fun CoSwitch(
 
     val c = CoTokens.Color
     val off = if (enabled) c.controlTrack.current else c.hover.current
-    val on = if (enabled) c.primary.current else c.primary.current.copy(alpha = S.disabledOnAlpha / 255f)
+    val on = coThemeColor.primary.current.let { if (enabled) it else it.copy(alpha = S.disabledOnAlpha / 255f) }
     val thumbColor = if (enabled) S.thumb else S.thumbDisabled.current
     val pressColor = c.press.current
     val padPx = with(d) { S.thumbPadding.toPx() }

@@ -73,6 +73,20 @@
   - `0x40000` 壁纸：取 `coui_theme_arrays_default_patch[couiThemeIdentifier−1]`。蓝色应用（identifier 4）拿到 `Blue.Default`，亮色 #006AFF，暗色 #1875F5。
   - `0` / `0x100000`：取 5 套 × 6 色相（Green / Red / Yellow / Blue / Orange / SkyBlue）的静态表。
   - 用户装了第三方主题包且当前不是深色时（`isRejectTheme`），不套 overlay。
+- **应用主题色**：应用自己的主题（`Theme.COUI.Blue` / `Orange` / `Yellow`……）同样只替换 §1.1 那 10 个属性。
+  本库把这一族做成 `CoThemeColor`，默认蓝，token 在 `color.primary*`；其他主题在 `themeColor.*`，目前收了橙：
+
+  | 角色 | 亮 | 暗 |
+  |---|---|---|
+  | primary / ContainerTheme | #FF7700 | #F08222 |
+  | primaryText / PrimaryTextOnPopup / LabelTheme | #EB6E00 | #F08222 |
+  | primaryContainer（Secondary / ContainerThemeHalftone） | #26FF7700 | #40F08222 |
+  | primaryDisabled | #4DFF7700 | #66F08222 |
+  | focus / focusOutline | #1FFF7700 / #66EB6E00 | #33F08222 / #66F08222 |
+
+  来源 `Theme.COUI.Orange`（笔记 NoteBook 的 `HomeAppTheme` 继承它），相册、设置、文档的 COUI 资源里同名颜色一致。
+  onPrimary 不在替换范围内，各主题都是白。组件里几项等于主题色的 token（`dialog.buttonTextColor`、
+  `progress.ringTrack`、`toolTip.bg`）是蓝主题下的值，Compose 组件改从 `CoThemeColor` 取。
 - **未确认**：代码里的"壁纸"分支只选到固定色相。真正的壁纸取色值是否由系统主题引擎直接替换资源，反编译里看不到。
 
 ## 2. 字体排版
@@ -235,7 +249,7 @@ COUI 公共 dimens **几乎没有 sw600dp 限定**，大屏的边距由代码按
 
 **通用**
 - 颜色按 §1.2 建两套：亮色直接用；暗色背景写死 #000000（按 `Theme.COUI.Dark`），可以提供 0 / 9 / 19 三档 L\* 作为"深色风格"选项。**不要依赖 force dark**：Flutter 自绘不受它影响，Compose/View 则应设 `forceDarkAllowed=false`，避免被系统二次压暗。
-- 主色固定为 #0080FF / #1A8CFF。系统主题色只能通过 OPLUS 私有的 `mMaterialColor` 读取，第三方不建议跟随。在非 ColorOS 设备上可选用 Monet 作为主色（这是建议，不是 COUI 行为）。
+- 主色默认 #0080FF / #1A8CFF，应用可以换成 COUI 的其他主题色（§1.3），组件一律从主题色取，不直接读蓝色常量。系统主题色只能通过 OPLUS 私有的 `mMaterialColor` 读取，第三方不建议跟随。在非 ColorOS 设备上可选用 Monet 作为主色（这是建议，不是 COUI 行为）。
 - 字体族留空走系统字体，ColorOS 上自动得到 OPPO Sans。行高一律写成**显式值**（上表"目标行高"，单位 sp），不要用乘数：各平台的字体度量不同。
 - 550 字重：Compose 可直接用 `FontWeight(550)`（可变字体生效）；Flutter 用 `FontVariation('wght', 550)`，降级为 w500。
 - 表中 dp 字号不应随系统字号缩放：Compose 需除以 `fontScale`，Flutter 用 `TextScaler.noScaling`。其余文字按 G4 / G5 规则夹住缩放上限。

@@ -1,5 +1,6 @@
 package click.erikaalk.coloroskit.components
 
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
@@ -63,7 +64,7 @@ fun CoButton(
     textColor: Color? = null,
 ) {
     val c = CoTokens.Color
-    val primary = c.primary.current
+    val primary = coThemeColor.primary.current
     val bg = when (type) {
         CoButtonType.Primary -> if (enabled) primary else primary.copy(alpha = B.disabledAlpha / 255f)
         CoButtonType.Secondary -> if (enabled) B.secondaryBg.current else B.secondaryDisabledBg.current

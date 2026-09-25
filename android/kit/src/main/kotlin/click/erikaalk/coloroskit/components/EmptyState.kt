@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlin.math.roundToInt
 
@@ -64,7 +65,7 @@ fun CoEmptyState(
                         Modifier.padding(top = E.actionTop)
                             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onAction)
                             .semantics { role = Role.Button },
-                        style = E.action.toTextStyle().copy(color = c.primaryText.current),
+                        style = E.action.toTextStyle().copy(color = coThemeColor.primaryText.current),
                     )
                 }
             }

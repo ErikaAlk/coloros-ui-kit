@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoCircleShape
@@ -156,7 +157,7 @@ private fun FabSurface(
     interaction: MutableInteractionSource? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val primary = CoTokens.Color.primary.current
+    val primary = coThemeColor.primary.current
     val s = CoTokens.Shadow.FallbackLevel2
     CoMaterialSurface(
         material = { ctx, dark -> SystemMaterial.Presets.fab(ctx, dark, primary.toArgb(), enabled, label) },

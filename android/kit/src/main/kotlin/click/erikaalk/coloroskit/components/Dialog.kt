@@ -50,6 +50,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
@@ -189,7 +190,7 @@ private fun ButtonBar(buttons: List<CoDialogButton>, onClick: (CoDialogButton) -
         buttons.forEach { b ->
             val color = when (b.role) {
                 CoDialogButtonRole.Danger -> D.buttonTextDanger.current
-                CoDialogButtonRole.Normal -> D.buttonTextColor.current
+                CoDialogButtonRole.Normal -> coThemeColor.primaryText.current // = buttonTextColor（蓝主题下的值）
                 CoDialogButtonRole.Recommended -> null
             }
             CoButton(
