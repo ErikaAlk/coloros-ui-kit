@@ -928,8 +928,12 @@ final class CoTokensSegment {
   final shadowOffset = 2.0;
   final shadow = const Themed(Color(0x0D000000), Color(0x14000000));
   final move = const CoSpring(0.1, 0.4);
-  final press = const CoSpring(0.5, 0.6);
-  final pressScale = 0.9;
+  final dip = const CoSpring(0.5, 0.6);
+  final dipMin = 0.9;
+  final rubber = const CoSpring(0.0, 0.6);
+  final rubberCoef = 0.12;
+  final switchDistance = 5.0;
+  final indicatorHitSlopPx = 10.0;
   final extraWidth = 7.0;
   final extraWidthTiny = 5.0;
   final widthResponse = 0.6;

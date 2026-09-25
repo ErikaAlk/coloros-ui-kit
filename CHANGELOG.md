@@ -28,4 +28,5 @@
 - 滑块：松手速度超过 100px/s 继续甩动（线性阻尼 15，上限 8000px/s，到端停下）；按压光斑 OPAQUE_MEDIUM_1 裁在随按压放大的轨道里。Flutter 的光斑组件公开为 `CoSpotlight`。
 - 修复 Flutter 自绘光斑按压时的一条斜细线：Impeller 画 OVERLAY 这类高级混合会在覆盖区域对角线上多混一次；光斑改为 BackdropFilter + 着色器自算混合，亮度逐像素不变。
 - 分段按钮：段宽照 COUI 分配（不再固定等宽，父容器定宽时才撑满）；指示器宽度单独弹簧，由短变长冲过头最多 7dp，由长变短阻尼随宽度差加大；切换时高度先压后弹。修复 Compose 版第二次点选无效（手势里读到的是旧的选中项）。`distribute` / `coDistribute` 各有单元测试。
+- 分段按钮拖动照 COUI 重做（Compose、Flutter）：整个控件加按压跟手；按住选中段时指示器整体按压缩放（原来只压高度）；拖动判定区两侧内缩 5dp；在选中段内和拖出两端时指示器走橡皮筋（系数 0.12，首末段上限为按压让出的空间，中间段再加 5dp，弹簧 (0, 0.6)），松手回位；位置弹簧夹在首末段中心之间，指示器不画出轨道内边距；拖动跨段时当场回调并播放切换下压。token `segment.press / pressScale` 改名 `dip / dipMin`，新增 `rubber`、`rubberCoef`、`switchDistance`、`indicatorHitSlopPx`。
 - Flutter 滚动性能：自绘材质改用 `BackdropFilter.grouped`，顶栏、悬浮栏、悬浮按钮内部各自共用一次背景快照；示例卡片包 `BackdropGroup`。示例页滚动掉帧从 22% 降到约 6%（raster p90 13 → 9.4ms）。查明所谓“冷启动第一次滚动卡”是内容成本而不是预热。新增测帧入口 `example/lib/main_perf.dart`。
