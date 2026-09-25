@@ -113,6 +113,7 @@ fun CoAlertDialog(
                 // 不按进度逐帧设：每次都是一次跨进程窗口更新
                 setDimAmount(if (closing) 0f else D.dim.of(dark))
                 setWindowAnimations(0)
+                coverSystemBars()
             }
         }
         val smooth = SmoothPath.available

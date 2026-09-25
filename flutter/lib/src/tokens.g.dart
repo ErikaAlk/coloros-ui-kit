@@ -22,6 +22,7 @@ abstract final class CoTokens {
   static final CoTokensDialog dialog = const CoTokensDialog._();
   static final CoTokensPopupMenu popupMenu = const CoTokensPopupMenu._();
   static final CoTokensList list = const CoTokensList._();
+  static final CoTokensEmptyState emptyState = const CoTokensEmptyState._();
   static final CoTokensTopBar topBar = const CoTokensTopBar._();
   static final CoTokensPanel panel = const CoTokensPanel._();
   static final CoTokensCheckbox checkbox = const CoTokensCheckbox._();
@@ -835,6 +836,21 @@ final class CoTokensList {
   final listBottomPadding = 32.0;
 }
 
+final class CoTokensEmptyState {
+  const CoTokensEmptyState._();
+  final imageWidth = 120.0;
+  final imageHeight = 100.0;
+  final imageMinContainer = 200.0;
+  final titleMaxWidth = 280.0;
+  final title = const CoTypeStyle(16.0, 22.0, 500);
+  final subtitle = const CoTypeStyle(12.0, 16.0, 400);
+  final subtitleTop = 2.0;
+  final action = const CoTypeStyle(14.0, 20.0, 500);
+  final actionTop = 8.0;
+  final topRatio = 0.45;
+  final unboundedPaddingV = 48.0;
+}
+
 final class CoTokensTopBar {
   const CoTokensTopBar._();
   final height = 52.0;
@@ -910,6 +926,8 @@ final class CoTokensChip {
   final disabledBg = const Themed(Color(0x14000000), Color(0x1AFFFFFF));
   final disabledText = const Themed(Color(0x42000000), Color(0x29FFFFFF));
   final disabledSelectedText = const Themed(Color(0x8AFFFFFF), Color(0x29FFFFFF));
+  final iconSize = 16.0;
+  final iconGap = 4.0;
   final colorSpring = const CoSpring(0.0, 0.3);
 }
 

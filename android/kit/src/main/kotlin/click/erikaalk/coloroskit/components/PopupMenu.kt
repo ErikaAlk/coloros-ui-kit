@@ -97,10 +97,12 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
     val dark = LocalCoDark.current
     var below by remember { mutableStateOf(true) }
     val provider = remember(density) { MenuPosition(density) { below = it } }
-    Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true)) {
+    Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
         val shape = CoSmoothShape(P.cornerRadius, P.cornerWeight)
         var blurred by remember { mutableStateOf(false) }
         val gapPx = with(density) { P.anchorGap.toPx() }
+        // 外面留出阴影的位置：回退实色时的阴影（elevation 30dp）画在窗口外会被裁成一块方的灰（2026-09-24 模拟器上看到）
+        Box(Modifier.padding(P.fallbackElevation)) {
         Box(
             Modifier
                 .graphicsLayer {
@@ -126,6 +128,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
             ) {
                 items.forEach { item -> MenuRow(item) { item.onClick(); onDismissRequest() } }
             }
+        }
         }
     }
 }
@@ -158,16 +161,22 @@ private fun Check(color: Color, modifier: Modifier) = Canvas(modifier) {
     drawLine(color, Offset(10f * u, 17.5f * u), Offset(19.5f * u, 7f * u), stroke, StrokeCap.Round)
 }
 
-/** 在锚点下方 8dp、右对齐；下方放不下就翻到上方（避开状态栏 16dp、导航栏 32dp）。 */
+/**
+ * 在锚点下方 8dp、右对齐；下方放不下就翻到上方（避开状态栏 16dp、导航栏 32dp）。
+ * 弹窗四周多了一圈给阴影用的透明边（[P.fallbackElevation]），定位按里面那张卡算。
+ */
 private class MenuPosition(private val d: Density, private val onSide: (Boolean) -> Unit) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val gap = with(d) { P.anchorGap.roundToPx() }
         val top = with(d) { P.screenMarginTop.roundToPx() }
         val bottom = with(d) { P.screenMarginBottom.roundToPx() }
-        val x = (anchorBounds.right - popupContentSize.width).coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
-        val fitsBelow = anchorBounds.bottom + gap + popupContentSize.height <= windowSize.height - bottom
+        val room = with(d) { P.fallbackElevation.roundToPx() }
+        val w = popupContentSize.width - room * 2
+        val h = popupContentSize.height - room * 2
+        val x = (anchorBounds.right - w).coerceIn(0, (windowSize.width - w).coerceAtLeast(0))
+        val fitsBelow = anchorBounds.bottom + gap + h <= windowSize.height - bottom
         onSide(fitsBelow)
-        val y = if (fitsBelow) anchorBounds.bottom + gap else (anchorBounds.top - gap - popupContentSize.height).coerceAtLeast(top)
-        return IntOffset(x, y)
+        val y = if (fitsBelow) anchorBounds.bottom + gap else (anchorBounds.top - gap - h).coerceAtLeast(top)
+        return IntOffset(x - room, y - room)
     }
 }

@@ -1268,6 +1268,32 @@
     "groupTop": "16dp",
     "listBottomPadding": "32dp"
   },
+  "emptyState": {
+    "$comment": "空状态（COUIEmptyStateView，spec 06 §5）。行高 COUI 未给，按同字号的 type 档补〔推〕；容器高不定（放在滚动列表里）时上下各留 unboundedPaddingV〔推〕",
+    "imageWidth": "120dp",
+    "imageHeight": "100dp",
+    "imageMinContainer": "200dp",
+    "titleMaxWidth": "280dp",
+    "title": {
+      "size": "16sp",
+      "lineHeight": "22sp",
+      "weight": 500
+    },
+    "subtitle": {
+      "size": "12sp",
+      "lineHeight": "16sp",
+      "weight": 400
+    },
+    "subtitleTop": "2dp",
+    "action": {
+      "size": "14sp",
+      "lineHeight": "20sp",
+      "weight": 500
+    },
+    "actionTop": "8dp",
+    "topRatio": 0.45,
+    "unboundedPaddingV": "48dp"
+  },
   "topBar": {
     "$comment": "COUIToolbar（spec 03 §6）：OS17 上导航键、菜单项各自是材质按钮；滚动后背景用页面底色 × α + 50px 模糊，α = min(1, 滚动距离 / 30dp)。titleGap 按时钟设置页真机测量；大标题（COUICollapsingToolbarLayout）：展开区 110dp，标题 32dp semibold 收起到 24dp，位置与字号按 COUIEase(0.33,0,0.67,1)，停在半收起时吸附；展开态字形中心距顶栏顶 72.5dp 为 PJZ110 时钟首页实测",
     "height": "52dp",
@@ -1367,6 +1393,8 @@
       "light": "#8AFFFFFF",
       "dark": "#29FFFFFF"
     },
+    "iconSize": "16dp",
+    "iconGap": "4dp",
     "colorSpring": {
       "bounce": 0.0,
       "response": 0.3

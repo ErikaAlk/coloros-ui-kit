@@ -6,7 +6,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
+import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.ShadowEdge
+import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.coShadowEdge
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -68,12 +76,18 @@ import kotlin.math.roundToInt
 
 private val T = CoTokens.TopBar
 
-/** 顶栏上的按钮：给 [icon] 画 40dp 圆形图标键，给 [text] 画最小 60×40dp 的胶囊文字键。 */
+/**
+ * 顶栏上的按钮：给 [icon] 画 40dp 圆形图标键，给 [text] 画最小 60×40dp 的胶囊文字键。
+ * [menu] 非空时点按在按钮下方弹出这组菜单（顶栏“更多”），不再调用 [onClick]。
+ * [enabled] 为 false 时文字和图标转 Tertiary、不响应（面板顶栏的“完成”在内容无效时）。
+ */
 class CoBarAction(
     val contentDescription: String,
-    val onClick: () -> Unit,
+    val onClick: () -> Unit = {},
     val text: String? = null,
     val icon: (@Composable (tint: Color) -> Unit)? = null,
+    val menu: List<CoMenuItem>? = null,
+    val enabled: Boolean = true,
 )
 
 /**
@@ -106,7 +120,11 @@ fun CoTopBar(
         LaunchedEffect(snap, range) {
             snapshotFlow { snap.isScrollInProgress }.collect { scrolling ->
                 val s = scrolledPx()
-                if (!scrolling && s > 0f && s < range) snap.animateScrollBy(if (s < range / 2) -s else range - s, T.largeTitleSnap.spec())
+                if (scrolling || s <= 0f || s >= range) return@collect
+                if (s >= range / 2 && snap.canScrollForward) snap.animateScrollBy(range - s, T.largeTitleSnap.spec())
+                // 内容只比屏幕高一点、滚不到收起的那一端时退回展开，不停在半截（2026-09-24 设置页上看到）
+                val now = scrolledPx()
+                if (now > 0f && now < range) snap.animateScrollBy(-now, T.largeTitleSnap.spec())
             }
         }
     }
@@ -188,22 +206,43 @@ fun CoBarButton(action: CoBarAction) {
     // 无模糊回退：亮 couiColorBar，暗 couiColorFillSolid（spec 02 §5.2）
     val fallback = if (dark) c.fillSolid.current else c.bar.current
     val size = Modifier.let { if (circle) it.size(T.buttonSize) else it.heightIn(min = T.buttonSize).widthIn(min = T.textButtonMinWidth) }
-    CoMaterialSurface(
-        material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle) },
-        fallbackColor = fallback,
-        shape = shape,
-        modifier = size
-            .coTouchMotion()
-            .coSpotlight(SpotlightSpec.OpaqueMedium2, shape)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = action.onClick)
-            .semantics { contentDescription = action.contentDescription; role = Role.Button },
-    ) {
-        val tint = c.label1.current
+    var menuOpen by remember { mutableStateOf(false) }
+    val touch = size
+        .coTouchMotion(enabled = action.enabled)
+        .coSpotlight(SpotlightSpec.OpaqueMedium2, shape, enabled = action.enabled)
+        .clickable(remember { MutableInteractionSource() }, indication = null, enabled = action.enabled) {
+            if (action.menu != null) menuOpen = true else action.onClick()
+        }
+        .semantics { contentDescription = action.contentDescription; role = Role.Button }
+    val content: @Composable BoxScope.() -> Unit = {
+        val tint = if (action.enabled) c.label1.current else c.label3.current
         if (circle) Box(Modifier.align(Alignment.Center).size(T.iconSize)) { action.icon?.invoke(tint) }
         else BasicText(
             action.text!!, Modifier.align(Alignment.Center).padding(horizontal = T.textButtonPaddingH), maxLines = 1,
             style = CoTokens.Type.bodyL.toTextStyle().copy(color = tint),
         )
+    }
+    // 菜单放在按钮所在的 Box 里，锚点就是按钮自己
+    Box {
+        if (LocalCoDrawableMaterial.current) {
+            // 已做窗口级模糊的容器里（面板、对话框）不再各开视图模糊，画半透明底 + 软件边缘光，同 CoButton 次按钮〔推〕
+            val ctx = LocalContext.current
+            Box(
+                touch.clip(shape).background(CoTokens.Button.drawableSecondaryBg.current)
+                    .coShadowEdge(ShadowEdge.CAPSULE, ShadowEdge.buttonStroke(CoButtonType.Secondary.ordinal, action.enabled, dark), weight = 1f,
+                        enabled = MaterialState.strokeEnabled(ctx), above = true),
+                content = content,
+            )
+        } else {
+            CoMaterialSurface(
+                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle) },
+                fallbackColor = fallback,
+                shape = shape,
+                modifier = touch,
+                content = content,
+            )
+        }
+        action.menu?.let { CoPopupMenu(menuOpen, { menuOpen = false }, it) }
     }
 }
 
@@ -216,4 +255,25 @@ fun CoBackIcon(tint: Color) = Canvas(Modifier.size(T.iconSize)) {
         moveTo(11f * u, 5.5f * u); lineTo(4.5f * u, 12f * u); lineTo(11f * u, 18.5f * u)
     }
     drawPath(p, tint, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/**
+ * 面板顶栏（全局 DESIGN.md §8）：左“取消”或“关闭”，中间标题，右“完成 / 保存 / 添加”。放在 [CoBottomSheet] 内容最上面。
+ * “取消”表示放弃改动，“关闭”表示关掉只读内容；只读面板不传 [confirm]。
+ * 按钮是顶栏胶囊文字键，标题取对话框标题档 headlineS〔推：COUI 面板工具栏未逆向，按顶栏尺寸排〕。
+ */
+@Composable
+fun CoPanelTitleBar(title: String, dismiss: CoBarAction, confirm: CoBarAction? = null) {
+    Row(
+        Modifier.fillMaxWidth().height(T.height).padding(horizontal = T.paddingH),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CoBarButton(dismiss)
+        BasicText(
+            title, Modifier.weight(1f).padding(horizontal = T.titleGap).semantics { heading() },
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = CoTokens.Type.headlineS.toTextStyle().copy(color = CoTokens.Color.label1.current, textAlign = TextAlign.Center),
+        )
+        if (confirm != null) CoBarButton(confirm) else Spacer(Modifier.width(T.textButtonMinWidth))
+    }
 }

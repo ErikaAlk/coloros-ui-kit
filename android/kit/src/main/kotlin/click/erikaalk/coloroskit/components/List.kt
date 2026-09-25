@@ -6,8 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,8 +32,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.Role
@@ -61,6 +67,8 @@ sealed interface CoTrailing {
     /** 点开弹出菜单的行：右侧当前值 + 上下箭头（COUIMenuPreference）。 */
     data class Menu(val text: String) : CoTrailing
     data class Switch(val checked: Boolean, val onCheckedChange: (Boolean) -> Unit) : CoTrailing
+    /** 库里没有的行尾内容（金额、账户头像这类数据），与标题之间隔 statusGap；[arrow] 为 true 时后面跟右箭头（跳转行）。 */
+    data class Custom(val arrow: Boolean = false, val content: @Composable () -> Unit) : CoTrailing
 }
 
 private fun cardShape(position: CoCardPosition): CoSmoothShape {
@@ -86,11 +94,8 @@ fun CoListItem(
     onClick: (() -> Unit)? = null,
 ) {
     val c = CoTokens.Color
-    val shape = cardShape(position)
     val interaction = remember { MutableInteractionSource() }
     var leadW by remember { mutableFloatStateOf(0f) }
-    val divider = c.divider.current
-    val drawDivider = position == CoCardPosition.Head || position == CoCardPosition.Middle
     val sw = trailing as? CoTrailing.Switch
     val action = when {
         sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
@@ -98,45 +103,110 @@ fun CoListItem(
         else -> Modifier
     }
 
+    // 分割线起点对齐标题左缘（跳过图标）
+    CardRowFrame(
+        position, modifier, action, interaction.takeIf { onClick != null || sw != null },
+        dividerStart = { L.paddingH.toPx() + if (leading != null) leadW + L.iconGap.toPx() else 0f },
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading?.let {
+                Box(Modifier.padding(vertical = L.iconPaddingV).onSizeChanged { s -> leadW = s.width.toFloat() }) { it() }
+                Spacer(Modifier.width(L.iconGap))
+            }
+            Column(
+                Modifier.weight(1f).padding(vertical = L.paddingV),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                val titleColor = if (enabled) c.label1.current else c.label3.current
+                BasicText(title, style = L.title.toTextStyle().copy(color = titleColor))
+                summary?.let { BasicText(it, style = L.summary.toTextStyle().copy(color = c.label2.current)) }
+            }
+            Trailing(trailing, enabled)
+        }
+    }
+}
+
+/**
+ * 卡片分组里的一格，内容由调用方给（[CoListItem] 的三层结构放不下的行，比如带金额的流水）。
+ * 卡片底色、按位置的圆角、按压蒙层和分割线与 [CoListItem] 是同一份；内容区左右 16dp、上下 10dp、最小高 48dp。
+ * [dividerStart] 是分割线起点离卡片左缘的距离：有前置图标时传 16 + 图标宽 + 16，让线对齐文字。
+ */
+@Composable
+fun CoCardRow(
+    position: CoCardPosition,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    dividerStart: Dp = L.paddingH,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val action = if (onClick != null) Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick) else Modifier
+    CardRowFrame(position, modifier, action, interaction.takeIf { onClick != null }, dividerStart = { dividerStart.toPx() }) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH, vertical = L.paddingV),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
+
+/** 卡片行的外框（COUICardListSelectedItemLayout）：左右缩进 16dp 画卡片，首尾多 2dp 内边距，按压只叠蒙层、不缩放。 */
+@Composable
+private fun CardRowFrame(
+    position: CoCardPosition,
+    modifier: Modifier,
+    action: Modifier,
+    interaction: MutableInteractionSource?,
+    dividerStart: DrawScope.() -> Float,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val c = CoTokens.Color
+    val divider = c.divider.current
+    val drawDivider = position == CoCardPosition.Head || position == CoCardPosition.Middle
     Box(modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)) {
         Box(
             Modifier.fillMaxWidth()
-                .clip(shape)
+                .clip(cardShape(position))
                 .background(c.card.current)
                 .then(action)
                 .drawBehind {
                     if (!drawDivider) return@drawBehind
-                    // 起点对齐标题左缘（跳过图标），终点距卡片右缘 16dp；0.33dp 在 density 4 下取整为 1px
-                    val start = L.paddingH.toPx() + if (leading != null) leadW + L.iconGap.toPx() else 0f
+                    // 终点距卡片右缘 16dp；0.33dp 在 density 4 下取整为 1px
                     val y = size.height - 1f
-                    drawLine(divider, Offset(start, y), Offset(size.width - L.paddingH.toPx(), y), strokeWidth = 1f)
+                    drawLine(divider, Offset(dividerStart(), y), Offset(size.width - L.paddingH.toPx(), y), strokeWidth = 1f)
                 }
                 .padding(
                     top = if (position == CoCardPosition.Head || position == CoCardPosition.Full) L.edgePadding else 0.dp,
                     bottom = if (position == CoCardPosition.Tail || position == CoCardPosition.Full) L.edgePadding else 0.dp,
                 ),
         ) {
-            if (onClick != null || sw != null) CoPressMask(interaction, androidx.compose.ui.graphics.RectangleShape, L.pressMask, L.pressMaskMinProgress, Modifier.matchParentSize())
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                leading?.let {
-                    Box(Modifier.padding(vertical = L.iconPaddingV).onSizeChanged { s -> leadW = s.width.toFloat() }) { it() }
-                    Spacer(Modifier.width(L.iconGap))
-                }
-                Column(
-                    Modifier.weight(1f).padding(vertical = L.paddingV),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    val titleColor = if (enabled) c.label1.current else c.label3.current
-                    BasicText(title, style = L.title.toTextStyle().copy(color = titleColor))
-                    summary?.let { BasicText(it, style = L.summary.toTextStyle().copy(color = c.label2.current)) }
-                }
-                Trailing(trailing, enabled)
-            }
+            if (interaction != null) CoPressMask(interaction, RectangleShape, L.pressMask, L.pressMaskMinProgress, Modifier.matchParentSize())
+            content()
         }
     }
+}
+
+/**
+ * 独立的一张卡片（COUICardView 的外观）：卡片底色、与卡片列表同一档平滑圆角、左右 16dp 外边距，不加阴影。
+ * 放图表、摘要这类不是列表行的内容；列表行用 [CoListItem] / [CoCardRow]。
+ */
+@Composable
+fun CoCard(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(L.paddingH),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)
+            .clip(cardShape(CoCardPosition.Full))
+            .background(CoTokens.Color.card.current)
+            .padding(contentPadding),
+        content = content,
+    )
 }
 
 @Composable
@@ -158,6 +228,11 @@ private fun Trailing(t: CoTrailing, enabled: Boolean) {
             Spacer(Modifier.width(L.switchGap))
             // 整行是可切换节点，开关本身不可点、不进无障碍树（COUI 的 Checkable 行转发）
             Box(Modifier.clearAndSetSemantics {}) { CoSwitch(t.checked, onCheckedChange = null, enabled = enabled) }
+        }
+        is CoTrailing.Custom -> {
+            Spacer(Modifier.width(L.statusGap))
+            t.content()
+            if (t.arrow) { Spacer(Modifier.width(L.arrowGap)); Arrow() }
         }
     }
 }
@@ -221,6 +296,16 @@ class CoCardGroupScope internal constructor() {
         onClick: (() -> Unit)? = null,
     ) {
         rows += { p -> CoListItem(title, p, summary = summary, leading = leading, trailing = trailing, enabled = enabled, onClick = onClick) }
+    }
+
+    /** 自定义内容的一行，见 [CoCardRow]。 */
+    fun row(
+        onClick: (() -> Unit)? = null,
+        enabled: Boolean = true,
+        dividerStart: Dp = L.paddingH,
+        content: @Composable RowScope.() -> Unit,
+    ) {
+        rows += { p -> CoCardRow(p, onClick = onClick, enabled = enabled, dividerStart = dividerStart, content = content) }
     }
 }
 

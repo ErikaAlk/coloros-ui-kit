@@ -103,6 +103,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, content: 
                 setBackgroundDrawable(ColorDrawable(0))
                 clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) // 遮罩是独立的 scrim，alpha 跟进出场进度走
                 setWindowAnimations(0)
+                coverSystemBars()
             }
         }
         val scrim = CoTokens.Color.scrim.current

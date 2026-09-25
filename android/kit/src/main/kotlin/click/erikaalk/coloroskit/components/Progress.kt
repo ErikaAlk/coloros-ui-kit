@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -28,9 +29,9 @@ private val P = CoTokens.Progress
 
 /** 水平进度条（COUIHorizontalProgressBar，spec 05 §7）：胶囊，轨道 divider 色、进度主题色，无动画。[value] 0..1。 */
 @Composable
-fun CoProgressBar(value: Float, modifier: Modifier = Modifier, height: Dp = P.barHeight) {
+fun CoProgressBar(value: Float, modifier: Modifier = Modifier, height: Dp = P.barHeight, color: Color = CoTokens.Color.primary.current) {
     val track = P.track.current
-    val progress = CoTokens.Color.primary.current
+    val progress = color
     Canvas(modifier.fillMaxWidth().height(height).semantics { progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f) }) {
         val r = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = r)
