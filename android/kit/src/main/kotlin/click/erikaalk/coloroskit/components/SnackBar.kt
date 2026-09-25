@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlinx.coroutines.delay
@@ -98,7 +99,7 @@ fun CoSnackBarHost(state: CoSnackBarState, modifier: Modifier = Modifier) {
                         snack.onAction?.invoke(); state.visible = false
                     },
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(fontSize = N.textSize, fontWeight = FontWeight(N.textWeight), color = c.primaryText.current),
+                    style = TextStyle(fontSize = N.textSize, fontWeight = FontWeight(N.textWeight), color = coThemeColor.primaryText.current),
                 )
             }
         }

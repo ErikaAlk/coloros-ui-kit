@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import click.erikaalk.coloroskit.motion.coTouchMotion
 import click.erikaalk.coloroskit.tokens.CoTokens
@@ -49,8 +50,8 @@ fun CoChip(
 ) {
     val c = CoTokens.Color
     val bgTarget = when {
-        selected && enabled -> c.primary.current
-        selected -> c.primaryDisabled.current
+        selected && enabled -> coThemeColor.primary.current
+        selected -> coThemeColor.primaryDisabled.current
         enabled -> C.bg.current
         else -> C.disabledBg.current
     }

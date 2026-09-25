@@ -50,6 +50,9 @@ CoTheme {
 
 宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
 
+主题色默认 COUI 蓝，换成别的 COUI 主题用 `CoTheme(themeColor = CoThemeColor.Orange)`（spec 01 §1.3，Compose 可用，Flutter 未做）。
+自己画的东西要主题色时读 `coThemeColor`，别读 `CoTokens.Color.primary*`，那是蓝主题的值。
+
 ## 在应用里使用（Flutter）
 
 ```yaml

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.CoSmoothShape
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlinx.coroutines.delay
@@ -101,7 +102,7 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
                 }
                 .widthIn(max = maxWidth)
                 .shadow(T.shadowElevation, shape, ambientColor = T.shadowColor, spotColor = T.shadowColor)
-                .background(T.bg.current, shape)
+                .background(coThemeColor.primary.current, shape) // = toolTip.bg（蓝主题下的值）
                 .clickable(remember { MutableInteractionSource() }, indication = null, enabled = visible, onClick = onDismissRequest)
                 .padding(vertical = T.arrowHeight) // 上下都留出箭头位置，箭头画在其中一侧
                 .padding(T.padding),

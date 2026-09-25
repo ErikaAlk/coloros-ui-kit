@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlin.math.roundToInt
 
@@ -73,7 +74,7 @@ fun CoTextField(
     val float by animateFloatAsState(if (floated) 1f else 0f, tween(I.hintDuration, easing = hintEase), label = "hintFloat")
     val focusLine by animateFloatAsState(if (focused) 1f else 0f, tween(I.focusDuration, easing = focusEase), label = "focusLine")
     val errorColor = c.error.current
-    val accent by animateColorAsState(if (error != null) errorColor else c.primary.current, tween(I.errorColorDuration), label = "accent")
+    val accent by animateColorAsState(if (error != null) errorColor else coThemeColor.primary.current, tween(I.errorColorDuration), label = "accent")
     val hintColor by animateColorAsState(if (error != null) errorColor else c.label2.current, tween(I.errorColorDuration), label = "hint")
     val shake = remember { Animatable(0f) }
     LaunchedEffect(error) {

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.SpotlightSpec
 import click.erikaalk.coloroskit.material.coSpotlight
 import click.erikaalk.coloroskit.tokens.CoTokens
@@ -70,7 +71,7 @@ fun CoSeekBar(
     LaunchedEffect(value) { if (!dragging) shown.animateTo(value, B.jump.spec()) }
 
     val track = B.track.current
-    val progress = if (enabled) c.primary.current else c.primaryDisabled.current
+    val progress = coThemeColor.let { if (enabled) it.primary.current else it.primaryDisabled.current }
     val thumb = if (enabled) B.thumb else B.thumbDisabled.current
     val shadow = B.thumbShadow.current
     // 光斑裁在轨道内，轨道随按压放大

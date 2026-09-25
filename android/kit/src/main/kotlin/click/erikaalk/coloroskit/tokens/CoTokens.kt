@@ -45,6 +45,16 @@ object CoTokens {
         val error = Themed(androidx.compose.ui.graphics.Color(0xFFDB382C), androidx.compose.ui.graphics.Color(0xFFFF6C61))
         val success = Themed(androidx.compose.ui.graphics.Color(0xFF00BD13), androidx.compose.ui.graphics.Color(0xFF24B232))
     }
+    object ThemeColor {
+        object Orange {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFF7700), androidx.compose.ui.graphics.Color(0xFFF08222))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFEB6E00), androidx.compose.ui.graphics.Color(0xFFF08222))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26FF7700), androidx.compose.ui.graphics.Color(0x40F08222))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DFF7700), androidx.compose.ui.graphics.Color(0x66F08222))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FFF7700), androidx.compose.ui.graphics.Color(0x33F08222))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66EB6E00), androidx.compose.ui.graphics.Color(0x66F08222))
+        }
+    }
     object Type {
         val displayL = CoTypeStyle((72).sp, (96).sp, 400)
         val displayM = CoTypeStyle((36).sp, (50).sp, 600)
