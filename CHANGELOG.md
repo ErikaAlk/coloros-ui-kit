@@ -6,7 +6,7 @@
 
 - **修：快速甩动列表，停下后又弹一下**（Compose，真机录屏确认）：`OverscrollEffect.applyToFling` 的 `performFling` 返回的是「消耗了多少」，越界回弹把它当成了剩余速度，列表中间每次甩完都拿整个甩动速度再弹一次（峰值约 280px）。剩余 = 总速度 − 消耗（`OverscrollFlingTest`）。
 - **修：列表卡片一进屏幕就闪一下、滚动卡**（Compose）：按压蒙层按「是否按下」驱动，首次组合走了一遍松手逻辑（补到 70% 再淡出），每一行进屏都闪、几十行同时跑动画逐帧重组。改成按按下 / 松手 / 取消事件驱动，取消不补；进度在绘制阶段读（`pressMaskTargets`，`PressMaskTest`）。Flutter 的蒙层按下即显示、滑动不取消，改成等 `kPressTimeout`、超过 `kTouchSlop` 取消。
-- **修：快速一甩大标题区反而弹回来**（Compose）：松手到惯性开始之间的空档被当成「停了」，吸附抢在惯性前面。等一帧再复查。
+- 大标题吸附（Compose）：松手到惯性开始之间的空档可能被当成「停了」，等一帧再复查。**这是按代码推断的竞态，真机上没复现过**；用户看到的「一快就弹」实际是越界回弹的速度用错了（见上一条）。
 - 卡片列表中间行（上下都不圆）直接用矩形裁剪，不再反射生成平滑路径。
 - 示例应用的 release 包用 debug 签名，看滚动性能用它：debug 包可调试，ART 不做预编译，Compose 明显卡。
 - **应用主题色（Compose，Flutter 还没跟）**：`CoThemeColor` + `CoTheme(themeColor = …)`，默认蓝，新增 COUI 橙（`Theme.COUI.Orange`，token `themeColor.orange`）。开关、按钮、Chip、复选框、滑块、进度、输入框、悬浮按钮、对话框按钮、Snackbar、气泡提示、空状态都改从主题色取；`ThemeColorTest` 扫源码，防止组件再直接读蓝色常量。
