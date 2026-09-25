@@ -4,8 +4,8 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
-- **Minto 接入时补的通用件（Compose，Flutter 还没跟）**：`CoCardRow`（内容自定的卡片行，和 `CoListItem` 共用外框）、`CoTrailing.Custom`（可带箭头）、`CoCardGroupScope.row`、`CoCard`、空状态 `CoEmptyState`（token `emptyState`）、面板顶栏 `CoPanelTitleBar`、`CoBarAction.menu / enabled`（顶栏按钮挂溢出菜单、禁用态）、`CoChip` 前置图标（token `chip.iconSize / iconGap`）、`CoProgressBar` 颜色参数、`CoTextField` 的 `keyboardActions`。
-- 修（Compose）：面板和对话框窗口不铺到挖孔区，挖孔屏上状态栏露一条黑边；系统材质不可用时弹出菜单的回退阴影被窗口裁成方块、菜单被推离锚点；内容只比屏幕高一点时大标题停在半收起。
+- **Minto 接入时补的通用件（Compose，Flutter 还没跟）**：`CoCardRow`（内容自定的卡片行，和 `CoListItem` 共用外框）、`CoTrailing.Custom`（可带箭头）、`CoCardGroupScope.row`、`CoCard`、空状态 `CoEmptyState`（token `emptyState`）、面板顶栏 `CoPanelTitleBar`、`CoBarAction.menu / enabled`（顶栏按钮挂溢出菜单、禁用态）、`CoChip` 前置图标（token `chip.iconSize / iconGap`）、`CoProgressBar` 颜色参数、`CoTextField` 的 `keyboardActions`、`LocalCoBottomSheetClose`（面板内容里调它先播退场再关，取消 / 提交成功都走它）。
+- 修（Compose）：面板和对话框窗口不铺到挖孔区，挖孔屏上状态栏露一条黑边；系统材质不可用时弹出菜单的回退阴影被窗口裁成方块、菜单被推离锚点；内容只比屏幕高一点时大标题停在半收起；大标题吸附动画被手指打断后吸附整个停掉（`CancellationException` 冲出了收集协程）。
 
 - token 单一数据源 `tokens/coloros17.json` 与生成器（Kotlin Compose、材质桥、Dart）。
 - 系统材质桥：视图级材质（模糊 + 双层混色、边缘光、内阴影、平滑圆角、焦散、外阴影光源）、窗口级模糊、G2 平滑圆角路径、系统材质开关与省电状态监听。

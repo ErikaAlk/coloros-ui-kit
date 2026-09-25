@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -65,6 +66,12 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 private val P = CoTokens.Panel
+
+/**
+ * 面板里的内容要关掉面板时调它：先播退场（弹簧下滑、遮罩淡出）再回调 onDismissRequest。
+ * 面板顶栏的“取消”、提交成功之后都走它；直接把面板从组合里拿掉会瞬间消失、没有退场。
+ */
+val LocalCoBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * ColorOS 17 面板（COUIBottomSheetDialog，spec 04 §2）。全宽贴底、只圆上两角，直接满高展开（按内容高度，顶部至少留 40dp）。
@@ -158,7 +165,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, content: 
                     },
                 )
                 if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current))
-                CompositionLocalProvider(LocalCoDrawableMaterial provides blurred) {
+                CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }) {
                     Column(
                         Modifier.fillMaxWidth()
                             // COUIPanelPercentFrameLayout 在全部内容之上画边缘光（EDGE_2 + SHADOW_2）

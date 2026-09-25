@@ -72,7 +72,10 @@ import click.erikaalk.coloroskit.motion.coTouchMotion
 import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 private val T = CoTokens.TopBar
 
@@ -121,10 +124,16 @@ fun CoTopBar(
             snapshotFlow { snap.isScrollInProgress }.collect { scrolling ->
                 val s = scrolledPx()
                 if (scrolling || s <= 0f || s >= range) return@collect
-                if (s >= range / 2 && snap.canScrollForward) snap.animateScrollBy(range - s, T.largeTitleSnap.spec())
-                // 内容只比屏幕高一点、滚不到收起的那一端时退回展开，不停在半截（2026-09-24 设置页上看到）
-                val now = scrolledPx()
-                if (now > 0f && now < range) snap.animateScrollBy(-now, T.largeTitleSnap.spec())
+                // 吸附途中用户再按住会以更高优先级打断滚动，animateScrollBy 抛 CancellationException。
+                // 不接住的话它会结束整个 collect，这一页之后再也不吸附；自己的协程真被取消时照常抛出
+                try {
+                    if (s >= range / 2 && snap.canScrollForward) snap.animateScrollBy(range - s, T.largeTitleSnap.spec())
+                    // 内容只比屏幕高一点、滚不到收起的那一端时退回展开，不停在半截（2026-09-24 设置页上看到）
+                    val now = scrolledPx()
+                    if (now > 0f && now < range) snap.animateScrollBy(-now, T.largeTitleSnap.spec())
+                } catch (e: CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
             }
         }
     }
