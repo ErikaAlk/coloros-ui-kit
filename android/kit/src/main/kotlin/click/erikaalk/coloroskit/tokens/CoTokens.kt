@@ -710,8 +710,12 @@ object CoTokens {
         val shadowOffset = (2).dp
         val shadow = Themed(androidx.compose.ui.graphics.Color(0x0D000000), androidx.compose.ui.graphics.Color(0x14000000))
         val move = CoSpring(0.1f, 0.4f)
-        val press = CoSpring(0.5f, 0.6f)
-        val pressScale = 0.9f
+        val dip = CoSpring(0.5f, 0.6f)
+        val dipMin = 0.9f
+        val rubber = CoSpring(0.0f, 0.6f)
+        val rubberCoef = 0.12f
+        val switchDistance = (5).dp
+        val indicatorHitSlopPx = 10.0f
         val extraWidth = (7).dp
         val extraWidthTiny = (5).dp
         val widthResponse = 0.6f

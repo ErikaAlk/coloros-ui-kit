@@ -20,7 +20,7 @@
 | Flutter：列表卡片（CoListItem、CoCardGroup、CoCategoryTitle） | 可用，对照时钟设置页 |
 | 顶栏 CoTopBar（材质圆钮 / 胶囊文字键、滚动模糊背景、大标题收起与吸附） | Compose、Flutter 可用，对照时钟设置页、时钟首页 |
 | 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
-| 复选框、Chip、分段按钮（段宽分配、指示器宽度弹跳）、滑块（含甩动、按压光斑） | Compose、Flutter 可用（交互上机验证） |
+| 复选框、Chip、分段按钮（段宽分配、指示器宽度弹跳、拖动橡皮筋）、滑块（含甩动、按压光斑） | Compose、Flutter 可用（交互上机验证） |
 | 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
 | 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证） |
 | 标签 | 不单独封装：COUITagView 没有预设样式，就是图标 + 10dp 白字 + 使用方给的底色，用 Box / Container 组合 |

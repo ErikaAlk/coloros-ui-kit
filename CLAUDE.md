@@ -6,7 +6,7 @@
 
 - **完全照 COUI 原样**，包括低于通用无障碍底线的地方：按钮触控区 44dp、开关 44×24dp、底栏文字 10dp 不随系统字号缩放。这是用户的明确选择，不要"顺手"改成 48dp 或 sp。
 - 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，私有 GitHub `ErikaAlk/coloros-ui-kit`。
-- 这个库取代全局 `~\.claude\DESIGN.md` 成为设计来源；DESIGN.md 只保留入口和安全底线（改之前给用户看过）。
+- 这个库是参数和组件的唯一来源。全局 `~\.claude\DESIGN.md`（Codex 副本 `~\.codex\DESIGN.md`，两份保持一致）是入口，并收录从 7 个系统应用浓缩的应用层设计语言：页面组织、小字注释、交互状态、文案（2026-09-24 用户要求）。它引用的数值以 token 为准，spec 改动影响到这些规则时同步更新。
 
 ## 结构与不变量
 

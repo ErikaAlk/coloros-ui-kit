@@ -1373,7 +1373,7 @@
     }
   },
   "segment": {
-    "$comment": "COUISegmentButtonLayout（spec 05 §5）：指示器位置弹簧 (0.1, 0.4)，按压高度 (0.5, 0.6) 最低 0.9 倍；拖动跨段选中振动 302；段宽按文字 + 2×12dp（至少 52dp），撑满时先给窄段自身宽度、宽段平分，都窄于均分则等宽，剩余空间平分给除最宽外的各段；指示器宽度弹簧 response 0.6→0.4、bounce 由长变短 0.5→0.1（按 (|Δw|/max)² 插值），由短变长 bounce 0.5 且最多超出 7dp（Tiny 5dp），起始速度 1000px/s；切换时高度弹簧起始速度 −500px/s、最低 0.9 倍",
+    "$comment": "COUISegmentButtonLayout（spec 05 §5）：指示器位置弹簧 (0.1, 0.4)，位置限制在首末两段中心之间；段宽按文字 + 2×12dp（至少 52dp），撑满时先给窄段自身宽度、宽段平分，都窄于均分则等宽，剩余空间平分给除最宽外的各段；指示器宽度弹簧 response 0.6→0.4、bounce 由长变短 0.5→0.1（按 (|Δw|/max)² 插值），由短变长 bounce 0.5 且最多超出 7dp（Tiny 5dp），起始速度 1000px/s；每次切换高度弹簧 (0.5, 0.6) 起始速度 −500px/s、最低 0.9 倍；按住选中段时指示器整体按压缩放（按尺寸，spec 08 §2），拖动时各段判定区两侧内缩 5dp，跨段选中振动 302；在选中段内或两端外拖动走橡皮筋：系数 0.12，上限 = 按压让出的 (1−s)·w/2，中间段再加 5dp，弹簧 (0, 0.6)，松手回位；指示器不画出轨道内边距",
     "height": "40dp",
     "heightTiny": "32dp",
     "minSegmentWidth": "52dp",
@@ -1399,11 +1399,18 @@
       "bounce": 0.1,
       "response": 0.4
     },
-    "press": {
+    "dip": {
       "bounce": 0.5,
       "response": 0.6
     },
-    "pressScale": 0.9,
+    "dipMin": 0.9,
+    "rubber": {
+      "bounce": 0.0,
+      "response": 0.6
+    },
+    "rubberCoef": 0.12,
+    "switchDistance": "5dp",
+    "indicatorHitSlopPx": 10.0,
     "extraWidth": "7dp",
     "extraWidthTiny": "5dp",
     "widthResponse": 0.6,
