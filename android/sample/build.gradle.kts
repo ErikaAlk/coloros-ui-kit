@@ -20,6 +20,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // 看滚动性能用 release 包：debug 包可调试，ART 不做预编译，Compose 会明显卡。和 debug 包同一把签名，能直接覆盖安装
+    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
 }
 
 dependencies {
