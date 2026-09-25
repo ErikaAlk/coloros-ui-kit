@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -99,6 +102,9 @@ class CoButton extends StatelessWidget {
 }
 
 /// COUIMaskEffectDrawable 的按压蒙层：弹簧 (0, 0.3)，松手时若进度不足 70% 先补到 70% 再淡出。
+///
+/// 按下后等 [kPressTimeout] 才显示，手指移动超过 [kTouchSlop] 就取消、直接淡出不补：
+/// 否则在列表里一滑，手指落下的那一行就闪一下（和 Android 在滚动容器里延迟按压态同一规则）。
 class CoPressMask extends StatefulWidget {
   const CoPressMask({super.key, required this.shape, required this.child});
 
@@ -111,8 +117,39 @@ class CoPressMask extends StatefulWidget {
 
 class _CoPressMaskState extends State<CoPressMask> with SingleTickerProviderStateMixin {
   late final _a = AnimationController.unbounded(vsync: this);
+  Timer? _pending;
+  Offset? _down;
 
   Future<void> _to(double v) => _a.animateWith(SpringSimulation(_b.pressMask.description, _a.value, v, _a.velocity));
+
+  void _onDown(PointerDownEvent e) {
+    _down = e.position;
+    _pending?.cancel();
+    _pending = Timer(kPressTimeout, () {
+      _pending = null;
+      _to(1);
+    });
+  }
+
+  void _onMove(PointerMoveEvent e) {
+    final d = _down;
+    if (d != null && (e.position - d).distance > kTouchSlop) _cancel();
+  }
+
+  void _onUp(PointerUpEvent e) {
+    if (_down == null) return; // 已经因为滑动取消了
+    _pending?.cancel();
+    _pending = null;
+    _down = null;
+    _release();
+  }
+
+  void _cancel() {
+    _pending?.cancel();
+    _pending = null;
+    _down = null;
+    _to(0);
+  }
 
   Future<void> _release() async {
     if (_a.value < _b.pressMaskMinProgress) await _to(_b.pressMaskMinProgress);
@@ -121,6 +158,7 @@ class _CoPressMaskState extends State<CoPressMask> with SingleTickerProviderStat
 
   @override
   void dispose() {
+    _pending?.cancel();
     _a.dispose();
     super.dispose();
   }
@@ -130,9 +168,10 @@ class _CoPressMaskState extends State<CoPressMask> with SingleTickerProviderStat
     final mask = CoTokens.color.press.resolve(context);
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _to(1),
-      onPointerUp: (_) => _release(),
-      onPointerCancel: (_) => _release(),
+      onPointerDown: _onDown,
+      onPointerMove: _onMove,
+      onPointerUp: _onUp,
+      onPointerCancel: (_) => _cancel(),
       child: AnimatedBuilder(
         animation: _a,
         builder: (context, child) => DecoratedBox(

@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.heading
@@ -134,6 +135,11 @@ fun CoTopBar(
         LaunchedEffect(snap, range) {
             snapshotFlow { snap.isScrollInProgress }.collect { scrolling ->
                 if (scrolling) return@collect
+                // 手指离开到惯性滑动开始之间，isScrollInProgress 会短暂是 false。主线程一忙这一瞬间就会被看到，
+                // 吸附抢在惯性前面把页面拉回去——快速一甩反而弹回来，慢慢滚没有惯性所以不会（2026-09-25 用户反馈）。
+                // 等一帧再确认真的停了：惯性滑动是在松手的那个事件里启动的，到下一帧一定已经开始
+                withFrameNanos { }
+                if (snap.isScrollInProgress) return@collect
                 val delta = largeTitleSnapDelta(scrolledPx(), range, atEnd = !snap.canScrollForward) ?: return@collect
                 // 吸附途中用户再按住会以更高优先级打断滚动，animateScrollBy 抛 CancellationException。
                 // 不接住的话它会结束整个 collect，这一页之后再也不吸附；自己的协程真被取消时照常抛出
