@@ -21,7 +21,7 @@ class CoProgressBar extends StatelessWidget {
       value: '${(value * 100).round()}%',
       child: CustomPaint(
         size: Size(double.infinity, height ?? _p.barHeight),
-        painter: _BarPainter(value.clamp(0.0, 1.0), _p.track.of(dark), CoTokens.color.primary.of(dark)),
+        painter: _BarPainter(value.clamp(0.0, 1.0), _p.track.of(dark), CoThemeColor.of(context).primary.of(dark)),
       ),
     );
   }
@@ -58,8 +58,8 @@ class CoCircleProgress extends StatelessWidget {
       value: '${(value * 100).round()}%',
       child: CustomPaint(
         size: Size.square(large ? _p.ringLarge : _p.ringSmall),
-        painter: _RingPainter(-math.pi / 2, 2 * math.pi * value.clamp(0.0, 1.0), large ? _p.ringLargeStroke : _p.ringSmallStroke, _p.ringTrack.of(dark),
-            CoTokens.color.primary.of(dark)),
+        painter: _RingPainter(-math.pi / 2, 2 * math.pi * value.clamp(0.0, 1.0), large ? _p.ringLargeStroke : _p.ringSmallStroke,
+            CoThemeColor.of(context).primaryContainer.of(dark), CoThemeColor.of(context).primary.of(dark)), // 底环 = ringTrack（蓝主题下的值）
       ),
     );
   }
@@ -98,8 +98,8 @@ class _CoLoadingState extends State<CoLoading> with SingleTickerProviderStateMix
           final sweep = (_p.arcMin + (_p.arcMax - _p.arcMin) * Curves.easeInOut.transform(tri)) * math.pi / 180;
           return CustomPaint(
             size: Size.square(widget.large ? _p.ringLarge : _p.ringSmall),
-            painter: _RingPainter(2 * math.pi * t - math.pi / 2, sweep, widget.large ? _p.ringLargeStroke : _p.ringSmallStroke, _p.ringTrack.of(dark),
-                CoTokens.color.primary.of(dark)),
+            painter: _RingPainter(2 * math.pi * t - math.pi / 2, sweep, widget.large ? _p.ringLargeStroke : _p.ringSmallStroke,
+                CoThemeColor.of(context).primaryContainer.of(dark), CoThemeColor.of(context).primary.of(dark)),
           );
         },
       ),

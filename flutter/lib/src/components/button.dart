@@ -34,7 +34,7 @@ class CoButton extends StatelessWidget {
     final c = CoTokens.color;
     final enabled = onPressed != null;
     final large = size == CoButtonSize.large;
-    final primary = c.primary.of(dark);
+    final primary = CoThemeColor.of(context).primary.of(dark);
     final bg = switch (type) {
       CoButtonType.primary => enabled ? primary : primary.withAlpha(_b.disabledAlpha),
       CoButtonType.secondary => (enabled ? _b.secondaryBg : _b.secondaryDisabledBg).of(dark),

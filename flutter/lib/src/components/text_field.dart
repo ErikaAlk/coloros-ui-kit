@@ -88,7 +88,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
     final dark = CoTheme.darkOf(context);
     final error = widget.error;
     final errorColor = c.error.of(dark);
-    final accent = error != null ? errorColor : c.primary.of(dark);
+    final accent = error != null ? errorColor : CoThemeColor.of(context).primary.of(dark);
     final textColor = widget.enabled ? c.label1.of(dark) : _i.textDisabled.of(dark);
     final hasLabel = widget.label != null;
     final textTop = hasLabel ? _i.hintTop + 15 : _i.paddingV;

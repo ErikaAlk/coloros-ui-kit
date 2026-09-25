@@ -70,7 +70,7 @@ class _CoSeekBarState extends State<CoSeekBar> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final c = CoTokens.color;
+    final t = CoThemeColor.of(context);
     final dark = CoTheme.darkOf(context);
     return LayoutBuilder(builder: (context, box) {
       final w = box.maxWidth;
@@ -117,7 +117,7 @@ class _CoSeekBarState extends State<CoSeekBar> with TickerProviderStateMixin {
                   press: _press.value,
                   thumbGrow: _thumb.value,
                   track: _b.track.of(dark),
-                  progress: (widget.enabled ? c.primary : c.primaryDisabled).of(dark),
+                  progress: (widget.enabled ? t.primary : t.primaryDisabled).of(dark),
                   thumb: widget.enabled ? _b.thumb : _b.thumbDisabled.of(dark),
                   shadow: _b.thumbShadow.of(dark),
                 ),

@@ -144,11 +144,11 @@ class _ShadowPainter extends CustomPainter {
 }
 
 /// 自绘材质的配方：blur 半径（px）+ 两层混色，与系统材质参数相同。
-({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled) {
+({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled, Color primary) {
   final m = CoTokens.material;
   // 主题色模糊（主按钮、FAB）：层 1 = 主色改 alpha 后 SRC_OVER（与 SystemMaterial.Presets.primaryButton / fab 相同）
   ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) theme(double radius, int alpha, Color c2, BlendMode m2) =>
-      (radiusPx: radius, c1: CoTokens.color.primary.of(dark).withAlpha(alpha), m1: BlendMode.srcOver, c2: c2, m2: m2);
+      (radiusPx: radius, c1: primary.withAlpha(alpha), m1: BlendMode.srcOver, c2: c2, m2: m2);
   switch (p) {
     case CoMaterialPreset.floatingBar:
     case CoMaterialPreset.accessory:
@@ -218,7 +218,7 @@ class CoMaterialSurface extends StatelessWidget {
           final fill = !enabled
               ? fallbackColor
               : switch (preset) {
-                  CoMaterialPreset.primaryButton => CoTokens.color.primary.of(dark),
+                  CoMaterialPreset.primaryButton => CoThemeColor.of(context).primary.of(dark),
                   CoMaterialPreset.secondaryButton => b.drawableSecondaryBg.of(dark),
                   CoMaterialPreset.transparentButton => b.drawableTransparentBg.of(dark),
                   _ => fallbackColor,
@@ -234,7 +234,7 @@ class CoMaterialSurface extends StatelessWidget {
           final edged = s.viewMaterial && !s.stroke
               ? child
               : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
-          final r = _recipe(preset, dark, enabled);
+          final r = _recipe(preset, dark, enabled, CoThemeColor.of(context).primary.of(dark));
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           // 有 BackdropGroup 祖先时共用一次背景快照（同一张卡片里互不重叠的材质控件），省掉逐个整屏拷贝
           final blurred = ClipPath(
@@ -297,11 +297,12 @@ class _NativeMaterialState extends State<_NativeMaterial> {
   Widget build(BuildContext context) {
     const viewType = 'coloros_ui_kit/material';
     final dark = widget.dark, spot = widget.spotlight;
+    final primary = CoThemeColor.of(context).primary.of(dark);
     final params = {
       'preset': widget.preset.name,
       'dark': dark,
       'enabled': widget.enabled,
-      'primary': CoTokens.color.primary.of(dark).toARGB32(),
+      'primary': primary.toARGB32(),
       'outset': _outset,
       if (spot != null) 'spot': spot._toNative(dark),
     };
@@ -312,7 +313,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
         right: -_outset,
         bottom: -_outset,
         child: PlatformViewLink(
-          key: ValueKey('${widget.preset.name}-$dark-${widget.enabled}-${spot != null}'),
+          key: ValueKey('${widget.preset.name}-$dark-${widget.enabled}-${spot != null}-${primary.toARGB32()}'), // 创建参数变了要重建原生视图
           viewType: viewType,
           surfaceFactory: (context, controller) => AndroidViewSurface(
             controller: controller as AndroidViewController,

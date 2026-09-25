@@ -102,7 +102,7 @@ class _SnackBarState extends State<_SnackBar> with SingleTickerProviderStateMixi
                             widget.onAction?.call();
                             _leave();
                           },
-                          child: Text(widget.actionText!, maxLines: 1, overflow: TextOverflow.ellipsis, style: style.copyWith(color: c.primaryText.of(dark))),
+                          child: Text(widget.actionText!, maxLines: 1, overflow: TextOverflow.ellipsis, style: style.copyWith(color: CoThemeColor.of(context).primaryText.of(dark))),
                         ),
                       ),
                     ],

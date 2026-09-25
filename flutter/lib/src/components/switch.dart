@@ -61,7 +61,8 @@ class _CoSwitchState extends State<CoSwitch> with SingleTickerProviderStateMixin
     final dark = CoTheme.darkOf(context);
     final c = CoTokens.color;
     final off = (widget.enabled ? c.controlTrack : c.hover).of(dark);
-    final on = widget.enabled ? c.primary.of(dark) : c.primary.of(dark).withAlpha(_s.disabledOnAlpha);
+    final primary = CoThemeColor.of(context).primary.of(dark);
+    final on = widget.enabled ? primary : primary.withAlpha(_s.disabledOnAlpha);
     final thumb = widget.enabled ? _s.thumb : _s.thumbDisabled.of(dark);
     return Semantics(
       toggled: widget.value,
