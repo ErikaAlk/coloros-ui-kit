@@ -102,6 +102,17 @@ class CoBarAction(
  * 标题 32dp 随滚动上移并缩到 24dp，落进顶栏（有导航键时落在它右边），收完之后背景模糊才开始渐显。
  * 传 [snap] 时，滚动停在半收起处会吸附到最近的一端。
  */
+/**
+ * 大标题吸附要滚多少，null 表示不动。不到一半回展开，过一半收起（收不完就停在内容末尾）。
+ * **停在内容末尾时不吸附**：内容只比屏幕高一点、标题收不完的页面，退回展开会把刚滚出来的最后几行又藏回去，
+ * 一松手整页弹回顶部，底下的内容永远看不到（2026-09-24 用户反馈）。标题停在半收起是两害取其轻。
+ */
+internal fun largeTitleSnapDelta(scrolled: Float, range: Float, atEnd: Boolean): Float? = when {
+    scrolled <= 0f || scrolled >= range || atEnd -> null
+    scrolled < range / 2 -> -scrolled
+    else -> range - scrolled
+}
+
 @Composable
 fun CoTopBar(
     title: String,
@@ -122,15 +133,12 @@ fun CoTopBar(
     if (largeTitle && snap != null) {
         LaunchedEffect(snap, range) {
             snapshotFlow { snap.isScrollInProgress }.collect { scrolling ->
-                val s = scrolledPx()
-                if (scrolling || s <= 0f || s >= range) return@collect
+                if (scrolling) return@collect
+                val delta = largeTitleSnapDelta(scrolledPx(), range, atEnd = !snap.canScrollForward) ?: return@collect
                 // 吸附途中用户再按住会以更高优先级打断滚动，animateScrollBy 抛 CancellationException。
                 // 不接住的话它会结束整个 collect，这一页之后再也不吸附；自己的协程真被取消时照常抛出
                 try {
-                    if (s >= range / 2 && snap.canScrollForward) snap.animateScrollBy(range - s, T.largeTitleSnap.spec())
-                    // 内容只比屏幕高一点、滚不到收起的那一端时退回展开，不停在半截（2026-09-24 设置页上看到）
-                    val now = scrolledPx()
-                    if (now > 0f && now < range) snap.animateScrollBy(-now, T.largeTitleSnap.spec())
+                    snap.animateScrollBy(delta, T.largeTitleSnap.spec())
                 } catch (e: CancellationException) {
                     currentCoroutineContext().ensureActive()
                 }

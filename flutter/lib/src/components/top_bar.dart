@@ -154,9 +154,10 @@ class _LargeTitleSnapState extends State<_LargeTitleSnap> {
     final p = _pos;
     if (p == null || p.isScrollingNotifier.value) return;
     final s = p.pixels, r = widget.range;
-    if (s > 0 && s < r) {
+    // 停在内容末尾时不吸附：标题收不完的短页面，退回展开会把刚滚出来的最后几行又藏回去（与 Compose 同规则）
+    if (s > 0 && s < r && s < p.maxScrollExtent) {
       const d = Duration(milliseconds: 300);
-      p.animateTo(s < r / 2 ? 0 : r, duration: d, curve: _CriticalSpring(2 * math.pi / _t.largeTitleSnap.response * d.inMilliseconds / 1000));
+      p.animateTo(s < r / 2 ? 0 : math.min(r, p.maxScrollExtent), duration: d, curve: _CriticalSpring(2 * math.pi / _t.largeTitleSnap.response * d.inMilliseconds / 1000));
     }
   }
 
