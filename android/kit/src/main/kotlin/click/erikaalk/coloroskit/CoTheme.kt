@@ -49,7 +49,7 @@ val coThemeColor: CoThemeColor
  * 应用根部包一层。深色时背景用 #000000（Theme.COUI.Dark 的做法），不依赖系统 force dark；
  * 宿主 Activity 主题应设 android:forceDarkAllowed="false"，避免被系统二次压暗（spec 01 §7）。
  * 同时把所有滚动容器的越界效果换成 COUI 位移回弹（拉伸越界会让系统材质退化）。
- * [themeColor] 是应用的主题色；品牌色怎么用见全局 DESIGN.md 第 4 章（每屏只点一处）。
+ * [themeColor] 是应用的主题色，可以是 COUI 现成的主题，也可以自己构造；怎么用见全局 DESIGN.md 第 4 章（每屏只点一处）。
  */
 @Composable
 fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = CoThemeColor.Blue, content: @Composable () -> Unit) {

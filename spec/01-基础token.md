@@ -249,7 +249,7 @@ COUI 公共 dimens **几乎没有 sw600dp 限定**，大屏的边距由代码按
 
 **通用**
 - 颜色按 §1.2 建两套：亮色直接用；暗色背景写死 #000000（按 `Theme.COUI.Dark`），可以提供 0 / 9 / 19 三档 L\* 作为"深色风格"选项。**不要依赖 force dark**：Flutter 自绘不受它影响，Compose/View 则应设 `forceDarkAllowed=false`，避免被系统二次压暗。
-- 主色默认 #0080FF / #1A8CFF，应用可以换成 COUI 的其他主题色（§1.3），组件一律从主题色取，不直接读蓝色常量。系统主题色只能通过 OPLUS 私有的 `mMaterialColor` 读取，第三方不建议跟随。在非 ColorOS 设备上可选用 Monet 作为主色（这是建议，不是 COUI 行为）。
+- 主色默认 #0080FF / #1A8CFF。应用可以用 COUI 的其他主题（§1.3），也可以用自己的颜色，按 §1.1 的比例派生容器、禁用、焦点色；组件一律从主题色取，不直接读蓝色常量。系统主题色只能通过 OPLUS 私有的 `mMaterialColor` 读取，第三方不建议跟随。在非 ColorOS 设备上可选用 Monet 作为主色（这是建议，不是 COUI 行为）。
 - 字体族留空走系统字体，ColorOS 上自动得到 OPPO Sans。行高一律写成**显式值**（上表"目标行高"，单位 sp），不要用乘数：各平台的字体度量不同。
 - 550 字重：Compose 可直接用 `FontWeight(550)`（可变字体生效）；Flutter 用 `FontVariation('wght', 550)`，降级为 w500。
 - 表中 dp 字号不应随系统字号缩放：Compose 需除以 `fontScale`，Flutter 用 `TextScaler.noScaling`。其余文字按 G4 / G5 规则夹住缩放上限。
