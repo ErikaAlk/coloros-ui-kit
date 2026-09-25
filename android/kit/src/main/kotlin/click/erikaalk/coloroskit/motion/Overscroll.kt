@@ -35,7 +35,7 @@ object CoOverscrollFactory : OverscrollFactory {
     override fun equals(other: Any?) = other === this
 }
 
-private class CoBounceOverscroll : OverscrollEffect {
+internal class CoBounceOverscroll : OverscrollEffect {
     var offset by mutableStateOf(Offset.Zero)
     var size = IntSize.Zero
 
@@ -65,8 +65,10 @@ private class CoBounceOverscroll : OverscrollEffect {
     }
 
     override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
-        // 越界中松手：直接回位，不再惯性滚动；否则惯性滚到头的剩余速度变成一次越界再回位
-        val left = if (offset != Offset.Zero) velocity else performFling(velocity)
+        // 越界中松手：直接回位，不再惯性滚动；否则惯性滚到头的剩余速度变成一次越界再回位。
+        // performFling 返回的是「消耗了多少」（Compose OverscrollEffect 的约定），剩余 = 总速度 − 消耗。
+        // 以前把返回值当成剩余：列表中间每次快速甩完，都拿整个甩动速度再弹一次（2026-09-25 真机录屏确认）
+        val left = if (offset != Offset.Zero) velocity else velocity - performFling(velocity)
         if (offset == Offset.Zero && left == Velocity.Zero) return
         val spec = CoTokens.List.overscrollRelease.spec<Float>(0.5f)
         coroutineScope {
