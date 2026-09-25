@@ -626,6 +626,19 @@ object CoTokens {
         val groupTop = (16).dp
         val listBottomPadding = (32).dp
     }
+    object EmptyState {
+        val imageWidth = (120).dp
+        val imageHeight = (100).dp
+        val imageMinContainer = (200).dp
+        val titleMaxWidth = (280).dp
+        val title = CoTypeStyle((16).sp, (22).sp, 500)
+        val subtitle = CoTypeStyle((12).sp, (16).sp, 400)
+        val subtitleTop = (2).dp
+        val action = CoTypeStyle((14).sp, (20).sp, 500)
+        val actionTop = (8).dp
+        val topRatio = 0.45f
+        val unboundedPaddingV = (48).dp
+    }
     object TopBar {
         val height = (52).dp
         val paddingH = (16).dp
@@ -694,6 +707,8 @@ object CoTokens {
         val disabledBg = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
         val disabledText = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x29FFFFFF))
         val disabledSelectedText = Themed(androidx.compose.ui.graphics.Color(0x8AFFFFFF), androidx.compose.ui.graphics.Color(0x29FFFFFF))
+        val iconSize = (16).dp
+        val iconGap = (4).dp
         val colorSpring = CoSpring(0.0f, 0.3f)
     }
     object Segment {

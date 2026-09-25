@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +61,7 @@ fun CoTextField(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val c = CoTokens.Color
@@ -88,7 +90,7 @@ fun CoTextField(
             value, onValueChange,
             Modifier.fillMaxWidth().offset { IntOffset((shake.value * I.shakeAmplitude.toPx()).roundToInt(), 0) },
             enabled = enabled, singleLine = singleLine, interactionSource = interaction,
-            keyboardOptions = keyboardOptions, visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, visualTransformation = visualTransformation,
             textStyle = TextStyle(fontSize = I.textSize, color = textColor),
             cursorBrush = SolidColor(accent),
             decorationBox = { inner ->

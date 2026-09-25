@@ -6,6 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -34,7 +38,15 @@ private val C = CoTokens.Chip
  * 选中切换：底色与文字色做弹簧 (0, 0.3)，禁用时瞬切。没有振动。
  */
 @Composable
-fun CoChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, large: Boolean = true) {
+fun CoChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    large: Boolean = true,
+    leading: (@Composable (tint: Color) -> Unit)? = null,
+) {
     val c = CoTokens.Color
     val bgTarget = when {
         selected && enabled -> c.primary.current
@@ -63,6 +75,13 @@ fun CoChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modif
             .padding(horizontal = C.paddingH),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = if (large) C.textSizeLarge else C.textSize, color = fg))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 前置图标〔推：COUIChip 未见图标用法，按行内小标记 16dp、与文字隔 4dp 排〕
+            leading?.let {
+                Box(Modifier.size(C.iconSize)) { it(fg) }
+                Spacer(Modifier.width(C.iconGap))
+            }
+            BasicText(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = if (large) C.textSizeLarge else C.textSize, color = fg))
+        }
     }
 }
