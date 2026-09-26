@@ -222,6 +222,7 @@ private fun Capsule(
     var pressedIndex by remember { mutableStateOf<Int?>(null) }
     val shown = pressedIndex ?: selectedIndex
     val current by rememberUpdatedState(selectedIndex)
+    val select by rememberUpdatedState(onSelect)
     val density = LocalDensity.current
     CoMaterialSurface(
         material = { c, dark -> SystemMaterial.Presets.floatingBar(c, dark) },
@@ -234,7 +235,7 @@ private fun Capsule(
             .coTouchMotion()
             .coSpotlight(SpotlightSpec.OpaqueMedium2, shape)
             .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = items.size) }
-            .pointerInput(items) {
+            .pointerInput(items, itemWidth, dispatchWhenAlreadySelected) {
                 val pad = with(density) { N.padding.toPx() }
                 val step = with(density) { (itemWidth + N.itemSpacing).toPx() }
                 fun indexAt(x: Float) = ((x - pad) / step).toInt().coerceIn(0, items.lastIndex).takeIf { items[it].enabled }
@@ -249,7 +250,7 @@ private fun Capsule(
                         if (!c.pressed) {
                             val target = last
                             val fire = target != null && (target != current || (dispatchWhenAlreadySelected && !slidOff))
-                            if (fire && active) onSelect(target!!)
+                            if (fire && active) select(target!!)
                             break
                         }
                         indexAt(c.position.x)?.let { i ->
