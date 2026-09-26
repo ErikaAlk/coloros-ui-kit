@@ -23,6 +23,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.coThemeColor
@@ -57,8 +61,11 @@ fun CoCheckBox(state: CoCheckState, onClick: (() -> Unit)?, modifier: Modifier =
     val toggle = when (state) { CoCheckState.Off -> ToggleableState.Off; CoCheckState.Partial -> ToggleableState.Indeterminate; CoCheckState.On -> ToggleableState.On }
 
     Canvas(
-        modifier.size(K.iconSize)
-            .triStateToggleable(toggle, interaction, indication = null, enabled = enabled && onClick != null, role = Role.Checkbox) { onClick?.invoke() },
+        modifier.size(K.iconSize).then(
+            if (onClick != null) Modifier.triStateToggleable(toggle, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onClick = onClick)
+            // 只显示（行尾，整行接勾选）时不挂可点节点：禁用的 toggleable 也会吃掉落在它上面的点击，行收不到（拾笺多选发现）
+            else Modifier.semantics { role = Role.Checkbox; toggleableState = toggle; if (!enabled) disabled() },
+        ),
     ) {
         // 状态层：圆形，半径 20dp
         if (press.value > 0f) drawCircle(pressColor.copy(alpha = pressColor.alpha * press.value), 20.dp.toPx())
