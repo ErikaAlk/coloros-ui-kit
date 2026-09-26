@@ -503,6 +503,8 @@ object CoTokens {
         val showScale = CoSpring(0.35f, 0.35f)
         val hiddenScale = 0.8f
         val resize = CoSpring(0.35f, 0.55f)
+        val editSingleItemMaxWidth = (148).dp
+        val editShow = CoSpring(0.25f, 0.38f)
     }
     object Switch {
         val width = (44).dp

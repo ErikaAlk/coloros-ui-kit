@@ -123,12 +123,87 @@ fun CoFloatingNavigationBar(
     }
 }
 
-/** item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px。 */
+/** item 宽 = min(上限, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px。上限默认 70dp。 */
 @Composable
-private fun itemWidth(available: Dp, n: Int): Dp {
+private fun itemWidth(available: Dp, n: Int, max: Dp = N.itemMaxWidth): Dp {
     val d = LocalDensity.current
     val raw = (available - N.padding * 2 - N.itemSpacing * (n - 1)) / n
-    return with(d) { floor(minOf(N.itemMaxWidth, raw).toPx()).toDp() }
+    return with(d) { floor(minOf(max, raw).toPx()).toDp() }
+}
+
+/** 编辑工具栏的一项：图标 + 文字。图标由应用提供。 */
+class CoToolItem(
+    val label: String,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true,
+    val icon: @Composable (tint: Color) -> Unit,
+)
+
+/**
+ * 编辑工具栏（COUIBottomFloatingEditToolbar，spec 03 §4，小屏竖排）：多选时顶替悬浮导航栏，放在同一位置。
+ * 胶囊、材质、跟手、光斑与导航栏相同；只有一项时宽到 148dp，所有项禁用时胶囊不跟手。
+ * 显示 / 隐藏是整栏从底下滑进滑出，要一直放在组合里、用 [visible] 切换才有动画；滑出后拿出组合，不接点击。
+ */
+@Composable
+fun CoFloatingEditToolbar(items: List<CoToolItem>, visible: Boolean, modifier: Modifier = Modifier) {
+    val shown by animateFloatAsState(if (visible) 1f else 0f, N.editShow.spec(), label = "editToolbar")
+    val gone by remember(visible) { derivedStateOf { !visible && shown == 0f } }
+    if (gone) return
+    val active by rememberUpdatedState(visible)
+    val c = CoTokens.Color
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .graphicsLayer { translationY = (1f - shown) * size.height }
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = N.barPaddingH, end = N.barPaddingH, top = N.barPaddingTop, bottom = N.toNavBar),
+    ) {
+        val width = itemWidth(maxWidth, items.size, if (items.size == 1) N.editSingleItemMaxWidth else N.itemMaxWidth)
+        val anyEnabled = items.any { it.enabled }
+        CoMaterialSurface(
+            material = { col, dark -> SystemMaterial.Presets.floatingBar(col, dark) },
+            fallbackColor = c.bar.current,
+            shape = CoCapsuleShape,
+            fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+            fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .height(N.height)
+                .coTouchMotion(enabled = anyEnabled)
+                .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCapsuleShape, enabled = anyEnabled),
+        ) {
+            Row(
+                Modifier.padding(horizontal = N.padding).align(Alignment.Center),
+                horizontalArrangement = Arrangement.spacedBy(N.itemSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.forEach { item ->
+                    val tint = if (item.enabled) c.label1.current else c.label3.current
+                    Column(
+                        Modifier.width(width).height(N.itemHeight)
+                            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = item.enabled,
+                                role = Role.Button) { if (active) item.onClick() },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(N.iconTop))
+                        Box(Modifier.size(N.iconSize)) { item.icon(tint) }
+                        Spacer(Modifier.height(N.titleGap))
+                        BasicText(
+                            item.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(
+                                fontSize = with(LocalDensity.current) { N.titleSize.toSp() },
+                                fontWeight = FontWeight(N.titleWeight),
+                                color = tint,
+                                textAlign = TextAlign.Center,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
