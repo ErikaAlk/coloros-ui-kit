@@ -13,6 +13,9 @@
 - **修：列表卡片一进屏幕就闪一下、滚动卡**（Compose）：按压蒙层按「是否按下」驱动，首次组合走了一遍松手逻辑（补到 70% 再淡出），每一行进屏都闪、几十行同时跑动画逐帧重组。改成按按下 / 松手 / 取消事件驱动，取消不补；进度在绘制阶段读（`pressMaskTargets`，`PressMaskTest`）。Flutter 的蒙层按下即显示、滑动不取消，改成等 `kPressTimeout`、超过 `kTouchSlop` 取消。
 - 大标题吸附（Compose）：松手到惯性开始之间的空档可能被当成「停了」，等一帧再复查。**这是按代码推断的竞态，真机上没复现过**；用户看到的「一快就弹」实际是越界回弹的速度用错了（见上一条）。
 - 卡片列表中间行（上下都不圆）直接用矩形裁剪，不再反射生成平滑路径。
+- **修：不传宽度的滚轮一个数字都不显示**（Compose，bird_alarm 接入时发现）：`CoNumberPicker` 用 `Canvas` 画，Canvas 是 Spacer，只有组件自带的 `widthIn(min = 64dp)` 时它自己量出 0 宽，外层只把占位撑到 64dp，实际画布宽 0，数字全被 `clipRect` 裁掉、分隔线只剩一截。示例应用给了 `weight(1f)` 所以没暴露。改成空 `Box` + `drawBehind`，默认就是 64dp 宽。
+- **修：点开关时外层的点击也跟着触发**（Compose，bird_alarm 接入时发现）：`CoSwitch` 只在拖动时消费事件，点按的抬手不消费，放在可点的卡片里（点卡片编辑、点开关切换）时一点开关，卡片的点击也触发了。现在抬手消费掉。列表行的开关是整行接管，不受影响。
+- `CoBottomSheet(grouped = true)`（Compose）：面板里装卡片分组时底色换成 couiColorSurfaceWithCard（token `surfaceGrouped`），亮色下白卡片放在白面板上看不出分组（spec 04 §2）。
 - 示例应用的 release 包用 debug 签名，看滚动性能用它：debug 包可调试，ART 不做预编译，Compose 明显卡。
 - **应用主题色（Compose；Flutter 见下一条）**：`CoThemeColor` + `CoTheme(themeColor = …)`，默认蓝，新增 COUI 橙（`Theme.COUI.Orange`，token `themeColor.orange`）。开关、按钮、Chip、复选框、滑块、进度、输入框、悬浮按钮、对话框按钮、Snackbar、气泡提示、空状态都改从主题色取；`ThemeColorTest` 扫源码，防止组件再直接读蓝色常量。
 - **应用主题色（Flutter）**：`CoThemeColor`（`blue` / `orange`，也可自己构造）+ `CoTheme(themeColor: …)` / `CoTheme.system(themeColor: …)`，组件里用 `CoThemeColor.of(context)` 取。与 Compose 同一批组件改从主题色取；主按钮和悬浮按钮的材质混色（自绘配方、软件材质填充、传给系统材质的 primary）也跟随主题色。`test/theme_color_test.dart` 扫源码防止组件再直接读蓝色常量。

@@ -4,11 +4,11 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -121,7 +122,9 @@ fun CoNumberPicker(
     val big = TextStyle(fontSize = with(density) { K.selectedTextSize.toSp() }, fontWeight = FontWeight(K.textWeight), color = K.selectedColor.current)
     val line = K.line.current
 
-    Canvas(
+    // 不用 Canvas：它是 Spacer，只给 widthIn(min) 时自己量出 0 宽，外层只把占位撑到 64dp，实际画布宽 0，
+    // 数字全被 clipRect 裁掉、分隔线只剩一截（bird_alarm 接入时发现）。空 Box 取最小约束，默认就是 64dp 宽
+    Box(
         modifier.widthIn(min = K.minWidth).height(K.rowHeight * K.rows)
             .semantics {
                 stateDescription = format(value)
@@ -150,22 +153,23 @@ fun CoNumberPicker(
                     }
                     if (step != 0) settle(pos.roundToInt() + step.toFloat(), K.snapDuration, snapEase)
                 }
+            }
+            .drawBehind {
+                val cy = size.height / 2
+                val band = K.bandHalf.toPx()
+                val inset = K.lineInset.toPx()
+                drawLine(line, Offset(inset, cy - band), Offset(size.width - inset, cy - band), 1f)
+                drawLine(line, Offset(inset, cy + band), Offset(size.width - inset, cy + band), 1f)
+                for (i in floor(pos).toInt() - 2..ceil(pos).toInt() + 2) {
+                    if (!wrap && i !in 0 until count) continue
+                    val text = format(range.first + i.mod(count))
+                    val y = cy + (i - pos) * rowPx
+                    clipRect(bottom = cy - band) { centered(measurer, text, small, y) }
+                    clipRect(top = cy + band) { centered(measurer, text, small, y) }
+                    clipRect(top = cy - band, bottom = cy + band) { centered(measurer, text, big, y) }
+                }
             },
-    ) {
-        val cy = size.height / 2
-        val band = K.bandHalf.toPx()
-        val inset = K.lineInset.toPx()
-        drawLine(line, Offset(inset, cy - band), Offset(size.width - inset, cy - band), 1f)
-        drawLine(line, Offset(inset, cy + band), Offset(size.width - inset, cy + band), 1f)
-        for (i in floor(pos).toInt() - 2..ceil(pos).toInt() + 2) {
-            if (!wrap && i !in 0 until count) continue
-            val text = format(range.first + i.mod(count))
-            val y = cy + (i - pos) * rowPx
-            clipRect(bottom = cy - band) { centered(measurer, text, small, y) }
-            clipRect(top = cy + band) { centered(measurer, text, small, y) }
-            clipRect(top = cy - band, bottom = cy + band) { centered(measurer, text, big, y) }
-        }
-    }
+    )
 }
 
 private fun DrawScope.centered(m: TextMeasurer, text: String, style: TextStyle, cy: Float) {

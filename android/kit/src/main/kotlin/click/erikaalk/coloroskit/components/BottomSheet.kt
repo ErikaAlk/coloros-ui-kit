@@ -76,11 +76,13 @@ val LocalCoBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 /**
  * ColorOS 17 面板（COUIBottomSheetDialog，spec 04 §2）。全宽贴底、只圆上两角，直接满高展开（按内容高度，顶部至少留 40dp）。
  * 默认实色 surface（相册里只有 1 处面板开模糊）；[blur] 为 true 时用窗口级模糊 + 软件边缘光，里面的按钮走软件材质模式。
+ * 面板里装卡片分组（CoCard、CoCardGroup）时传 [grouped]：底色换成 couiColorSurfaceWithCard（token surfaceGrouped，亮 #F0F1F2），
+ * 否则亮色下白卡片放在白面板上看不出分组（spec 01 §1、spec 04 §2）。
  * 拖动手柄或面板下滑关闭：向下速度 > 500px/s，或顶边低于展开位置与屏幕底部的中点；否则弹回。
  * ponytail: 内容自己能滚动时没有和面板拖动做嵌套滚动衔接，需要时接 nestedScroll。
  */
 @Composable
-fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val dark = LocalCoDark.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -164,7 +166,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, content: 
                         }
                     },
                 )
-                if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current))
+                if (!blurred) Box(Modifier.matchParentSize().background((if (grouped) CoTokens.Color.surfaceGrouped else CoTokens.Color.surface).current))
                 CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }) {
                     Column(
                         Modifier.fillMaxWidth()
