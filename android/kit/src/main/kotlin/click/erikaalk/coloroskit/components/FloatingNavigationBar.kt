@@ -26,6 +26,7 @@ import click.erikaalk.coloroskit.material.CoCircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +97,10 @@ fun CoFloatingNavigationBar(
 ) {
     val alpha by animateFloatAsState(if (visible) 1f else 0f, N.showAlpha.spec(), label = "navAlpha")
     val scale by animateFloatAsState(if (visible) 1f else N.hiddenScale, N.showScale.spec(), label = "navScale")
+    // 隐藏只是透明加缩小：还留在组合里就还会接住点击，挡住下面的内容、悄悄切换选中项（2026-09-25 拾笺接入时发现）。
+    // 淡出途中不再派发，淡完整个拿出组合，点击落到下面的页面
+    val gone by remember(visible) { derivedStateOf { !visible && alpha == 0f } }
+    if (gone) return
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -108,10 +113,10 @@ fun CoFloatingNavigationBar(
         val itemWidth = itemWidth(maxWidth - accessoryRoom, items.size)
         val capsuleWidth = N.padding * 2 + itemWidth * items.size + N.itemSpacing * (items.size - 1)
         Box(Modifier.fillMaxWidth().height(N.height)) {
-            startAccessory?.let { AccessoryButton(it, Modifier.align(Alignment.CenterStart)) }
-            endAccessory?.let { AccessoryButton(it, Modifier.align(Alignment.CenterEnd)) }
+            startAccessory?.let { AccessoryButton(it, visible, Modifier.align(Alignment.CenterStart)) }
+            endAccessory?.let { AccessoryButton(it, visible, Modifier.align(Alignment.CenterEnd)) }
             Capsule(
-                items, selectedIndex, onSelect, dispatchWhenAlreadySelected, itemWidth,
+                items, selectedIndex, onSelect, dispatchWhenAlreadySelected, itemWidth, visible,
                 Modifier.align(Alignment.Center).width(capsuleWidth),
             )
         }
@@ -133,9 +138,11 @@ private fun Capsule(
     onSelect: (Int) -> Unit,
     dispatchWhenAlreadySelected: Boolean,
     itemWidth: Dp,
+    visible: Boolean,
     modifier: Modifier,
 ) {
     val shape = CoCapsuleShape
+    val active by rememberUpdatedState(visible)
     // 按住横向滑动时经过的项立即变为选中（只改视觉），抬手对最终项派发一次（spec 03 §1）
     var pressedIndex by remember { mutableStateOf<Int?>(null) }
     val shown = pressedIndex ?: selectedIndex
@@ -167,7 +174,7 @@ private fun Capsule(
                         if (!c.pressed) {
                             val target = last
                             val fire = target != null && (target != current || (dispatchWhenAlreadySelected && !slidOff))
-                            if (fire) onSelect(target!!)
+                            if (fire && active) onSelect(target!!)
                             break
                         }
                         indexAt(c.position.x)?.let { i ->
@@ -235,7 +242,7 @@ private fun NavItem(item: CoNavItem, selected: Boolean, width: Dp, modifier: Mod
 }
 
 @Composable
-private fun AccessoryButton(a: CoAccessory, modifier: Modifier) {
+private fun AccessoryButton(a: CoAccessory, visible: Boolean, modifier: Modifier) {
     CoMaterialSurface(
         material = { c, dark -> SystemMaterial.Presets.accessory(c, dark) },
         fallbackColor = CoTokens.Color.bar.current,
@@ -246,7 +253,7 @@ private fun AccessoryButton(a: CoAccessory, modifier: Modifier) {
             .size(N.accessorySize)
             .coTouchMotion()
             .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCircleShape)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = a.onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = visible, onClick = a.onClick)
             .semantics { contentDescription = a.contentDescription; role = Role.Button },
     ) {
         Box(Modifier.align(Alignment.Center)) { a.icon(CoTokens.Color.label1.current) }

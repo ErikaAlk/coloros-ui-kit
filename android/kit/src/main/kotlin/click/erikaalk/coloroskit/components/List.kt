@@ -67,6 +67,8 @@ sealed interface CoTrailing {
     /** 点开弹出菜单的行：右侧当前值 + 上下箭头（COUIMenuPreference）。 */
     data class Menu(val text: String) : CoTrailing
     data class Switch(val checked: Boolean, val onCheckedChange: (Boolean) -> Unit) : CoTrailing
+    /** 多选列表的行尾复选框（COUI 的 Checkable 行）：整行是一个可勾选节点，复选框本身不单独接点击、不进无障碍树。 */
+    data class CheckBox(val checked: Boolean, val onCheckedChange: (Boolean) -> Unit) : CoTrailing
     /** 库里没有的行尾内容（金额、账户头像这类数据），与标题之间隔 statusGap；[arrow] 为 true 时后面跟右箭头（跳转行）。 */
     data class Custom(val arrow: Boolean = false, val content: @Composable () -> Unit) : CoTrailing
 }
@@ -97,15 +99,17 @@ fun CoListItem(
     val interaction = remember { MutableInteractionSource() }
     var leadW by remember { mutableFloatStateOf(0f) }
     val sw = trailing as? CoTrailing.Switch
+    val cb = trailing as? CoTrailing.CheckBox
     val action = when {
         sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
+        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
         onClick != null -> Modifier.clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
         else -> Modifier
     }
 
     // 分割线起点对齐标题左缘（跳过图标）
     CardRowFrame(
-        position, modifier, action, interaction.takeIf { onClick != null || sw != null },
+        position, modifier, action, interaction.takeIf { onClick != null || sw != null || cb != null },
         dividerStart = { L.paddingH.toPx() + if (leading != null) leadW + L.iconGap.toPx() else 0f },
     ) {
         Row(
@@ -228,6 +232,10 @@ private fun Trailing(t: CoTrailing, enabled: Boolean) {
             Spacer(Modifier.width(L.switchGap))
             // 整行是可切换节点，开关本身不可点、不进无障碍树（COUI 的 Checkable 行转发）
             Box(Modifier.clearAndSetSemantics {}) { CoSwitch(t.checked, onCheckedChange = null, enabled = enabled) }
+        }
+        is CoTrailing.CheckBox -> {
+            Spacer(Modifier.width(L.switchGap))
+            Box(Modifier.clearAndSetSemantics {}) { CoCheckBox(t.checked, onCheckedChange = null, enabled = enabled) }
         }
         is CoTrailing.Custom -> {
             Spacer(Modifier.width(L.statusGap))
