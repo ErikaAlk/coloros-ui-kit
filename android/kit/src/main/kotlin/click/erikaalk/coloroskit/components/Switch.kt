@@ -124,7 +124,13 @@ fun CoSwitch(
                             scope.launch { pos.animateTo(p, S.dragFollow.spec()) }
                             c.consume()
                         }
-                        if (!c.pressed) { up = true; break }
+                        if (!c.pressed) {
+                            // 抬手要吃掉：开关放在可点的卡片里时（闹钟卡片：点卡片编辑、点开关切换），
+                            // 不吃掉的话卡片的点击也会触发（bird_alarm 接入时发现，一点开关就连编辑面板一起打开）
+                            c.consume()
+                            up = true
+                            break
+                        }
                     }
                     scope.launch { press.animateTo(0f, S.pressMask.spec()) }
                     if (!up) { dragging = false; return@awaitEachGesture }
