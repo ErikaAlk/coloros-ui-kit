@@ -139,6 +139,7 @@ fun CoListItem(
  * 卡片底色、按位置的圆角、按压蒙层和分割线与 [CoListItem] 是同一份；内容区左右 16dp、上下 10dp、最小高 48dp。
  * [dividerStart] 是分割线起点离卡片左缘的距离：有前置图标时传 16 + 图标宽 + 16，让线对齐文字。
  * [onLongClick] 是长按（进多选这类），长按时振动一下；按压蒙层和点按是同一份。
+ * [trailing] 同 [CoListItem]：开关、复选框时整行是一个可切换节点（多选列表用 [CoTrailing.CheckBox]），这时不接点按和长按。
  */
 @Composable
 fun CoCardRow(
@@ -148,18 +149,27 @@ fun CoCardRow(
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     dividerStart: Dp = L.paddingH,
+    trailing: CoTrailing = CoTrailing.None,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val pressable = onClick != null || onLongClick != null
-    val action = if (pressable) Modifier.combinedClickable(interaction, indication = null, enabled = enabled, role = Role.Button,
-        onLongClick = onLongClick, onClick = onClick ?: {}) else Modifier
-    CardRowFrame(position, modifier, action, interaction.takeIf { pressable }, dividerStart = { dividerStart.toPx() }) {
+    val sw = trailing as? CoTrailing.Switch
+    val cb = trailing as? CoTrailing.CheckBox
+    val action = when {
+        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
+        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
+        onClick != null || onLongClick != null -> Modifier.combinedClickable(interaction, indication = null, enabled = enabled, role = Role.Button,
+            onLongClick = onLongClick, onClick = onClick ?: {})
+        else -> Modifier
+    }
+    CardRowFrame(position, modifier, action, interaction.takeIf { action != Modifier }, dividerStart = { dividerStart.toPx() }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH, vertical = L.paddingV),
             verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) {
+            content()
+            Trailing(trailing, enabled)
+        }
     }
 }
 

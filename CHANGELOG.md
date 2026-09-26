@@ -4,7 +4,7 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
-- **拾笺多选删除时补的件（Compose，Flutter 还没跟）**：编辑工具栏 `CoFloatingEditToolbar` / `CoToolItem`（COUIBottomFloatingEditToolbar 小屏竖排，spec 03 §4）：多选时顶替悬浮导航栏、放同一位置，胶囊材质、跟手、光斑与导航栏相同；只有一项时宽到 148dp，所有项禁用时胶囊不跟手；整栏从底下滑进滑出（弹簧 (0.25, 0.38)），滑出后拿出组合不接点击。token 新增 `floatingNavBar.editSingleItemMaxWidth / editShow`。`CoCardRow(onLongClick)`：长按（进多选这类），振动一下，按压蒙层和点按是同一份。
+- **拾笺多选删除时补的件（Compose，Flutter 还没跟）**：编辑工具栏 `CoFloatingEditToolbar` / `CoToolItem`（COUIBottomFloatingEditToolbar 小屏竖排，spec 03 §4）：多选时顶替悬浮导航栏、放同一位置，胶囊材质、跟手、光斑与导航栏相同；只有一项时宽到 148dp，所有项禁用时胶囊不跟手；整栏从底下滑进滑出（弹簧 (0.25, 0.38)），滑出后拿出组合不接点击。token 新增 `floatingNavBar.editSingleItemMaxWidth / editShow`。`CoCardRow(onLongClick)`：长按（进多选这类），振动一下，按压蒙层和点按是同一份。`CoCardRow(trailing)`：和 `CoListItem` 同一套行尾部件，开关、复选框时整行是一个可切换节点（多选列表用 `CoTrailing.CheckBox`，读屏读得到勾选状态）。
 
 - **修：隐藏的悬浮底栏和消失的 Snackbar 还能被点到**（Compose，拾笺接入时审查发现）：`CoFloatingNavigationBar(visible = false)` 只是透明加缩小，仍在组合里接住点击，挡住下面的列表行、悄悄切换选中项；现在淡出途中不派发选择，淡完整个拿出组合（spec 03 §1 “隐藏时不接收触摸”）。`CoSnackBarHost` 出场后一直留着最后一条，透明的“撤销”还能被点到；现在出场后清掉，动作只在显示时能点、点一次就收起。Flutter 两处本来没有这个问题。
 - `CoTrailing.CheckBox`（Compose）：多选列表的行尾复选框，整行是一个可勾选节点（role Checkbox），读屏不再读出两个对象。
