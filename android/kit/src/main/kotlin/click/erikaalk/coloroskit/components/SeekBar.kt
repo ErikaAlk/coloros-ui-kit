@@ -68,6 +68,7 @@ fun CoSeekBar(
     val thumbGrow = remember { Animatable(0f) }
     var dragging by remember { mutableStateOf(false) }
     val change by rememberUpdatedState(onValueChange)
+    val finished by rememberUpdatedState(onValueChangeFinished)
     LaunchedEffect(value) { if (!dragging) shown.animateTo(value, B.jump.spec()) }
 
     val track = B.track.current
@@ -127,13 +128,14 @@ fun CoSeekBar(
                     if (dragging && abs(vx) > B.flingMin) {
                         val vv = vx.coerceIn(-B.flingMax.toFloat(), B.flingMax.toFloat()) / (size.width - 2 * pad)
                         scope.launch {
-                            shown.animateDecay(vv, exponentialDecay(B.flingDamping / 4.2f)) { change(value); haptic(value) }
+                            // this.value 是滑块走到的位置；只写 value 会解析成组件参数（局部名优先于接收者成员），一直报回旧值
+                            shown.animateDecay(vv, exponentialDecay(B.flingDamping / 4.2f)) { change(this.value); haptic(this.value) }
                             dragging = false
-                            onValueChangeFinished?.invoke()
+                            finished?.invoke()
                         }
                     } else {
                         dragging = false
-                        onValueChangeFinished?.invoke()
+                        finished?.invoke()
                     }
                 }
             },

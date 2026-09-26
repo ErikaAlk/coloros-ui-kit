@@ -65,6 +65,8 @@ fun CoSwitch(
     val press = remember { Animatable(0f) }
     var dragging by remember { mutableStateOf(false) }
     val latest by rememberUpdatedState(onCheckedChange)
+    // 手势协程只在 key 变化时重启，直接读 checked 会一直是第一次触摸时的值：开关只能切一次（bird_alarm 发现）
+    val current by rememberUpdatedState(checked)
     val touchSlop = LocalViewConfiguration.current.touchSlop
 
     // 外部改 checked：用切换弹簧走过去
@@ -79,7 +81,7 @@ fun CoSwitch(
     }
 
     fun commit(value: Boolean) {
-        if (value == checked) return
+        if (value == current) return
         if (!view.performHapticFeedback(OPLUS_HAPTIC)) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         latest?.invoke(value)
     }
@@ -135,7 +137,7 @@ fun CoSwitch(
                     scope.launch { press.animateTo(0f, S.pressMask.spec()) }
                     if (!up) { dragging = false; return@awaitEachGesture }
                     if (!moved) {
-                        commit(!checked)
+                        commit(!current)
                     } else {
                         val v = tracker.calculateVelocity().x
                         val flingV = with(d) { S.flingVelocity.toPx() }

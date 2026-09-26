@@ -144,7 +144,7 @@ fun CoNumberPicker(
                     }
                 },
             )
-            .pointerInput(Unit) {
+            .pointerInput(count, wrap) { // settle 经 clamp 读 count / wrap，范围变了要重启
                 detectTapGestures { o ->
                     val step = when {
                         o.y < size.height / 2 - K.bandHalf.toPx() -> -1
