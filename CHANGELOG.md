@@ -4,6 +4,8 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
+- **修：隐藏的悬浮底栏和消失的 Snackbar 还能被点到**（Compose，拾笺接入时审查发现）：`CoFloatingNavigationBar(visible = false)` 只是透明加缩小，仍在组合里接住点击，挡住下面的列表行、悄悄切换选中项；现在淡出途中不派发选择，淡完整个拿出组合（spec 03 §1 “隐藏时不接收触摸”）。`CoSnackBarHost` 出场后一直留着最后一条，透明的“撤销”还能被点到；现在出场后清掉，动作只在显示时能点、点一次就收起。Flutter 两处本来没有这个问题。
+- `CoTrailing.CheckBox`（Compose）：多选列表的行尾复选框，整行是一个可勾选节点（role Checkbox），读屏不再读出两个对象。
 - **修：甩到顶后马上往下翻，列表翻不下去、只剩一下回弹**（Compose，真机录屏确认）：回弹动画在跑的时候手指再拖，两边同时改偏移，越界归不了零；松手时又被当成「还在越界」，这一甩被回弹吃掉。现在新的拖动 / 松手先停掉回弹动画；越界中**往回**甩照常惯性（先收越界再滚列表），**往外**甩才原地回位、不带松手速度（COUI springBack）。`OverscrollFlingTest` 四条。
 - **修：快速甩动列表，停下后又弹一下**（Compose，真机录屏确认）：`OverscrollEffect.applyToFling` 的 `performFling` 返回的是「消耗了多少」，越界回弹把它当成了剩余速度，列表中间每次甩完都拿整个甩动速度再弹一次（峰值约 280px）。剩余 = 总速度 − 消耗（`OverscrollFlingTest`）。
 - **修：列表卡片一进屏幕就闪一下、滚动卡**（Compose）：按压蒙层按「是否按下」驱动，首次组合走了一遍松手逻辑（补到 70% 再淡出），每一行进屏都闪、几十行同时跑动画逐帧重组。改成按按下 / 松手 / 取消事件驱动，取消不补；进度在绘制阶段读（`pressMaskTargets`，`PressMaskTest`）。Flutter 的蒙层按下即显示、滑动不取消，改成等 `kPressTimeout`、超过 `kTouchSlop` 取消。

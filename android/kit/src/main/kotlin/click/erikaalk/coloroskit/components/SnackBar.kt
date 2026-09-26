@@ -59,6 +59,8 @@ class CoSnackBarState {
         delay(N.duration.toLong())
         visible = false
         delay(300) // 等出场弹簧走完
+        // 出场后拿出组合：透明的那条还在的话，它的“撤销”仍能被点到（2026-09-25 拾笺接入时发现）
+        snack = null
     }
 }
 
@@ -95,9 +97,14 @@ fun CoSnackBarHost(state: CoSnackBarState, modifier: Modifier = Modifier) {
             snack.actionText?.let {
                 Spacer(Modifier.width(16.dp))
                 BasicText(
-                    it, Modifier.widthIn(max = N.actionMaxWidth).clickable(remember { MutableInteractionSource() }, indication = null) {
-                        snack.onAction?.invoke(); state.visible = false
-                    },
+                    it,
+                    // 只在显示着的时候能点，点过一次就收起：连点两下不会执行两次
+                    Modifier.widthIn(max = N.actionMaxWidth).then(
+                        if (!state.visible) Modifier
+                        else Modifier.clickable(remember { MutableInteractionSource() }, indication = null) {
+                            state.visible = false; snack.onAction?.invoke()
+                        },
+                    ),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = TextStyle(fontSize = N.textSize, fontWeight = FontWeight(N.textWeight), color = coThemeColor.primaryText.current),
                 )
