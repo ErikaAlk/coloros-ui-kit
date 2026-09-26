@@ -1084,6 +1084,11 @@
     "resize": {
       "bounce": 0.35,
       "response": 0.55
+    },
+    "editSingleItemMaxWidth": "148dp",
+    "editShow": {
+      "bounce": 0.25,
+      "response": 0.38
     }
   },
   "switch": {

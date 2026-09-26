@@ -3,6 +3,7 @@ package click.erikaalk.coloroskit.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,24 +138,38 @@ fun CoListItem(
  * 卡片分组里的一格，内容由调用方给（[CoListItem] 的三层结构放不下的行，比如带金额的流水）。
  * 卡片底色、按位置的圆角、按压蒙层和分割线与 [CoListItem] 是同一份；内容区左右 16dp、上下 10dp、最小高 48dp。
  * [dividerStart] 是分割线起点离卡片左缘的距离：有前置图标时传 16 + 图标宽 + 16，让线对齐文字。
+ * [onLongClick] 是长按（进多选这类），长按时振动一下；按压蒙层和点按是同一份。
+ * [trailing] 同 [CoListItem]：开关、复选框时整行是一个可切换节点（多选列表用 [CoTrailing.CheckBox]），这时不接点按和长按。
  */
 @Composable
 fun CoCardRow(
     position: CoCardPosition,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     dividerStart: Dp = L.paddingH,
+    trailing: CoTrailing = CoTrailing.None,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val action = if (onClick != null) Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick) else Modifier
-    CardRowFrame(position, modifier, action, interaction.takeIf { onClick != null }, dividerStart = { dividerStart.toPx() }) {
+    val sw = trailing as? CoTrailing.Switch
+    val cb = trailing as? CoTrailing.CheckBox
+    val action = when {
+        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
+        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
+        onClick != null || onLongClick != null -> Modifier.combinedClickable(interaction, indication = null, enabled = enabled, role = Role.Button,
+            onLongClick = onLongClick, onClick = onClick ?: {})
+        else -> Modifier
+    }
+    CardRowFrame(position, modifier, action, interaction.takeIf { action != Modifier }, dividerStart = { dividerStart.toPx() }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH, vertical = L.paddingV),
             verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) {
+            content()
+            Trailing(trailing, enabled)
+        }
     }
 }
 

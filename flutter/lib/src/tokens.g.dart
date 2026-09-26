@@ -708,6 +708,8 @@ final class CoTokensFloatingNavBar {
   final showScale = const CoSpring(0.35, 0.35);
   final hiddenScale = 0.8;
   final resize = const CoSpring(0.35, 0.55);
+  final editSingleItemMaxWidth = 148.0;
+  final editShow = const CoSpring(0.25, 0.38);
 }
 
 final class CoTokensSwitch {
