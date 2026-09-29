@@ -13,14 +13,15 @@
 ```
 spec/                 规范文档（逆向整理，每个参数带来源和确认程度）+ 参照截图
 tokens/coloros17.json 唯一数据源：颜色、字体、圆角、阴影、材质、弹簧、组件参数
-tools/gen_tokens.py   由 tokens 生成 Kotlin 与 Dart；--check 校验生成物没被手改
+tools/gen_tokens.py   由 tokens 生成 Kotlin、Dart 与 TypeScript；--check 校验生成物没被手改
+web/                  TypeScript 参数（tokens.g.ts 生成，runtime.ts 手写换算），供 React Native 网页与桌面使用
 android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework），:kit 和 Flutter 插件共用这份源码
 android/kit/          Compose 组件库
 android/sample/       Compose 演示应用（真机 A/B 用）
 flutter/              Dart 包 coloros_ui_kit + example
 ```
 
-- **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`）不许手改，改 JSON 后重新生成。
+- **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`、`tokens.g.ts`）不许手改，改 JSON 后重新生成。
 - **桥只有一份。** Flutter 插件通过 `sourceSets` 引用 `android/bridge` 的源码，不复制。
 - 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5）。
 - 不内置任何 OPPO 资产（图标、字体、图片）。图标由应用传入；字体走系统默认（ColorOS 上即 OPPO Sans）。
