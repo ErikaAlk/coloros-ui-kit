@@ -1,4 +1,4 @@
-"""由 tokens/coloros17.json 生成 Kotlin（Compose / 材质桥）与 Dart 的 token 代码。
+"""由 tokens/coloros17.json 生成 Kotlin（Compose / 材质桥）、Dart 与 TypeScript 的 token 代码。
 
 用法：python tools/gen_tokens.py          生成
       python tools/gen_tokens.py --check  只校验生成物与 JSON 一致（不一致退出码 1）
@@ -16,6 +16,7 @@ SRC = ROOT / "tokens" / "coloros17.json"
 OUT_KIT = ROOT / "android/kit/src/main/kotlin/click/erikaalk/coloroskit/tokens/CoTokens.kt"
 OUT_BRIDGE = ROOT / "android/bridge/src/main/kotlin/click/erikaalk/coloroskit/bridge/BridgeTokens.kt"
 OUT_DART = ROOT / "flutter/lib/src/tokens.g.dart"
+OUT_TS = ROOT / "web/tokens.g.ts"
 BRIDGE_KEYS = ("radius", "shadow", "caustic", "material")  # 材质桥只需要这几棵子树
 HEADER = "由 tools/gen_tokens.py 从 tokens/coloros17.json 生成，不要手改。"
 DART_RESERVED = {"switch", "default", "class", "new", "is", "in", "do", "if", "else", "enum", "var", "void", "with", "case", "const", "final"}
@@ -25,6 +26,10 @@ COMPOSE_BLEND = {"COLOR_DODGE": "ColorDodge", "LUMINOSITY": "Luminosity", "OVERL
                  "SRC_OVER": "SrcOver", "PLUS": "Plus", "SOFT_LIGHT": "Softlight", "LIGHTEN": "Lighten"}
 DART_BLEND = {"COLOR_DODGE": "colorDodge", "LUMINOSITY": "luminosity", "OVERLAY": "overlay",
               "SRC_OVER": "srcOver", "PLUS": "plus", "SOFT_LIGHT": "softLight", "LIGHTEN": "lighten"}
+# CSS mix-blend-mode 名称，React Native 的 mixBlendMode 与网页通用
+CSS_BLEND = {"COLOR_DODGE": "color-dodge", "LUMINOSITY": "luminosity", "OVERLAY": "overlay",
+             "SRC_OVER": "normal", "PLUS": "plus-lighter", "SOFT_LIGHT": "soft-light", "LIGHTEN": "lighten"}
+TS_IDENT = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
 
 
 def dart_id(k):
@@ -191,10 +196,47 @@ class Dart(Lang):
         return lines
 
 
+class TypeScript(Lang):
+    def int_(self, v): return str(v)
+    def float_(self, v): return num(v)
+    def string(self, v): return json.dumps(v, ensure_ascii=False)
+    def color(self, h): return f"'#{h[4:]}{h[2:4]}'"  # 0xAARRGGBB -> #RRGGBBAA
+    def blend(self, n): return f"'{CSS_BLEND[n]}'"
+    def dp(self, n): return num(n)
+    def sp(self, n): return num(n)
+    def px(self, n): return num(n)
+    def ms(self, n): return str(int(float(n)))
+    def themed(self, a, b): return f"{{ light: {a}, dark: {b} }}"
+    def spring(self, b, r): return f"{{ bounce: {num(b)}, response: {num(r)} }}"
+    def type_(self, v): return f"{{ size: {self.leaf(v['size'])}, lineHeight: {self.leaf(v['lineHeight'])}, weight: {v['weight']} }}"
+
+    def emit(self, tree):
+        out = [f"// {HEADER}",
+               "// dp/sp 为逻辑像素；px 为物理像素，使用时除以设备像素比；颜色为 #RRGGBBAA；混合模式为 CSS mix-blend-mode 名称。",
+               "", "export const CoTokens = {"]
+        self._obj(tree, out, 1)
+        out += ["} as const;", "", "export type CoTokensTree = typeof CoTokens;"]
+        return "\n".join(out) + "\n"
+
+    def _obj(self, node, out, depth):
+        pad = "  " * depth
+        for k, v in node.items():
+            if k.startswith("$"):
+                continue
+            key = k if TS_IDENT.match(k) else json.dumps(k)
+            if isinstance(v, dict) and not (is_themed(v) or is_spring(v) or is_type(v)):
+                out.append(f"{pad}{key}: {{")
+                self._obj(v, out, depth + 1)
+                out.append(f"{pad}}},")
+            else:
+                out.append(f"{pad}{key}: {self.leaf(v)},")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     tree = json.loads(SRC.read_text(encoding="utf-8"))
-    outputs = {OUT_KIT: KitKotlin().emit(tree), OUT_BRIDGE: BridgeKotlin().emit(tree), OUT_DART: Dart().emit(tree)}
+    outputs = {OUT_KIT: KitKotlin().emit(tree), OUT_BRIDGE: BridgeKotlin().emit(tree), OUT_DART: Dart().emit(tree),
+               OUT_TS: TypeScript().emit(tree)}
     check = "--check" in sys.argv
     stale = []
     for path, text in outputs.items():
