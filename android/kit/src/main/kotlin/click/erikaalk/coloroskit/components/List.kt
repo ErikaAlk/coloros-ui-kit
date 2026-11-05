@@ -84,6 +84,7 @@ private fun cardShape(position: CoCardPosition): CoSmoothShape {
 /**
  * 卡片化列表的一行（COUIPreference / COUIBaseListItemView + COUICardListSelectedItemLayout）。
  * 行铺满宽度，卡片在内部左右缩进 16dp 绘制；按压只叠蒙层、不缩放。放进 LazyColumn 时自己传 [position]。
+ * [cardModifier] 作用在卡片本身（不含左右 16dp 外边距），共享元素转场这类要贴合卡片边界的修饰符放这里。
  */
 @Composable
 fun CoListItem(
@@ -95,6 +96,7 @@ fun CoListItem(
     trailing: CoTrailing = CoTrailing.None,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    cardModifier: Modifier = Modifier,
 ) {
     val c = CoTokens.Color
     val interaction = remember { MutableInteractionSource() }
@@ -110,7 +112,7 @@ fun CoListItem(
 
     // 分割线起点对齐标题左缘（跳过图标）
     CardRowFrame(
-        position, modifier, action, interaction.takeIf { onClick != null || sw != null || cb != null },
+        position, modifier, cardModifier, action, interaction.takeIf { onClick != null || sw != null || cb != null },
         dividerStart = { L.paddingH.toPx() + if (leading != null) leadW + L.iconGap.toPx() else 0f },
     ) {
         Row(
@@ -140,6 +142,7 @@ fun CoListItem(
  * [dividerStart] 是分割线起点离卡片左缘的距离：有前置图标时传 16 + 图标宽 + 16，让线对齐文字。
  * [onLongClick] 是长按（进多选这类），长按时振动一下；按压蒙层和点按是同一份。
  * [trailing] 同 [CoListItem]：开关、复选框时整行是一个可切换节点（多选列表用 [CoTrailing.CheckBox]），这时不接点按和长按。
+ * [cardModifier] 同 [CoListItem]，作用在卡片本身。
  */
 @Composable
 fun CoCardRow(
@@ -150,6 +153,7 @@ fun CoCardRow(
     enabled: Boolean = true,
     dividerStart: Dp = L.paddingH,
     trailing: CoTrailing = CoTrailing.None,
+    cardModifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -162,7 +166,7 @@ fun CoCardRow(
             onLongClick = onLongClick, onClick = onClick ?: {})
         else -> Modifier
     }
-    CardRowFrame(position, modifier, action, interaction.takeIf { action != Modifier }, dividerStart = { dividerStart.toPx() }) {
+    CardRowFrame(position, modifier, cardModifier, action, interaction.takeIf { action != Modifier }, dividerStart = { dividerStart.toPx() }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(horizontal = L.paddingH, vertical = L.paddingV),
             verticalAlignment = Alignment.CenterVertically,
@@ -178,6 +182,7 @@ fun CoCardRow(
 private fun CardRowFrame(
     position: CoCardPosition,
     modifier: Modifier,
+    cardModifier: Modifier,
     action: Modifier,
     interaction: MutableInteractionSource?,
     dividerStart: DrawScope.() -> Float,
@@ -188,7 +193,7 @@ private fun CardRowFrame(
     val drawDivider = position == CoCardPosition.Head || position == CoCardPosition.Middle
     Box(modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)) {
         Box(
-            Modifier.fillMaxWidth()
+            cardModifier.fillMaxWidth()
                 .clip(cardShape(position))
                 .background(c.card.current)
                 .then(action)

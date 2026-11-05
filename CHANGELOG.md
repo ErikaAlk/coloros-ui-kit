@@ -4,6 +4,8 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
+- `CoListItem(cardModifier)`、`CoCardRow(cardModifier)`（Compose，NanoMuse 做共享元素转场时补的）：`modifier` 作用在包含左右 16dp 外边距的整行，`cardModifier` 作用在卡片本身，页面从行里长出来时边界才贴合卡片。默认空修饰符，现有调用不受影响。`CardModifierTest` 两条。
+
 - **TypeScript 参数**（React Native 网页与桌面用，Happiest 接入时补的）：生成器新增 `web/tokens.g.ts`，结构与 JSON 相同，颜色转成 React Native 可用的 `#RRGGBBAA`，混合模式转成 CSS `mix-blend-mode` 名称，dp / sp 为逻辑像素；`web/runtime.ts` 手写亮暗取值与弹簧换算，公式与 Kotlin、Dart 相同。`--check` 一并校验。
 
 - **修：点在行尾复选框上没反应**（Compose，拾笺多选删除真机发现）：`CoTrailing.CheckBox` 里的复选框只负责显示，但 `CoCheckBox(onCheckedChange = null)` 仍挂着一个禁用的 `triStateToggleable`，落在复选框上的点击被它吃掉、整行收不到，只有点文字才勾得上（`CoListItem`、`CoCardRow` 都受影响）。只显示时改成只带语义、不挂可点节点，和 `CoSwitch` 一样。`TrailingTapTest` 两条，修复前红在预期断言上。
