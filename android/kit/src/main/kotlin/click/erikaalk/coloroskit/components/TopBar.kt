@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -203,20 +204,24 @@ private fun LargeTitle(title: String, hasNavigation: Boolean, range: Float, scro
 fun LazyListState.coScrolledPx(): Float = if (firstVisibleItemIndex > 0) Float.MAX_VALUE else firstVisibleItemScrollOffset.toFloat()
 
 @Composable
-private fun TopBarBackground(fraction: Float, barHeight: Dp) {
+internal fun TopBarBackground(fraction: Float, barHeight: Dp, fromBottom: Boolean = false) {
     val dark = LocalCoDark.current
     val page = CoTokens.Color.bgGrouped.current
     var applied by remember { mutableStateOf(false) }
     AndroidView(
         factory = { View(it) },
-        modifier = Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight),
+        // fromBottom（聊天输入栏托底）时填满父容器，由调用方给出包含向上淡出区和导航栏的高度
+        modifier = if (fromBottom) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight),
         update = { v ->
             val f = fraction
-            v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f) }
+            v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f, fromBottom) }
         },
     )
     // 渐变模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
-    if (!applied && fraction > 0f) Box(Modifier.fillMaxWidth().height(barHeight).background(page.copy(alpha = fraction)))
+    if (!applied && fraction > 0f) Box(
+        (if (fromBottom) Modifier.fillMaxSize().padding(top = CoTokens.Material.TopBarBlur.extraHeight) else Modifier.fillMaxWidth().height(barHeight))
+            .background(page.copy(alpha = fraction)),
+    )
 }
 
 /** 顶栏材质按钮（ToolbarMaterialEffectDelegate）：TOP_BAR 材质 + CIRCLE_1 / CAPSULE_1 描边 + 焦散，聚光 OPAQUE_SMALL_2（数值同 MEDIUM_2）。 */

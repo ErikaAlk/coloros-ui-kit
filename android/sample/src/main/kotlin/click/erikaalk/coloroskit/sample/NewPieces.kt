@@ -43,11 +43,24 @@ import click.erikaalk.coloroskit.components.CoChatBubble
 import click.erikaalk.coloroskit.components.CoChatComposer
 import click.erikaalk.coloroskit.components.CoChatDivider
 import click.erikaalk.coloroskit.components.CoReaction
-import click.erikaalk.coloroskit.components.CoReactionBar
+import click.erikaalk.coloroskit.components.CoBarButton
+import click.erikaalk.coloroskit.components.CoBottomSheet
+import click.erikaalk.coloroskit.components.CoChatHeader
+import click.erikaalk.coloroskit.components.CoChatMedia
+import click.erikaalk.coloroskit.components.CoDownIcon
+import click.erikaalk.coloroskit.components.CoMessageAction
+import click.erikaalk.coloroskit.components.CoMessageActionPanel
 import click.erikaalk.coloroskit.components.CoSearchBar
 import click.erikaalk.coloroskit.components.CoSearchBarState
 import click.erikaalk.coloroskit.components.CoTabLayout
 import click.erikaalk.coloroskit.components.CoTopBar
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import click.erikaalk.coloroskit.components.CoTypingIndicator
 import click.erikaalk.coloroskit.components.coChatGap
 import click.erikaalk.coloroskit.motion.CoPageTransitions
@@ -113,7 +126,10 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit) {
     }
 }
 
-private class Msg(val text: String, val mine: Boolean, val meta: String? = null, val reactions: List<CoReaction> = emptyList())
+private class Msg(val text: String, val mine: Boolean, val meta: String? = null, val reactions: List<CoReaction> = emptyList(), val media: Boolean = false)
+
+private fun vecIcon(v: androidx.compose.ui.graphics.vector.ImageVector): @Composable (androidx.compose.ui.graphics.Color) -> Unit =
+    { Image(v, null, Modifier.fillMaxSize(), colorFilter = ColorFilter.tint(it)) }
 
 @Composable
 private fun ChatScreen(onBack: () -> Unit) {
@@ -121,22 +137,26 @@ private fun ChatScreen(onBack: () -> Unit) {
     val msgs = remember {
         mutableStateListOf(
             Msg("周末去看展吗？", false),
-            Msg("新开的那个光影展，听说排队要一小时", false, "10:02"),
+            Msg("新开的那个光影展，听说排队要一小时", false),
+            Msg("", false, media = true),
             Msg("去！", true),
-            Msg("我早上九点能到，先去排队", true, "10:03 · 已读", listOf(CoReaction("👍", 1, mine = false))),
-            Msg("好，那我带咖啡", false, "10:05", listOf(CoReaction("❤️", 2, mine = true), CoReaction("😂", 1, mine = false))),
+            Msg("我早上九点能到，先去排队", true, reactions = listOf(CoReaction("👍", 1, mine = false))),
+            Msg("🥳🥳🥳", true, "已读"),
+            Msg("好，那我带咖啡", false, reactions = listOf(CoReaction("❤️", 2, mine = true), CoReaction("😂", 1, mine = false))),
+            Msg("😎", false),
         )
     }
     var text by rememberSaveable { mutableStateOf("") }
-    var bar by remember { mutableIntStateOf(-1) }
+    var sheetFor by remember { mutableIntStateOf(-1) }
     var replyTo by remember { mutableStateOf<String?>(null) }
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height + CoTokens.Chat.headerNameHeight
     Box(Modifier.fillMaxSize().background(c.bg.current)) {
-        Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
+        Box(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = top),
-                reverseLayout = false,
+                Modifier.fillMaxSize(), state = listState,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = 96.dp),
             ) {
                 item { CoChatDivider("今天") }
                 itemsIndexed(msgs) { i, m ->
@@ -151,27 +171,50 @@ private fun ChatScreen(onBack: () -> Unit) {
                         else -> CoBubbleGroup.Single
                     }
                     if (i > 0) Spacer(Modifier.height(coChatGap(samePrev)))
-                    Box {
-                        CoChatBubble(
-                            m.text, m.mine, group = group, meta = m.meta, reactions = m.reactions,
-                            onLongPress = { bar = i }, onReply = { replyTo = m.text },
-                        )
-                        if (bar == i) CoReactionBar(
-                            listOf("❤️", "😂", "👍", "😮", "😢", "🔥"),
-                            onPick = { e -> msgs[i] = Msg(m.text, m.mine, m.meta, m.reactions + CoReaction(e, 1, mine = true)); bar = -1 },
-                            modifier = Modifier.align(if (m.mine) Alignment.TopEnd else Alignment.TopStart),
-                        )
-                    }
+                    if (m.media) CoChatMedia(m.mine, onLongPress = { sheetFor = i }) {
+                        Box(Modifier.fillMaxWidth().height(200.dp).background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF2193B0), androidx.compose.ui.graphics.Color(0xFF6DD5ED)))))
+                    } else CoChatBubble(
+                        m.text, m.mine, group = group, meta = m.meta, reactions = m.reactions,
+                        onLongPress = { sheetFor = i }, onReply = { replyTo = m.text },
+                    )
                 }
                 item { Spacer(Modifier.height(12.dp)); CoTypingIndicator() }
             }
-            replyTo?.let { CoText("回复：$it", Modifier.padding(horizontal = 20.dp), style = CoTokens.Type.caption) }
-            CoChatComposer(
-                text, { text = it },
-                onSend = { msgs += Msg(text.trim(), true, "刚刚"); text = ""; replyTo = null },
-                attach = CoBarAction("附件", {}, icon = { Image(Icons.Filled.Add, null, colorFilter = ColorFilter.tint(it)) }),
+            Column(Modifier.align(Alignment.BottomCenter)) {
+                // 回到底部：只在往上翻过时出现（同 X）
+                if (listState.canScrollForward) Box(Modifier.fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
+                    CoBarButton(CoBarAction("回到底部", { scope.launch { listState.animateScrollToItem(msgs.size + 1) } }, icon = { CoDownIcon(it) }))
+                }
+                replyTo?.let { CoText("回复：$it", Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = CoTokens.Type.caption) }
+                CoChatComposer(
+                    text, { text = it },
+                    onSend = { msgs += Msg(text.trim(), true); text = ""; replyTo = null },
+                    attach = CoBarAction("附件", {}, icon = vecIcon(Icons.Filled.Add)),
+                    voice = CoBarAction("语音", {}, icon = vecIcon(Icons.Filled.Call)),
+                )
+            }
+        }
+        CoChatHeader(
+            name = "小林",
+            avatar = { Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFFFC466B), androidx.compose.ui.graphics.Color(0xFF3F5EFB))))) },
+            navigation = CoBarAction("返回", onBack, icon = { CoBackIcon(it) }),
+            actions = listOf(CoBarAction("更多", {}, icon = vecIcon(Icons.Filled.MoreVert))),
+        )
+        if (sheetFor >= 0) CoBottomSheet(onDismissRequest = { sheetFor = -1 }, blur = true) {
+            val i = sheetFor
+            CoMessageActionPanel(
+                emojis = listOf("❤️", "👍", "🎉", "🔥", "🤠", "💯", "🤔", "😭", "😂", "👎", "😮"),
+                onReact = { e -> msgs.getOrNull(i)?.let { m -> msgs[i] = Msg(m.text, m.mine, m.meta, m.reactions + CoReaction(e, 1, mine = true), m.media) }; sheetFor = -1 },
+                onMoreEmoji = {}, moreIcon = vecIcon(Icons.Filled.Add),
+                actions = listOf(
+                    CoMessageAction("回复", vecIcon(Icons.AutoMirrored.Filled.ArrowBack)) { replyTo = msgs.getOrNull(i)?.text; sheetFor = -1 },
+                    CoMessageAction("转发", vecIcon(Icons.Filled.Share)) { sheetFor = -1 },
+                    CoMessageAction("置顶", vecIcon(Icons.Filled.Star)) { sheetFor = -1 },
+                    CoMessageAction("复制", vecIcon(Icons.Filled.Create)) { sheetFor = -1 },
+                    CoMessageAction("仅删除我的", vecIcon(Icons.Filled.Delete), danger = true) { msgs.removeAt(i); sheetFor = -1 },
+                ),
             )
         }
-        CoTopBar(title = "小林", navigation = CoBarAction("返回", onBack, icon = { CoBackIcon(it) }))
     }
 }

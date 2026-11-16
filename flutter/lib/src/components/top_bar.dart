@@ -72,7 +72,7 @@ class CoTopBar extends StatelessWidget {
         final f = (((offset - range) / _t.blurDistance).clamp(0.0, 1.0) * 10).round() / 10;
         final h = MediaQuery.paddingOf(context).top + _t.height;
         return Stack(clipBehavior: Clip.none, children: [
-          Positioned(left: 0, right: 0, top: 0, height: h + CoTokens.material.topBarBlur.extraHeight, child: _TopBarBackground(f, h)),
+          Positioned(left: 0, right: 0, top: 0, height: h + CoTokens.material.topBarBlur.extraHeight, child: CoBarBackdrop(f, h)),
           child!,
           if (largeTitle) _largeTitle(context, const Cubic(0.33, 0, 0.67, 1).transform((offset / range).clamp(0.0, 1.0))),
         ]);
@@ -188,20 +188,38 @@ class _CriticalSpring extends Curve {
   double transformInternal(double t) => _x(t) / _x(1);
 }
 
-class _TopBarBackground extends StatefulWidget {
-  const _TopBarBackground(this.fraction, this.barHeight);
+/// 顶栏同款渐变模糊背景（系统应用 AppBarBlurHelper 的做法）：模糊半径和页面底色从一端向另一端淡出到 0，没有硬边。
+/// 默认自上而下（顶栏，[barHeight] 为顶栏含状态栏的高度，组件高度另含 extraHeight）；[fromBottom] 为自下而上（聊天输入栏托底，铺满自身大小）。
+class CoBarBackdrop extends StatefulWidget {
+  const CoBarBackdrop(this.fraction, this.barHeight, {super.key, this.fromBottom = false});
 
   final double fraction;
   final double barHeight;
+  final bool fromBottom;
 
   @override
-  State<_TopBarBackground> createState() => _TopBarBackgroundState();
+  State<CoBarBackdrop> createState() => _CoBarBackdropState();
 }
 
-class _TopBarBackgroundState extends State<_TopBarBackground> {
+class _CoBarBackdropState extends State<CoBarBackdrop> {
   static Future<ui.FragmentProgram>? _program;
   ui.FragmentShader? _h, _v;
   bool _warmUp = false;
+  final _box = GlobalKey();
+  double _top = 0, _height = 0; // 自下而上时覆盖层在屏幕上的顶边与高度（逻辑像素），布局后回填
+
+  void _measure() {
+    if (!widget.fromBottom || !mounted) return;
+    final r = _box.currentContext?.findRenderObject() as RenderBox?;
+    if (r == null || !r.hasSize) return;
+    final top = r.localToGlobal(Offset.zero).dy;
+    if ((top - _top).abs() > 0.5 || (r.size.height - _height).abs() > 0.5) {
+      setState(() {
+        _top = top;
+        _height = r.size.height;
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -241,15 +259,18 @@ class _TopBarBackgroundState extends State<_TopBarBackground> {
       builder: (context, s, _) {
         // 模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
         if (s.materialOff) {
-          return Align(alignment: Alignment.topCenter, child: SizedBox(height: widget.barHeight, child: ColoredBox(color: page.withValues(alpha: fraction))));
+          return widget.fromBottom
+              ? Padding(padding: EdgeInsets.only(top: b.extraHeight), child: ColoredBox(color: page.withValues(alpha: fraction)))
+              : Align(alignment: Alignment.topCenter, child: SizedBox(height: widget.barHeight, child: ColoredBox(color: page.withValues(alpha: fraction))));
         }
         Color c(double a) => page.withValues(alpha: page.a * a * fraction);
         // 页面底色自下而上：浅 α 0/0.7/1 于 0/0.4/1，深 α 0/0.4
+        final from = widget.fromBottom ? Alignment.topCenter : Alignment.bottomCenter, to = widget.fromBottom ? Alignment.bottomCenter : Alignment.topCenter;
         final gradient = dark
-            ? LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [c(0), c(b.gradientTopAlpha.of(true))])
+            ? LinearGradient(begin: from, end: to, colors: [c(0), c(b.gradientTopAlpha.of(true))])
             : LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
+                begin: from,
+                end: to,
                 colors: [c(0), c(b.gradientMidAlpha), c(b.gradientTopAlpha.of(false))],
                 stops: [0, b.gradientMidPos, 1],
               );
@@ -259,14 +280,16 @@ class _TopBarBackgroundState extends State<_TopBarBackground> {
           // 按行变半径的模糊（shaders/gradient_blur.frag），横竖两遍；半径单位 px，与系统一致。
           // 输入纹理是整屏背景，覆盖层按顶在 Flutter 视图顶部计（CoTopBar 就放在那里）
           final dpr = MediaQuery.devicePixelRatioOf(context);
-          final regionH = (widget.barHeight + b.extraHeight) * dpr;
+          final regionH = widget.fromBottom ? _height * dpr : (widget.barHeight + b.extraHeight) * dpr;
+          if (widget.fromBottom) WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
           void set(ui.FragmentShader sh, double dx, double dy) => sh
             ..setFloat(2, dx)
             ..setFloat(3, dy)
             ..setFloat(4, b.gradientStart * fraction)
             ..setFloat(5, b.gradientSpeed)
-            ..setFloat(6, 0)
-            ..setFloat(7, regionH);
+            ..setFloat(6, widget.fromBottom ? _top * dpr : 0)
+            ..setFloat(7, regionH)
+            ..setFloat(8, widget.fromBottom ? 1 : 0);
           set(h, 1, 0);
           set(v, 0, 1);
           blur = ClipRect(
@@ -276,7 +299,7 @@ class _TopBarBackgroundState extends State<_TopBarBackground> {
             ),
           );
         }
-        return Stack(fit: StackFit.expand, children: [
+        return Stack(key: _box, fit: StackFit.expand, children: [
           ?blur,
           DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
         ]);
