@@ -14,7 +14,8 @@ Environment=REPO=/var/lib/nanomuse/workspace/coloros-ui-kit
 WorkingDirectory=/var/lib/nanomuse/workspace/coloros-ui-kit
 # 先把仓库本身更新到 main，任务脚本改了也能用上新版
 ExecStartPre=/usr/bin/git pull -q --ff-only origin main
-ExecStart=/var/lib/nanomuse/workspace/coloros-ui-kit/tools/design_watch_job.sh
+# 用 bash 启动而不是直接执行：rocky33 的 SELinux（Enforcing）不让 systemd 执行 var_lib_t 标签的文件
+ExecStart=/usr/bin/bash /var/lib/nanomuse/workspace/coloros-ui-kit/tools/design_watch_job.sh
 TimeoutStartSec=30min
 UMask=0077
 NoNewPrivileges=true
