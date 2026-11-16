@@ -16,12 +16,14 @@ import argparse
 import datetime as dt
 import os
 import difflib
+import gzip
 import hashlib
 import html
 import json
 import re
 import sys
 import urllib.request
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,10 +38,24 @@ MAX_DIFF_LINES = 30
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,text/plain,*/*"})
+    # 明确要不压缩的正文：有的 CDN（从 rocky33 访问 oppo.com 时）不管请求头照样压缩，urllib 不会自己解
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,text/plain,*/*",
+                                               "Accept-Encoding": "identity"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        raw = r.read()
+        enc = (r.headers.get("Content-Encoding") or "").lower()
         charset = r.headers.get_content_charset() or "utf-8"
-        return r.read().decode(charset, errors="replace")
+    if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif enc == "deflate":
+        raw = zlib.decompress(raw)
+    elif enc and enc != "identity":
+        raise ValueError(f"服务器返回 {enc} 压缩，标准库解不了")
+    text = raw.decode(charset, errors="replace")
+    # 解出来还是二进制（替换字符太多）就当失败，不把乱码写进报告
+    if text and text.count("\ufffd") / len(text) > 0.01:
+        raise ValueError("正文不是文本（可能是未声明的压缩）")
+    return text
 
 
 def fetch_any(urls):
