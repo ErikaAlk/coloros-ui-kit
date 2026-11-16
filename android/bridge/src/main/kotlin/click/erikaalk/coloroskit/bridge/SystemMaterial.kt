@@ -38,6 +38,8 @@ data class ViewMaterial(
     val cornerWeight: Float,
     val caustic: CausticSpec?,
     val shadow: ShadowSpec?,
+    /** 固定圆角（px）。null 为胶囊：半径 = 短边 / 2。多行输入框这类会长高的控件要固定圆角，否则高度一变四角跟着变圆（2026-11-16 聊天输入栏）。 */
+    val cornerRadiusPx: Float? = null,
 )
 
 /**
@@ -190,7 +192,7 @@ object SystemMaterial {
         val blurOn = MaterialState.blurEnabled(ctx) && m.blur != null
         val strokeOn = MaterialState.strokeEnabled(ctx) && m.stroke != null
 
-        m.shadow?.let { applyShadow(view, it) }
+        m.shadow?.let { applyShadow(view, it, m.cornerRadiusPx) }
         m.caustic?.let { c ->
             call(UTIL, "setOutlineCausticShadowColor", View::class.java to view, I to c.color)
             call(UTIL, "setOutlineCausticShadowLayout", View::class.java to view, I to 0, I to 0, I to 0, I to c.bottomPx)
@@ -216,7 +218,8 @@ object SystemMaterial {
         val sizeDependent = { v: View ->
             if ((blurOn || strokeOn) && m.cornerWeight > 0f) {
                 v.clipToOutline = false
-                val corner = new("com.oplus.view.material.OplusMaterialCornerParams", F to minOf(v.width, v.height) / 2f, F to m.cornerWeight)
+                val r = minOf(v.width, v.height) / 2f
+                val corner = new("com.oplus.view.material.OplusMaterialCornerParams", F to (m.cornerRadiusPx?.coerceAtMost(r) ?: r), F to m.cornerWeight)
                 call(UTIL, "setCornerParams", View::class.java to v, cls("com.oplus.view.material.OplusMaterialCornerParams") to corner)
                 val base = new("com.oplus.view.material.OplusMaterialBaseParams", I to 0, Rect::class.java to Rect(0, 0, v.width, v.height))
                 call(UTIL, "setBaseParams", View::class.java to v, cls("com.oplus.view.material.OplusMaterialBaseParams") to base)
@@ -256,11 +259,13 @@ object SystemMaterial {
      * 页面底色自下而上的渐变作背景 + OplusRenderEffect.createGradientBlurEffect 纵向渐变模糊，透明度与半径同乘 [fraction]。
      * [view] 应比顶栏向下多出 token 的 extraHeight，模糊和底色在这段里淡出，没有硬边。返回 false 表示渐变模糊不可用。
      */
-    fun gradientBlurBackground(view: View, pageColor: Int, dark: Boolean, fraction: Float): Boolean {
+    fun gradientBlurBackground(view: View, pageColor: Int, dark: Boolean, fraction: Float, fromBottom: Boolean = false): Boolean {
         val t = BridgeTokens.Material.TopBarBlur
         val f = fraction.coerceIn(0f, 1f)
         fun c(a: Float) = (pageColor and 0x00FFFFFF) or ((Color.alpha(pageColor) * a * f).toInt().coerceIn(0, 255) shl 24)
-        val g = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0, 0))
+        // fromBottom：底部输入栏的托底，颜色和模糊都从下往上淡出（起止半径对调，isVertical 只表示纵向）
+        val orientation = if (fromBottom) android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM else android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP
+        val g = android.graphics.drawable.GradientDrawable(orientation, intArrayOf(0, 0))
         if (dark) g.setColors(intArrayOf(c(0f), c(t.gradientTopAlpha.of(true))), floatArrayOf(0f, 1f))
         else g.setColors(intArrayOf(c(0f), c(t.gradientMidAlpha), c(t.gradientTopAlpha.of(false))), floatArrayOf(0f, t.gradientMidPos, 1f))
         view.background = g
@@ -268,8 +273,9 @@ object SystemMaterial {
             setBackgroundEffect(view, null)
             return false
         }
+        val (r0, r1) = if (fromBottom) t.gradientEnd * f to t.gradientStart * f else t.gradientStart * f to t.gradientEnd * f
         val effect = call("com.oplus.graphics.OplusRenderEffect", "createGradientBlurEffect",
-            F to t.gradientStart * f, F to t.gradientEnd * f, java.lang.Boolean.TYPE to true, F to t.gradientSpeed) as? RenderEffect ?: return false
+            F to r0, F to r1, java.lang.Boolean.TYPE to true, F to t.gradientSpeed) as? RenderEffect ?: return false
         setBackgroundEffect(view, effect)
         return true
     }
@@ -278,10 +284,12 @@ object SystemMaterial {
         call("com.oplus.view.OplusViewBackgroundRenderEffect", "setBackgroundRenderEffect", RenderEffect::class.java to effect, View::class.java to view)
     }
 
-    private fun applyShadow(view: View, s: ShadowSpec) {
-        if (view.outlineProvider == ViewOutlineProvider.BACKGROUND) {
-            view.outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(v: View, outline: Outline) = outline.setRoundRect(0, 0, v.width, v.height, minOf(v.width, v.height) / 2f)
+    private fun applyShadow(view: View, s: ShadowSpec, cornerRadiusPx: Float?) {
+        // 每次都换：固定圆角与胶囊之间切换时外阴影轮廓要跟着变
+        view.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) {
+                val r = minOf(v.width, v.height) / 2f
+                outline.setRoundRect(0, 0, v.width, v.height, cornerRadiusPx?.coerceAtMost(r) ?: r)
             }
         }
         val c = Color.argb(s.alpha, 0, 0, 0)

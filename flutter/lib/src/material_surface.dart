@@ -209,7 +209,10 @@ class CoMaterialSurface extends StatelessWidget {
       valueListenable: CoNative.materialState,
       builder: (context, s, _) {
         if (s.useNative && defaultTargetPlatform == TargetPlatform.android && !CoDrawableMaterial.of(context)) {
-          return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, child: child);
+          // 统一圆角的圆角矩形把半径传给原生材质（否则原生按胶囊画）；其他形状照旧
+          final sh = shape;
+          final radius = sh is RoundedRectangleBorder && sh.borderRadius is BorderRadius ? (sh.borderRadius as BorderRadius).topLeft.x : null;
+          return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius, child: child);
         }
         final Widget surface;
         if (!s.materialOff && CoDrawableMaterial.of(context)) {
@@ -265,13 +268,14 @@ class CoMaterialSurface extends StatelessWidget {
 const double _outset = 40;
 
 class _NativeMaterial extends StatefulWidget {
-  const _NativeMaterial({required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child});
+  const _NativeMaterial({required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child, this.cornerRadius});
 
   final CoMaterialPreset preset;
   final bool dark;
   final bool enabled;
   final CoSpotlightSpec? spotlight;
   final Widget child;
+  final double? cornerRadius;
 
   @override
   State<_NativeMaterial> createState() => _NativeMaterialState();
@@ -305,6 +309,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
       'primary': primary.toARGB32(),
       'outset': _outset,
       if (spot != null) 'spot': spot._toNative(dark),
+      if (widget.cornerRadius != null) 'cornerRadius': widget.cornerRadius,
     };
     final content = Stack(fit: StackFit.passthrough, clipBehavior: Clip.none, children: [
       Positioned(
@@ -313,7 +318,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
         right: -_outset,
         bottom: -_outset,
         child: PlatformViewLink(
-          key: ValueKey('${widget.preset.name}-$dark-${widget.enabled}-${spot != null}-${primary.toARGB32()}'), // 创建参数变了要重建原生视图
+          key: ValueKey('${widget.preset.name}-$dark-${widget.enabled}-${spot != null}-${primary.toARGB32()}-${widget.cornerRadius}'), // 创建参数变了要重建原生视图
           viewType: viewType,
           surfaceFactory: (context, controller) => AndroidViewSurface(
             controller: controller as AndroidViewController,

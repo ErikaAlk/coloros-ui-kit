@@ -29,6 +29,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -88,7 +94,8 @@ class CoReaction(val emoji: String, val count: Int, val mine: Boolean)
 /**
  * 聊天气泡（spec 10 §2–3；布局与交互参考 X 私信，视觉用本库 token）。
  * 自己的消息靠右、主题色底；对方的靠左、fill8 底。最宽行宽 × 0.78。同一人连续消息用 [group] 收拢相邻角。
- * 整体跟手按压；长按振动后回调 [onLongPress]（应用在这里弹 [CoReactionBar] 和 [CoPopupMenu]）。
+ * 只有 1–3 个表情的消息不画气泡、放大到 36sp（X 的做法）。
+ * 整体跟手按压；长按振动后回调 [onLongPress]（应用在这里弹 [CoBottomSheet] + [CoMessageActionPanel]，同 X 的长按面板）。
  * [onReply] 非空时可向右滑动回复：阻力 0.5、最多 80dp，越过 56dp 振动、松手触发，弹簧回位。读屏有「回复」操作。
  * [meta] 是组尾下方的时间 / 状态行；[avatar] 是群聊里对方组尾的头像（32dp）。
  * 圆角用普通圆角：平滑圆角只支持统一半径，分组后四角不同〔推〕。
@@ -124,6 +131,8 @@ fun CoChatBubble(
     val shape = if (mine) RoundedCornerShape(big, if (nearTop) small else big, if (nearBottom) small else big, big)
     else RoundedCornerShape(if (nearTop) small else big, big, big, if (nearBottom) small else big)
     val last = group == CoBubbleGroup.Single || group == CoBubbleGroup.Last
+    // 只有 1–3 个表情的消息不画气泡，直接放大显示（X 私信的做法）
+    val jumbo = remember(text) { jumboEmojiCount(text) in 1..H.jumboEmojiMax }
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val maxBubble = maxWidth * H.bubbleMaxWidth
@@ -147,7 +156,7 @@ fun CoChatBubble(
                         Box(
                             Modifier.widthIn(max = maxBubble)
                                 .coTouchMotion(deform = false, rubber = false)
-                                .clip(shape).background(bg)
+                                .let { if (jumbo) it else it.clip(shape).background(bg) }
                                 .combinedClickable(
                                     remember { MutableInteractionSource() }, indication = null,
                                     onLongClick = onLongPress?.let { cb -> { haptic(view); cb() } }, onClick = {},
@@ -176,9 +185,10 @@ fun CoChatBubble(
                                 .semantics {
                                     if (onReply != null) customActions = listOf(CustomAccessibilityAction("回复") { replyNow?.invoke(); true })
                                 }
-                                .padding(horizontal = H.bubblePaddingH, vertical = H.bubblePaddingV),
+                                .let { if (jumbo) it else it.padding(horizontal = H.bubblePaddingH, vertical = H.bubblePaddingV) },
                         ) {
-                            BasicText(text, style = CoTokens.Type.bodyL.toTextStyle().copy(color = fg))
+                            if (jumbo) BasicText(text, style = TextStyle(fontSize = H.jumboEmojiSize))
+                            else BasicText(text, style = CoTokens.Type.bodyXL.toTextStyle().copy(color = fg))
                         }
                         if (reactions.isNotEmpty()) Row(
                             Modifier.offset(y = -H.reactionOverlap).padding(horizontal = H.bubblePaddingH / 2),
@@ -222,53 +232,137 @@ private fun ReactionChip(r: CoReaction, onClick: () -> Unit) {
     }
 }
 
+/** 长按面板里的一项操作（回复、转发、置顶、复制、删除……）。[danger] 用错误色（删除、举报）。 */
+class CoMessageAction(val label: String, val icon: @Composable (tint: Color) -> Unit, val danger: Boolean = false, val onClick: () -> Unit)
+
 /**
- * 回应条（spec 10 §4）：长按气泡后出现在气泡上方的一排表情 + 末尾「更多」。顶栏同款胶囊材质，从 0.8 放大淡入。
- * 应用负责定位（放进 Popup，对齐气泡）和点空白收起。
+ * 消息长按面板的内容（spec 10 §4；布局参考 X：上面一格格圆底表情，下面一列操作）。放进 `CoBottomSheet(blur = true)`：
+ * 容器是 COUI 面板（窗口模糊、拖动关闭），内容按 X 排。表情每行 6 个，[onMoreEmoji] 非空时最后一格是「+」。
  */
 @Composable
-fun CoReactionBar(
+fun CoMessageActionPanel(
     emojis: List<String>,
-    onPick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    onMore: (() -> Unit)? = null,
+    onReact: (String) -> Unit,
+    actions: List<CoMessageAction>,
+    onMoreEmoji: (() -> Unit)? = null,
     moreIcon: (@Composable (tint: Color) -> Unit)? = null,
 ) {
     val c = CoTokens.Color
-    val dark = LocalCoDark.current
-    val show = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { show.animateTo(1f, H.barShow.spec()) }
-    CoMaterialSurface(
-        material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false) },
-        fallbackColor = if (dark) c.fillSolid.current else c.bar.current,
-        shape = CoCapsuleShape,
-        modifier = modifier.height(H.barHeight).graphicsLayer {
-            val s = H.barScaleFrom + (1f - H.barScaleFrom) * show.value
-            scaleX = s; scaleY = s; alpha = show.value.coerceIn(0f, 1f)
-        },
-    ) {
-        Row(Modifier.align(Alignment.Center).padding(horizontal = H.barPaddingH), verticalAlignment = Alignment.CenterVertically) {
-            emojis.forEach { e ->
-                Box(
-                    Modifier.size(H.barItemSize).coTouchMotion()
-                        .clickable(remember { MutableInteractionSource() }, indication = null) { onPick(e) }
-                        .semantics { role = Role.Button; contentDescription = e },
-                    contentAlignment = Alignment.Center,
-                ) { BasicText(e, style = TextStyle(fontSize = H.barEmojiSize)) }
+    val cells: List<(@Composable () -> Unit)?> = emojis.map { e ->
+        @Composable { EmojiCell(e, { onReact(e) }) { BasicText(e, style = TextStyle(fontSize = H.sheetEmojiSize)) } }
+    } + listOfNotNull(onMoreEmoji?.let { more -> @Composable { EmojiCell("更多表情", more) { Box(Modifier.size(H.sheetActionIconSize)) { moreIcon?.invoke(c.label1.current) } } } })
+    Column(Modifier.fillMaxWidth().padding(horizontal = H.sheetPaddingH).padding(top = H.sheetPaddingTop)) {
+        cells.chunked(H.sheetEmojiColumns).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(vertical = H.sheetEmojiGap / 2), horizontalArrangement = Arrangement.SpaceBetween) {
+                row.forEach { it?.invoke() }
+                repeat(H.sheetEmojiColumns - row.size) { Spacer(Modifier.size(H.sheetEmojiCell)) }
             }
-            if (onMore != null) Box(
-                Modifier.size(H.barItemSize).coTouchMotion()
-                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onMore)
-                    .semantics { role = Role.Button; contentDescription = "更多" },
-                contentAlignment = Alignment.Center,
-            ) { Box(Modifier.size(CoTokens.TopBar.iconSize)) { moreIcon?.invoke(c.label1.current) } }
+        }
+        Spacer(Modifier.height(H.sheetEmojiGapToActions))
+        actions.forEach { a ->
+            val tint = if (a.danger) c.error.current else c.label1.current
+            Row(
+                Modifier.fillMaxWidth().height(H.sheetActionHeight)
+                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = a.onClick)
+                    .semantics { role = Role.Button },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(H.sheetActionIconSize)) { a.icon(tint) }
+                Spacer(Modifier.width(H.sheetActionIconGap))
+                BasicText(a.label, style = CoTokens.Type.bodyXL.toTextStyle().copy(color = tint))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmojiCell(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier.size(H.sheetEmojiCell).coTouchMotion().clip(CoCircleShape).background(CoTokens.Color.fill8.current)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .semantics { role = Role.Button; contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/**
+ * 图片 / 视频 / GIF 消息（spec 10 §2.2）：整张图就是气泡，20dp 圆角、没有内边距；自己的靠右。最宽行宽 × 0.78。
+ * [content] 里放应用自己的图片（填满、裁切）。长按同文字气泡。
+ */
+@Composable
+fun CoChatMedia(
+    mine: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    onLongPress: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val view = LocalView.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        Box(
+            Modifier.align(if (mine) Alignment.CenterEnd else Alignment.CenterStart).widthIn(max = maxWidth * H.bubbleMaxWidth)
+                .coTouchMotion(deform = false, rubber = false).clip(RoundedCornerShape(H.mediaRadius))
+                .combinedClickable(remember { MutableInteractionSource() }, indication = null,
+                    onLongClick = onLongPress?.let { cb -> { haptic(view); cb() } }, onClick = onClick),
+        ) { content() }
+    }
+}
+
+/**
+ * 会话页顶部（spec 10 §1；布局参考 X）：没有标题栏底板，左边悬浮返回圆钮、右边 [actions]，中间对方头像，名字放在头像下方的材质胶囊里。
+ * 背景是顶栏同款渐变模糊（内容滚到它下面时托住按钮），[fraction] 为 0–1 的显现程度，默认一直显示。
+ * 内容顶部要留 状态栏 + [CoTokens.TopBar.height] + [CoTokens.Chat.headerNameHeight]。
+ */
+@Composable
+fun CoChatHeader(
+    name: String,
+    avatar: @Composable () -> Unit,
+    navigation: CoBarAction,
+    modifier: Modifier = Modifier,
+    actions: List<CoBarAction> = emptyList(),
+    onProfileClick: (() -> Unit)? = null,
+    fraction: () -> Float = { 1f },
+) {
+    val c = CoTokens.Color
+    val dark = LocalCoDark.current
+    val T = CoTokens.TopBar
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(modifier.fillMaxWidth()) {
+        TopBarBackground(fraction(), statusTop + T.height + H.headerNameHeight)
+        Row(
+            Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().height(T.height).padding(horizontal = T.paddingH),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoBarButton(navigation)
+            Spacer(Modifier.weight(1f))
+            actions.forEachIndexed { i, a -> if (i > 0) Spacer(Modifier.width(T.buttonGap)); CoBarButton(a) }
+        }
+        Column(
+            Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = (T.height - H.headerAvatarSize) / 2)
+                .let { m -> onProfileClick?.let { m.clickable(remember { MutableInteractionSource() }, indication = null, onClick = it) } ?: m }
+                .semantics(mergeDescendants = true) { role = Role.Button },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(H.headerAvatarSize).clip(CoCircleShape)) { avatar() }
+            CoMaterialSurface(
+                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false) },
+                fallbackColor = if (dark) c.fillSolid.current else c.bar.current,
+                shape = CoCapsuleShape,
+                modifier = Modifier.offset(y = -H.headerNameOverlap).height(H.headerNameHeight),
+            ) {
+                BasicText(
+                    name, Modifier.align(Alignment.Center).padding(horizontal = H.headerNamePaddingH), maxLines = 1,
+                    style = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label1.current),
+                )
+            }
         }
     }
 }
 
 /**
- * 聊天输入栏（spec 10 §5）：左侧附件键 [attach]（顶栏圆钮）→ 材质胶囊输入框（最多 5 行）→ 有文字时出现的发送键。
- * 发送键 40dp 主题色实心圆，从 0.5 放大进来。放在列表上方，应用自己加 imePadding / navigationBarsPadding。
+ * 聊天输入栏（spec 10 §5；布局参考 X）：左侧附件圆钮 [attach] → 材质输入胶囊（最多 5 行）。
+ * 胶囊右端：没有文字时是 [voice]（语音键，应用给图标），有文字时换成 32dp 主题色实心圆的发送键，从 0.5 放大进来。
+ * 放在列表上方，应用自己加 imePadding / navigationBarsPadding。
  */
 @Composable
 fun CoChatComposer(
@@ -276,54 +370,105 @@ fun CoChatComposer(
     onTextChange: (String) -> Unit,
     onSend: () -> Unit,
     modifier: Modifier = Modifier,
-    hint: String = "发消息",
+    hint: String = "私信",
     attach: CoBarAction? = null,
+    voice: CoBarAction? = null,
     sendLabel: String = "发送",
 ) {
     val c = CoTokens.Color
     val dark = LocalCoDark.current
     val view = LocalView.current
-    val show = remember { Animatable(if (text.isNotBlank()) 1f else 0f) }
-    LaunchedEffect(text.isNotBlank()) { show.animateTo(if (text.isNotBlank()) 1f else 0f, H.sendShow.spec()) }
+    val has = text.isNotBlank()
+    val show = remember { Animatable(if (has) 1f else 0f) }
+    LaunchedEffect(has) { show.animateTo(if (has) 1f else 0f, H.sendShow.spec()) }
+    val primary = coThemeColor.primary.current
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val extra = CoTokens.Material.TopBarBlur.extraHeight
+    Box(modifier.fillMaxWidth()) {
+    // 托底：顶栏同款渐变模糊，方向反过来，从屏幕底边往上淡出；向上多出 extraHeight、向下盖住导航栏（同 X 的输入区）
+    Box(Modifier.matchParentSize().layout { m, cons ->
+        val up = extra.roundToPx(); val down = navBottom.roundToPx()
+        val p = m.measure(cons.copy(minHeight = cons.maxHeight + up + down, maxHeight = cons.maxHeight + up + down))
+        layout(cons.maxWidth, cons.maxHeight) { p.place(0, -up) }
+    }) { TopBarBackground(1f, CoTokens.TopBar.height, fromBottom = true) }
     Row(
-        modifier.fillMaxWidth().padding(horizontal = H.composerPaddingH, vertical = H.composerPaddingV),
+        Modifier.fillMaxWidth().padding(horizontal = H.composerPaddingH, vertical = H.composerPaddingV),
         verticalAlignment = Alignment.Bottom,
     ) {
-        attach?.let { CoBarButton(it); Spacer(Modifier.width(H.composerGap)) }
+        attach?.let { Box(Modifier.height(H.composerMinHeight), contentAlignment = Alignment.Center) { CoBarButton(it) }; Spacer(Modifier.width(H.composerGap)) }
         CoMaterialSurface(
-            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false) },
+            // 固定圆角 = 单行高度的一半：单行是胶囊，多行时四角不再跟着高度变圆（X 的做法）。
+            // 平滑权重用 2.0（正圆弧、不平滑）：胶囊的 1.0 是强平滑，曲线过渡拉得很长，多行时看起来仍像胶囊（2026-11-16 真机）
+            material = { ctx, d ->
+                SystemMaterial.Presets.topBarButton(ctx, d, false)
+                    .copy(cornerRadiusPx = H.composerMinHeight.value / 2 * ctx.resources.displayMetrics.density, cornerWeight = CoTokens.Radius.weightCircle)
+            },
             fallbackColor = if (dark) c.fillSolid.current else c.bar.current,
             shape = RoundedCornerShape(H.composerMinHeight / 2),
             modifier = Modifier.weight(1f).heightIn(min = H.composerMinHeight),
         ) {
-            Box(Modifier.align(Alignment.CenterStart).padding(horizontal = H.composerInputPaddingH, vertical = H.bubblePaddingV)) {
-                if (text.isEmpty()) BasicText(hint, maxLines = 1, style = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label2.current))
-                BasicTextField(
-                    text, onTextChange, Modifier.fillMaxWidth(), maxLines = H.composerMaxLines,
-                    textStyle = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label1.current),
-                    cursorBrush = SolidColor(coThemeColor.primary.current),
-                )
+            Row(Modifier.fillMaxWidth().padding(start = H.composerInputPaddingH, end = H.composerTrailingGap), verticalAlignment = Alignment.Bottom) {
+                Box(Modifier.weight(1f).heightIn(min = H.composerMinHeight).padding(vertical = H.bubblePaddingV), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) BasicText(hint, maxLines = 1, style = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label2.current))
+                    BasicTextField(
+                        text, onTextChange, Modifier.fillMaxWidth(), maxLines = H.composerMaxLines,
+                        textStyle = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label1.current),
+                        cursorBrush = SolidColor(primary),
+                    )
+                }
+                // 右端：语音键与发送键在同一位置交替
+                Box(Modifier.height(H.composerMinHeight).width(H.composerTrailingSize + H.composerTrailingGap), contentAlignment = Alignment.CenterEnd) {
+                    if (voice != null) Box(
+                        Modifier.size(H.composerTrailingSize).graphicsLayer { alpha = (1f - show.value).coerceIn(0f, 1f) }
+                            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = !has, onClick = voice.onClick)
+                            .semantics { role = Role.Button; contentDescription = voice.contentDescription },
+                        contentAlignment = Alignment.Center,
+                    ) { Box(Modifier.size(CoTokens.TopBar.iconSize)) { voice.icon?.invoke(c.label1.current) } }
+                    Box(
+                        Modifier.size(H.composerTrailingSize).graphicsLayer {
+                            val v = show.value
+                            alpha = v.coerceIn(0f, 1f)
+                            val s = H.sendScaleFrom + (1f - H.sendScaleFrom) * v.coerceIn(0f, 1.2f); scaleX = s; scaleY = s
+                        }.coTouchMotion(enabled = has).clip(CoCircleShape).background(primary)
+                            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = has) { haptic(view); onSend() }
+                            .semantics { role = Role.Button; contentDescription = sendLabel },
+                        contentAlignment = Alignment.Center,
+                    ) { SendIcon(c.onPrimary.current) }
+                }
             }
-        }
-        // 发送键：占位宽度和缩放跟着同一个进度，没有文字时不占位
-        val primary = coThemeColor.primary.current
-        Box(
-            Modifier.graphicsLayer {
-                val v = show.value
-                alpha = v.coerceIn(0f, 1f)
-                val s = H.sendScaleFrom + (1f - H.sendScaleFrom) * v.coerceIn(0f, 1.2f); scaleX = s; scaleY = s
-            }.width((H.composerGap + H.sendSize) * show.value.coerceAtLeast(0f)),
-            contentAlignment = Alignment.CenterEnd,
-        ) {
-            Box(
-                Modifier.size(H.sendSize).coTouchMotion(enabled = text.isNotBlank()).clip(CoCircleShape).background(primary)
-                    .clickable(remember { MutableInteractionSource() }, indication = null, enabled = text.isNotBlank()) { haptic(view); onSend() }
-                    .semantics { role = Role.Button; contentDescription = sendLabel },
-                contentAlignment = Alignment.Center,
-            ) { SendIcon(c.onPrimary.current) }
         }
     }
 }
+}
+
+/** 回到底部键的向下箭头（24dp）：给 `CoBarButton(CoBarAction("回到底部", …, icon = { CoDownIcon(it) }))` 用。自绘。 */
+@Composable
+fun CoDownIcon(tint: Color) = Canvas(Modifier.size(CoTokens.TopBar.iconSize)) {
+    val u = size.minDimension / 24f
+    val p = Path().apply { moveTo(12f * u, 4.5f * u); lineTo(12f * u, 19f * u); moveTo(5.5f * u, 12.5f * u); lineTo(12f * u, 19f * u); lineTo(18.5f * u, 12.5f * u) }
+    drawPath(p, tint, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** 只由表情组成时返回字素个数，否则 0。用来判断要不要画成大表情。 */
+internal fun jumboEmojiCount(text: String): Int {
+    val t = text.trim()
+    if (t.isEmpty()) return 0
+    var i = 0
+    while (i < t.length) {
+        val cp = t.codePointAt(i)
+        if (!isEmojiPart(cp)) return 0
+        i += Character.charCount(cp)
+    }
+    val it = java.text.BreakIterator.getCharacterInstance()
+    it.setText(t)
+    var n = 0
+    while (it.next() != java.text.BreakIterator.DONE) n++
+    return n
+}
+
+private fun isEmojiPart(cp: Int) = cp in 0x1F000..0x1FAFF || cp in 0x2600..0x27BF || cp in 0x2300..0x23FF || cp in 0x2B00..0x2BFF ||
+    cp == 0x200D || cp == 0xFE0F || cp == 0x20E3 || cp in 0xE0020..0xE007F || cp == 0x3030 || cp == 0x303D || cp == 0x3297 || cp == 0x3299 ||
+    cp == 0x00A9 || cp == 0x00AE || cp == 0x203C || cp == 0x2049 || cp == 0x2122
 
 /** 正在输入（spec 10 §6）：对方气泡样式里三个圆点依次上浮变亮，周期 1200ms。系统关动画时 Compose 的动画缩放为 0，三点静止。 */
 @Composable

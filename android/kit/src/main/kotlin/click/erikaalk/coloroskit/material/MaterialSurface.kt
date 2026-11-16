@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -47,12 +48,15 @@ fun CoMaterialSurface(
         val stop = MaterialState.observe(ctx) { settingsVersion++ }
         onDispose { stop() }
     }
+    // 尺寸变了要重新应用：材质的平滑圆角路径、描边按应用时的尺寸生成，输入框长高后不重设就只剩一层半透明叠色（2026-11-16 聊天输入栏真机发现）
+    var sizeVersion by remember { mutableIntStateOf(0) }
     Box(modifier) {
         AndroidView(
             factory = { View(it) },
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier.matchParentSize().onSizeChanged { sizeVersion++ },
             update = { v ->
                 settingsVersion // 系统开关变化时重跑
+                sizeVersion
                 v.post {
                     applied = SystemMaterial.apply(v, material(v.context, dark))
                     if (!applied) SystemMaterial.clear(v)

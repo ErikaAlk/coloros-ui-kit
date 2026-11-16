@@ -30,7 +30,8 @@ class CoReaction {
 double coChatGap(bool sameSender) => sameSender ? _h.groupGap : _h.senderGap;
 
 /// 聊天气泡（spec 10 §2–3；布局与交互参考 X 私信，视觉用本库 token）。与 Compose `CoChatBubble` 同规则：
-/// 自己的靠右、主题色底；对方的靠左、fill8 底；最宽行宽 × 0.78；整体跟手按压；长按振动后回调 [onLongPress]；
+/// 自己的靠右、主题色底；对方的靠左、fill8 底；最宽行宽 × 0.78；只有 1–3 个表情时不画气泡、放大到 36sp；
+/// 整体跟手按压；长按振动后回调 [onLongPress]（应用在这里弹 `showCoBottomSheet` + [CoMessageActionPanel]）；
 /// [onReply] 非空时可向右滑动回复（阻力 0.5、最多 80dp，越过 56dp 振动、松手触发，弹簧回位），读屏有「回复」操作。
 class CoChatBubble extends StatefulWidget {
   const CoChatBubble({
@@ -102,6 +103,8 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
     final bg = mine ? CoThemeColor.of(context).primary.of(dark) : c.fill8.of(dark);
     final fg = mine ? c.onPrimary.of(dark) : c.label1.of(dark);
     final hasAvatar = !mine && widget.avatar != null;
+    final n = coJumboEmojiCount(widget.text);
+    final jumbo = n >= 1 && n <= _h.jumboEmojiMax;
 
     return LayoutBuilder(builder: (context, box) {
       Widget bubble = ConstrainedBox(
@@ -119,13 +122,16 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
             onHorizontalDragUpdate: widget.onReply == null ? null : _update,
             onHorizontalDragEnd: widget.onReply == null ? null : _end,
             onHorizontalDragCancel: widget.onReply == null ? null : _end,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: bg, borderRadius: radius),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: _h.bubblePaddingH, vertical: _h.bubblePaddingV),
-                child: Text(widget.text, style: CoTokens.type.bodyL.toTextStyle(color: fg)),
-              ),
-            ),
+            // 只有 1–3 个表情的消息不画气泡，直接放大显示（X 私信的做法）
+            child: jumbo
+                ? Text(widget.text, style: TextStyle(fontSize: _h.jumboEmojiSize))
+                : DecoratedBox(
+                    decoration: BoxDecoration(color: bg, borderRadius: radius),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: _h.bubblePaddingH, vertical: _h.bubblePaddingV),
+                      child: Text(widget.text, style: CoTokens.type.bodyXL.toTextStyle(color: fg)),
+                    ),
+                  ),
           ),
         ),
       );
@@ -217,36 +223,41 @@ class _ReactionChip extends StatelessWidget {
   }
 }
 
-/// 回应条（spec 10 §4）：长按气泡后出现在气泡上方的一排表情 + 末尾「更多」。顶栏同款胶囊材质，从 0.8 放大淡入。
-/// 应用负责定位（OverlayEntry 对齐气泡）和点空白收起。
-class CoReactionBar extends StatefulWidget {
-  const CoReactionBar({super.key, required this.emojis, required this.onPick, this.onMore, this.moreIcon});
+/// 长按面板里的一项操作（回复、转发、置顶、复制、删除……）。[danger] 用错误色（删除、举报）。
+class CoMessageAction {
+  const CoMessageAction(this.label, this.icon, this.onTap, {this.danger = false});
 
-  final List<String> emojis;
-  final ValueChanged<String> onPick;
-  final VoidCallback? onMore;
-  final Widget Function(Color tint)? moreIcon;
-
-  @override
-  State<CoReactionBar> createState() => _CoReactionBarState();
+  final String label;
+  final Widget Function(Color tint) icon;
+  final VoidCallback onTap;
+  final bool danger;
 }
 
-class _CoReactionBarState extends State<CoReactionBar> with SingleTickerProviderStateMixin {
-  late final _springs = CoSprings(this);
-  late final _show = _springs.add(0)..animateTo(1, _h.barShow);
+/// 消息长按面板的内容（spec 10 §4；布局参考 X：上面一格格圆底表情，下面一列操作）。放进 `showCoBottomSheet(blur: true)`：
+/// 容器是 COUI 面板，内容按 X 排。表情每行 6 个，[onMoreEmoji] 非空时最后一格是「+」。
+class CoMessageActionPanel extends StatelessWidget {
+  const CoMessageActionPanel({super.key, required this.emojis, required this.onReact, required this.actions, this.onMoreEmoji, this.moreIcon});
 
-  @override
-  void dispose() {
-    _springs.dispose();
-    super.dispose();
-  }
+  final List<String> emojis;
+  final ValueChanged<String> onReact;
+  final List<CoMessageAction> actions;
+  final VoidCallback? onMoreEmoji;
+  final Widget Function(Color tint)? moreIcon;
 
-  Widget _item(Widget child, String label, VoidCallback onTap) => Semantics(
+  Widget _cell(BuildContext context, String label, VoidCallback onTap, Widget child) => Semantics(
         button: true,
         label: label,
         excludeSemantics: true,
         child: CoTouchMotion(
-          child: GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: SizedBox.square(dimension: _h.barItemSize, child: Center(child: child))),
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: _h.sheetEmojiCell,
+              height: _h.sheetEmojiCell,
+              decoration: BoxDecoration(color: CoTokens.color.fill8.of(CoTheme.darkOf(context)), shape: BoxShape.circle),
+              child: Center(child: child),
+            ),
+          ),
         ),
       );
 
@@ -254,41 +265,165 @@ class _CoReactionBarState extends State<CoReactionBar> with SingleTickerProvider
   Widget build(BuildContext context) {
     final c = CoTokens.color;
     final dark = CoTheme.darkOf(context);
-    return AnimatedBuilder(
-      animation: _springs,
-      builder: (context, child) => Opacity(
-        opacity: _show.value.clamp(0.0, 1.0),
-        child: Transform.scale(scale: _h.barScaleFrom + (1 - _h.barScaleFrom) * _show.value, child: child),
-      ),
-      child: CoMaterialSurface(
-        preset: CoMaterialPreset.topBarCapsule,
-        fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
-        shape: coCapsuleShape,
-        child: SizedBox(
-          height: _h.barHeight,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: _h.barPaddingH),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final e in widget.emojis) _item(Text(e, style: TextStyle(fontSize: _h.barEmojiSize)), e, () => widget.onPick(e)),
-              if (widget.onMore != null)
-                _item(SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.moreIcon?.call(c.label1.of(dark))), '更多', widget.onMore!),
-            ]),
+    final cells = <Widget>[
+      for (final e in emojis) _cell(context, e, () => onReact(e), Text(e, style: TextStyle(fontSize: _h.sheetEmojiSize))),
+      if (onMoreEmoji != null)
+        _cell(context, '更多表情', onMoreEmoji!, SizedBox.square(dimension: _h.sheetActionIconSize, child: moreIcon?.call(c.label1.of(dark)))),
+    ];
+    final rows = <Widget>[];
+    for (var i = 0; i < cells.length; i += _h.sheetEmojiColumns) {
+      final row = cells.sublist(i, math.min(i + _h.sheetEmojiColumns, cells.length));
+      while (row.length < _h.sheetEmojiColumns) {
+        row.add(SizedBox.square(dimension: _h.sheetEmojiCell));
+      }
+      rows.add(Padding(padding: EdgeInsets.symmetric(vertical: _h.sheetEmojiGap / 2), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: row)));
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_h.sheetPaddingH, _h.sheetPaddingTop, _h.sheetPaddingH, 0),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ...rows,
+        SizedBox(height: _h.sheetEmojiGapToActions),
+        for (final a in actions)
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: a.onTap,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                height: _h.sheetActionHeight,
+                child: Row(children: [
+                  SizedBox.square(dimension: _h.sheetActionIconSize, child: a.icon((a.danger ? c.error : c.label1).of(dark))),
+                  SizedBox(width: _h.sheetActionIconGap),
+                  Text(a.label, style: CoTokens.type.bodyXL.toTextStyle(color: (a.danger ? c.error : c.label1).of(dark))),
+                ]),
+              ),
+            ),
           ),
-        ),
-      ),
+      ]),
     );
   }
 }
 
-/// 聊天输入栏（spec 10 §5）：左侧附件键 [attach] → 材质胶囊输入框（最多 5 行）→ 有文字时出现的发送键（40dp 主题色实心圆，从 0.5 放大）。
-/// 放在列表上方，应用自己处理输入法和导航栏的避让（`MediaQuery.viewInsetsOf`）。
+/// 图片 / 视频 / GIF 消息（spec 10 §2.2）：整张图就是气泡，20dp 圆角、没有内边距；自己的靠右，最宽行宽 × 0.78。长按同文字气泡。
+class CoChatMedia extends StatelessWidget {
+  const CoChatMedia({super.key, required this.mine, required this.child, this.onTap, this.onLongPress});
+
+  final bool mine;
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => Align(
+          alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth * _h.bubbleMaxWidth),
+            child: CoTouchMotion(
+              deform: false,
+              rubber: false,
+              child: GestureDetector(
+                onTap: onTap,
+                onLongPress: onLongPress == null
+                    ? null
+                    : () {
+                        CoNative.haptic(302);
+                        onLongPress!();
+                      },
+                child: ClipRRect(borderRadius: BorderRadius.circular(_h.mediaRadius), child: child),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// 会话页顶部（spec 10 §1；布局参考 X）：没有标题栏底板，左边悬浮返回圆钮、右边 [actions]，中间对方头像，名字在头像下方的材质胶囊里。
+/// 背景是顶栏同款渐变模糊；内容顶部要留 状态栏 + `CoTokens.topBar.height` + `CoTokens.chat.headerNameHeight`。
+class CoChatHeader extends StatelessWidget {
+  const CoChatHeader({super.key, required this.name, required this.avatar, required this.navigation, this.actions = const [], this.onProfileTap, this.fraction = 1});
+
+  final String name;
+  final Widget avatar;
+  final CoBarAction navigation;
+  final List<CoBarAction> actions;
+  final VoidCallback? onProfileTap;
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CoTokens.color;
+    final dark = CoTheme.darkOf(context);
+    final t = CoTokens.topBar;
+    final top = MediaQuery.paddingOf(context).top;
+    final h = top + t.height + _h.headerNameHeight;
+    return SizedBox(
+      height: h + CoTokens.material.topBarBlur.extraHeight,
+      child: Stack(children: [
+        Positioned.fill(child: CoBarBackdrop(fraction, h)),
+        // 返回键、名字胶囊、右侧按钮互不重叠：共用一次背景快照
+        BackdropGroup(
+          child: Stack(children: [
+            Positioned(
+              left: t.paddingH,
+              right: t.paddingH,
+              top: top,
+              height: t.height,
+              child: Row(children: [
+                CoBarButton(navigation),
+                const Spacer(),
+                for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(width: t.buttonGap), CoBarButton(actions[i])],
+              ]),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: top + (t.height - _h.headerAvatarSize) / 2,
+              child: Semantics(
+                button: onProfileTap != null,
+                label: name,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: onProfileTap,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    ClipOval(child: SizedBox.square(dimension: _h.headerAvatarSize, child: avatar)),
+                    Transform.translate(
+                      offset: Offset(0, -_h.headerNameOverlap),
+                      child: CoMaterialSurface(
+                        preset: CoMaterialPreset.topBarCapsule,
+                        fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
+                        shape: coCapsuleShape,
+                        child: SizedBox(
+                          height: _h.headerNameHeight,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: _h.headerNamePaddingH),
+                            child: Center(widthFactor: 1, child: Text(name, maxLines: 1, style: CoTokens.type.bodyL.toTextStyle(color: c.label1.of(dark)))),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// 聊天输入栏（spec 10 §5；布局参考 X）：左侧附件圆钮 [attach] → 材质输入胶囊（最多 5 行）。
+/// 胶囊右端：没有文字时是 [voice]（语音键），有文字时换成 32dp 主题色实心圆的发送键，从 0.5 放大进来。
+/// 下面托一层自下而上的渐变模糊（同 X 的输入区），向下盖住导航栏。应用自己处理输入法避让（`MediaQuery.viewInsetsOf`）。
 class CoChatComposer extends StatefulWidget {
-  const CoChatComposer({super.key, required this.controller, required this.onSend, this.hint = '发消息', this.attach, this.sendLabel = '发送'});
+  const CoChatComposer({super.key, required this.controller, required this.onSend, this.hint = '私信', this.attach, this.voice, this.sendLabel = '发送'});
 
   final TextEditingController controller;
   final VoidCallback onSend;
   final String hint;
   final CoBarAction? attach;
+  final CoBarAction? voice;
   final String sendLabel;
 
   @override
@@ -309,10 +444,10 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
   }
 
   @override
-  void didUpdateWidget(CoChatComposer old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
-      old.controller.removeListener(_onText);
+  void didUpdateWidget(CoChatComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
     }
   }
@@ -335,6 +470,55 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
     final c = CoTokens.color;
     final dark = CoTheme.darkOf(context);
     final accent = CoThemeColor.of(context).primary.of(dark);
+    final has = _has;
+    final trailing = AnimatedBuilder(
+      animation: _springs,
+      builder: (context, _) {
+        final v = _show.value;
+        return SizedBox.square(
+          dimension: _h.composerTrailingSize,
+          child: Stack(alignment: Alignment.center, children: [
+            if (widget.voice != null)
+              Opacity(
+                opacity: (1 - v).clamp(0.0, 1.0),
+                child: Semantics(
+                  button: true,
+                  label: widget.voice!.semanticLabel,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: has ? null : widget.voice!.onTap,
+                    child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.voice!.icon?.call(c.label1.of(dark))),
+                  ),
+                ),
+              ),
+            Opacity(
+              opacity: v.clamp(0.0, 1.0),
+              child: Transform.scale(
+                scale: _h.sendScaleFrom + (1 - _h.sendScaleFrom) * v.clamp(0.0, 1.2),
+                child: Semantics(
+                  button: true,
+                  label: widget.sendLabel,
+                  enabled: has,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: has
+                        ? () {
+                            CoNative.haptic(302);
+                            widget.onSend();
+                          }
+                        : null,
+                    child: Container(
+                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                      child: Center(child: CustomPaint(size: Size.square(_h.sendIconSize), painter: _SendPainter(c.onPrimary.of(dark)))),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        );
+      },
+    );
     final input = CoMaterialSurface(
       preset: CoMaterialPreset.topBarCapsule,
       fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
@@ -342,75 +526,107 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _h.composerMinHeight),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: _h.composerInputPaddingH, vertical: _h.bubblePaddingV),
-          child: Stack(alignment: Alignment.centerLeft, children: [
-            if (widget.controller.text.isEmpty)
-              IgnorePointer(child: Text(widget.hint, maxLines: 1, style: CoTokens.type.bodyL.toTextStyle(color: c.label2.of(dark)))),
-            EditableText(
-              controller: widget.controller,
-              focusNode: _focus,
-              minLines: 1,
-              maxLines: _h.composerMaxLines,
-              style: CoTokens.type.bodyL.toTextStyle(color: c.label1.of(dark)),
-              cursorColor: accent,
-              backgroundCursorColor: c.label3.of(dark),
-              selectionColor: accent.withValues(alpha: 0.3),
+          padding: EdgeInsets.only(left: _h.composerInputPaddingH, right: _h.composerTrailingGap),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: _h.bubblePaddingV + 2),
+                child: Stack(alignment: Alignment.centerLeft, children: [
+                  if (widget.controller.text.isEmpty)
+                    IgnorePointer(child: Text(widget.hint, maxLines: 1, style: CoTokens.type.bodyXL.toTextStyle(color: c.label2.of(dark)))),
+                  EditableText(
+                    controller: widget.controller,
+                    focusNode: _focus,
+                    minLines: 1,
+                    maxLines: _h.composerMaxLines,
+                    style: CoTokens.type.bodyXL.toTextStyle(color: c.label1.of(dark)),
+                    cursorColor: accent,
+                    backgroundCursorColor: c.label3.of(dark),
+                    selectionColor: accent.withValues(alpha: 0.3),
+                  ),
+                ]),
+              ),
             ),
+            SizedBox(width: _h.composerTrailingGap),
+            SizedBox(height: _h.composerMinHeight, child: Center(child: trailing)),
           ]),
         ),
       ),
     );
-    final send = Semantics(
-      button: true,
-      label: widget.sendLabel,
-      enabled: _has,
-      excludeSemantics: true,
-      child: CoTouchMotion(
-        enabled: _has,
-        child: GestureDetector(
-          onTap: _has
-              ? () {
-                  CoNative.haptic(302);
-                  widget.onSend();
-                }
-              : null,
-          child: Container(
-            width: _h.sendSize,
-            height: _h.sendSize,
-            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-            child: Center(child: CustomPaint(size: Size.square(_h.sendIconSize), painter: _SendPainter(c.onPrimary.of(dark)))),
-          ),
+    final extra = CoTokens.material.topBarBlur.extraHeight;
+    final navBottom = MediaQuery.paddingOf(context).bottom;
+    return Stack(clipBehavior: Clip.none, children: [
+      // 托底：顶栏同款渐变模糊，方向反过来；向上多出 extraHeight、向下盖住导航栏
+      Positioned(left: 0, right: 0, top: -extra, bottom: -navBottom, child: CoBarBackdrop(1, 0, fromBottom: true)),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: _h.composerPaddingH, vertical: _h.composerPaddingV),
+        // 附件键、输入框互不重叠，背景在它们之前画好：共用一次背景快照
+        child: BackdropGroup(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            if (widget.attach != null) ...[
+              SizedBox(height: _h.composerMinHeight, child: Center(child: CoBarButton(widget.attach!))),
+              SizedBox(width: _h.composerGap),
+            ],
+            Expanded(child: input),
+          ]),
         ),
       ),
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: _h.composerPaddingH, vertical: _h.composerPaddingV),
-      // 附件键、输入框互不重叠，背景在它们之前画好：共用一次背景快照
-      child: BackdropGroup(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          if (widget.attach != null) ...[CoBarButton(widget.attach!), SizedBox(width: _h.composerGap)],
-          Expanded(child: input),
-          // 发送键：占位宽度和缩放跟着同一个进度，没有文字时不占位
-          AnimatedBuilder(
-            animation: _springs,
-            builder: (context, child) {
-              final v = _show.value;
-              return Align(
-                alignment: Alignment.centerRight,
-                widthFactor: math.max(0, v),
-                child: Opacity(
-                  opacity: v.clamp(0.0, 1.0),
-                  child: Transform.scale(scale: _h.sendScaleFrom + (1 - _h.sendScaleFrom) * v.clamp(0.0, 1.2), child: child),
-                ),
-              );
-            },
-            child: Padding(padding: EdgeInsets.only(left: _h.composerGap), child: send),
-          ),
-        ]),
-      ),
-    );
+    ]);
   }
 }
+
+/// 回到底部键的向下箭头（24dp）：给 `CoBarButton(CoBarAction(…, icon: (t) => CoDownIcon(t)))` 用。自绘。
+class CoDownIcon extends StatelessWidget {
+  const CoDownIcon(this.tint, {super.key});
+
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(CoTokens.topBar.iconSize), painter: _DownPainter(tint));
+}
+
+class _DownPainter extends CustomPainter {
+  _DownPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.shortestSide / 24;
+    canvas.drawPath(
+      Path()
+        ..moveTo(12 * u, 4.5 * u)
+        ..lineTo(12 * u, 19 * u)
+        ..moveTo(5.5 * u, 12.5 * u)
+        ..lineTo(12 * u, 19 * u)
+        ..lineTo(18.5 * u, 12.5 * u),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DownPainter o) => o.color != color;
+}
+
+/// 只由表情组成时返回字素个数，否则 0。用来判断要不要画成大表情。
+int coJumboEmojiCount(String text) {
+  final t = text.trim();
+  if (t.isEmpty) return 0;
+  for (final r in t.runes) {
+    if (!_isEmojiPart(r)) return 0;
+  }
+  return t.characters.length;
+}
+
+bool _isEmojiPart(int cp) =>
+    (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF) || (cp >= 0x2300 && cp <= 0x23FF) || (cp >= 0x2B00 && cp <= 0x2BFF) ||
+    cp == 0x200D || cp == 0xFE0F || cp == 0x20E3 || (cp >= 0xE0020 && cp <= 0xE007F) || cp == 0x3030 || cp == 0x303D || cp == 0x3297 || cp == 0x3299 ||
+    cp == 0x00A9 || cp == 0x00AE || cp == 0x203C || cp == 0x2049 || cp == 0x2122;
 
 /// 正在输入（spec 10 §6）：对方气泡样式里三个圆点依次上浮变亮，周期 1200ms。系统关动画时（[CoMotion.reduced]）三点静止。
 class CoTypingIndicator extends StatefulWidget {

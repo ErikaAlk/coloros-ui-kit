@@ -11,6 +11,7 @@ uniform float uMaxRadius; // [4]   顶部半径 px
 uniform float uSpeed;     // [5]   衰减指数（COUI 的 gradientBlurSpeed）
 uniform float uTop;       // [6]   覆盖层顶部 px
 uniform float uHeight;    // [7]   覆盖层高度 px
+uniform float uFlip;      // [8]   1 = 自下而上（聊天输入栏托底），半径从底边最大递减到顶边 0
 
 uniform sampler2D uTexture;
 
@@ -23,7 +24,9 @@ void main() {
   uv.y = 1.0 - uv.y;
 #endif
   float t = (p.y - uTop) / uHeight;
-  float r = (t < 0.0 || t >= 1.0) ? 0.0 : uMaxRadius * (1.0 - pow(t, uSpeed));
+  bool outside = t < 0.0 || t >= 1.0;
+  if (uFlip > 0.5) t = 1.0 - t;
+  float r = outside ? 0.0 : uMaxRadius * (1.0 - pow(t, uSpeed));
   if (r < 0.5) {
     fragColor = texture(uTexture, uv);
     return;
