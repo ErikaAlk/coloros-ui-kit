@@ -109,7 +109,7 @@ class SampleActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // A/B 调试：--ez bg true 时用 adb push 到 files/bg.png 的系统应用截图当背景，和原生组件放在同样内容上比
         val bg = if (intent.getBooleanExtra("bg", false)) BitmapFactory.decodeFile(java.io.File(getExternalFilesDir(null), "bg.png").path)?.asImageBitmap() else null
-        setContent { CoTheme { if (bg != null) AbBackdrop(bg) else SampleScreen() } }
+        setContent { CoTheme { if (bg != null) AbBackdrop(bg) else SampleRoot(intent.getStringExtra("page")) } }
     }
 }
 
@@ -130,7 +130,7 @@ private val swatches = listOf(
 )
 
 @Composable
-private fun SampleScreen() {
+internal fun SampleScreen(openNew: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var accessoryStyle by rememberSaveable { mutableStateOf(false) }
     var s1 by rememberSaveable { mutableStateOf(true) }
@@ -167,6 +167,12 @@ private fun SampleScreen() {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item {
+                Card {
+                    CoText("2026-11 新组件：TabLayout、搜索栏、聊天、页面转场")
+                    CoButton("打开", openNew, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                }
+            }
             item {
                 Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -347,7 +353,7 @@ private fun AbBackdrop(bg: ImageBitmap) {
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+internal fun Card(content: @Composable () -> Unit) {
     Column(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CoTokens.Color.card.current).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
