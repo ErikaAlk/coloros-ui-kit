@@ -45,19 +45,30 @@ Fluid Motion（元素在状态之间移动、融合、变形，跨系统保持�
 
 ## 四、真实产品与案例库
 
-这些站点打得开首页，但内容要登录或付费，或者是前端渲染，脚本抓不到。watch.json 里记为 `manual`，按周期提醒人工看。
+这些站点首页都打得开；登录和付费情况 2026-11-16 用网页与 AnySearch 核实过（下表）。要登录 / 付费的在 watch.json 里记为 `manual`，按周期提醒人工看，**不用用户的账号自动抓取**（使用条款未核实）。
 **它们只提供「谁在用、怎么用」的证据，不提供参数。**
 
 | 来源 | 首页可访问 | 用途 | 周期 |
 |---|---|---|---|
-| [Mobbin](https://mobbin.com/) | 是（内容需登录） | 头部应用的真实界面与完整流程 | 每月 |
-| [Refero](https://refero.design/) | 是（内容需登录） | 按组件、流程检索 | 每月 |
-| [Page Flows](https://pageflows.com/) | 是（付费） | 引导、权限申请、首屏等完整流程录屏 | 每季度 |
-| [60fps.design](https://60fps.design/) | 是 | 移动端动效录屏 | 每月 |
-| [Design Spells](https://www.designspells.com/) | 脚本访问返回 429（限流），浏览器可以打开 | 微交互灵感，必须再找到落地产品 | 每月 |
-| [Nicelydone](https://nicelydone.club/) | 是 | SaaS / Web 流程，与手机端相关度低 | 每季度 |
+| [Mobbin](https://mobbin.com/) | 是；**免费账号只能看部分，完整库、搜索、流程、动效要付费**（官网原话，已核实） | 头部应用的真实界面与完整流程 | 每月 |
+| [Refero](https://refero.design/) | 是；**有免费套餐可以先逛，完整内容付费，没有限时试用**（refero.design/pricing，已核实） | 按组件、流程检索 | 每月 |
+| [Page Flows](https://pageflows.com/) | 是；**付费**，3 天试用 $2.95（pageflows.com/pricing，已核实） | 引导、权限申请、首屏等完整流程录屏 | 每季度 |
+| [60fps.design](https://60fps.design/) | 是；**不用登录**就能看列表（已核实），已改为自动追踪 | 移动端动效录屏 | 每周 |
+| [Design Spells](https://www.designspells.com/) | 脚本访问返回 429（限流），浏览器可以打开；公开站点 | 微交互灵感，必须再找到落地产品 | 每月 |
+| [Nicelydone](https://nicelydone.club/) | 是；示例页公开 | SaaS / Web 流程，与手机端相关度低 | 每季度 |
 
-## 五、这次没能核实的说法（不要当结论用）
+## 五、搜索工具
+
+除了 Claude Code 自带的 WebSearch / WebFetch，用户级 MCP 里还有两个搜索（2026-11-16 配置，凭据在 `~/.dsh/.credentials.yaml`）：
+
+| 工具 | 适合 | 实测 |
+|---|---|---|
+| **Exa**（`web_search_exa`、`web_fetch_exa`、`agent_run`） | 语义搜索，结果带发布时间和摘要，找新闻与发布说明最好用 | 搜到 X Chat 2026-04 上线、2026-08 输入栏改版；读不了 help.x.com |
+| **AnySearch**（`search`、`batch_search`、`extract`、按领域路由） | 关键词搜索、价格页、文档；`batch_search` 一次 5 个查询 | 搜到 Refero、Page Flows 的价格页；`extract` 读不了 help.x.com |
+
+做研究时三者并用：先 Exa / AnySearch 找原始链接，再用 WebFetch 或它们的抓取读原文；读不到的照旧标「未读到」。
+
+## 六、这次没能核实的说法（不要当结论用）
 
 - 「WWDC26 对 Liquid Glass 做了可读性、自定义方面的调整」：只有二手媒体报道，HIG Materials 页面的更新记录最后一条是 2025-09-09。
 - 「M3 Expressive 在 material3 1.4.0 稳定版里基本没有」：来自社区技能页。官方版本记录能确认的是：

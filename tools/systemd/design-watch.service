@@ -1,0 +1,24 @@
+# coloros-ui-kit 设计情报追踪（research/定时追踪部署.md）。装到 rocky33 的 /etc/systemd/system/。
+# 以 nanomuse 账号跑 tools/design_watch_job.sh：只推 design-watch 分支（main 有分支保护）。
+[Unit]
+Description=coloros-ui-kit design-watch
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nanomuse
+Group=nanomuse
+Environment=HOME=/var/lib/nanomuse
+Environment=REPO=/var/lib/nanomuse/workspace/coloros-ui-kit
+WorkingDirectory=/var/lib/nanomuse/workspace/coloros-ui-kit
+# 先把仓库本身更新到 main，任务脚本改了也能用上新版
+ExecStartPre=/usr/bin/git pull -q --ff-only origin main
+ExecStart=/var/lib/nanomuse/workspace/coloros-ui-kit/tools/design_watch_job.sh
+TimeoutStartSec=30min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nanomuse/workspace/coloros-ui-kit
