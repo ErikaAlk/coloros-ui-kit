@@ -29,7 +29,7 @@
   "coui-baseline": {
     "changed": "2026-11-16",
     "checked": "2026-11-16",
-    "hash": "78d4a46bfce48e3414a866046b2d6feab413186d151b5a6744310eee8f1ac7de"
+    "hash": "5c3b199e81da54e65046d9ab6888dee9a6e6d71b81d943f28ec7a19e384b0473"
   },
   "design-spells": {
     "reminded": "2026-11-16"
@@ -75,6 +75,7 @@
     "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7"
   },
   "rive-flutter-releases": {
-    "lastError": "2026-11-16: TimeoutError"
+    "checked": "2026-11-16",
+    "hash": "8502ec8f274fca1d28ad5db1ec0a5715179920bcc47bd927b0db42ef29c4973a"
   }
 }
