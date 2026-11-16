@@ -3,6 +3,7 @@ library;
 
 export 'src/components/bottom_sheet.dart';
 export 'src/components/button.dart';
+export 'src/components/chat.dart';
 export 'src/components/checkbox.dart';
 export 'src/components/chip.dart';
 export 'src/components/dialog.dart';
@@ -16,7 +17,10 @@ export 'src/components/snack_bar.dart';
 export 'src/components/floating_navigation_bar.dart';
 export 'src/components/list.dart';
 export 'src/components/number_picker.dart';
+export 'src/components/page_route.dart';
+export 'src/components/search_bar.dart';
 export 'src/components/switch.dart';
+export 'src/components/tab_layout.dart';
 export 'src/components/text_field.dart';
 export 'src/components/tool_tip.dart';
 export 'src/components/top_bar.dart';

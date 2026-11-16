@@ -129,7 +129,7 @@ fun CoTextField(
 
 /** 清除键：圆底上一个 ×（自绘）。 */
 @Composable
-private fun ClearIcon(color: androidx.compose.ui.graphics.Color, modifier: Modifier) = Canvas(modifier) {
+internal fun ClearIcon(color: androidx.compose.ui.graphics.Color, modifier: Modifier) = Canvas(modifier) {
     drawCircle(color.copy(alpha = color.alpha * 0.35f))
     val r = size.minDimension * 0.18f
     val c = center

@@ -4,7 +4,7 @@
       python tools/gen_tokens.py --check  只校验生成物与 JSON 一致（不一致退出码 1）
 
 值的写法见 JSON 顶部 $comment。叶子值可以是 {light, dark}；{bounce, response} 是弹簧；
-{size, lineHeight, weight} 是字体档位。以 $ 开头的键是注释，跳过。
+{size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）。以 $ 开头的键是注释，跳过。
 """
 import json
 import re
@@ -53,6 +53,14 @@ def is_type(v):
     return isinstance(v, dict) and set(v) == {"size", "lineHeight", "weight"}
 
 
+def is_curve(v):
+    return isinstance(v, dict) and set(v) == {"x1", "y1", "x2", "y2"}
+
+
+def is_leaf_dict(v):
+    return is_themed(v) or is_spring(v) or is_type(v) or is_curve(v)
+
+
 def num(s):
     f = float(s)
     return str(int(f)) if f.is_integer() else repr(f)
@@ -94,6 +102,8 @@ class Lang:
             return self.spring(v["bounce"], v["response"])
         if is_type(v):
             return self.type_(v)
+        if is_curve(v):
+            return self.curve(v["x1"], v["y1"], v["x2"], v["y2"])
         raise ValueError(f"无法识别的值：{v!r}")
 
 
@@ -110,6 +120,7 @@ class KitKotlin(Lang):
     def themed(self, a, b): return f"Themed({a}, {b})"
     def spring(self, b, r): return f"CoSpring({fnum(b)}, {fnum(r)})"
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
+    def curve(self, a, b, c, d): return f"CoCurve({fnum(a)}, {fnum(b)}, {fnum(c)}, {fnum(d)})"
 
     def emit(self, tree):
         out = [f"// {HEADER}", "package click.erikaalk.coloroskit.tokens", "",
@@ -124,7 +135,7 @@ class KitKotlin(Lang):
         for k, v in node.items():
             if k.startswith("$"):
                 continue
-            if isinstance(v, dict) and not (is_themed(v) or is_spring(v) or is_type(v)):
+            if isinstance(v, dict) and not is_leaf_dict(v):
                 out.append(f"{pad}object {pascal(k)} {{")
                 self._obj(v, out, depth + 1)
                 out.append(f"{pad}}}")
@@ -161,6 +172,7 @@ class Dart(Lang):
     def themed(self, a, b): return f"Themed({a}, {b})"
     def spring(self, b, r): return f"CoSpring({float(b)!r}, {float(r)!r})"
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
+    def curve(self, a, b, c, d): return f"CoCurve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
 
     def emit(self, tree):
         self.classes = []
@@ -183,7 +195,7 @@ class Dart(Lang):
         for k, v in node.items():
             if k.startswith("$"):
                 continue
-            if isinstance(v, dict) and not (is_themed(v) or is_spring(v) or is_type(v)):
+            if isinstance(v, dict) and not is_leaf_dict(v):
                 name = prefix + pascal(k)
                 self.classes.append((name, self._cls(name, v)))
                 lines.append(f"final {name} {dart_id(k)} = const {name}._();")
@@ -209,6 +221,7 @@ class TypeScript(Lang):
     def themed(self, a, b): return f"{{ light: {a}, dark: {b} }}"
     def spring(self, b, r): return f"{{ bounce: {num(b)}, response: {num(r)} }}"
     def type_(self, v): return f"{{ size: {self.leaf(v['size'])}, lineHeight: {self.leaf(v['lineHeight'])}, weight: {v['weight']} }}"
+    def curve(self, a, b, c, d): return f"[{num(a)}, {num(b)}, {num(c)}, {num(d)}]"
 
     def emit(self, tree):
         out = [f"// {HEADER}",
@@ -224,7 +237,7 @@ class TypeScript(Lang):
             if k.startswith("$"):
                 continue
             key = k if TS_IDENT.match(k) else json.dumps(k)
-            if isinstance(v, dict) and not (is_themed(v) or is_spring(v) or is_type(v)):
+            if isinstance(v, dict) and not is_leaf_dict(v):
                 out.append(f"{pad}{key}: {{")
                 self._obj(v, out, depth + 1)
                 out.append(f"{pad}}},")

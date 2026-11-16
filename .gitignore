@@ -16,3 +16,7 @@ flutter/pubspec.lock
 flutter/example/android/.gradle/
 flutter/example/android/app/.cxx/
 .flutter-plugins-dependencies
+research/.cache/
+.design-watch/
+.design-watch-src/
+.design-watch-cache/

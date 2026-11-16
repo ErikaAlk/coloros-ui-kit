@@ -9,6 +9,13 @@ export function themedValue<T>(value: Themed<T>, dark: boolean): T {
 }
 
 /** COUI 弹簧：阻尼比 = 1 − bounce，刚度 = (2π / response)²，质量 1。 */
+/** 三次贝塞尔缓动 [x1, y1, x2, y2]，同 CSS cubic-bezier 与 DTCG cubicBezier。 */
+export type CoCurve = readonly [number, number, number, number];
+
+export function coCurveCss(curve: CoCurve): string {
+  return `cubic-bezier(${curve.join(', ')})`;
+}
+
 export type CoSpring = Readonly<{ bounce: number; response: number }>;
 
 export type CoSpringPhysics = Readonly<{ mass: 1; stiffness: number; damping: number; dampingRatio: number }>;

@@ -4,6 +4,17 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
+- **研究与演进机制**（`research/`）：来源清单与核实状态、候选设计的记录模板与七项评估标准、更新流程与节奏、2026-11 基线评估、演进路线。新增 `tools/design_watch.py`：抓取 `research/watch.json` 里的 21 个来源（15 个自动比对，6 个需要登录的站按周期提醒人工看），只报告变化，不改 spec 和代码。
+- **曲线 token**：生成器新增 `{x1, y1, x2, y2}` 值类型（对应 DTCG `cubicBezier`），生成 Kotlin / Dart 的 `CoCurve`（`.easing` / `.curve`，Compose 另有 `.tween(ms)`）与 TS 的四元组，`web/runtime.ts` 加 `coCurveCss`。
+- **TabLayout**（COUITabLayout，spec 03 §8）：Compose / Flutter `CoTabLayout`，40dp、16dp 不缩放文字、选中 Medium；指示条宽同文字（最小 32dp〔推〕），切换时长 min(300, 150 + 50 × 跨越项数) ms、COUIEase；选中项滚到中间；两端 58dp 渐隐（可滚时才有）；选中振动 302。token `tabLayout`。
+- **搜索栏**（COUISearchBar，spec 03 §7）：Compose `CoSearchBar` + `CoSearchBarState`，Flutter `CoSearchBar`（`GlobalKey<CoSearchBarState>` 可调 `cancel()`）。40dp 顶栏材质胶囊、自绘放大镜 `CoSearchIcon`、清除键；进编辑态外部钮缩到 0.8 收起、“取消”从 0.5 放大进来（弹簧 (0.25, 0.5)）；输入法回车为搜索。本库不依赖 androidx.activity，系统返回退出编辑由应用处理。token `searchBar`。
+- **页面转场**（Animation.COUI.Activity，spec 07 §7）：Compose `CoPageTransitions.enter / exit / popEnter / popExit`（给 NavHost），Flutter `CoPageRoute` 与 `coPageTransition()`。350ms 四段曲线，旧页让出 30% 并淡到 0.5，`dim = false` 为 NoAlpha 变体。token `pageTransition`。
+- **聊天**（spec 10，新章）：布局与交互参考 X 私信，视觉全部用本库 token（用户 2026-11-16 定的原则：视觉材质基底是 COUI，布局交互可以参考其他应用）。Compose `Chat.kt` / Flutter `chat.dart`：`CoChatBubble`（自己的主题色、对方的 fill8，同一人连续消息按 `CoBubbleGroup` 收拢相邻角，跟手按压，长按振动回调，向右滑动回复：阻力 0.5、最多 80dp、越过 56dp 振动，读屏「回复」操作；回应胶囊可多个）、`CoReactionBar`（顶栏胶囊材质的表情条）、`CoChatComposer`（材质输入胶囊最多 5 行，有文字时发送键从 0.5 放大进来）、`CoTypingIndicator`、`CoChatDivider`、`coChatGap`。token `chat`。会话列表行未做。X 的具体布局细节标了〔待对照〕，需要拿截图核对。**未编译、未上机。**
+- **动效档位**（research/candidates/002）：token `motion.spatial.{fast,medium,slow}`（(0.2, 0.28) / (0.2, 0.4) / (0.25, 0.5)）与 `motion.effects.{fast,medium,slow}`（(0, 0.2) / (0, 0.3) / (0, 0.5)），每档都是现有组件的 COUI 原值，给 COUI 没有原参数的场景用；现有组件 token 不变。
+- **系统「移除动画」**（research/candidates/001）：Flutter `CoMotion.reduced`（读 `SemanticsBinding.instance.disableAnimations`），打开时 `CoSpringValue.animateTo` 直接到位；`reduce_motion_test.dart` 三条（未运行）。Compose 不用改：框架按 `ANIMATOR_DURATION_SCALE` 缩放所有动画，缩放为 0 时直接结束。
+- Compose `ClearIcon` 从 `TextField.kt` 私有改为模块内可见，搜索栏复用。
+- **以上 TabLayout、搜索栏、转场的 Compose 与 Flutter 代码未编译、未上机**（写的环境没有 JDK 与 Flutter），验证步骤见 `research/roadmap.md` 第 0 项。
+
 - `CoListItem(cardModifier)`、`CoCardRow(cardModifier)`（Compose，NanoMuse 做共享元素转场时补的）：`modifier` 作用在包含左右 16dp 外边距的整行，`cardModifier` 作用在卡片本身，页面从行里长出来时边界才贴合卡片。默认空修饰符，现有调用不受影响。`CardModifierTest` 两条。
 
 - **TypeScript 参数**（React Native 网页与桌面用，Happiest 接入时补的）：生成器新增 `web/tokens.g.ts`，结构与 JSON 相同，颜色转成 React Native 可用的 `#RRGGBBAA`，混合模式转成 CSS `mix-blend-mode` 名称，dp / sp 为逻辑像素；`web/runtime.ts` 手写亮暗取值与弹簧换算，公式与 Kotlin、Dart 相同。`--check` 一并校验。

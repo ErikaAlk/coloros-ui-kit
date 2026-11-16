@@ -14,6 +14,7 @@
 spec/                 规范文档（逆向整理，每个参数带来源和确认程度）+ 参照截图
 tokens/coloros17.json 唯一数据源：颜色、字体、圆角、阴影、材质、弹簧、组件参数
 tools/gen_tokens.py   由 tokens 生成 Kotlin、Dart 与 TypeScript；--check 校验生成物没被手改
+research/             设计研究：来源、候选评估、路线（机制见 research/README.md）；tools/design_watch.py 追踪来源变化
 web/                  TypeScript 参数（tokens.g.ts 生成，runtime.ts 手写换算），供 React Native 网页与桌面使用
 android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework），:kit 和 Flutter 插件共用这份源码
 android/kit/          Compose 组件库
@@ -34,6 +35,13 @@ flutter/              Dart 包 coloros_ui_kit + example
 2. 与上一版逐组件 diff（资源 values、`COUIMaterial*`、组件包），把变化写进 spec 对应小节，更新 `tokens/coloros17.json`，`python tools/gen_tokens.py` 重新生成。
 3. 真机 A/B：sample 里的组件与系统应用同款组件放在同一背景上截图对比（做法见 spec 09），视觉一致才算完成。
 4. CHANGELOG 记录"对应 ColorOS 版本 + 改了哪些参数"，抬版本号，再让应用升级。
+
+## 外部设计研究
+
+- **视觉与材质的基底永远是 COUI；具体布局和交互可以参考其他应用**（用户 2026-11-16 定的长期原则）。参考别家应用时只取布局结构、信息层级、手势和交互流程；颜色、字体、圆角、材质、弹簧、按压反馈一律用本库 token。第一个这样做的是聊天（参考 X 私信，spec 10）。
+- 外部资料（Apple HIG、M3、Fluent、案例库）在这几处起作用：发现 ColorOS 新版本、补 COUI 没有的场景（布局与交互可参考别家）、工程与无障碍。**不拿别家系统的视觉参数改 token**，也不把 Liquid Glass / M3 Expressive 的视觉混进 COUI。
+- 候选设计按 `research/README.md` 的模板写进 `research/candidates/`，状态改到「采纳」前，影响公开 API、全局视觉或所有组件行为的要先问用户。
+- 写结论前回到原始资料核实（源码 > 带更新记录的官方规范 > 官方发布说明 > 产品录屏 > 二手文章），没核实的写明「未核实」。Apple HIG 页面加 `.md` 后缀能读到全文；m3.material.io 是前端渲染，读 androidx 源码。
 
 ## 环境坑
 

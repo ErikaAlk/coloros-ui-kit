@@ -1,6 +1,9 @@
 package click.erikaalk.coloroskit.tokens
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -32,6 +35,13 @@ data class CoSpring(val bounce: Float, val response: Float) {
     val damping: Float get() = 2f * dampingRatio * sqrt(stiffness)
 
     fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> = spring(dampingRatio, stiffness, visibilityThreshold)
+}
+
+/** 三次贝塞尔缓动 (x1, y1, x2, y2)，同 CSS cubic-bezier 与 DTCG cubicBezier。 */
+data class CoCurve(val x1: Float, val y1: Float, val x2: Float, val y2: Float) {
+    val easing: Easing get() = CubicBezierEasing(x1, y1, x2, y2)
+
+    fun <T> tween(durationMillis: Int, delayMillis: Int = 0): TweenSpec<T> = androidx.compose.animation.core.tween(durationMillis, delayMillis, easing)
 }
 
 /** 完整行盒：不裁首行上方和末行下方的行距（Compose 默认会裁）。组件里手写 TextStyle 带行高时都要带上它。 */

@@ -1,0 +1,266 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../material_surface.dart';
+import '../runtime.dart';
+import '../shapes.dart';
+import '../theme.dart';
+import '../tokens.g.dart';
+import 'top_bar.dart';
+
+final _s = CoTokens.searchBar;
+
+/// ColorOS 17 搜索栏（COUISearchBar，spec 03 §7）。整高 52dp，40dp 材质胶囊（与顶栏按钮同一套 TOP_BAR 预设、CAPSULE_1 描边）。
+///
+/// 两个状态：常态是胶囊 + 右侧外部圆钮（[actions]）；点进胶囊进入编辑态，外部钮缩到 0.8 并收起，
+/// 右侧“取消”功能键从 0.5 放大进来，弹簧 (0.25, 0.5)。点“取消”清空、收键盘、回常态。
+/// [navigation] 是左侧返回键（40dp 圆，距胶囊 12dp），两个状态都在。
+///
+/// 编辑中按系统返回要退出编辑：用 `GlobalKey<CoSearchBarState>` 调 [CoSearchBarState.cancel]，
+/// 或者在 PopScope 里判断 [onEditingChange] 报告的状态。
+class CoSearchBar extends StatefulWidget {
+  const CoSearchBar({
+    super.key,
+    required this.controller,
+    this.hint = '搜索',
+    this.cancelText = '取消',
+    this.onChanged,
+    this.onSearch,
+    this.onEditingChange,
+    this.navigation,
+    this.actions = const [],
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String cancelText;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSearch;
+  final ValueChanged<bool>? onEditingChange;
+  final CoBarAction? navigation;
+  final List<CoBarAction> actions;
+  final bool enabled;
+
+  @override
+  State<CoSearchBar> createState() => CoSearchBarState();
+}
+
+class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderStateMixin {
+  final _focus = FocusNode();
+  late final _springs = CoSprings(this);
+  late final _p = _springs.add(0);
+  bool _editing = false;
+
+  /// 当前是否在编辑态。
+  bool get editing => _editing;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (_focus.hasFocus) _setEditing(true);
+    });
+    widget.controller.addListener(_onText);
+  }
+
+  @override
+  void didUpdateWidget(CoSearchBar old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onText);
+      widget.controller.addListener(_onText);
+    }
+  }
+
+  void _onText() => setState(() {});
+
+  void _setEditing(bool v) {
+    if (_editing == v) return;
+    setState(() => _editing = v);
+    _p.animateTo(v ? 1 : 0, v ? _s.toEdit : _s.toNormal);
+    widget.onEditingChange?.call(v);
+  }
+
+  /// 退出编辑：清空输入、收键盘、回到常态。
+  void cancel() {
+    widget.controller.clear();
+    widget.onChanged?.call('');
+    _focus.unfocus();
+    _setEditing(false);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onText);
+    _focus.dispose();
+    _springs.dispose();
+    super.dispose();
+  }
+
+  /// 按进度 [f]（0 收起、1 展开）缩放、淡入，占位宽度按同一进度收放；弹簧回冲时宽度可以略超，透明度截在 [0, 1]。
+  Widget _collapse(double f, double scaleFrom, Widget child) => Align(
+        alignment: Alignment.centerLeft,
+        widthFactor: f < 0 ? 0 : f,
+        child: Opacity(
+          opacity: f.clamp(0.0, 1.0),
+          child: Transform.scale(scale: scaleFrom + (1 - scaleFrom) * f.clamp(0.0, 1.2), child: child),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CoTokens.color;
+    final dark = CoTheme.darkOf(context);
+    final e = widget.enabled;
+    final textColor = (e ? c.label1 : c.label3).of(dark), hintColor = (e ? c.label2 : c.label3).of(dark);
+    final accent = CoThemeColor.of(context).primary.of(dark);
+    final text = widget.controller.text;
+    final capsule = GestureDetector(
+      onTap: e ? _focus.requestFocus : null,
+      behavior: HitTestBehavior.opaque,
+      child: CoMaterialSurface(
+        preset: CoMaterialPreset.topBarCapsule,
+        fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
+        shape: coCapsuleShape,
+        child: SizedBox(
+          height: _s.capsuleHeight,
+          child: Row(children: [
+            SizedBox.square(dimension: _s.iconArea, child: Center(child: CoSearchIcon(hintColor))),
+            Expanded(
+              child: Stack(alignment: Alignment.centerLeft, children: [
+                if (text.isEmpty) IgnorePointer(child: Text(widget.hint, maxLines: 1, style: TextStyle(fontSize: _s.textSize, color: hintColor))),
+                EditableText(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  readOnly: !e,
+                  maxLines: 1,
+                  textInputAction: TextInputAction.search,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSearch,
+                  style: TextStyle(fontSize: _s.textSize, color: textColor),
+                  cursorColor: accent,
+                  backgroundCursorColor: c.label3.of(dark),
+                  selectionColor: accent.withValues(alpha: 0.3),
+                ),
+              ]),
+            ),
+            if (text.isNotEmpty && e)
+              Semantics(
+                button: true,
+                label: '清除',
+                child: GestureDetector(
+                  onTap: () {
+                    widget.controller.clear();
+                    widget.onChanged?.call('');
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: CoTokens.input.clearGap),
+                    child: CustomPaint(size: Size.square(CoTokens.input.clearSize), painter: _ClearPainter(c.label2.of(dark))),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+    return SizedBox(
+      height: _s.height,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: _s.paddingH),
+        // 返回键、胶囊、外部钮互不重叠，背景在它们之前画好：共用一次背景快照
+        child: BackdropGroup(
+          child: AnimatedBuilder(
+            animation: _springs,
+            builder: (context, _) {
+              final p = _p.value;
+              return Row(children: [
+                if (widget.navigation != null) ...[CoBarButton(widget.navigation!), SizedBox(width: _s.buttonGap)],
+                Expanded(child: capsule),
+                if (widget.actions.isNotEmpty)
+                  _collapse(1 - p, _s.outerScaleEdit, Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a)],
+                  ])),
+                _collapse(
+                  p,
+                  _s.functionScaleFrom,
+                  Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      onTap: _editing ? cancel : null,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: _s.buttonSize, maxWidth: _s.functionMaxWidth + _s.buttonGap),
+                        child: Padding(
+                          padding: EdgeInsets.only(left: _s.buttonGap),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(widget.cancelText, maxLines: 1, style: TextStyle(fontSize: _s.functionTextSize, color: c.label1.of(dark))),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ]);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 搜索图标（24dp 放大镜，线宽 1.8dp）：按常见形状自绘，不含 OPPO 图标资源。
+class CoSearchIcon extends StatelessWidget {
+  const CoSearchIcon(this.tint, {super.key});
+
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(_s.iconSize), painter: _SearchPainter(tint));
+}
+
+class _SearchPainter extends CustomPainter {
+  _SearchPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.shortestSide / 24;
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(Offset(10.5 * u, 10.5 * u), 6.5 * u, p);
+    canvas.drawLine(Offset(15.4 * u, 15.4 * u), Offset(19.5 * u, 19.5 * u), p);
+  }
+
+  @override
+  bool shouldRepaint(_SearchPainter o) => o.color != color;
+}
+
+/// 清除键：圆底上一个 ×（同 CoTextField）。
+class _ClearPainter extends CustomPainter {
+  _ClearPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    canvas.drawCircle(c, size.shortestSide / 2, Paint()..color = color.withValues(alpha: color.a * 0.35));
+    final r = size.shortestSide * 0.18;
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(c - Offset(r, r), c + Offset(r, r), p);
+    canvas.drawLine(c + Offset(r, -r), c - Offset(r, -r), p);
+  }
+
+  @override
+  bool shouldRepaint(_ClearPainter o) => o.color != color;
+}
