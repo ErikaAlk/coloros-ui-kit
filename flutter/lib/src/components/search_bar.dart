@@ -65,10 +65,10 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
   }
 
   @override
-  void didUpdateWidget(CoSearchBar old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
-      old.controller.removeListener(_onText);
+  void didUpdateWidget(CoSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
     }
   }

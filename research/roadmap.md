@@ -5,7 +5,7 @@
 
 ## 0. 先把这次的改动落地（阻塞后面所有项）
 
-本次新增的 Compose 与 Flutter 代码没有在这台机器上编译过（环境里没有 JDK / Gradle / Flutter）。在 Windows 开发机上：
+2026-11-16 已通过 Tailscale 在 Windows 上完成第 1–3 步（编译、kit 25 条测试、sample 打包、flutter analyze、flutter test 8 条全过）。剩下：
 
 1. `python tools/gen_tokens.py --check`
 2. `cd android && .\gradlew.bat :kit:testDebugUnitTest :sample:assembleDebug`（沙箱里先设 `JAVA_TOOL_OPTIONS`）
@@ -14,7 +14,7 @@
    - TabLayout 对照系统里用 COUITabLayout 的页面（如时钟、相册的分类页），比字号、字重、指示条位置和时长；
    - 搜索栏对照设置首页搜索，比胶囊材质、取消键弹出、外部钮收起；
    - 转场对照设置进二级页，120fps 录屏逐帧比位移。
-5. 通过后在 CHANGELOG 去掉「未编译」标注。
+5. 上机通过后在 CHANGELOG 去掉「未上机」标注。
 
 ## 1. 快速改进（每项 ≤ 1 天，低风险）
 

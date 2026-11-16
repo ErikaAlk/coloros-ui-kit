@@ -24,8 +24,8 @@
 | 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
 | 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证） |
 | 独立卡片 CoCard、自定义卡片行 CoCardRow、空状态 CoEmptyState、面板顶栏 CoPanelTitleBar、顶栏溢出菜单 | Compose 可用（Minto 接入时补，模拟器上验证），Flutter 未做 |
-| TabLayout CoTabLayout、搜索栏 CoSearchBar、页面转场（CoPageTransitions / CoPageRoute） | Compose、Flutter 已写，**未编译、未上机**（2026-11-16） |
-| 聊天：气泡、回应条、输入栏、正在输入、日期分隔（spec 10，布局交互参考 X 私信） | Compose、Flutter 已写，**未编译、未上机**；会话列表行未做（2026-11-16） |
+| TabLayout CoTabLayout、搜索栏 CoSearchBar、页面转场（CoPageTransitions / CoPageRoute） | Compose、Flutter 已编译、测试通过，**未上机**（2026-11-16） |
+| 聊天：气泡、回应条、输入栏、正在输入、日期分隔（spec 10，布局交互参考 X 私信） | Compose、Flutter 已编译、测试通过，**未上机**；会话列表行未做（2026-11-16） |
 | 标签 | 不单独封装：COUITagView 没有预设样式，就是图标 + 10dp 白字 + 使用方给的底色，用 Box / Container 组合 |
 
 ## 在应用里使用（Compose）
