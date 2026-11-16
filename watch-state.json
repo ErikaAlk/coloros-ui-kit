@@ -3,7 +3,8 @@
     "reminded": "2026-11-16"
   },
   "android-17-behavior": {
-    "lastError": "2026-11-16: URLError"
+    "checked": "2026-11-16",
+    "hash": "eb316fc4895227bb342fe7a1a1ea0a12893b221840e10d26cc3e79fb66694cc7"
   },
   "apple-hig-accessibility": {
     "checked": "2026-11-16",
@@ -18,14 +19,17 @@
     "hash": "789e70409be6caa572b94614cb0f19cb9dc66268d0809f76c8de05c94693bfc7"
   },
   "compose-animation-releases": {
-    "lastError": "2026-11-16: URLError"
+    "checked": "2026-11-16",
+    "hash": "e3fbdace8618563edcb48b58d0081b677b50a2ce18b87c4460660d3b73a6e96c"
   },
   "compose-material3-releases": {
-    "lastError": "2026-11-16: URLError"
+    "checked": "2026-11-16",
+    "hash": "16f78547202d1aa20ba5fe84e4b44ee5fc17d1563b9491dd0016728ae862bddb"
   },
   "coui-baseline": {
+    "changed": "2026-11-16",
     "checked": "2026-11-16",
-    "hash": "5978799feda97789968430e4dbf12f44fb4ed712e6f99bc06cfe1e29d935f358"
+    "hash": "78d4a46bfce48e3414a866046b2d6feab413186d151b5a6744310eee8f1ac7de"
   },
   "design-spells": {
     "reminded": "2026-11-16"
@@ -71,6 +75,6 @@
     "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7"
   },
   "rive-flutter-releases": {
-    "lastError": "2026-11-16: URLError"
+    "lastError": "2026-11-16: TimeoutError"
   }
 }
