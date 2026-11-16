@@ -1,0 +1,10 @@
+[Unit]
+Description=coloros-ui-kit design-watch daily
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
