@@ -96,13 +96,14 @@ private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INS
         val p = args as? Map<*, *> ?: emptyMap<String, Any>()
         return MaterialPlatformView(context, viewId, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
             (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f,
-            p["spot"] as? Map<*, *>)
+            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat())
     }
 }
 
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
 private class MaterialPlatformView(
     context: Context, private val id: Int, preset: String, dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
+    cornerRadiusDp: Float?,
 ) : PlatformView {
     private val view = MaterialView(context)
     val spotlight = if (spot != null && Build.VERSION.SDK_INT >= 33)
@@ -127,7 +128,8 @@ private class MaterialPlatformView(
                 "fabLabel" -> SystemMaterial.Presets.fab(context, dark, primary, enabled, label = true)
                 else -> SystemMaterial.Presets.floatingBar(context, dark)
             }
-            SystemMaterial.apply(view, m)
+            // 固定圆角时用正圆弧（权重 2.0），与 Flutter 的 RoundedRectangleBorder 一致；胶囊的强平滑会让多行输入框看起来仍像胶囊
+            SystemMaterial.apply(view, if (cornerRadiusDp == null) m else m.copy(cornerRadiusPx = cornerRadiusDp * context.resources.displayMetrics.density, cornerWeight = BridgeTokens.Radius.weightCircle))
         }
     }
 

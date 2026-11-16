@@ -397,7 +397,12 @@ fun CoChatComposer(
     ) {
         attach?.let { Box(Modifier.height(H.composerMinHeight), contentAlignment = Alignment.Center) { CoBarButton(it) }; Spacer(Modifier.width(H.composerGap)) }
         CoMaterialSurface(
-            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false) },
+            // 固定圆角 = 单行高度的一半：单行是胶囊，多行时四角不再跟着高度变圆（X 的做法）。
+            // 平滑权重用 2.0（正圆弧、不平滑）：胶囊的 1.0 是强平滑，曲线过渡拉得很长，多行时看起来仍像胶囊（2026-11-16 真机）
+            material = { ctx, d ->
+                SystemMaterial.Presets.topBarButton(ctx, d, false)
+                    .copy(cornerRadiusPx = H.composerMinHeight.value / 2 * ctx.resources.displayMetrics.density, cornerWeight = CoTokens.Radius.weightCircle)
+            },
             fallbackColor = if (dark) c.fillSolid.current else c.bar.current,
             shape = RoundedCornerShape(H.composerMinHeight / 2),
             modifier = Modifier.weight(1f).heightIn(min = H.composerMinHeight),

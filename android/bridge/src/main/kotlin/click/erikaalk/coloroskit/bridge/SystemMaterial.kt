@@ -38,6 +38,8 @@ data class ViewMaterial(
     val cornerWeight: Float,
     val caustic: CausticSpec?,
     val shadow: ShadowSpec?,
+    /** 固定圆角（px）。null 为胶囊：半径 = 短边 / 2。多行输入框这类会长高的控件要固定圆角，否则高度一变四角跟着变圆（2026-11-16 聊天输入栏）。 */
+    val cornerRadiusPx: Float? = null,
 )
 
 /**
@@ -190,7 +192,7 @@ object SystemMaterial {
         val blurOn = MaterialState.blurEnabled(ctx) && m.blur != null
         val strokeOn = MaterialState.strokeEnabled(ctx) && m.stroke != null
 
-        m.shadow?.let { applyShadow(view, it) }
+        m.shadow?.let { applyShadow(view, it, m.cornerRadiusPx) }
         m.caustic?.let { c ->
             call(UTIL, "setOutlineCausticShadowColor", View::class.java to view, I to c.color)
             call(UTIL, "setOutlineCausticShadowLayout", View::class.java to view, I to 0, I to 0, I to 0, I to c.bottomPx)
@@ -216,7 +218,8 @@ object SystemMaterial {
         val sizeDependent = { v: View ->
             if ((blurOn || strokeOn) && m.cornerWeight > 0f) {
                 v.clipToOutline = false
-                val corner = new("com.oplus.view.material.OplusMaterialCornerParams", F to minOf(v.width, v.height) / 2f, F to m.cornerWeight)
+                val r = minOf(v.width, v.height) / 2f
+                val corner = new("com.oplus.view.material.OplusMaterialCornerParams", F to (m.cornerRadiusPx?.coerceAtMost(r) ?: r), F to m.cornerWeight)
                 call(UTIL, "setCornerParams", View::class.java to v, cls("com.oplus.view.material.OplusMaterialCornerParams") to corner)
                 val base = new("com.oplus.view.material.OplusMaterialBaseParams", I to 0, Rect::class.java to Rect(0, 0, v.width, v.height))
                 call(UTIL, "setBaseParams", View::class.java to v, cls("com.oplus.view.material.OplusMaterialBaseParams") to base)
@@ -281,10 +284,12 @@ object SystemMaterial {
         call("com.oplus.view.OplusViewBackgroundRenderEffect", "setBackgroundRenderEffect", RenderEffect::class.java to effect, View::class.java to view)
     }
 
-    private fun applyShadow(view: View, s: ShadowSpec) {
-        if (view.outlineProvider == ViewOutlineProvider.BACKGROUND) {
-            view.outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(v: View, outline: Outline) = outline.setRoundRect(0, 0, v.width, v.height, minOf(v.width, v.height) / 2f)
+    private fun applyShadow(view: View, s: ShadowSpec, cornerRadiusPx: Float?) {
+        // 每次都换：固定圆角与胶囊之间切换时外阴影轮廓要跟着变
+        view.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) {
+                val r = minOf(v.width, v.height) / 2f
+                outline.setRoundRect(0, 0, v.width, v.height, cornerRadiusPx?.coerceAtMost(r) ?: r)
             }
         }
         val c = Color.argb(s.alpha, 0, 0, 0)
