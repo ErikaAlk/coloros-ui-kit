@@ -1,5 +1,6 @@
 {
   "60fps": {
+    "lastError": "2026-11-16: IncompleteRead",
     "reminded": "2026-11-16"
   },
   "android-17-behavior": {
@@ -48,7 +49,8 @@
   },
   "lottie-android-releases": {
     "checked": "2026-11-16",
-    "hash": "ebe0db61f7a22ae3d6c3e44279b442c7e6a0f0aea823a76b3f9557e27a71869e"
+    "hash": "ebe0db61f7a22ae3d6c3e44279b442c7e6a0f0aea823a76b3f9557e27a71869e",
+    "lastError": "2026-11-16: URLError"
   },
   "m3-expressive-motion-tokens": {
     "checked": "2026-11-16",
@@ -72,10 +74,12 @@
   },
   "rive-android-releases": {
     "checked": "2026-11-16",
-    "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7"
+    "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7",
+    "lastError": "2026-11-16: TimeoutError"
   },
   "rive-flutter-releases": {
     "checked": "2026-11-16",
-    "hash": "8502ec8f274fca1d28ad5db1ec0a5715179920bcc47bd927b0db42ef29c4973a"
+    "hash": "8502ec8f274fca1d28ad5db1ec0a5715179920bcc47bd927b0db42ef29c4973a",
+    "lastError": "2026-11-16: TimeoutError"
   }
 }
