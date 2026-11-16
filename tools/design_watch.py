@@ -10,7 +10,7 @@
 - 状态（哈希、最后变化时间）在 research/watch-state.json，进仓库，换机器也能接着比。
 - 正文快照在 research/.cache/（不进仓库），只用来算差异；第一次运行没有快照，只记基线。
 - kind=manual 的来源（需要登录或纯前端渲染、抓不到正文的）不抓取，只在报告里按周期提醒去人工看。
-- 只用标准库。网络失败的来源记为「抓取失败」，不影响其他来源。
+- 只用标准库。来源可以配 fallback（备用地址，如国内镜像），都失败才记为「抓取失败」，不影响其他来源。
 """
 import argparse
 import datetime as dt
@@ -40,6 +40,19 @@ def fetch(url):
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
         charset = r.headers.get_content_charset() or "utf-8"
         return r.read().decode(charset, errors="replace")
+
+
+def fetch_any(urls):
+    """依次试主地址和备用地址（如国内镜像），每个地址失败后重试一次；全部失败抛出最后一个错误。
+    rocky33 在国内，developer.android.com 常超时，备用地址用官方镜像 developer.android.google.cn。"""
+    err = None
+    for url in urls:
+        for _ in range(2):
+            try:
+                return fetch(url)
+            except Exception as e:
+                err = e
+    raise err
 
 
 def normalize(text, kind):
@@ -102,7 +115,7 @@ def main():
                 st["reminded"] = today.isoformat()
             continue
         try:
-            body = extract(normalize(fetch(s["url"]), s["kind"]), s.get("extract"))
+            body = extract(normalize(fetch_any([s["url"], *s.get("fallback", [])]), s["kind"]), s.get("extract"))
         except Exception as e:  # 网络、编码、HTTP 错误都算抓取失败
             failed.append((s, f"{type(e).__name__}: {e}"))
             st["lastError"] = f"{today}: {type(e).__name__}"

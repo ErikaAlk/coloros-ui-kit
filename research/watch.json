@@ -1,5 +1,5 @@
 {
-  "$comment": "设计情报来源清单，tools/design_watch.py 读取。kind：md / text（原样按行比）、html（去标签后比）、atom（只比条目标题与时间）、manual（抓不到正文，按 cadence 提醒人工看）。extract 是可选正则，只比页面里的一段（第一个分组）。新增来源前先在 research/sources.md 写明它为什么可信、看什么。",
+  "$comment": "设计情报来源清单，tools/design_watch.py 读取。kind：md / text（原样按行比）、html（去标签后比）、atom（只比条目标题与时间）、manual（抓不到正文，按 cadence 提醒人工看）。extract 是可选正则，只比页面里的一段（第一个分组）。fallback 是备用地址列表，主地址失败时依次尝试（rocky33 在国内，Android 开发者文档用 developer.android.google.cn 镜像，加 ?hl=en 保证是英文页、extract 才对得上）。新增来源前先在 research/sources.md 写明它为什么可信、看什么。",
   "sources": [
     {"id": "coui-baseline", "name": "ColorOS 17 官方发布页（OPPO Newsroom）", "kind": "html", "cadence": "weekly",
      "url": "https://www.oppo.com/en/newsroom/press/oppo-color-os-17/",
@@ -20,13 +20,13 @@
      "url": "https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt",
      "watchFor": "同上，标准档"},
     {"id": "compose-material3-releases", "name": "Compose Material3 版本记录", "kind": "html", "cadence": "weekly",
-     "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3", "extract": "(Latest Update\\nStable Release.{0,200})",
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-material3", "fallback": ["https://developer.android.google.cn/jetpack/androidx/releases/compose-material3?hl=en"], "extract": "(Latest Update\\nStable Release.{0,200})",
      "watchFor": "1.5 稳定版发布；MotionScheme、FloatingToolbar、ButtonGroup、LoadingIndicator、MaterialShapes 的稳定状态"},
     {"id": "compose-animation-releases", "name": "Compose Animation 版本记录", "kind": "html", "cadence": "weekly",
-     "url": "https://developer.android.com/jetpack/androidx/releases/compose-animation", "extract": "(Latest Update\\nStable Release.{0,200})",
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-animation", "fallback": ["https://developer.android.google.cn/jetpack/androidx/releases/compose-animation?hl=en"], "extract": "(Latest Update\\nStable Release.{0,200})",
      "watchFor": "共享元素、seekable transition、predictive back 相关 API 的稳定状态"},
     {"id": "android-17-behavior", "name": "Android 17 行为变更（targetSdk 37）", "kind": "html", "cadence": "monthly",
-     "url": "https://developer.android.com/about/versions/17/behavior-changes-17",
+     "url": "https://developer.android.com/about/versions/17/behavior-changes-17", "fallback": ["https://developer.android.google.cn/about/versions/17/behavior-changes-17?hl=en"],
      "watchFor": "大屏方向与尺寸限制、edge-to-edge、返回手势、无障碍、桌面小组件"},
     {"id": "flutter-release-notes", "name": "Flutter 版本记录", "kind": "html", "cadence": "weekly",
      "url": "https://docs.flutter.dev/release/release-notes", "extract": "(Stable releases\\n.{0,300})",
