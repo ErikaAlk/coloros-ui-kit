@@ -898,4 +898,114 @@ object CoTokens {
         val itemSpring = CoSpring(0.2f, 0.28f)
         val showDuration = 350
     }
+    object TabLayout {
+        val height = (40).dp
+        val textSize = (16).dp
+        val selectedWeight = 500
+        val normalWeight = 400
+        val selectedText = Themed(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val normalText = Themed(androidx.compose.ui.graphics.Color(0x8A000000), androidx.compose.ui.graphics.Color(0x8AFFFFFF))
+        val disabledText = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val indicatorHeight = (2).dp
+        val indicatorMinWidth = (32).dp
+        val indicator = Themed(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val gapSmall = (20).dp
+        val gapMiddle = (24).dp
+        val paddingH = (16).dp
+        val fadeEdge = (58).dp
+        val tabMaxWidth = (128).dp
+        val indicatorBase = 150
+        val indicatorPerItem = 50
+        val indicatorMax = 300
+        val scrollDuration = 300
+        val ease = CoCurve(0.33f, 0.0f, 0.67f, 1.0f)
+    }
+    object SearchBar {
+        val height = (52).dp
+        val capsuleHeight = (40).dp
+        val buttonSize = (40).dp
+        val buttonGap = (12).dp
+        val iconArea = (36).dp
+        val iconSize = (24).dp
+        val paddingH = (16).dp
+        val functionMaxWidth = (152).dp
+        val functionPaddingH = (12).dp
+        val textSize = (15).sp
+        val functionTextSize = (16).sp
+        val toEdit = CoSpring(0.25f, 0.5f)
+        val toNormal = CoSpring(0.25f, 0.5f)
+        val functionScaleFrom = 0.5f
+        val outerScaleEdit = 0.8f
+        val outerScaleHidden = 0.5f
+        val moveDuration = 450
+        val moveEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
+    object PageTransition {
+        val duration = 350
+        val enterFrom = 1.0f
+        val exitTo = -0.3f
+        val dimAlpha = 0.5f
+        val enter = CoCurve(0.3f, 0.1f, 0.3f, 1.0f)
+        val exit = CoCurve(0.3f, 0.15f, 0.3f, 1.0f)
+        val popEnter = CoCurve(0.3f, 0.26f, 0.4f, 1.0f)
+        val popExit = CoCurve(0.25f, 0.1f, 0.3f, 1.0f)
+    }
+    object Motion {
+        object Spatial {
+            val fast = CoSpring(0.2f, 0.28f)
+            val medium = CoSpring(0.2f, 0.4f)
+            val slow = CoSpring(0.25f, 0.5f)
+        }
+        object Effects {
+            val fast = CoSpring(0.0f, 0.2f)
+            val medium = CoSpring(0.0f, 0.3f)
+            val slow = CoSpring(0.0f, 0.5f)
+        }
+    }
+    object Chat {
+        val bubbleMaxWidth = 0.78f
+        val bubbleRadius = (20).dp
+        val bubbleTightRadius = (6).dp
+        val bubblePaddingH = (14).dp
+        val bubblePaddingV = (9).dp
+        val groupGap = (2).dp
+        val senderGap = (12).dp
+        val metaTop = (4).dp
+        val avatarSize = (32).dp
+        val avatarGap = (8).dp
+        val replyThreshold = (56).dp
+        val replyMaxDrag = (80).dp
+        val replyResistance = 0.5f
+        val replyIconSize = (24).dp
+        val replyReturn = CoSpring(0.2f, 0.4f)
+        val reactionHeight = (24).dp
+        val reactionPaddingH = (6).dp
+        val reactionGap = (4).dp
+        val reactionOverlap = (8).dp
+        val reactionRing = (2).dp
+        val reactionTextSize = (12).sp
+        val reactionEmojiSize = (14).sp
+        val reactionCountGap = (2).dp
+        val barHeight = (48).dp
+        val barItemSize = (40).dp
+        val barPaddingH = (4).dp
+        val barEmojiSize = (24).sp
+        val barScaleFrom = 0.8f
+        val barShow = CoSpring(0.2f, 0.28f)
+        val composerPaddingH = (16).dp
+        val composerPaddingV = (8).dp
+        val composerGap = (8).dp
+        val composerMinHeight = (40).dp
+        val composerMaxLines = 5
+        val composerInputPaddingH = (14).dp
+        val sendSize = (40).dp
+        val sendIconSize = (20).dp
+        val sendScaleFrom = 0.5f
+        val sendShow = CoSpring(0.2f, 0.28f)
+        val typingDot = (6).dp
+        val typingGap = (4).dp
+        val typingLift = (3).dp
+        val typingCycle = 1200
+        val dividerPaddingV = (12).dp
+    }
 }

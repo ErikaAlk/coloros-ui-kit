@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart';
 
 /// 分亮暗的 token 值。
 final class Themed<T> {
@@ -13,6 +14,15 @@ final class Themed<T> {
   final T dark;
 
   T of(bool dark) => dark ? this.dark : light;
+}
+
+/// 三次贝塞尔缓动 (x1, y1, x2, y2)，同 CSS cubic-bezier 与 DTCG cubicBezier。
+final class CoCurve {
+  const CoCurve(this.x1, this.y1, this.x2, this.y2);
+
+  final double x1, y1, x2, y2;
+
+  Curve get curve => Cubic(x1, y1, x2, y2);
 }
 
 /// COUI 弹簧：阻尼比 = 1 − bounce，刚度 = (2π / response)²，质量 1。
@@ -38,6 +48,17 @@ final class CoTypeStyle {
   final int weight;
 
   FontWeight get fontWeight => FontWeight.values.firstWhere((w) => w.value >= weight, orElse: () => FontWeight.w900);
+}
+
+/// 系统「移除动画」（Android 无障碍 / 开发者选项把动画关掉时 Flutter 报告 disableAnimations）。
+/// 打开时 [CoSpringValue.animateTo] 直接跳到目标值，与 Compose 一致：Compose 的 Recomposer 按 ANIMATOR_DURATION_SCALE
+/// 缩放所有动画，缩放为 0 时动画直接结束。AnimationController 默认（AnimationBehavior.normal）自己会缩短时长，不用另外处理。
+/// 拖动跟手是手势直接改值（snap），不受影响。
+abstract final class CoMotion {
+  /// 测试用：非 null 时覆盖系统设置。
+  static bool? debugReduced;
+
+  static bool get reduced => debugReduced ?? SemanticsBinding.instance.disableAnimations;
 }
 
 /// 一组共用一个 Ticker 的弹簧，逐帧积分；改目标不重启时间轴，保留当前速度。
@@ -93,6 +114,7 @@ class CoSpringValue {
 
   /// 朝 [to] 运动；[fromRest] 先把速度清零。
   void animateTo(double to, CoSpring spring, {bool fromRest = false}) {
+    if (CoMotion.reduced) return snap(to);
     target = to;
     _spring = spring;
     if (fromRest) velocity = 0;

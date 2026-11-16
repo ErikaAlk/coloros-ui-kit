@@ -38,6 +38,11 @@ abstract final class CoTokens {
   static final CoTokensToolTip toolTip = const CoTokensToolTip._();
   static final CoTokensPicker picker = const CoTokensPicker._();
   static final CoTokensFab fab = const CoTokensFab._();
+  static final CoTokensTabLayout tabLayout = const CoTokensTabLayout._();
+  static final CoTokensSearchBar searchBar = const CoTokensSearchBar._();
+  static final CoTokensPageTransition pageTransition = const CoTokensPageTransition._();
+  static final CoTokensMotion motion = const CoTokensMotion._();
+  static final CoTokensChat chat = const CoTokensChat._();
 }
 
 final class CoTokensMeta {
@@ -1142,4 +1147,130 @@ final class CoTokensFab {
   final itemScaleFrom = 0.6;
   final itemSpring = const CoSpring(0.2, 0.28);
   final showDuration = const Duration(milliseconds: 350);
+}
+
+final class CoTokensTabLayout {
+  const CoTokensTabLayout._();
+  final height = 40.0;
+  final textSize = 16.0;
+  final selectedWeight = 500;
+  final normalWeight = 400;
+  final selectedText = const Themed(Color(0xE6000000), Color(0xE6FFFFFF));
+  final normalText = const Themed(Color(0x8A000000), Color(0x8AFFFFFF));
+  final disabledText = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final indicatorHeight = 2.0;
+  final indicatorMinWidth = 32.0;
+  final indicator = const Themed(Color(0xE6000000), Color(0xE6FFFFFF));
+  final gapSmall = 20.0;
+  final gapMiddle = 24.0;
+  final paddingH = 16.0;
+  final fadeEdge = 58.0;
+  final tabMaxWidth = 128.0;
+  final indicatorBase = const Duration(milliseconds: 150);
+  final indicatorPerItem = const Duration(milliseconds: 50);
+  final indicatorMax = const Duration(milliseconds: 300);
+  final scrollDuration = const Duration(milliseconds: 300);
+  final ease = const CoCurve(0.33, 0.0, 0.67, 1.0);
+}
+
+final class CoTokensSearchBar {
+  const CoTokensSearchBar._();
+  final height = 52.0;
+  final capsuleHeight = 40.0;
+  final buttonSize = 40.0;
+  final buttonGap = 12.0;
+  final iconArea = 36.0;
+  final iconSize = 24.0;
+  final paddingH = 16.0;
+  final functionMaxWidth = 152.0;
+  final functionPaddingH = 12.0;
+  final textSize = 15.0;
+  final functionTextSize = 16.0;
+  final toEdit = const CoSpring(0.25, 0.5);
+  final toNormal = const CoSpring(0.25, 0.5);
+  final functionScaleFrom = 0.5;
+  final outerScaleEdit = 0.8;
+  final outerScaleHidden = 0.5;
+  final moveDuration = const Duration(milliseconds: 450);
+  final moveEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+}
+
+final class CoTokensPageTransition {
+  const CoTokensPageTransition._();
+  final duration = const Duration(milliseconds: 350);
+  final enterFrom = 1.0;
+  final exitTo = -0.3;
+  final dimAlpha = 0.5;
+  final enter = const CoCurve(0.3, 0.1, 0.3, 1.0);
+  final exit = const CoCurve(0.3, 0.15, 0.3, 1.0);
+  final popEnter = const CoCurve(0.3, 0.26, 0.4, 1.0);
+  final popExit = const CoCurve(0.25, 0.1, 0.3, 1.0);
+}
+
+final class CoTokensMotionSpatial {
+  const CoTokensMotionSpatial._();
+  final fast = const CoSpring(0.2, 0.28);
+  final medium = const CoSpring(0.2, 0.4);
+  final slow = const CoSpring(0.25, 0.5);
+}
+
+final class CoTokensMotionEffects {
+  const CoTokensMotionEffects._();
+  final fast = const CoSpring(0.0, 0.2);
+  final medium = const CoSpring(0.0, 0.3);
+  final slow = const CoSpring(0.0, 0.5);
+}
+
+final class CoTokensMotion {
+  const CoTokensMotion._();
+  final CoTokensMotionSpatial spatial = const CoTokensMotionSpatial._();
+  final CoTokensMotionEffects effects = const CoTokensMotionEffects._();
+}
+
+final class CoTokensChat {
+  const CoTokensChat._();
+  final bubbleMaxWidth = 0.78;
+  final bubbleRadius = 20.0;
+  final bubbleTightRadius = 6.0;
+  final bubblePaddingH = 14.0;
+  final bubblePaddingV = 9.0;
+  final groupGap = 2.0;
+  final senderGap = 12.0;
+  final metaTop = 4.0;
+  final avatarSize = 32.0;
+  final avatarGap = 8.0;
+  final replyThreshold = 56.0;
+  final replyMaxDrag = 80.0;
+  final replyResistance = 0.5;
+  final replyIconSize = 24.0;
+  final replyReturn = const CoSpring(0.2, 0.4);
+  final reactionHeight = 24.0;
+  final reactionPaddingH = 6.0;
+  final reactionGap = 4.0;
+  final reactionOverlap = 8.0;
+  final reactionRing = 2.0;
+  final reactionTextSize = 12.0;
+  final reactionEmojiSize = 14.0;
+  final reactionCountGap = 2.0;
+  final barHeight = 48.0;
+  final barItemSize = 40.0;
+  final barPaddingH = 4.0;
+  final barEmojiSize = 24.0;
+  final barScaleFrom = 0.8;
+  final barShow = const CoSpring(0.2, 0.28);
+  final composerPaddingH = 16.0;
+  final composerPaddingV = 8.0;
+  final composerGap = 8.0;
+  final composerMinHeight = 40.0;
+  final composerMaxLines = 5;
+  final composerInputPaddingH = 14.0;
+  final sendSize = 40.0;
+  final sendIconSize = 20.0;
+  final sendScaleFrom = 0.5;
+  final sendShow = const CoSpring(0.2, 0.28);
+  final typingDot = 6.0;
+  final typingGap = 4.0;
+  final typingLift = 3.0;
+  final typingCycle = const Duration(milliseconds: 1200);
+  final dividerPaddingV = 12.0;
 }
