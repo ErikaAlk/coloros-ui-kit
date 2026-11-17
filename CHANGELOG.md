@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose 对话框操作按钮支持 `loading`，使用库的加载动效，加载期间禁止重复点击并保留窗口。
+- 对话框内点击内容空白区域清除输入焦点，保持窗口打开；点击外部遮罩仍按关闭规则处理。
+
 - **键盘、转场、顶栏、聊天输入栏**（2026-11-17，用户在 PJZ110 上发现）：
   - 键盘避让：`CoTheme` 在窗口挂上后把它设成 adjustResize（首次组合时设会被系统改回 adjustPan，spec 09 §5.1）；对话框、面板窗口同样设，并让出 navigationBars ∪ ime；`CoChatComposer` 自己让出导航条和键盘。修掉聊天页键盘弹起时"多出一个键盘区域"（整窗上推 + 页面再让一次）。
   - 点空白处失焦收键盘：Compose `Modifier.coClearFocusOnTap()`（`CoTheme` 根部已加，对话框、面板卡片也加，点卡片空白不再触发外部关闭）；Flutter `CoTapOutside`，`CoTextField` / `CoSearchBar` / `CoChatComposer` 已接上。`ClearFocusOnTapTest` 三条。
