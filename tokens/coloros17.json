@@ -1846,5 +1846,79 @@
     "typingLift": "3dp",
     "typingCycle": "1200ms",
     "dividerPaddingV": "12dp"
+  },
+  "choice": {
+    "$comment": "对话框单选 / 多选列表项（coui_select_dialog_singlechoice / multichoice，spec 04 §1.1）：行最小高 48dp，左右 24dp，文字区上下 10dp、距勾选件 16dp；标题 Headline6 16sp medium、摘要 Body 14sp，间距 2dp；单选圆 coui_btn_radio（24dp 视口：选中主题色实心 r10 + 白点 r6，未选中 r9.2 描边 1.3dp label3，禁用 label4）。radio 切换动画是逐帧 drawable，这里用 effects.medium 弹簧代替〔推〕；listMaxHeight 是对话框最大高 632dp 减去标题与按钮栏后列表可滚动的上限〔自定〕",
+    "itemMinHeight": "48dp", "paddingH": "24dp", "paddingV": "10dp", "textGap": "16dp", "summaryTop": "2dp",
+    "title": {"size": "16sp", "lineHeight": "22sp", "weight": 500},
+    "summary": {"size": "14sp", "lineHeight": "20sp", "weight": 400},
+    "radioSize": "24dp", "radioOuter": "10dp", "radioDot": "6dp", "radioOffRadius": "9.2dp", "radioStroke": "1.3dp", "radioDotColor": "#FFFFFFFF",
+    "radioSpring": {"bounce": 0.0, "response": 0.3},
+    "listMaxHeight": "392dp"
+  },
+  "dateTimePicker": {
+    "$comment": "COUIDatePicker / COUITimePicker（spec 05 §8）：由 COUINumberPicker 组合，高 135dp（3 行 × 45dp）；日期选择器年 96 / 月 96 / 日 62dp，默认 1900–2100；时间选择器日期列 150dp、上下午 62dp、时分各 62dp，可选每 5 分钟一格；组合选择器自己画中心 ±24dp 的分割线",
+    "yearWidth": "96dp", "monthWidth": "96dp", "dayWidth": "62dp", "yearMin": 1900, "yearMax": 2100,
+    "dateWidth": "150dp", "ampmWidth": "62dp", "hourWidth": "62dp", "minuteWidth": "62dp", "minuteStep": 5
+  },
+  "pageIndicator": {
+    "$comment": "COUIPageIndicator（spec 05 §15）：点 6dp、间距 3dp；最多显示 6 个点，靠边逐级缩小 6 / 4.5 / 2.5dp（大点最多 4 个、中点最多 2 个）；选中点跟随翻页进度，弹簧阻尼 1.0、刚度 1500 → bounce 0、response 2π/√1500",
+    "dot": "6dp", "dotMedium": "4.5dp", "dotSmall": "2.5dp", "gap": "3dp", "maxVisible": 6,
+    "color": {"light": "#42000000", "dark": "#4DFFFFFF"}, "selected": {"light": "#E6000000", "dark": "#E6FFFFFF"},
+    "follow": {"bounce": 0.0, "response": 0.1622}, "sizeDuration": "300ms", "ease": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
+  },
+  "expandArrow": {
+    "$comment": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕",
+    "size": "24dp", "stroke": "1.4dp", "duration": "400ms", "ease": {"x1": 0.133, "y1": 0.0, "x2": 0.3, "y2": 1.0}
+  },
+  "loadingButton": {
+    "$comment": "COUILoadingButton（spec 05 §1）：3 个点，半径 1dp、间距 2dp，颜色取文字色；每点 alpha 51→127.5（133ms）→255（67ms），467ms 起回落 127.5（67ms）→51（133ms），线性；三点错开 0 / 333 / 666ms，周期 1332ms",
+    "dotRadius": "1dp", "dotGap": "2dp", "alphaLow": 0.2, "alphaMid": 0.5, "rise1": "133ms", "rise2": "67ms", "fallStart": "467ms", "stagger": "333ms", "cycle": "1332ms"
+  },
+  "slideView": {
+    "$comment": "COUISlideView 左滑操作（spec 06 §11）。速度、位移阈值是物理像素（touchSlopPx 8px）；吸附弹簧阻尼 1.0、刚度 200 → response 0.4443",
+    "itemWidth": "80dp", "textSize": "15sp", "textPaddingH": "12dp", "text": "#FFF9F9F9",
+    "roundGap": "4dp", "roundStart": "8dp", "roundEnd": "12dp",
+    "touchSlopPx": 8, "slopRatio": 0.8, "flingVelocity": 1000,
+    "snap": {"bounce": 0.0, "response": 0.4443},
+    "fastDeleteExtra": "48dp", "fastDeleteFlingExtra": "30dp",
+    "deleteSlide": "330ms", "deleteCollapse": "400ms", "deleteEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "collapse": "200ms", "collapseEase": {"x1": 0.133, "y1": 0.0, "x2": 0.3, "y2": 1.0}
+  },
+  "indexBar": {
+    "$comment": "COUITouchSearchView 字母索引（spec 06 §12）：竖条宽 39dp、右距 5dp、上下 16dp，每格 14dp、间距 2dp，触摸区左右各扩 8.5dp；字 12dp 不缩放；一级弹窗 48dp 圆、底 surfaceTop、字 20sp，距竖条 8dp、距顶至少 60dp；出现 350ms / 消失 300ms，COUIMoveEase，缩放 0.8↔1。按住时当前字母的颜色 COUI 未给，取主题色〔推〕",
+    "width": "39dp", "marginEnd": "5dp", "paddingV": "16dp", "cell": "14dp", "cellGap": "2dp", "touchExtra": "8.5dp",
+    "textSize": "12dp", "text": {"light": "#8C000000", "dark": "#8CFFFFFF"}, "dotSize": "4dp",
+    "popupSize": "48dp", "popupGap": "8dp", "popupTopMin": "60dp", "popupTextSize": "20sp", "popupText": {"light": "#D9000000", "dark": "#D9FFFFFF"},
+    "popupEnter": "350ms", "popupExit": "300ms", "popupScaleFrom": 0.8, "ease": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
+  },
+  "scrollBar": {
+    "$comment": "COUIScrollBar（spec 06 §6）：触控宽 14dp，常态左右各内缩 5.5dp（可见 3dp），按住内缩 4dp（可见 6dp），全圆角；上内缩 8dp、下 16dp、最短 48dp；停止滚动 2000ms 后淡出，唤起后至少显示 750ms；淡出 250ms〔推：AOSP〕",
+    "touchWidth": "14dp", "inset": "5.5dp", "insetPressed": "4dp", "insetTop": "8dp", "insetBottom": "16dp", "minLength": "48dp",
+    "thumb": {"light": "#29000000", "dark": "#40FFFFFF"}, "hideDelay": "2000ms", "minShow": "750ms", "fade": "250ms",
+    "widthSpring": {"bounce": 0.0, "response": 0.2}
+  },
+  "adaptive": {
+    "$comment": "大屏布局（spec 06 §1.4、03 §9）：列表-详情在宽 ≥ 600dp 时主栏 clamp(0.4 × 总宽, 280, 412dp)，中间 0.33dp 分割线；侧边导航栏宽 72dp、项 64dp、图标 24dp、文字 10dp（不缩放）、文字顶距 2dp、项底圆角 8dp，上 4dp、下 16dp，右侧 0.33dp 分割线。选中项底色 COUI 未给，取 fill8〔推〕",
+    "breakpoint": "600dp", "listRatio": 0.4, "listMin": "280dp", "listMax": "412dp", "divider": "0.33dp",
+    "railWidth": "72dp", "railItem": "64dp", "railIcon": "24dp", "railText": "10dp", "railTextTop": "2dp", "railItemRadius": "8dp", "railTop": "4dp", "railBottom": "16dp", "railItemGap": "4dp"
+  },
+  "floatingToolbar": {
+    "$comment": "COUIBottomFloatingToolbar（spec 03 §3）：非导航的底部操作栏，最多 3 组胶囊；胶囊高 44dp，项最小 44×40dp，图标 24dp，纯文字项 16sp medium、左右 16dp、宽 52–200dp；项间距 4dp、背景内缩 6dp；组间距至少 16dp；栏左右边距小 / 中 / 大屏 16 / 24 / 40dp；组出现 (0.4, 0.5)、消失 (0, 0.25)",
+    "height": "44dp", "itemMinWidth": "44dp", "itemHeight": "40dp", "iconSize": "24dp",
+    "text": {"size": "16sp", "lineHeight": "22sp", "weight": 500}, "textPaddingH": "16dp", "textMinWidth": "52dp", "textMaxWidth": "200dp",
+    "itemGap": "4dp", "groupGap": "16dp", "marginH": "16dp", "minHeight": "76dp",
+    "show": {"bounce": 0.4, "response": 0.5}, "hide": {"bounce": 0.0, "response": 0.25}
+  },
+  "appInfo": {
+    "$comment": "关于页头 COUIAppInfoPreference 与全屏声明 COUIFullPageStatement（spec 06 §7）",
+    "iconSize": "60dp", "iconRadius": "16dp", "top": "42dp", "nameSize": "20sp", "nameTop": "8dp", "versionSize": "12sp", "versionTop": "4dp", "bottom": "24dp",
+    "statementTitleSize": "16sp", "statementBodySize": "13sp", "statementPaddingH": "24dp", "statementBodyMaxHeight": "248dp", "statementFade": "32dp",
+    "statementButtonWidth": "174dp", "statementButtonTop": "20dp", "statementButtonBottom": "16dp", "statementExitSize": "16sp", "statementExitMinHeight": "32dp", "statementTitleGap": "12dp"
+  },
+  "pullRefresh": {
+    "$comment": "下拉刷新：COUI 没有（spec 06 §13），本库自有规范。跟手阻力用 list.overscrollGain 的同一公式，指示用 CoLoading large；触发距离、停留高度为自定（spec 06 §13.1）",
+    "trigger": "72dp", "hold": "64dp",
+    "settle": {"bounce": 0.0, "response": 0.4336}
   }
 }

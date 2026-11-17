@@ -1,15 +1,23 @@
 /// ColorOS 17（COUI）设计规范的 Flutter 组件。参数来自 tokens/coloros17.json（与 Compose 库同源）。
 library;
 
+export 'src/components/adaptive.dart';
+export 'src/components/app_info.dart';
 export 'src/components/bottom_sheet.dart';
 export 'src/components/button.dart';
 export 'src/components/chat.dart';
 export 'src/components/checkbox.dart';
+export 'src/components/choice.dart';
 export 'src/components/chip.dart';
+export 'src/components/date_time_picker.dart';
 export 'src/components/dialog.dart';
 export 'src/components/floating_button.dart';
+export 'src/components/floating_toolbar.dart';
+export 'src/components/index_bar.dart';
+export 'src/components/indicator.dart';
 export 'src/components/popup_menu.dart';
 export 'src/components/progress.dart';
+export 'src/components/pull_refresh.dart';
 export 'src/components/red_dot_stepper.dart';
 export 'src/components/seek_bar.dart';
 export 'src/components/segmented_button.dart';
@@ -18,7 +26,9 @@ export 'src/components/floating_navigation_bar.dart';
 export 'src/components/list.dart';
 export 'src/components/number_picker.dart';
 export 'src/components/page_route.dart';
+export 'src/components/scroll_bar.dart';
 export 'src/components/search_bar.dart';
+export 'src/components/swipe.dart';
 export 'src/components/switch.dart';
 export 'src/components/tab_layout.dart';
 export 'src/components/text_field.dart';

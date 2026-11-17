@@ -19,14 +19,17 @@ enum CoButtonSize { large, small }
 
 /// ColorOS 17 按钮（COUIButton，spec 05 §1）。胶囊形；系统材质开着时底色由材质提供，否则实色 + 按压蒙层。
 /// 跟手动画三单元全开（与 COUIButton 一致）。触控高度照 COUI：大 44dp、小 28dp。
+/// [loading] 为 true 时是加载按钮（COUILoadingButton）：大按钮显示"文字 + 逐点明暗的省略号"，小按钮只显示 3 个点；加载中不接点击，读屏读"正在加载"。
 class CoButton extends StatelessWidget {
-  const CoButton({super.key, required this.text, required this.onPressed, this.type = CoButtonType.primary, this.size = CoButtonSize.large, this.textColor});
+  const CoButton(
+      {super.key, required this.text, required this.onPressed, this.type = CoButtonType.primary, this.size = CoButtonSize.large, this.textColor, this.loading = false});
 
   final String text;
   final VoidCallback? onPressed;
   final CoButtonType type;
   final CoButtonSize size;
   final Color? textColor;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -60,24 +63,27 @@ class CoButton extends StatelessWidget {
     final t = large ? _b.largeText : _b.smallText;
     final label = Padding(
       padding: EdgeInsets.symmetric(horizontal: large ? _b.largePaddingH : _b.smallPaddingH, vertical: large ? _b.largePaddingV : _b.smallPaddingV),
-      child: Text(
-        text,
-        maxLines: large ? 1 : 2,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        // 字号跟随系统缩放，但封顶 1.35 倍（COUIChangeTextUtil G4）
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _b.fontScaleMax),
-        style: t.toTextStyle(color: fg),
-      ),
+      child: loading
+          ? _LoadingDots(text: large ? text : null, style: t.toTextStyle(color: fg), color: fg, scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _b.fontScaleMax))
+          : Text(
+              text,
+              maxLines: large ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              // 字号跟随系统缩放，但封顶 1.35 倍（COUIChangeTextUtil G4）
+              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _b.fontScaleMax),
+              style: t.toTextStyle(color: fg),
+            ),
     );
 
     return Semantics(
       button: true,
       enabled: enabled,
+      value: loading ? '正在加载' : null,
       child: CoTouchMotion(
         enabled: enabled,
         child: GestureDetector(
-          onTap: onPressed,
+          onTap: loading ? null : onPressed,
           behavior: HitTestBehavior.opaque,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: large ? _b.largeHeight : _b.smallHeight, minWidth: large ? _b.largeMinWidth : _b.smallMinWidth),
@@ -99,6 +105,89 @@ class CoButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 加载按钮每个点在周期内 [ms] 时刻的不透明度（COUILoadingButton）：0.2→0.5（133ms）→1（67ms），467ms 起 1→0.5（67ms）→0.2（133ms），线性。
+/// [ms] 可以是负数（后面的点错开 333 / 666ms），按周期取模。
+double coLoadingDotAlpha(double ms) {
+  final l = CoTokens.loadingButton;
+  final t = ms % l.cycle.inMilliseconds;
+  final r1 = l.rise1.inMilliseconds.toDouble(), r2 = l.rise2.inMilliseconds.toDouble(), f = l.fallStart.inMilliseconds.toDouble();
+  final lo = l.alphaLow, mid = l.alphaMid;
+  if (t < r1) return lo + (mid - lo) * t / r1;
+  if (t < r1 + r2) return mid + (1 - mid) * (t - r1) / r2;
+  if (t < f) return 1;
+  if (t < f + r2) return 1 - (1 - mid) * (t - f) / r2;
+  if (t < f + r2 + r1) return mid - (mid - lo) * (t - f - r2) / r1;
+  return lo;
+}
+
+class _LoadingDots extends StatefulWidget {
+  const _LoadingDots({required this.text, required this.style, required this.color, required this.scaler});
+
+  final String? text;
+  final TextStyle style;
+  final Color color;
+  final TextScaler scaler;
+
+  @override
+  State<_LoadingDots> createState() => _LoadingDotsState();
+}
+
+class _LoadingDotsState extends State<_LoadingDots> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: CoTokens.loadingButton.cycle)..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = CoTokens.loadingButton;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final ms = _c.value * l.cycle.inMilliseconds;
+        double a(int i) => coLoadingDotAlpha(ms - i * l.stagger.inMilliseconds);
+        final c = widget.color;
+        if (widget.text != null) {
+          // 文字 + 三个逐点明暗的句点，与文字同基线
+          return Text.rich(
+            TextSpan(text: widget.text, children: [for (var i = 0; i < 3; i++) TextSpan(text: '.', style: TextStyle(color: c.withValues(alpha: c.a * a(i))))]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            textScaler: widget.scaler,
+            style: widget.style,
+          );
+        }
+        final r = l.dotRadius;
+        return CustomPaint(
+          size: Size(r * 6 + l.dotGap * 2, r * 2),
+          painter: _DotsPainter([for (var i = 0; i < 3; i++) c.withValues(alpha: c.a * a(i))], r, l.dotGap),
+        );
+      },
+    );
+  }
+}
+
+class _DotsPainter extends CustomPainter {
+  _DotsPainter(this.colors, this.r, this.gap);
+
+  final List<Color> colors;
+  final double r, gap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < colors.length; i++) {
+      canvas.drawCircle(Offset(r + i * (2 * r + gap), r), r, Paint()..color = colors[i]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter o) => true;
 }
 
 /// COUIMaskEffectDrawable 的按压蒙层：弹簧 (0, 0.3)，松手时若进度不足 70% 先补到 70% 再淡出。

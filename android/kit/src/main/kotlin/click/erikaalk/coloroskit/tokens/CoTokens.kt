@@ -1023,4 +1023,173 @@ object CoTokens {
         val typingCycle = 1200
         val dividerPaddingV = (12).dp
     }
+    object Choice {
+        val itemMinHeight = (48).dp
+        val paddingH = (24).dp
+        val paddingV = (10).dp
+        val textGap = (16).dp
+        val summaryTop = (2).dp
+        val title = CoTypeStyle((16).sp, (22).sp, 500)
+        val summary = CoTypeStyle((14).sp, (20).sp, 400)
+        val radioSize = (24).dp
+        val radioOuter = (10).dp
+        val radioDot = (6).dp
+        val radioOffRadius = (9.2).dp
+        val radioStroke = (1.3).dp
+        val radioDotColor = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+        val radioSpring = CoSpring(0.0f, 0.3f)
+        val listMaxHeight = (392).dp
+    }
+    object DateTimePicker {
+        val yearWidth = (96).dp
+        val monthWidth = (96).dp
+        val dayWidth = (62).dp
+        val yearMin = 1900
+        val yearMax = 2100
+        val dateWidth = (150).dp
+        val ampmWidth = (62).dp
+        val hourWidth = (62).dp
+        val minuteWidth = (62).dp
+        val minuteStep = 5
+    }
+    object PageIndicator {
+        val dot = (6).dp
+        val dotMedium = (4.5).dp
+        val dotSmall = (2.5).dp
+        val gap = (3).dp
+        val maxVisible = 6
+        val color = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val selected = Themed(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.ui.graphics.Color(0xE6FFFFFF))
+        val follow = CoSpring(0.0f, 0.1622f)
+        val sizeDuration = 300
+        val ease = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
+    object ExpandArrow {
+        val size = (24).dp
+        val stroke = (1.4).dp
+        val duration = 400
+        val ease = CoCurve(0.133f, 0.0f, 0.3f, 1.0f)
+    }
+    object LoadingButton {
+        val dotRadius = (1).dp
+        val dotGap = (2).dp
+        val alphaLow = 0.2f
+        val alphaMid = 0.5f
+        val rise1 = 133
+        val rise2 = 67
+        val fallStart = 467
+        val stagger = 333
+        val cycle = 1332
+    }
+    object SlideView {
+        val itemWidth = (80).dp
+        val textSize = (15).sp
+        val textPaddingH = (12).dp
+        val text = androidx.compose.ui.graphics.Color(0xFFF9F9F9)
+        val roundGap = (4).dp
+        val roundStart = (8).dp
+        val roundEnd = (12).dp
+        val touchSlopPx = 8
+        val slopRatio = 0.8f
+        val flingVelocity = 1000
+        val snap = CoSpring(0.0f, 0.4443f)
+        val fastDeleteExtra = (48).dp
+        val fastDeleteFlingExtra = (30).dp
+        val deleteSlide = 330
+        val deleteCollapse = 400
+        val deleteEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val collapse = 200
+        val collapseEase = CoCurve(0.133f, 0.0f, 0.3f, 1.0f)
+    }
+    object IndexBar {
+        val width = (39).dp
+        val marginEnd = (5).dp
+        val paddingV = (16).dp
+        val cell = (14).dp
+        val cellGap = (2).dp
+        val touchExtra = (8.5).dp
+        val textSize = (12).dp
+        val text = Themed(androidx.compose.ui.graphics.Color(0x8C000000), androidx.compose.ui.graphics.Color(0x8CFFFFFF))
+        val dotSize = (4).dp
+        val popupSize = (48).dp
+        val popupGap = (8).dp
+        val popupTopMin = (60).dp
+        val popupTextSize = (20).sp
+        val popupText = Themed(androidx.compose.ui.graphics.Color(0xD9000000), androidx.compose.ui.graphics.Color(0xD9FFFFFF))
+        val popupEnter = 350
+        val popupExit = 300
+        val popupScaleFrom = 0.8f
+        val ease = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
+    object ScrollBar {
+        val touchWidth = (14).dp
+        val inset = (5.5).dp
+        val insetPressed = (4).dp
+        val insetTop = (8).dp
+        val insetBottom = (16).dp
+        val minLength = (48).dp
+        val thumb = Themed(androidx.compose.ui.graphics.Color(0x29000000), androidx.compose.ui.graphics.Color(0x40FFFFFF))
+        val hideDelay = 2000
+        val minShow = 750
+        val fade = 250
+        val widthSpring = CoSpring(0.0f, 0.2f)
+    }
+    object Adaptive {
+        val breakpoint = (600).dp
+        val listRatio = 0.4f
+        val listMin = (280).dp
+        val listMax = (412).dp
+        val divider = (0.33).dp
+        val railWidth = (72).dp
+        val railItem = (64).dp
+        val railIcon = (24).dp
+        val railText = (10).dp
+        val railTextTop = (2).dp
+        val railItemRadius = (8).dp
+        val railTop = (4).dp
+        val railBottom = (16).dp
+        val railItemGap = (4).dp
+    }
+    object FloatingToolbar {
+        val height = (44).dp
+        val itemMinWidth = (44).dp
+        val itemHeight = (40).dp
+        val iconSize = (24).dp
+        val text = CoTypeStyle((16).sp, (22).sp, 500)
+        val textPaddingH = (16).dp
+        val textMinWidth = (52).dp
+        val textMaxWidth = (200).dp
+        val itemGap = (4).dp
+        val groupGap = (16).dp
+        val marginH = (16).dp
+        val minHeight = (76).dp
+        val show = CoSpring(0.4f, 0.5f)
+        val hide = CoSpring(0.0f, 0.25f)
+    }
+    object AppInfo {
+        val iconSize = (60).dp
+        val iconRadius = (16).dp
+        val top = (42).dp
+        val nameSize = (20).sp
+        val nameTop = (8).dp
+        val versionSize = (12).sp
+        val versionTop = (4).dp
+        val bottom = (24).dp
+        val statementTitleSize = (16).sp
+        val statementBodySize = (13).sp
+        val statementPaddingH = (24).dp
+        val statementBodyMaxHeight = (248).dp
+        val statementFade = (32).dp
+        val statementButtonWidth = (174).dp
+        val statementButtonTop = (20).dp
+        val statementButtonBottom = (16).dp
+        val statementExitSize = (16).sp
+        val statementExitMinHeight = (32).dp
+        val statementTitleGap = (12).dp
+    }
+    object PullRefresh {
+        val trigger = (72).dp
+        val hold = (64).dp
+        val settle = CoSpring(0.0f, 0.4336f)
+    }
 }
