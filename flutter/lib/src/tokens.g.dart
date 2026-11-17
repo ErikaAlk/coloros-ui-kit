@@ -43,6 +43,18 @@ abstract final class CoTokens {
   static final CoTokensPageTransition pageTransition = const CoTokensPageTransition._();
   static final CoTokensMotion motion = const CoTokensMotion._();
   static final CoTokensChat chat = const CoTokensChat._();
+  static final CoTokensChoice choice = const CoTokensChoice._();
+  static final CoTokensDateTimePicker dateTimePicker = const CoTokensDateTimePicker._();
+  static final CoTokensPageIndicator pageIndicator = const CoTokensPageIndicator._();
+  static final CoTokensExpandArrow expandArrow = const CoTokensExpandArrow._();
+  static final CoTokensLoadingButton loadingButton = const CoTokensLoadingButton._();
+  static final CoTokensSlideView slideView = const CoTokensSlideView._();
+  static final CoTokensIndexBar indexBar = const CoTokensIndexBar._();
+  static final CoTokensScrollBar scrollBar = const CoTokensScrollBar._();
+  static final CoTokensAdaptive adaptive = const CoTokensAdaptive._();
+  static final CoTokensFloatingToolbar floatingToolbar = const CoTokensFloatingToolbar._();
+  static final CoTokensAppInfo appInfo = const CoTokensAppInfo._();
+  static final CoTokensPullRefresh pullRefresh = const CoTokensPullRefresh._();
 }
 
 final class CoTokensMeta {
@@ -1288,4 +1300,197 @@ final class CoTokensChat {
   final typingLift = 3.0;
   final typingCycle = const Duration(milliseconds: 1200);
   final dividerPaddingV = 12.0;
+}
+
+final class CoTokensChoice {
+  const CoTokensChoice._();
+  final itemMinHeight = 48.0;
+  final paddingH = 24.0;
+  final paddingV = 10.0;
+  final textGap = 16.0;
+  final summaryTop = 2.0;
+  final title = const CoTypeStyle(16.0, 22.0, 500);
+  final summary = const CoTypeStyle(14.0, 20.0, 400);
+  final radioSize = 24.0;
+  final radioOuter = 10.0;
+  final radioDot = 6.0;
+  final radioOffRadius = 9.2;
+  final radioStroke = 1.3;
+  final radioDotColor = const Color(0xFFFFFFFF);
+  final radioSpring = const CoSpring(0.0, 0.3);
+  final listMaxHeight = 392.0;
+}
+
+final class CoTokensDateTimePicker {
+  const CoTokensDateTimePicker._();
+  final yearWidth = 96.0;
+  final monthWidth = 96.0;
+  final dayWidth = 62.0;
+  final yearMin = 1900;
+  final yearMax = 2100;
+  final dateWidth = 150.0;
+  final ampmWidth = 62.0;
+  final hourWidth = 62.0;
+  final minuteWidth = 62.0;
+  final minuteStep = 5;
+}
+
+final class CoTokensPageIndicator {
+  const CoTokensPageIndicator._();
+  final dot = 6.0;
+  final dotMedium = 4.5;
+  final dotSmall = 2.5;
+  final gap = 3.0;
+  final maxVisible = 6;
+  final color = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final selected = const Themed(Color(0xE6000000), Color(0xE6FFFFFF));
+  final follow = const CoSpring(0.0, 0.1622);
+  final sizeDuration = const Duration(milliseconds: 300);
+  final ease = const CoCurve(0.3, 0.0, 0.1, 1.0);
+}
+
+final class CoTokensExpandArrow {
+  const CoTokensExpandArrow._();
+  final size = 24.0;
+  final stroke = 1.4;
+  final duration = const Duration(milliseconds: 400);
+  final ease = const CoCurve(0.133, 0.0, 0.3, 1.0);
+}
+
+final class CoTokensLoadingButton {
+  const CoTokensLoadingButton._();
+  final dotRadius = 1.0;
+  final dotGap = 2.0;
+  final alphaLow = 0.2;
+  final alphaMid = 0.5;
+  final rise1 = const Duration(milliseconds: 133);
+  final rise2 = const Duration(milliseconds: 67);
+  final fallStart = const Duration(milliseconds: 467);
+  final stagger = const Duration(milliseconds: 333);
+  final cycle = const Duration(milliseconds: 1332);
+}
+
+final class CoTokensSlideView {
+  const CoTokensSlideView._();
+  final itemWidth = 80.0;
+  final textSize = 15.0;
+  final textPaddingH = 12.0;
+  final text = const Color(0xFFF9F9F9);
+  final roundGap = 4.0;
+  final roundStart = 8.0;
+  final roundEnd = 12.0;
+  final touchSlopPx = 8;
+  final slopRatio = 0.8;
+  final flingVelocity = 1000;
+  final snap = const CoSpring(0.0, 0.4443);
+  final fastDeleteExtra = 48.0;
+  final fastDeleteFlingExtra = 30.0;
+  final deleteSlide = const Duration(milliseconds: 330);
+  final deleteCollapse = const Duration(milliseconds: 400);
+  final deleteEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final collapse = const Duration(milliseconds: 200);
+  final collapseEase = const CoCurve(0.133, 0.0, 0.3, 1.0);
+}
+
+final class CoTokensIndexBar {
+  const CoTokensIndexBar._();
+  final width = 39.0;
+  final marginEnd = 5.0;
+  final paddingV = 16.0;
+  final cell = 14.0;
+  final cellGap = 2.0;
+  final touchExtra = 8.5;
+  final textSize = 12.0;
+  final text = const Themed(Color(0x8C000000), Color(0x8CFFFFFF));
+  final dotSize = 4.0;
+  final popupSize = 48.0;
+  final popupGap = 8.0;
+  final popupTopMin = 60.0;
+  final popupTextSize = 20.0;
+  final popupText = const Themed(Color(0xD9000000), Color(0xD9FFFFFF));
+  final popupEnter = const Duration(milliseconds: 350);
+  final popupExit = const Duration(milliseconds: 300);
+  final popupScaleFrom = 0.8;
+  final ease = const CoCurve(0.3, 0.0, 0.1, 1.0);
+}
+
+final class CoTokensScrollBar {
+  const CoTokensScrollBar._();
+  final touchWidth = 14.0;
+  final inset = 5.5;
+  final insetPressed = 4.0;
+  final insetTop = 8.0;
+  final insetBottom = 16.0;
+  final minLength = 48.0;
+  final thumb = const Themed(Color(0x29000000), Color(0x40FFFFFF));
+  final hideDelay = const Duration(milliseconds: 2000);
+  final minShow = const Duration(milliseconds: 750);
+  final fade = const Duration(milliseconds: 250);
+  final widthSpring = const CoSpring(0.0, 0.2);
+}
+
+final class CoTokensAdaptive {
+  const CoTokensAdaptive._();
+  final breakpoint = 600.0;
+  final listRatio = 0.4;
+  final listMin = 280.0;
+  final listMax = 412.0;
+  final divider = 0.33;
+  final railWidth = 72.0;
+  final railItem = 64.0;
+  final railIcon = 24.0;
+  final railText = 10.0;
+  final railTextTop = 2.0;
+  final railItemRadius = 8.0;
+  final railTop = 4.0;
+  final railBottom = 16.0;
+  final railItemGap = 4.0;
+}
+
+final class CoTokensFloatingToolbar {
+  const CoTokensFloatingToolbar._();
+  final height = 44.0;
+  final itemMinWidth = 44.0;
+  final itemHeight = 40.0;
+  final iconSize = 24.0;
+  final text = const CoTypeStyle(16.0, 22.0, 500);
+  final textPaddingH = 16.0;
+  final textMinWidth = 52.0;
+  final textMaxWidth = 200.0;
+  final itemGap = 4.0;
+  final groupGap = 16.0;
+  final marginH = 16.0;
+  final minHeight = 76.0;
+  final show = const CoSpring(0.4, 0.5);
+  final hide = const CoSpring(0.0, 0.25);
+}
+
+final class CoTokensAppInfo {
+  const CoTokensAppInfo._();
+  final iconSize = 60.0;
+  final iconRadius = 16.0;
+  final top = 42.0;
+  final nameSize = 20.0;
+  final nameTop = 8.0;
+  final versionSize = 12.0;
+  final versionTop = 4.0;
+  final bottom = 24.0;
+  final statementTitleSize = 16.0;
+  final statementBodySize = 13.0;
+  final statementPaddingH = 24.0;
+  final statementBodyMaxHeight = 248.0;
+  final statementFade = 32.0;
+  final statementButtonWidth = 174.0;
+  final statementButtonTop = 20.0;
+  final statementButtonBottom = 16.0;
+  final statementExitSize = 16.0;
+  final statementExitMinHeight = 32.0;
+  final statementTitleGap = 12.0;
+}
+
+final class CoTokensPullRefresh {
+  const CoTokensPullRefresh._();
+  final trigger = 72.0;
+  final hold = 64.0;
+  final settle = const CoSpring(0.0, 0.4336);
 }

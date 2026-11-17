@@ -4,6 +4,17 @@
 
 - Compose 对话框避让软键盘，并为操作按钮保留空间；增加 `dismissEnabled`，可在提交请求时禁止返回和点击遮罩关闭。
 
+- **补齐常见场景的组件**（2026-11-17，roadmap 2.3 / 2.5 / 2.6 的大部分），Compose 与 Flutter 同步，参数进 token 的 12 个新组：`choice`、`dateTimePicker`、`pageIndicator`、`expandArrow`、`loadingButton`、`slideView`、`indexBar`、`scrollBar`、`adaptive`、`floatingToolbar`、`appInfo`、`pullRefresh`。
+  - 对话框单选 / 多选：`CoRadio`、`CoChoiceItem`、`CoChoiceDialog`（Flutter `showCoChoiceDialog`）。行参数从 COUI 布局资源补齐（spec 04 §1.1）。
+  - 选择器：`CoDatePicker`、`CoTimePicker`、`CoDateTimePicker`（spec 05 §8）。`CoNumberPicker` 新增 `showDivider`（默认 true，不影响现有调用）。
+  - `CoButton(loading = true)`：COUILoadingButton 的三点明暗动画（spec 05 §1）。
+  - `CoPageIndicator`、`CoExpandArrow`（spec 05 §15–16）。
+  - 列表：`CoSwipeActions` 左滑操作与拉到底删除（06 §11）、`CoIndexBar` 字母索引（06 §12）、`CoScrollbar` 可拖动滚动条（06 §6）、`CoPullRefresh` 下拉刷新（本库自有，06 §13.1）。
+  - 页面：`CoAppInfoHeader`、`CoFullPageStatement`（06 §7）。
+  - 大屏与栏：`CoListDetail`、`CoNavigationRail`（06 §1.4、03 §9），`CoFloatingToolbar`（03 §3）。
+  - 测试：Compose `ScenarioHelpersTest` 6 条、Flutter `scenario_helpers_test.dart` 6 条（指示点档位与窗口、加载点时间线、索引折叠、日期列序、双栏宽度、越界阻尼可逆）。kit 34 条、Flutter 14 条全过，`flutter analyze` 无问题。
+  - sample 新增「场景组件」页（`--es page scenes`）。PJZ110 上验证：左滑删除最初每帧都在重组，拖动和删除动画明显卡顿，改成只在布局阶段读位移后，一次左滑删除 140 帧掉帧 2.86%；拉到底删除原来按阻尼后的位移判断，几乎触发不了，改成按手指距离。
+
 - Compose `CoDialogButton` 支持 `enabled` 与 `dismissOnClick`，便于在标准对话框按钮栏中执行刷新等保持窗口的动作；默认点击关闭行为不变。
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。

@@ -58,6 +58,7 @@ private val K = CoTokens.Picker
  * 滚轮选择器（COUINumberPicker，spec 05 §8）。可见 3 行；中心带内 20dp 选中色、带外 16dp 浅色，靠裁剪切成两档（没有逐行渐变和 3D）。
  * 拖动跟手；抬手速度 ×1.6（限 750–5000px/s）按 Android 样条算滑行距离、时长 ×1.5，终点对齐整行；慢速松手 300ms 吸附；点上 / 下行各走一格。
  * 每换一个值振动 308。[wrap] 为 true 时首尾相接。字号用 dp，不随系统字体缩放（与 COUI 一致）。默认宽 64dp，由 [modifier] 改。
+ * [showDivider] 为 false 时不画中心带两条线：日期、时间这类组合选择器关掉各列的线，由外层统一画一条通栏线（COUIDatePicker）。
  */
 @Composable
 fun CoNumberPicker(
@@ -67,6 +68,7 @@ fun CoNumberPicker(
     modifier: Modifier = Modifier,
     wrap: Boolean = false,
     format: (Int) -> String = { it.toString() },
+    showDivider: Boolean = true,
 ) {
     val count = range.last - range.first + 1
     val density = LocalDensity.current
@@ -158,8 +160,10 @@ fun CoNumberPicker(
                 val cy = size.height / 2
                 val band = K.bandHalf.toPx()
                 val inset = K.lineInset.toPx()
-                drawLine(line, Offset(inset, cy - band), Offset(size.width - inset, cy - band), 1f)
-                drawLine(line, Offset(inset, cy + band), Offset(size.width - inset, cy + band), 1f)
+                if (showDivider) {
+                    drawLine(line, Offset(inset, cy - band), Offset(size.width - inset, cy - band), 1f)
+                    drawLine(line, Offset(inset, cy + band), Offset(size.width - inset, cy + band), 1f)
+                }
                 for (i in floor(pos).toInt() - 2..ceil(pos).toInt() + 2) {
                     if (!wrap && i !in 0 until count) continue
                     val text = format(range.first + i.mod(count))

@@ -11,14 +11,16 @@ final _k = CoTokens.picker;
 /// 滚轮选择器（COUINumberPicker，spec 05 §8）。可见 3 行；中心带内 20dp 选中色、带外 16dp 浅色，靠裁剪切成两档（没有逐行渐变和 3D）。
 /// 拖动跟手；抬手速度 ×1.6（限 750–5000px/s）按 Android 样条算滑行距离、时长 ×1.5，终点对齐整行；慢速松手 300ms 吸附；点上 / 下行各走一格。
 /// 每换一个值振动 308。[wrap] 为 true 时首尾相接。字号用 dp，不随系统字体缩放（与 COUI 一致）。没有宽度约束时宽 64dp。
+/// [showDivider] 为 false 时不画中心带两条线：日期、时间这类组合选择器关掉各列的线，由外层统一画通栏线（COUIDatePicker）。
 class CoNumberPicker extends StatefulWidget {
-  const CoNumberPicker({super.key, required this.value, required this.onChanged, required this.min, required this.max, this.wrap = false, this.format});
+  const CoNumberPicker({super.key, required this.value, required this.onChanged, required this.min, required this.max, this.wrap = false, this.format, this.showDivider = true});
 
   final int value;
   final ValueChanged<int> onChanged;
   final int min, max;
   final bool wrap;
   final String Function(int)? format;
+  final bool showDivider;
 
   @override
   State<CoNumberPicker> createState() => _CoNumberPickerState();
@@ -117,7 +119,7 @@ class _CoNumberPickerState extends State<CoNumberPicker> with SingleTickerProvid
             text: (i) => _text(widget.min + i),
             color: _k.color.of(dark),
             selectedColor: _k.selectedColor.of(dark),
-            line: _k.line.of(dark),
+            line: widget.showDivider ? _k.line.of(dark) : null,
             dpr: MediaQuery.devicePixelRatioOf(context),
           ),
         ),
@@ -142,16 +144,19 @@ class _PickerPainter extends CustomPainter {
   final int count;
   final bool wrap;
   final String Function(int) text;
-  final Color color, selectedColor, line;
+  final Color color, selectedColor;
+  final Color? line;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cy = size.height / 2, band = _k.bandHalf, inset = _k.lineInset;
-    final paint = Paint()
-      ..color = line
-      ..strokeWidth = 1 / dpr;
-    canvas.drawLine(Offset(inset, cy - band), Offset(size.width - inset, cy - band), paint);
-    canvas.drawLine(Offset(inset, cy + band), Offset(size.width - inset, cy + band), paint);
+    if (line != null) {
+      final paint = Paint()
+        ..color = line!
+        ..strokeWidth = 1 / dpr;
+      canvas.drawLine(Offset(inset, cy - band), Offset(size.width - inset, cy - band), paint);
+      canvas.drawLine(Offset(inset, cy + band), Offset(size.width - inset, cy + band), paint);
+    }
     TextPainter layout(String s, double fontSize, Color c) => TextPainter(
           text: TextSpan(text: s, style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w500, color: c)),
           textDirection: TextDirection.ltr,

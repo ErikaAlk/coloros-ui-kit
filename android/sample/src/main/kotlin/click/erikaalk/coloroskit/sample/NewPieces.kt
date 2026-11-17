@@ -73,7 +73,7 @@ import click.erikaalk.coloroskit.tokens.CoTokens
 @Composable
 fun SampleRoot(start: String?) {
     var page by rememberSaveable { mutableStateOf(start ?: "home") }
-    BackHandler(page != "home") { page = if (page == "chat") "new" else "home" }
+    BackHandler(page != "home") { page = if (page == "chat" || page == "scenes") "new" else "home" }
     val depth = { p: String -> when (p) { "home" -> 0; "new" -> 1; else -> 2 } }
     AnimatedContent(
         page,
@@ -84,7 +84,8 @@ fun SampleRoot(start: String?) {
         label = "page",
     ) { p ->
         when (p) {
-            "new" -> NewPiecesScreen(onBack = { page = "home" }, openChat = { page = "chat" })
+            "new" -> NewPiecesScreen(onBack = { page = "home" }, openChat = { page = "chat" }, openScenes = { page = "scenes" })
+            "scenes" -> ScenesScreen(onBack = { page = "new" })
             "chat" -> ChatScreen(onBack = { page = "new" })
             else -> SampleScreen(openNew = { page = "new" })
         }
@@ -92,7 +93,7 @@ fun SampleRoot(start: String?) {
 }
 
 @Composable
-private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit) {
+private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit) {
     val c = CoTokens.Color
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tab2 by rememberSaveable { mutableIntStateOf(0) }
@@ -116,6 +117,10 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit) {
             Card {
                 CoText("聊天（布局交互参考 X 私信，视觉用 COUI）")
                 click.erikaalk.coloroskit.components.CoButton("打开聊天演示", openChat, Modifier.fillMaxWidth())
+            }
+            Card {
+                CoText("场景组件：选择对话框、日期时间、左滑、索引、滚动条、下拉刷新、工具栏、关于页")
+                click.erikaalk.coloroskit.components.CoButton("打开场景演示", openScenes, Modifier.fillMaxWidth())
             }
         }
         CoTopBar(
