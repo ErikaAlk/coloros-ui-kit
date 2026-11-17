@@ -52,6 +52,8 @@ CoTheme {
 
 宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
 
+对话框操作通过 `CoAlertDialog.buttons` 传入。`CoDialogButton(enabled = false)` 禁用操作；`dismissOnClick = false` 可执行刷新等保持窗口的动作。两个按钮默认并排，文字放不下时自动改为竖排。
+
 主题色每个应用自己定，默认 COUI 蓝。用现成的 COUI 主题：Compose `CoTheme(themeColor = CoThemeColor.Orange)`，Flutter `CoTheme.system(themeColor: CoThemeColor.orange, child: …)`；用自己的颜色就直接构造 `CoThemeColor(...)`，按 COUI 的比例派生：容器 15%（暗 25%）、禁用 30%、焦点 12%（暗 20%）、焦点描边取 primaryText 的 40%（spec 01 §1.3）。主题色怎么用（每屏只点一处）见全局 DESIGN.md 第 4 章。
 自己画的东西要主题色时读 `coThemeColor`（Flutter `CoThemeColor.of(context)`），别读 `CoTokens.Color.primary*`，那是蓝主题的值。
 
