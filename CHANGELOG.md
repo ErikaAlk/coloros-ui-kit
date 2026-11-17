@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **键盘、转场、顶栏、聊天输入栏**（2026-11-17，用户在 PJZ110 上发现）：
+  - 键盘避让：`CoTheme` 在窗口挂上后把它设成 adjustResize（首次组合时设会被系统改回 adjustPan，spec 09 §5.1）；对话框、面板窗口同样设，并让出 navigationBars ∪ ime；`CoChatComposer` 自己让出导航条和键盘。修掉聊天页键盘弹起时"多出一个键盘区域"（整窗上推 + 页面再让一次）。
+  - 点空白处失焦收键盘：Compose `Modifier.coClearFocusOnTap()`（`CoTheme` 根部已加，对话框、面板卡片也加，点卡片空白不再触发外部关闭）；Flutter `CoTapOutside`，`CoTextField` / `CoSearchBar` / `CoChatComposer` 已接上。`ClearFocusOnTapTest` 三条。
+  - 页面转场闪屏：旧页变暗原来是透明度 1 → 0.5，透出浅色窗口背景，整屏发灰。Compose 新增 `Modifier.coPageHost()`（宿主衬黑），Flutter 改为叠黑色前景。**应用的 NavHost 要加 `coPageHost()`**。
+  - **破坏性**：`CoTopBar` 的 `scrolledPx`（Flutter `controller`）改为必填，不再默认没有背景；不滚动的页面显式传 `{ 0f }` / null。
+  - 聊天输入栏：去掉底部渐变模糊托底；输入胶囊改用悬浮底栏材质，附件钮改用新的 `CoChatRoundButton`（附属圆钮材质，Compose / Flutter）。顶栏按钮材质不模糊（半径 0），托底去掉后消息会从按钮里透出。
+  - `CoPullRefresh(indicatorTop)`：和顶栏一起用时内容照常滚到顶栏下面，加载圈从顶栏下缘算。
+  - sample：「新组件」「场景组件」页内容滚到顶栏下面并传滚动距离；转场宿主加 `coPageHost()`。
+- 全局 DESIGN.md（`~/.claude`、`~/.codex` 两份）：新增 §6.1 容器间距约束（框不许贴在一起、对话框里不放卡片）、§11.7 选择控件怎么选（二选一用分段按钮，不用一张张卡片加"已选择"文字）、材质选档与转场宿主两条。
+
 - Compose 对话框避让软键盘，并为操作按钮保留空间；增加 `dismissEnabled`，可在提交请求时禁止返回和点击遮罩关闭。
 
 - **补齐常见场景的组件**（2026-11-17，roadmap 2.3 / 2.5 / 2.6 的大部分），Compose 与 Flutter 同步，参数进 token 的 12 个新组：`choice`、`dateTimePicker`、`pageIndicator`、`expandArrow`、`loadingButton`、`slideView`、`indexBar`、`scrollBar`、`adaptive`、`floatingToolbar`、`appInfo`、`pullRefresh`。

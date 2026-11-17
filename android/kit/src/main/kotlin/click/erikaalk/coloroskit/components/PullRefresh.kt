@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -34,7 +36,7 @@ private val PR = CoTokens.PullRefresh
  * 下拉刷新（COUI 没有，本库自有规范，spec 06 §13.1）：列表到顶后继续下拉，内容整体下移，阻力与 COUI 越界回弹相同（位移 × 0.4 × (1 − 已拉 / 容器高)）；
  * 顶部露出的空间里画环形进度，拉过 72dp 进度满、振动一次，松手即回调 [onRefresh]，内容停在 64dp 处显示加载圈；
  * [refreshing] 变回 false 后弹回原位（过阻尼，无回冲）。没拉够就松手直接弹回。只能包一个纵向滚动容器（LazyColumn、verticalScroll）。
- * 和顶栏一起用时把它放在顶栏下面、列表外面，加载圈露在顶栏下缘。
+ * 和顶栏一起用时整页包住列表（内容照常滚到顶栏下面），[indicatorTop] 传 状态栏 + 顶栏高度：拉开的空间和加载圈从顶栏下缘开始算。
  */
 @Composable
 fun CoPullRefresh(
@@ -42,6 +44,7 @@ fun CoPullRefresh(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    indicatorTop: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -100,7 +103,7 @@ fun CoPullRefresh(
             if (p > 0f || refreshing) {
                 Box(
                     Modifier.fillMaxWidth()
-                        .offset { IntOffset(0, (p / 2 - with(density) { CoTokens.Progress.ringLarge.toPx() } / 2).roundToInt()) }
+                        .offset { IntOffset(0, (indicatorTop.toPx() + p / 2 - CoTokens.Progress.ringLarge.toPx() / 2).roundToInt()) }
                         .graphicsLayer { alpha = (p / hold).coerceIn(0f, 1f) }
                         .semantics { contentDescription = if (refreshing) "正在刷新" else "下拉刷新" },
                     contentAlignment = Alignment.TopCenter,

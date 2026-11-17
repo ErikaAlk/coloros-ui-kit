@@ -1,5 +1,6 @@
 package click.erikaalk.coloroskit.sample
 
+import click.erikaalk.coloroskit.components.coScrolledPx
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -121,8 +122,9 @@ internal fun ScenesScreen(onBack: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
-        CoPullRefresh(refreshing, { refreshing = true }, Modifier.fillMaxSize().padding(top = top)) {
-            LazyColumn(state = list, contentPadding = PaddingValues(bottom = 160.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // 内容滚到顶栏下面，顶栏按滚动距离渐显渐变模糊（DESIGN §8）
+        CoPullRefresh(refreshing, { refreshing = true }, Modifier.fillMaxSize(), indicatorTop = top) {
+            LazyColumn(state = list, contentPadding = PaddingValues(top = top, bottom = 160.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { CoAppInfoHeader("ColorOS UI Kit", "版本 0.6.0") { Box(Modifier.fillMaxSize().background(CoTokens.Color.primary.current)) } }
                 item {
                     Card {
@@ -199,7 +201,7 @@ internal fun ScenesScreen(onBack: () -> Unit) {
             ),
             Modifier.align(Alignment.BottomCenter), visible = toolbar,
         )
-        CoTopBar(title = "场景组件", navigation = CoBarAction("返回", onBack, icon = { CoBackIcon(it) }))
+        CoTopBar(title = "场景组件", scrolledPx = { list.coScrolledPx() }, navigation = CoBarAction("返回", onBack, icon = { CoBackIcon(it) }))
     }
 
     val choices = listOf(CoChoice("跟随系统"), CoChoice("浅色", "白天使用"), CoChoice("深色", "夜间使用"), CoChoice("护眼", enabled = false))

@@ -117,7 +117,8 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       ),
     );
     final content = Padding(
-      padding: EdgeInsets.only(bottom: mq.viewPadding.bottom),
+      // 键盘弹起时面板内容整体上移，输入框不被盖住
+      padding: EdgeInsets.only(bottom: math.max(mq.viewPadding.bottom, mq.viewInsets.bottom)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [handle, widget.builder(context)]),
     );
     final Widget surface = widget.blur

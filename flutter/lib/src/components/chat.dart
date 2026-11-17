@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../focus.dart';
 import '../material_surface.dart';
 import '../native.dart';
 import '../runtime.dart';
@@ -415,7 +416,9 @@ class CoChatHeader extends StatelessWidget {
 
 /// 聊天输入栏（spec 10 §5；布局参考 X）：左侧附件圆钮 [attach] → 材质输入胶囊（最多 5 行）。
 /// 胶囊右端：没有文字时是 [voice]（语音键），有文字时换成 32dp 主题色实心圆的发送键，从 0.5 放大进来。
-/// 下面托一层自下而上的渐变模糊（同 X 的输入区），向下盖住导航栏。应用自己处理输入法避让（`MediaQuery.viewInsetsOf`）。
+/// 贴底放，它自己让出导航条和键盘（`MediaQuery.viewInsets` + `padding`，键盘弹起时逐帧跟随）；外层用 Scaffold 或
+/// `MediaQuery.removeViewInsets` 让过的不会重复让。底下不托渐变模糊（用户 2026-11-17 定），消息从输入栏后面露出；
+/// 附件钮、输入胶囊用悬浮底栏材质（自带模糊）。点输入栏以外的地方失焦收键盘。
 class CoChatComposer extends StatefulWidget {
   const CoChatComposer({super.key, required this.controller, required this.onSend, this.hint = '私信', this.attach, this.voice, this.sendLabel = '发送'});
 
@@ -432,6 +435,7 @@ class CoChatComposer extends StatefulWidget {
 
 class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProviderStateMixin {
   final _focus = FocusNode();
+  final _outside = CoTapOutside();
   late final _springs = CoSprings(this);
   late final _show = _springs.add(_has ? 1 : 0);
 
@@ -519,9 +523,10 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
         );
       },
     );
+    // 悬浮底栏材质（BOTTOM_BAR，自带模糊）：底下没有托底，顶栏按钮那种不模糊、只叠色的材质会透出后面的消息
     final input = CoMaterialSurface(
-      preset: CoMaterialPreset.topBarCapsule,
-      fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
+      preset: CoMaterialPreset.floatingBar,
+      fallbackColor: c.bar.of(dark),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_h.composerMinHeight / 2)),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _h.composerMinHeight),
@@ -543,6 +548,8 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
                     cursorColor: accent,
                     backgroundCursorColor: c.label3.of(dark),
                     selectionColor: accent.withValues(alpha: 0.3),
+                    onTapOutside: _outside.down,
+                    onTapUpOutside: (e) => _outside.up(e, _focus),
                   ),
                 ]),
               ),
@@ -553,29 +560,65 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
         ),
       ),
     );
-    final extra = CoTokens.material.topBarBlur.extraHeight;
-    final navBottom = MediaQuery.paddingOf(context).bottom;
-    return Stack(clipBehavior: Clip.none, children: [
-      // 托底：顶栏同款渐变模糊，方向反过来；向上多出 extraHeight、向下盖住导航栏
-      Positioned(left: 0, right: 0, top: -extra, bottom: -navBottom, child: CoBarBackdrop(1, 0, fromBottom: true)),
-      Padding(
+    // 键盘弹起时 viewInsets 是键盘高度、padding 底部归零；收起时反过来，所以两者相加就是要让出的高度
+    final bottom = MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
+    // 整个输入栏是一个点按区域：点附件、发送不算"点外部"
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: Padding(
         padding: EdgeInsets.symmetric(horizontal: _h.composerPaddingH, vertical: _h.composerPaddingV),
         // 附件键、输入框互不重叠，背景在它们之前画好：共用一次背景快照
         child: BackdropGroup(
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             if (widget.attach != null) ...[
-              SizedBox(height: _h.composerMinHeight, child: Center(child: CoBarButton(widget.attach!))),
+              SizedBox(height: _h.composerMinHeight, child: Center(child: CoChatRoundButton(widget.attach!))),
               SizedBox(width: _h.composerGap),
             ],
             Expanded(child: input),
           ]),
         ),
+        ),
       ),
-    ]);
+    );
   }
 }
 
-/// 回到底部键的向下箭头（24dp）：给 `CoBarButton(CoBarAction(…, icon: (t) => CoDownIcon(t)))` 用。自绘。
+/// 聊天页底部的圆钮（附件、回到底部）：顶栏圆钮的尺寸，材质用悬浮底栏的附属圆钮（自带模糊）。
+/// 不用 [CoBarButton]：顶栏按钮的材质按 COUI 不模糊，靠顶栏下面的渐变模糊托底；聊天输入区不托底，用它会透出后面的消息。
+class CoChatRoundButton extends StatelessWidget {
+  const CoChatRoundButton(this.action, {super.key});
+
+  final CoBarAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CoTokens.color;
+    final dark = CoTheme.darkOf(context);
+    return Semantics(
+      button: true,
+      label: action.semanticLabel,
+      excludeSemantics: true,
+      child: CoTouchMotion(
+        child: GestureDetector(
+          onTap: action.onTap,
+          child: SizedBox.square(
+            dimension: CoTokens.topBar.buttonSize,
+            child: CoMaterialSurface(
+              preset: CoMaterialPreset.accessory,
+              fallbackColor: c.bar.of(dark),
+              shape: const CircleBorder(),
+              spotlight: CoSpotlightSpec.opaqueMedium2,
+              child: Center(child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: action.icon?.call(c.label1.of(dark)))),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 回到底部键的向下箭头（24dp）：给 `CoChatRoundButton(CoBarAction(…, icon: (t) => CoDownIcon(t)))` 用。自绘。
 class CoDownIcon extends StatelessWidget {
   const CoDownIcon(this.tint, {super.key});
 

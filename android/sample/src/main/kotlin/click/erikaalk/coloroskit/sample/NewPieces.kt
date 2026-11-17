@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit.sample
 
+import click.erikaalk.coloroskit.motion.coPageHost
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
@@ -77,6 +79,7 @@ fun SampleRoot(start: String?) {
     val depth = { p: String -> when (p) { "home" -> 0; "new" -> 1; else -> 2 } }
     AnimatedContent(
         page,
+        Modifier.coPageHost(),
         transitionSpec = {
             if (depth(targetState) > depth(initialState)) CoPageTransitions.enter() togetherWith CoPageTransitions.exit()
             else CoPageTransitions.popEnter() togetherWith CoPageTransitions.popExit()
@@ -102,7 +105,8 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
     BackHandler(search.editing) { search.cancel() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
-        Column(Modifier.fillMaxSize().padding(top = top), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val scroll = androidx.compose.foundation.rememberScrollState()
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = top, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoSearchBar(
                 query, { query = it }, state = search,
                 actions = listOf(CoBarAction("新建", {}, icon = { Image(Icons.Filled.Add, null, colorFilter = ColorFilter.tint(it)) })),
@@ -125,6 +129,7 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
         }
         CoTopBar(
             title = "新组件",
+            scrolledPx = { scroll.value.toFloat() },
             navigation = CoBarAction("返回", onBack, icon = { CoBackIcon(it) }),
             actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
         )
@@ -189,7 +194,7 @@ private fun ChatScreen(onBack: () -> Unit) {
             Column(Modifier.align(Alignment.BottomCenter)) {
                 // 回到底部：只在往上翻过时出现（同 X）
                 if (listState.canScrollForward) Box(Modifier.fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
-                    CoBarButton(CoBarAction("回到底部", { scope.launch { listState.animateScrollToItem(msgs.size + 1) } }, icon = { CoDownIcon(it) }))
+                    click.erikaalk.coloroskit.components.CoChatRoundButton(CoBarAction("回到底部", { scope.launch { listState.animateScrollToItem(msgs.size + 1) } }, icon = { CoDownIcon(it) }))
                 }
                 replyTo?.let { CoText("回复：$it", Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = CoTokens.Type.caption) }
                 CoChatComposer(

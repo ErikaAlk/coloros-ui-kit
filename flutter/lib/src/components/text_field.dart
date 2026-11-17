@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import '../focus.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 
@@ -37,6 +38,7 @@ class CoTextField extends StatefulWidget {
 
 class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin {
   final _focus = FocusNode();
+  final _outside = CoTapOutside();
   late final _float = AnimationController(vsync: this, duration: _i.hintDuration, value: widget.controller.text.isEmpty ? 0 : 1);
   late final _line = AnimationController(vsync: this, duration: _i.focusDuration);
   late final _shake = AnimationController(vsync: this, duration: _i.shakeDuration);
@@ -119,6 +121,8 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
                         cursorColor: accent,
                         backgroundCursorColor: c.label3.of(dark),
                         selectionColor: accent.withValues(alpha: 0.3),
+                        onTapOutside: _outside.down,
+                        onTapUpOutside: (e) => _outside.up(e, _focus),
                       ),
                     ),
                     if (_focus.hasFocus && widget.controller.text.isNotEmpty && widget.enabled) ...[
