@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compose 对话框避让软键盘，并为操作按钮保留空间；增加 `dismissEnabled`，可在提交请求时禁止返回和点击遮罩关闭。
+
 - **补齐常见场景的组件**（2026-11-17，roadmap 2.3 / 2.5 / 2.6 的大部分），Compose 与 Flutter 同步，参数进 token 的 12 个新组：`choice`、`dateTimePicker`、`pageIndicator`、`expandArrow`、`loadingButton`、`slideView`、`indexBar`、`scrollBar`、`adaptive`、`floatingToolbar`、`appInfo`、`pullRefresh`。
   - 对话框单选 / 多选：`CoRadio`、`CoChoiceItem`、`CoChoiceDialog`（Flutter `showCoChoiceDialog`）。行参数从 COUI 布局资源补齐（spec 04 §1.1）。
   - 选择器：`CoDatePicker`、`CoTimePicker`、`CoDateTimePicker`（spec 05 §8）。`CoNumberPicker` 新增 `showDivider`（默认 true，不影响现有调用）。
