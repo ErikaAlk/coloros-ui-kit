@@ -1181,9 +1181,11 @@ final class CoTokensSearchBar {
   final buttonGap = 12.0;
   final iconArea = 36.0;
   final iconSize = 24.0;
+  final iconStartGap = 4.0;
+  final endGap = 4.0;
   final paddingH = 16.0;
   final functionMaxWidth = 152.0;
-  final functionPaddingH = 12.0;
+  final functionPaddingH = 16.0;
   final textSize = 15.0;
   final functionTextSize = 16.0;
   final toEdit = const CoSpring(0.25, 0.5);

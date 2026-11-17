@@ -113,7 +113,7 @@ fun CoSearchBar(
             modifier = Modifier.weight(1f).height(S.capsuleHeight)
                 .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled) { focus.requestFocus() },
         ) {
-            Row(Modifier.fillMaxWidth().align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().align(Alignment.CenterStart).padding(start = S.iconStartGap, end = S.endGap), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(S.iconArea), contentAlignment = Alignment.Center) { CoSearchIcon(hintColor) }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) BasicText(hint, maxLines = 1, style = TextStyle(fontSize = S.textSize, color = hintColor))

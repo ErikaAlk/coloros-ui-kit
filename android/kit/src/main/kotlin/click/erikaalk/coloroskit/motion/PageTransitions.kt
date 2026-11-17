@@ -25,8 +25,8 @@ private val P = CoTokens.PageTransition
  *
  * 新页从右侧整页滑入，旧页向左让出 30%；返回反过来。四段都是 350ms 曲线（不是弹簧），
  * 所以返回手势预览（predictive back）可以按手指进度拖动，NavHost 会自己 seek。
- * 默认旧页不变暗：ColorOS 17 的 WMShell 把 Activity 转场换成 `oplus_*_slide_*`，位移和曲线相同但透明度保持 1（spec 07 §7.1），
- * 页内转场与之一致。[dim] = true 是 Theme.COUI 原版（旧页淡到 0.5），透明度与位移用同一条曲线〔推：COUI 写的是 ease，未逐帧核对〕。
+ * 默认旧页变暗（Theme.COUI 原版，淡到 0.5）：2026-11-17 在 PJZ110 上逐帧看过设置进二级页，系统转场里旧页同样变暗（spec 07 §7.1）。
+ * [dim] = false 是 NoAlpha 变体。透明度与位移用同一条曲线〔推：COUI 写的是 ease〕。
  */
 object CoPageTransitions {
     private fun <T> spec(curve: CoCurve): FiniteAnimationSpec<T> = curve.tween(P.duration)
@@ -37,12 +37,12 @@ object CoPageTransitions {
     fun enter(): EnterTransition = slideInHorizontally(spec<IntOffset>(P.enter)) { frac(it, P.enterFrom) }
 
     /** 打开：旧页让位，translateX 0 → −30%；[dim] 时透明度 1 → 0.5。 */
-    fun exit(dim: Boolean = false): ExitTransition =
+    fun exit(dim: Boolean = true): ExitTransition =
         slideOutHorizontally(spec<IntOffset>(P.exit)) { frac(it, P.exitTo) } +
             if (dim) fadeOut(spec(P.exit), targetAlpha = P.dimAlpha) else ExitTransition.None
 
     /** 返回：下层回位，translateX −30% → 0；[dim] 时透明度 0.5 → 1。 */
-    fun popEnter(dim: Boolean = false): EnterTransition =
+    fun popEnter(dim: Boolean = true): EnterTransition =
         slideInHorizontally(spec<IntOffset>(P.popEnter)) { frac(it, P.exitTo) } +
             if (dim) fadeIn(spec(P.popEnter), initialAlpha = P.dimAlpha) else EnterTransition.None
 

@@ -927,9 +927,11 @@ object CoTokens {
         val buttonGap = (12).dp
         val iconArea = (36).dp
         val iconSize = (24).dp
+        val iconStartGap = (4).dp
+        val endGap = (4).dp
         val paddingH = (16).dp
         val functionMaxWidth = (152).dp
-        val functionPaddingH = (12).dp
+        val functionPaddingH = (16).dp
         val textSize = (15).sp
         val functionTextSize = (16).sp
         val toEdit = CoSpring(0.25f, 0.5f)
