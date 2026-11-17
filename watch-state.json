@@ -1,64 +1,65 @@
 {
   "60fps": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "f043bef87aabbc2bbaa3d7b3fa058bbe0b7167680312b2cd84fc84fe45cd1beb",
     "reminded": "2026-11-16"
   },
   "android-17-behavior": {
-    "changed": "2026-11-17",
-    "checked": "2026-11-17",
-    "hash": "92c99827882791c260d5cd8ac069e8750dbb3884aba5d565ea8dfe61e6447539"
+    "changed": "2026-11-18",
+    "checked": "2026-11-18",
+    "hash": "eb316fc4895227bb342fe7a1a1ea0a12893b221840e10d26cc3e79fb66694cc7"
   },
   "apple-hig-accessibility": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "e6454d64f42fa3e0b185c0610dc427ba505b3be225e36dd3c4e4c0702fdbf3b7"
   },
   "apple-hig-materials": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "d17f4c5dc61e5f495992109a2d731626b524aae9e75fa2cda38ea36048933e6f"
   },
   "apple-hig-motion": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "789e70409be6caa572b94614cb0f19cb9dc66268d0809f76c8de05c94693bfc7"
   },
   "compose-animation-releases": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "e3fbdace8618563edcb48b58d0081b677b50a2ce18b87c4460660d3b73a6e96c"
   },
   "compose-material3-releases": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "16f78547202d1aa20ba5fe84e4b44ee5fc17d1563b9491dd0016728ae862bddb"
   },
   "coui-baseline": {
     "changed": "2026-11-17",
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "680d19729ade096faf01d7afcb5e2c5ebfd073249e164d071ed8e90bc16e3e48"
   },
   "design-spells": {
     "reminded": "2026-11-16"
   },
   "dtcg-tr": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "ca993c37faf22ebe67aeae66e6966801c53156b47d9f89f21dc50a49c86bf7e9"
   },
   "fluent2-whatsnew": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "a4727c9385d063777d966baa7c6310c65c3eccdd068ff0de71aba8ad996e6fdf"
   },
   "flutter-release-notes": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "c434562b7c98083fb61b074a84018e2756d9806ad5e182a83d638ddfac24389b"
   },
   "lottie-android-releases": {
     "checked": "2026-11-17",
-    "hash": "ebe0db61f7a22ae3d6c3e44279b442c7e6a0f0aea823a76b3f9557e27a71869e"
+    "hash": "ebe0db61f7a22ae3d6c3e44279b442c7e6a0f0aea823a76b3f9557e27a71869e",
+    "lastError": "2026-11-18: TimeoutError"
   },
   "m3-expressive-motion-tokens": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "36123ed70aff33e58b919f916f4400e9b4329b90b863c93bff6cc861afcba6a5"
   },
   "m3-standard-motion-tokens": {
-    "checked": "2026-11-17",
+    "checked": "2026-11-18",
     "hash": "3df9621c616b40cfecea9f35095500cea00dce72a9da52e1e28eba8c2192ef35"
   },
   "mobbin": {
@@ -75,10 +76,12 @@
   },
   "rive-android-releases": {
     "checked": "2026-11-17",
-    "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7"
+    "hash": "6783d7db399472478ed1d6491eb8790f8364effad3bb2a1bbc94adecb4a00ae7",
+    "lastError": "2026-11-18: TimeoutError"
   },
   "rive-flutter-releases": {
     "checked": "2026-11-17",
-    "hash": "8502ec8f274fca1d28ad5db1ec0a5715179920bcc47bd927b0db42ef29c4973a"
+    "hash": "8502ec8f274fca1d28ad5db1ec0a5715179920bcc47bd927b0db42ef29c4973a",
+    "lastError": "2026-11-18: URLError"
   }
 }
