@@ -123,8 +123,9 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
         preset: CoMaterialPreset.topBarCapsule,
         fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
         shape: coCapsuleShape,
-        child: SizedBox(
+        child: Container(
           height: _s.capsuleHeight,
+          padding: EdgeInsetsDirectional.only(start: _s.iconStartGap, end: _s.endGap),
           child: Row(children: [
             SizedBox.square(dimension: _s.iconArea, child: Center(child: CoSearchIcon(hintColor))),
             Expanded(

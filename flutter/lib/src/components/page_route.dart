@@ -6,16 +6,16 @@ final _p = CoTokens.pageTransition;
 
 /// ColorOS 17 页面转场（Theme.COUI 的 Animation.COUI.Activity，spec 07 §7）：
 /// 新页从右侧整页滑入，旧页向左让出 30%；返回反过来。四段都是 350ms 曲线，不是弹簧。
-/// 默认旧页不变暗：ColorOS 17 的 WMShell 把 Activity 转场换成 `oplus_*_slide_*`，位移和曲线相同但透明度保持 1（spec 07 §7.1）。
+/// 默认旧页变暗（Theme.COUI 原版，淡到 0.5）：2026-11-17 在 PJZ110 上逐帧看过设置进二级页，系统转场里旧页同样变暗（spec 07 §7.1）。
 ///
 /// ```
 /// Navigator.of(context).push(CoPageRoute(builder: (_) => const DetailPage()));
 /// ```
 ///
-/// [dim] = true 是 Theme.COUI 原版（本页被盖住时淡到 0.5）。透明度与位移用同一条曲线〔推：COUI 写的是 ease，未逐帧核对〕。
+/// [dim] = false 是 NoAlpha 变体（本页被盖住时不变暗）。透明度与位移用同一条曲线〔推：COUI 写的是 ease〕。
 /// 反向播放时 Flutter 的 CurvedAnimation 直接拿 reverseCurve 算进度，所以返回段用 `flipped` 换算成按时间走的曲线。
 class CoPageRoute<T> extends PageRoute<T> {
-  CoPageRoute({required this.builder, this.dim = false, super.settings, this.maintainState = true, super.fullscreenDialog});
+  CoPageRoute({required this.builder, this.dim = true, super.settings, this.maintainState = true, super.fullscreenDialog});
 
   final WidgetBuilder builder;
   final bool dim;
@@ -47,7 +47,7 @@ class CoPageRoute<T> extends PageRoute<T> {
 }
 
 /// [CoPageRoute] 的转场本身，给自定义路由（go_router 的 CustomTransitionPage 等）复用。
-Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = false}) {
+Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = true}) {
   // 本页进入（100% → 0）/ 本页离开（0 → 100%）
   final self = CurvedAnimation(parent: animation, curve: _p.enter.curve, reverseCurve: _p.popExit.curve.flipped);
   // 被新页盖住（0 → −30%、1 → 0.5）/ 新页返回后回位

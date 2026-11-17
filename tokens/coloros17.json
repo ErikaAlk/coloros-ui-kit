@@ -1739,16 +1739,18 @@
     "ease": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
   },
   "searchBar": {
-    "$comment": "COUISearchBar（spec 03 §7）。胶囊与外部圆钮用顶栏同一套材质预设（CAPSULE_1 / CIRCLE_1）；输入色 color.label1，提示色 color.label2，禁用 color.label3；弹簧取高端档；functionTextSize 与 functionPaddingH COUI 未给〔推〕",
+    "$comment": "COUISearchBar（spec 03 §7）。胶囊与外部圆钮用顶栏同一套材质预设（CAPSULE_1 / CIRCLE_1）；输入色 color.label1，提示色 color.label2，禁用 color.label3；弹簧取高端档；functionTextSize COUI 未给〔推〕；functionPaddingH 是 coui_search_bar_functional_button_text_padding_horizontal；iconStartGap / endGap 是胶囊内图标区左侧与右端的留白（coui_search_bar_inner_search_icon_start_gap / edittext_end_gap，2026-11-17 真机 A/B 对照设置首页确认）",
     "height": "52dp",
     "capsuleHeight": "40dp",
     "buttonSize": "40dp",
     "buttonGap": "12dp",
     "iconArea": "36dp",
     "iconSize": "24dp",
+    "iconStartGap": "4dp",
+    "endGap": "4dp",
     "paddingH": "16dp",
     "functionMaxWidth": "152dp",
-    "functionPaddingH": "12dp",
+    "functionPaddingH": "16dp",
     "textSize": "15sp",
     "functionTextSize": "16sp",
     "toEdit": {"bounce": 0.25, "response": 0.5},
@@ -1760,7 +1762,7 @@
     "moveEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
   },
   "pageTransition": {
-    "$comment": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例。ColorOS 17 系统实际播放的 oplus_*_slide_* 位移与曲线相同、旧页不变暗（spec 07 §7.1），所以组件默认不变暗；dimAlpha 只在 dim = true（COUI 主题原版）时用",
+    "$comment": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例。ColorOS 17 系统实际播放的 oplus_*_slide_* 位移与曲线相同，真机上旧页同样变暗（2026-11-17 逐帧，spec 07 §7.1），组件默认 dim = true；dim = false 为 NoAlpha 变体",
     "duration": "350ms",
     "enterFrom": 1.0,
     "exitTo": -0.3,

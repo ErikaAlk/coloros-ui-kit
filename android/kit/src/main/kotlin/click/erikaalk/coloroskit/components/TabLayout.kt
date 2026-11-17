@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -154,10 +153,8 @@ fun CoTabLayout(
                     if (placed && w.value > 0f) {
                         val h = T.indicatorHeight.toPx()
                         // 这层绘制在内边距之内，与 tab 的 positionInParent 同一坐标系
-                        drawRoundRect(
-                            indicatorColor, topLeft = Offset(x.value, size.height - h), size = Size(w.value, h),
-                            cornerRadius = CornerRadius(h / 2),
-                        )
+                        // COUI 用 drawRect：直角（2026-11-17 真机对照设置「信任的凭据」确认）
+                        drawRect(indicatorColor, topLeft = Offset(x.value, size.height - h), size = Size(w.value, h))
                     }
                 },
             verticalAlignment = Alignment.CenterVertically,

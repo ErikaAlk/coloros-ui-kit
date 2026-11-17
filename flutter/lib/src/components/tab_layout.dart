@@ -196,7 +196,8 @@ class _IndicatorPainter extends CustomPainter {
     final r = rect;
     if (r == null || r.w <= 0) return;
     final h = _t.indicatorHeight;
-    canvas.drawRRect(RRect.fromLTRBR(r.x, size.height - h, r.x + r.w, size.height, Radius.circular(h / 2)), Paint()..color = color);
+    // COUI 用 drawRect：直角（2026-11-17 真机对照设置「信任的凭据」确认）
+    canvas.drawRect(Rect.fromLTRB(r.x, size.height - h, r.x + r.w, size.height), Paint()..color = color);
   }
 
   @override

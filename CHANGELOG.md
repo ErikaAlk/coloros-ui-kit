@@ -7,13 +7,16 @@
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
 - **跟进正式版 17.0.0.103**（roadmap 2.1）：拉取全部系统包，对 145 个应用的 COUI 资源取多数值，并对比 5 个大应用的 3663 个 COUI 常量，结论是参数与基线一致，token 值不变。oplus-framework 的材质接口也没有变化。spec 补充：面板导航栏衬底渐变（04 §2）；滚轮组合、页面指示点、展开箭头、Lottie 加载（05 §8、§15–17）；左滑操作、字母索引、COUI 没有的件（06 §11–13）；系统替换 Activity 转场（07 §7.1）；与系统短信对照（10 §10）。AI 界面的逆向结论写进候选 006。
-- **页面转场默认不再让旧页变暗**：ColorOS 17 的 WMShell 会把 Activity 转场换成 `oplus_*_slide_*`，位移和曲线与 COUI 相同，但透明度保持 1（spec 07 §7.1）。Compose `CoPageTransitions.exit / popEnter(dim)`、Flutter `CoPageRoute(dim)` / `coPageTransition(dim)` 的默认值由 true 改为 false；想要 Theme.COUI 原版的旧页淡到 0.5，传 `dim = true`。**这是行为变化**，依据是源码，还没在真机上对比。
+- **真机 A/B（2026-11-17，PJZ110 17.0.0.103）**：
+  - 搜索栏对照设置首页：胶囊高度、底色、描边高光、图标与文字都一致；补上胶囊内左侧 4dp 和右端 4dp 的留白（token `searchBar.iconStartGap` / `endGap`，COUI `inner_search_icon_start_gap` / `edittext_end_gap`）。`searchBar.functionPaddingH` 按 COUI 资源由 12dp〔推〕改为 16dp〔确〕。
+  - TabLayout 对照设置「信任的凭据」：字号、选中 / 未选中颜色、指示条高度、宽度和位置都一致；指示条改成直角（COUI 用 `drawRect`，本库原来是圆头）。
+  - 页面转场：逐帧看设置进二级页，系统转场里旧页**会**变暗（spec 07 §7.1），`dim` 默认保持 true（Theme.COUI 原版）。11-16 一度按资源推断改成 false，没发版前已改回。
 
 - **研究与演进机制**（`research/`）：来源清单与核实状态、候选设计的记录模板与七项评估标准、更新流程与节奏、2026-11 基线评估、演进路线。新增 `tools/design_watch.py`：抓取 `research/watch.json` 里的 21 个来源（15 个自动比对，6 个需要登录的站按周期提醒人工看），只报告变化，不改 spec 和代码。
 - **曲线 token**：生成器新增 `{x1, y1, x2, y2}` 值类型（对应 DTCG `cubicBezier`），生成 Kotlin / Dart 的 `CoCurve`（`.easing` / `.curve`，Compose 另有 `.tween(ms)`）与 TS 的四元组，`web/runtime.ts` 加 `coCurveCss`。
 - **TabLayout**（COUITabLayout，spec 03 §8）：Compose / Flutter `CoTabLayout`，40dp、16dp 不缩放文字、选中 Medium；指示条宽同文字（最小 32dp〔推〕），切换时长 min(300, 150 + 50 × 跨越项数) ms、COUIEase；选中项滚到中间；两端 58dp 渐隐（可滚时才有）；选中振动 302。token `tabLayout`。
 - **搜索栏**（COUISearchBar，spec 03 §7）：Compose `CoSearchBar` + `CoSearchBarState`，Flutter `CoSearchBar`（`GlobalKey<CoSearchBarState>` 可调 `cancel()`）。40dp 顶栏材质胶囊、自绘放大镜 `CoSearchIcon`、清除键；进编辑态外部钮缩到 0.8 收起、“取消”从 0.5 放大进来（弹簧 (0.25, 0.5)）；输入法回车为搜索。本库不依赖 androidx.activity，系统返回退出编辑由应用处理。token `searchBar`。
-- **页面转场**（Animation.COUI.Activity，spec 07 §7）：Compose `CoPageTransitions.enter / exit / popEnter / popExit`（给 NavHost），Flutter `CoPageRoute` 与 `coPageTransition()`。350ms 四段曲线，旧页让出 30% 并淡到 0.5，`dim = false` 为 NoAlpha 变体。token `pageTransition`。
+- **页面转场**（Animation.COUI.Activity，spec 07 §7）：Compose `CoPageTransitions.enter / exit / popEnter / popExit`（给 NavHost），Flutter `CoPageRoute` 与 `coPageTransition()`。350ms 四段曲线，旧页让出 30% 并淡到 0.5（真机已确认），`dim = false` 为 NoAlpha 变体。token `pageTransition`。
 - **聊天按 X 私信真机界面重做**（spec 10，2026-11-16 在 PJZ110 上打开 X 看过）：长按改为 COUI 面板 + `CoMessageActionPanel`（2 行圆底表情 + 操作列表），**删除 `CoReactionBar`**；新增 `CoChatHeader`（悬浮按钮、居中头像、名字材质胶囊、顶栏同款渐变模糊）、`CoChatMedia`（图片气泡）、`CoDownIcon`；纯表情消息放大不画气泡；正文改 `type.bodyXL`；输入栏的语音键与发送键在输入框内交替，输入框固定 22dp 圆角，下面托自下而上的渐变模糊。Compose 与 Flutter 同步。
 - **系统材质支持固定圆角**：`ViewMaterial.cornerRadiusPx`（null 仍为胶囊），外阴影轮廓同步；Flutter 原生材质模式从 `RoundedRectangleBorder` 取半径传给原生。顶栏渐变模糊支持自下而上（bridge `gradientBlurBackground(fromBottom)`、着色器 `uFlip`），Flutter 的顶栏背景公开为 `CoBarBackdrop`。`CoMaterialSurface`（Compose）尺寸变化时重新应用材质。
 - **聊天**（spec 10，新章）：布局与交互参考 X 私信，视觉全部用本库 token（用户 2026-11-16 定的原则：视觉材质基底是 COUI，布局交互可以参考其他应用）。Compose `Chat.kt` / Flutter `chat.dart`：`CoChatBubble`（自己的主题色、对方的 fill8，同一人连续消息按 `CoBubbleGroup` 收拢相邻角，跟手按压，长按振动回调，向右滑动回复：阻力 0.5、最多 80dp、越过 56dp 振动，读屏「回复」操作；回应胶囊可多个）、`CoReactionBar`（顶栏胶囊材质的表情条）、`CoChatComposer`（材质输入胶囊最多 5 行，有文字时发送键从 0.5 放大进来）、`CoTypingIndicator`、`CoChatDivider`、`coChatGap`。token `chat`。会话列表行未做。X 的具体布局细节标了〔待对照〕，需要拿截图核对。**已编译、测试通过，未上机。**
