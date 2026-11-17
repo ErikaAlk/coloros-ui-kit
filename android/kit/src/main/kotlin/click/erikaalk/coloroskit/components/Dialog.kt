@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -89,6 +91,7 @@ fun CoAlertDialog(
     message: String? = null,
     buttons: List<CoDialogButton> = emptyList(),
     placement: CoDialogPlacement = CoDialogPlacement.Bottom,
+    dismissEnabled: Boolean = true,
     content: (@Composable () -> Unit)? = null,
 ) {
     val dark = LocalCoDark.current
@@ -109,8 +112,9 @@ fun CoAlertDialog(
     LaunchedEffect(Unit) { progress.animateTo(1f, tween(D.enterDuration, easing = enterEase)) }
 
     Dialog(
-        onDismissRequest = { close(onDismissRequest) },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        onDismissRequest = { if (dismissEnabled) close(onDismissRequest) },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+            dismissOnBackPress = dismissEnabled, dismissOnClickOutside = dismissEnabled),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
@@ -130,8 +134,8 @@ fun CoAlertDialog(
         val shape = CoSmoothShape(radius, D.cornerWeight)
         Box(
             Modifier.fillMaxSize()
-                .clickable(remember { MutableInteractionSource() }, indication = null) { close(onDismissRequest) }
-                .windowInsetsPadding(WindowInsets.navigationBars)
+                .clickable(remember { MutableInteractionSource() }, indication = null) { if (dismissEnabled) close(onDismissRequest) }
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                 .padding(horizontal = D.insetH, vertical = D.insetBottom),
             contentAlignment = if (placement == CoDialogPlacement.Center) Alignment.Center else Alignment.BottomCenter,
         ) {
@@ -182,7 +186,7 @@ fun CoAlertDialog(
                                 color = CoTokens.Color.label2.current, textAlign = TextAlign.Center),
                         )
                     }
-                    content?.invoke()
+                    content?.let { body -> Box(Modifier.weight(1f, fill = false)) { body() } }
                     if (buttons.isNotEmpty()) ButtonBar(buttons) { b ->
                         if (!closing && b.enabled) {
                             if (b.dismissOnClick) close { b.onClick(); onDismissRequest() }

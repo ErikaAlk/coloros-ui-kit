@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compose 对话框避让软键盘，并为操作按钮保留空间；增加 `dismissEnabled`，可在提交请求时禁止返回和点击遮罩关闭。
+
 - Compose `CoDialogButton` 支持 `enabled` 与 `dismissOnClick`，便于在标准对话框按钮栏中执行刷新等保持窗口的动作；默认点击关闭行为不变。
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
