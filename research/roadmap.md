@@ -30,12 +30,12 @@
 
 | 项 | 内容 | 需确认 |
 |---|---|---|
-| 2.1 跟进 ColorOS 17 正式版 | 按 CLAUDE.md 流程从手机重新拉相册、时钟、设置的 APK 和 oplus-framework，与内测基线逐组件 diff，改 spec 与 token，真机 A/B。**这是「跟上最新设计」最重要的一项** | 否（流程已定），但参数变化大时先汇报 |
+| 2.1 跟进 ColorOS 17 正式版 | 按 CLAUDE.md 流程从手机重新拉相册、时钟、设置的 APK 和 oplus-framework，与内测基线逐组件 diff，改 spec 与 token，真机 A/B。**这是「跟上最新设计」最重要的一项**。2026-11-16 进度：已拉取 17.0.0.103 的 426 个系统包和 27 个第一方用户包。COUI 资源对 145 个应用取多数值，与基准相册 17.9.24 只有 Snackbar 5 项不一致，都是相册自己的覆盖，spec 没用到。相册 17.10.41、便签、日历、健康、设置的 3663 个 COUI 常量中，真实变化只有面板导航栏衬底渐变，已写进 spec 04 §2。**结论：正式版 COUI 参数与基线一致，token 不用改。** oplus-framework 的材质接口也没变。之后已做：组件研究（spec 05 §8、§15–17，06 §11–13），聊天对照（10 §10），AI（候选 006），系统转场（07 §7.1）。**还剩真机 A/B**（手机没连），以及转场"旧页不变暗"要不要改 token `pageTransition`：要真机确认后再决定 | 否（流程已定），但参数变化大时先汇报 |
 | ~~2.2 减弱动画~~ | 候选 001，2026-11-16 完成（Flutter `CoSprings`；Compose 框架本身已遵从），待 `flutter test` 与真机核对 | 已确认 |
 | 2.3 大屏三件套 | 列表-详情双栏、侧边导航栏、侧边窗格（spec 06 §1.4、03 §9 参数已有）。targetSdk 37 后大屏上一定会出现横屏和分屏 | 否 |
 | 2.4 Flutter 补齐 | `CoCard`、`CoCardRow`、`CoEmptyState`、`CoPanelTitleBar`、溢出菜单、`CoFloatingEditToolbar`、`cardModifier` | 否 |
 | 2.5 剩余 spec 已有的件 | 浮动工具栏（03 §3）、可拖动滚动条（06 §6）、关于页与全屏声明（06 §7）、加载按钮、对话框单选 / 多选列表 | 否 |
-| 2.6 新逆向的件 | 日期 / 时间选择器、下拉刷新、左滑操作、拖动排序、字母索引条、Toast、骨架屏：先在 vendor 的 COUI 里找对应类，写进 spec，再实现 | 否 |
+| 2.6 新逆向的件 | 2026-11-16 spec 已写：日期 / 时间选择器（05 §8）、左滑操作、字母索引条（06 §11、§12）、页面指示点、展开箭头、Lottie 加载（05 §15–17）。下拉刷新、拖动排序、Toast、骨架屏在 COUI 里没有（06 §13）。待实现。系统应用里还有用得多、spec 没写的：Chip 标签栏 `COUIChipTabLayout`、数字键盘 `COUINumericKeyboard`、可展开列表 `COUIExpandableRecyclerView`、日历选择器 `COUICalendarPicker`、限时选择器 `COUITimeLimitPicker`（统计见 `lab/coui-scan/results/usage.json`） | 否 |
 | 2.6b 聊天收尾 | spec 10 里〔待对照〕的布局拿 X 截图核对；补会话列表行；sample / example 加聊天演示页 | 否 |
 | 2.7 Cadence 接入 | 升 AGP 9 / Kotlin 2.4，接入本库，用它验证 2.3–2.6 | 否 |
 

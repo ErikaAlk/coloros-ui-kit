@@ -1760,7 +1760,7 @@
     "moveEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
   },
   "pageTransition": {
-    "$comment": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例；旧页让位时透明度 1→dimAlpha，NoAlpha 变体不变",
+    "$comment": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例。ColorOS 17 系统实际播放的 oplus_*_slide_* 位移与曲线相同、旧页不变暗（spec 07 §7.1），所以组件默认不变暗；dimAlpha 只在 dim = true（COUI 主题原版）时用",
     "duration": "350ms",
     "enterFrom": 1.0,
     "exitTo": -0.3,

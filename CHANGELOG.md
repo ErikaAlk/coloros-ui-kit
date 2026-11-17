@@ -4,6 +4,9 @@
 
 对应 ColorOS V17.0.0（PJZ110，Android 17），COUI 取自相册 17.9.24、时钟 17.6.70。
 
+- **跟进正式版 17.0.0.103**（roadmap 2.1）：拉取全部系统包，对 145 个应用的 COUI 资源取多数值，并对比 5 个大应用的 3663 个 COUI 常量，结论是参数与基线一致，token 值不变。oplus-framework 的材质接口也没有变化。spec 补充：面板导航栏衬底渐变（04 §2）；滚轮组合、页面指示点、展开箭头、Lottie 加载（05 §8、§15–17）；左滑操作、字母索引、COUI 没有的件（06 §11–13）；系统替换 Activity 转场（07 §7.1）；与系统短信对照（10 §10）。AI 界面的逆向结论写进候选 006。
+- **页面转场默认不再让旧页变暗**：ColorOS 17 的 WMShell 会把 Activity 转场换成 `oplus_*_slide_*`，位移和曲线与 COUI 相同，但透明度保持 1（spec 07 §7.1）。Compose `CoPageTransitions.exit / popEnter(dim)`、Flutter `CoPageRoute(dim)` / `coPageTransition(dim)` 的默认值由 true 改为 false；想要 Theme.COUI 原版的旧页淡到 0.5，传 `dim = true`。**这是行为变化**，依据是源码，还没在真机上对比。
+
 - **研究与演进机制**（`research/`）：来源清单与核实状态、候选设计的记录模板与七项评估标准、更新流程与节奏、2026-11 基线评估、演进路线。新增 `tools/design_watch.py`：抓取 `research/watch.json` 里的 21 个来源（15 个自动比对，6 个需要登录的站按周期提醒人工看），只报告变化，不改 spec 和代码。
 - **曲线 token**：生成器新增 `{x1, y1, x2, y2}` 值类型（对应 DTCG `cubicBezier`），生成 Kotlin / Dart 的 `CoCurve`（`.easing` / `.curve`，Compose 另有 `.tween(ms)`）与 TS 的四元组，`web/runtime.ts` 加 `coCurveCss`。
 - **TabLayout**（COUITabLayout，spec 03 §8）：Compose / Flutter `CoTabLayout`，40dp、16dp 不缩放文字、选中 Medium；指示条宽同文字（最小 32dp〔推〕），切换时长 min(300, 150 + 50 × 跨越项数) ms、COUIEase；选中项滚到中间；两端 58dp 渐隐（可滚时才有）；选中振动 302。token `tabLayout`。
