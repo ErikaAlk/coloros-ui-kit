@@ -68,7 +68,15 @@ private val D = CoTokens.Dialog
 enum class CoDialogPlacement { Bottom, Center }
 enum class CoDialogButtonRole { Normal, Recommended, Danger }
 
-class CoDialogButton(val text: String, val role: CoDialogButtonRole = CoDialogButtonRole.Normal, val onClick: () -> Unit)
+class CoDialogButton(
+    val text: String,
+    val role: CoDialogButtonRole = CoDialogButtonRole.Normal,
+    val enabled: Boolean = true,
+    val dismissOnClick: Boolean = true,
+    val onClick: () -> Unit,
+) {
+    constructor(text: String, role: CoDialogButtonRole, onClick: () -> Unit) : this(text, role, true, true, onClick)
+}
 
 /**
  * ColorOS 17 对话框（COUIAlertDialogBuilder，spec 04 §1）。默认底部浮卡（COUI 的构造默认 BottomWarning），可选居中。
@@ -175,7 +183,12 @@ fun CoAlertDialog(
                         )
                     }
                     content?.invoke()
-                    if (buttons.isNotEmpty()) ButtonBar(buttons) { b -> close { b.onClick(); onDismissRequest() } }
+                    if (buttons.isNotEmpty()) ButtonBar(buttons) { b ->
+                        if (!closing && b.enabled) {
+                            if (b.dismissOnClick) close { b.onClick(); onDismissRequest() }
+                            else b.onClick()
+                        }
+                    }
                 }
                 }
             }
@@ -196,6 +209,7 @@ private fun ButtonBar(buttons: List<CoDialogButton>, onClick: (CoDialogButton) -
             CoButton(
                 b.text, { onClick(b) }, Modifier.fillMaxWidth(),
                 type = if (b.role == CoDialogButtonRole.Recommended) CoButtonType.Primary else CoButtonType.Secondary,
+                enabled = b.enabled,
                 textColor = color,
             )
         }
