@@ -69,7 +69,8 @@ class _CoDialogRoute<T> extends PopupRoute<T> {
     final mq = MediaQuery.of(context);
     return Padding(
       // 左右 16dp；底部 32dp 加导航条高度（与 Compose 版相同）
-      padding: EdgeInsets.fromLTRB(_d.insetH, mq.viewPadding.top + _d.insetBottom, _d.insetH, mq.viewPadding.bottom + _d.insetBottom),
+      // 键盘弹起时整张卡随键盘上移（viewInsets 逐帧跟随系统键盘动画），收起时回到导航条上方
+      padding: EdgeInsets.fromLTRB(_d.insetH, mq.viewPadding.top + _d.insetBottom, _d.insetH, math.max(mq.viewPadding.bottom, mq.viewInsets.bottom) + _d.insetBottom),
       child: Align(
         alignment: placement == CoDialogPlacement.center ? Alignment.center : Alignment.bottomCenter,
         child: ConstrainedBox(

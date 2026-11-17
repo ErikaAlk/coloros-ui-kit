@@ -1,5 +1,9 @@
 package click.erikaalk.coloroskit.components
 
+import click.erikaalk.coloroskit.material.coSpotlight
+import click.erikaalk.coloroskit.material.SpotlightSpec
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -362,7 +366,8 @@ fun CoChatHeader(
 /**
  * 聊天输入栏（spec 10 §5；布局参考 X）：左侧附件圆钮 [attach] → 材质输入胶囊（最多 5 行）。
  * 胶囊右端：没有文字时是 [voice]（语音键，应用给图标），有文字时换成 32dp 主题色实心圆的发送键，从 0.5 放大进来。
- * 放在列表上方，应用自己加 imePadding / navigationBarsPadding。
+ * 放在列表上方、贴底。它自己让出导航条和键盘（navigationBars ∪ ime，键盘弹起时逐帧跟随）；外层已经让过的部分会被扣掉，不会让两次。
+ * 底下不托渐变模糊（用户 2026-11-17 定）：消息直接从输入栏后面露出，附件钮、输入胶囊、发送钮各自保留材质。
  */
 @Composable
 fun CoChatComposer(
@@ -382,28 +387,23 @@ fun CoChatComposer(
     val show = remember { Animatable(if (has) 1f else 0f) }
     LaunchedEffect(has) { show.animateTo(if (has) 1f else 0f, H.sendShow.spec()) }
     val primary = coThemeColor.primary.current
-    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val extra = CoTokens.Material.TopBarBlur.extraHeight
-    Box(modifier.fillMaxWidth()) {
-    // 托底：顶栏同款渐变模糊，方向反过来，从屏幕底边往上淡出；向上多出 extraHeight、向下盖住导航栏（同 X 的输入区）
-    Box(Modifier.matchParentSize().layout { m, cons ->
-        val up = extra.roundToPx(); val down = navBottom.roundToPx()
-        val p = m.measure(cons.copy(minHeight = cons.maxHeight + up + down, maxHeight = cons.maxHeight + up + down))
-        layout(cons.maxWidth, cons.maxHeight) { p.place(0, -up) }
-    }) { TopBarBackground(1f, CoTokens.TopBar.height, fromBottom = true) }
+    Box(modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = H.composerPaddingH, vertical = H.composerPaddingV),
         verticalAlignment = Alignment.Bottom,
     ) {
-        attach?.let { Box(Modifier.height(H.composerMinHeight), contentAlignment = Alignment.Center) { CoBarButton(it) }; Spacer(Modifier.width(H.composerGap)) }
+        attach?.let { Box(Modifier.height(H.composerMinHeight), contentAlignment = Alignment.Center) { CoChatRoundButton(it) }; Spacer(Modifier.width(H.composerGap)) }
         CoMaterialSurface(
             // 固定圆角 = 单行高度的一半：单行是胶囊，多行时四角不再跟着高度变圆（X 的做法）。
             // 平滑权重用 2.0（正圆弧、不平滑）：胶囊的 1.0 是强平滑，曲线过渡拉得很长，多行时看起来仍像胶囊（2026-11-16 真机）
+            // 悬浮底栏材质（BOTTOM_BAR，自带 25px 模糊）：底下没有托底，顶栏按钮那种不模糊、只叠色的材质会透出后面的消息（2026-11-17）
             material = { ctx, d ->
-                SystemMaterial.Presets.topBarButton(ctx, d, false)
+                SystemMaterial.Presets.floatingBar(ctx, d)
                     .copy(cornerRadiusPx = H.composerMinHeight.value / 2 * ctx.resources.displayMetrics.density, cornerWeight = CoTokens.Radius.weightCircle)
             },
-            fallbackColor = if (dark) c.fillSolid.current else c.bar.current,
+            fallbackColor = c.bar.current,
+            fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+            fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
             shape = RoundedCornerShape(H.composerMinHeight / 2),
             modifier = Modifier.weight(1f).heightIn(min = H.composerMinHeight),
         ) {
@@ -441,7 +441,31 @@ fun CoChatComposer(
 }
 }
 
-/** 回到底部键的向下箭头（24dp）：给 `CoBarButton(CoBarAction("回到底部", …, icon = { CoDownIcon(it) }))` 用。自绘。 */
+/**
+ * 聊天页底部的圆钮（附件、回到底部）：顶栏圆钮的尺寸，材质用悬浮底栏的附属圆钮（BOTTOM_BAR，自带模糊）。
+ * 不用 [CoBarButton]：顶栏按钮的材质按 COUI 不模糊（半径 0），靠顶栏下面的渐变模糊托底；聊天输入区不托底，用它会透出后面的消息。
+ */
+@Composable
+fun CoChatRoundButton(action: CoBarAction, modifier: Modifier = Modifier) {
+    CoMaterialSurface(
+        material = { ctx, d -> SystemMaterial.Presets.accessory(ctx, d) },
+        fallbackColor = CoTokens.Color.bar.current,
+        shape = CoCircleShape,
+        fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+        fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
+        modifier = modifier.size(CoTokens.TopBar.buttonSize)
+            .coTouchMotion(enabled = action.enabled)
+            .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCircleShape, enabled = action.enabled)
+            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = action.enabled, onClick = action.onClick)
+            .semantics { contentDescription = action.contentDescription; role = Role.Button },
+    ) {
+        Box(Modifier.align(Alignment.Center).size(CoTokens.TopBar.iconSize)) {
+            action.icon?.invoke(if (action.enabled) CoTokens.Color.label1.current else CoTokens.Color.label3.current)
+        }
+    }
+}
+
+/** 回到底部键的向下箭头（24dp）：给 `CoChatRoundButton(CoBarAction("回到底部", …, icon = { CoDownIcon(it) }))` 用。自绘。 */
 @Composable
 fun CoDownIcon(tint: Color) = Canvas(Modifier.size(CoTokens.TopBar.iconSize)) {
     val u = size.minDimension / 24f

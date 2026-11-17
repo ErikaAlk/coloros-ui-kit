@@ -15,9 +15,12 @@ final _pr = CoTokens.pullRefresh;
 /// [refreshing] 变回 false 后弹回原位（过阻尼，无回冲）。没拉够松手直接弹回。包一个纵向滚动视图，要求它的 physics 允许顶部越界
 /// （CoTheme.system 默认的 CoScrollPhysics 即可）。
 class CoPullRefresh extends StatefulWidget {
-  const CoPullRefresh({super.key, required this.refreshing, required this.onRefresh, required this.child, this.enabled = true});
+  const CoPullRefresh({super.key, required this.refreshing, required this.onRefresh, required this.child, this.enabled = true, this.indicatorTop = 0});
 
   final bool refreshing, enabled;
+
+  /// 和顶栏一起用时传 状态栏 + 顶栏高度：内容照常滚到顶栏下面，拉开的空间和加载圈从顶栏下缘开始算。
+  final double indicatorTop;
   final VoidCallback onRefresh;
   final Widget child;
 
@@ -96,7 +99,7 @@ class _CoPullRefreshState extends State<CoPullRefresh> with SingleTickerProvider
             Padding(padding: EdgeInsets.only(top: hold), child: child),
             if (gap > 0 || widget.refreshing)
               Positioned(
-                top: gap / 2 - CoTokens.progress.ringLarge / 2,
+                top: widget.indicatorTop + gap / 2 - CoTokens.progress.ringLarge / 2,
                 left: 0,
                 right: 0,
                 child: IgnorePointer(

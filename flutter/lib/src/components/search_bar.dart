@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../focus.dart';
 import '../material_surface.dart';
 import '../runtime.dart';
 import '../shapes.dart';
@@ -48,6 +49,7 @@ class CoSearchBar extends StatefulWidget {
 
 class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderStateMixin {
   final _focus = FocusNode();
+  final _outside = CoTapOutside();
   late final _springs = CoSprings(this);
   late final _p = _springs.add(0);
   bool _editing = false;
@@ -143,6 +145,9 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
                   cursorColor: accent,
                   backgroundCursorColor: c.label3.of(dark),
                   selectionColor: accent.withValues(alpha: 0.3),
+                  // 点外部只收键盘，不退出编辑态（"取消"键还在）
+                  onTapOutside: _outside.down,
+                  onTapUpOutside: (e) => _outside.up(e, _focus),
                 ),
               ]),
             ),

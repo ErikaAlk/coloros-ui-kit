@@ -1,5 +1,9 @@
 package click.erikaalk.coloroskit.components
 
+import click.erikaalk.coloroskit.coClearFocusOnTap
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -113,6 +117,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                 clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) // 遮罩是独立的 scrim，alpha 跟进出场进度走
                 setWindowAnimations(0)
                 coverSystemBars()
+                coImeResize()
             }
         }
         val scrim = CoTokens.Color.scrim.current
@@ -154,7 +159,8 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                         },
                     )
                     .clip(shape)
-                    .clickable(remember { MutableInteractionSource() }, indication = null) {}, // 吃掉面板内点击
+                    .coClearFocusOnTap(consume = true) // 点面板空白处：输入框失焦收键盘，并吃掉点击
+                    .semantics(mergeDescendants = true) {}, // 面板是独立的语义节点，不并进外层遮罩的 clickable
             ) {
                 if (blur) AndroidView(
                     factory = { View(it) },
@@ -172,7 +178,8 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                         Modifier.fillMaxWidth()
                             // COUIPanelPercentFrameLayout 在全部内容之上画边缘光（EDGE_2 + SHADOW_2）
                             .coShadowEdge(ShadowEdge.WINDOW, ShadowEdge.panelStroke(dark), P.cornerWeight, radius, enabled = blurred && stroke, above = true, topCornersOnly = true)
-                            .windowInsetsPadding(WindowInsets.navigationBars),
+                            // 键盘弹起时面板内容整体上移，输入框不被盖住
+                            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                     ) {
                         Box(Modifier.fillMaxWidth().height(P.handleAreaHeight)) {
                             Box(

@@ -1,5 +1,6 @@
 package click.erikaalk.coloroskit.components
 
+import click.erikaalk.coloroskit.coClearFocusOnTap
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -127,6 +128,7 @@ fun CoAlertDialog(
                 setDimAmount(if (closing) 0f else D.dim.of(dark))
                 setWindowAnimations(0)
                 coverSystemBars()
+                coImeResize()
             }
         }
         val smooth = SmoothPath.available
@@ -135,6 +137,7 @@ fun CoAlertDialog(
         Box(
             Modifier.fillMaxSize()
                 .clickable(remember { MutableInteractionSource() }, indication = null) { if (dismissEnabled) close(onDismissRequest) }
+                // 键盘弹起时整张卡随键盘上移（逐帧跟随系统键盘动画），收起时回到导航条上方
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                 .padding(horizontal = D.insetH, vertical = D.insetBottom),
             contentAlignment = if (placement == CoDialogPlacement.Center) Alignment.Center else Alignment.BottomCenter,
@@ -152,8 +155,8 @@ fun CoAlertDialog(
                             translationY = (1f - p) * (size.height + D.insetBottom.toPx())
                         }
                     }
-                    .clickable(remember { MutableInteractionSource() }, indication = null) {}  // 吃掉卡片内的点击，不触发外部关闭
-                    .semantics { paneTitle = title ?: "对话框" },
+                    .coClearFocusOnTap(consume = true)  // 点卡片空白处：输入框失焦收键盘，并吃掉点击、不触发外部关闭
+                    .semantics(mergeDescendants = true) { paneTitle = title ?: "对话框" }, // 卡片是独立的语义节点，不并进外层遮罩的 clickable
             ) {
                 AndroidView(
                     factory = { ctx -> View(ctx) },

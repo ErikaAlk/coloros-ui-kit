@@ -97,7 +97,9 @@ class CoBarAction(
 
 /**
  * ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
- * 放在页面最上层、内容滚到它下面；[scrolledPx] 返回内容已滚动的距离，背景按 30dp 渐显。
+ * 放在页面最上层、内容滚到它下面；[scrolledPx] 返回内容已滚动的距离，背景按 30dp 渐显。**必填**（2026-11-17 起）：
+ * 不传时顶栏永远没有背景，页面只好把内容 padding 到顶栏下面，违反 DESIGN §8（顶栏背景必须是渐变模糊）。
+ * 列表用 `listState::coScrolledPx`、Column 用 `{ scroll.value.toFloat() }`；确实不滚动的页面传 `{ 0f }`。
  * 背景是系统应用用的渐变模糊：比顶栏多出 24dp，模糊半径和页面底色都向下渐变到 0，没有硬边（AppBarBlurHelper）。
  *
  * [largeTitle] 为 true 时是大标题（COUICollapsingToolbarLayout）：展开区 110dp，内容顶部要留 状态栏 + [CoTokens.TopBar.largeTitleHeight]；
@@ -121,7 +123,7 @@ fun CoTopBar(
     modifier: Modifier = Modifier,
     navigation: CoBarAction? = null,
     actions: List<CoBarAction> = emptyList(),
-    scrolledPx: () -> Float = { 0f },
+    scrolledPx: () -> Float,
     largeTitle: Boolean = false,
     snap: ScrollableState? = null,
 ) {

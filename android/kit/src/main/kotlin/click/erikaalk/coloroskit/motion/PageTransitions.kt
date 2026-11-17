@@ -1,5 +1,8 @@
 package click.erikaalk.coloroskit.motion
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -27,7 +30,13 @@ private val P = CoTokens.PageTransition
  * 所以返回手势预览（predictive back）可以按手指进度拖动，NavHost 会自己 seek。
  * 默认旧页变暗（Theme.COUI 原版，淡到 0.5）：2026-11-17 在 PJZ110 上逐帧看过设置进二级页，系统转场里旧页同样变暗（spec 07 §7.1）。
  * [dim] = false 是 NoAlpha 变体。透明度与位移用同一条曲线〔推：COUI 写的是 ease〕。
+ *
+ * **宿主必须加 [coPageHost]**（NavHost / AnimatedContent 的 modifier）：变暗是旧页透明度 1 → 0.5，衬在黑底上才等于系统转场的"叠 50% 黑"。
+ * 衬在浅色窗口背景上会整屏发灰、看起来闪一下（2026-11-17 sample 录屏：全屏平均亮度 25 → 58 → 25）。
  */
+/** 页面转场宿主：给 NavHost / AnimatedContent 的 modifier 加上，旧页变暗时衬黑（见 [CoPageTransitions]）。 */
+fun Modifier.coPageHost(): Modifier = background(Color.Black)
+
 object CoPageTransitions {
     private fun <T> spec(curve: CoCurve): FiniteAnimationSpec<T> = curve.tween(P.duration)
 

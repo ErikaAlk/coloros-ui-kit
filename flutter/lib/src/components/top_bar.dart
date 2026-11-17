@@ -23,13 +23,14 @@ class CoBarAction {
 }
 
 /// ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
-/// 放在页面最上层、内容滚到它下面；传 [controller] 后背景按滚动 30dp 渐显。
+/// 放在页面最上层、内容滚到它下面；[controller] 是页面滚动视图的控制器，背景按滚动 30dp 渐显。**必填**（2026-11-17 起）：
+/// 不传时顶栏永远没有背景，页面只好把内容 padding 到顶栏下面，违反 DESIGN §8（顶栏背景必须是渐变模糊）。确实不滚动的页面显式传 null。
 /// 背景是系统应用用的渐变模糊：比顶栏多出 24dp，模糊和页面底色向下淡出，没有硬边（AppBarBlurHelper）。
 ///
 /// [largeTitle] 为 true 时是大标题（COUICollapsingToolbarLayout）：展开区 110dp，内容顶部要留 状态栏 + `CoTokens.topBar.largeTitleHeight`；
 /// 标题 32dp 随滚动上移并缩到 24dp，落进顶栏（有导航键时落在它右边），收完之后背景模糊才开始渐显；停在半收起处会吸附到最近的一端。
 class CoTopBar extends StatelessWidget {
-  const CoTopBar({super.key, required this.title, this.navigation, this.actions = const [], this.controller, this.largeTitle = false});
+  const CoTopBar({super.key, required this.title, required this.controller, this.navigation, this.actions = const [], this.largeTitle = false});
 
   final String title;
   final CoBarAction? navigation;

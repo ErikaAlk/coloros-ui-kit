@@ -59,7 +59,12 @@ Widget coPageTransition(Animation<double> animation, Animation<double> secondary
       final dx = (1 - self.value) * _p.enterFrom + cover.value * _p.exitTo;
       final body = FractionalTranslation(translation: Offset(dx, 0), child: child);
       if (!dim || cover.value == 0) return body;
-      return Opacity(opacity: 1 - (1 - _p.dimAlpha) * cover.value, child: body);
+      // 变暗是叠黑（系统转场的做法，spec 07 §7.1），不是降透明度：降透明度会透出后面浅色的窗口背景，整屏发灰闪一下（2026-11-17 Compose 版录屏）
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(color: Color.fromRGBO(0, 0, 0, (1 - _p.dimAlpha) * cover.value)),
+        child: body,
+      );
     },
   );
 }

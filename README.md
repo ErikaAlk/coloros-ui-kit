@@ -53,6 +53,10 @@ CoTheme {
 
 宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
 
+`CoTheme` 还会把窗口设成 adjustResize（键盘高度由页面和弹层逐帧让出，不整窗上推），并在点空白处时清除焦点、收起键盘。对话框、面板、聊天输入栏自己让出键盘；页面里的滚动容器加 `imePadding()`，聚焦的输入框会自动滚进可见区。
+
+页面切换用 `CoPageTransitions`，NavHost / AnimatedContent 要加 `Modifier.coPageHost()`（旧页变暗衬黑底，否则会整屏发灰闪一下）。`CoTopBar` 的 `scrolledPx` 必填：内容滚到顶栏下面，背景随滚动渐显成渐变模糊。
+
 对话框操作通过 `CoAlertDialog.buttons` 传入。`CoDialogButton(enabled = false)` 禁用操作；`dismissOnClick = false` 可执行刷新等保持窗口的动作。两个按钮默认并排，文字放不下时自动改为竖排。
 
 主题色每个应用自己定，默认 COUI 蓝。用现成的 COUI 主题：Compose `CoTheme(themeColor = CoThemeColor.Orange)`，Flutter `CoTheme.system(themeColor: CoThemeColor.orange, child: …)`；用自己的颜色就直接构造 `CoThemeColor(...)`，按 COUI 的比例派生：容器 15%（暗 25%）、禁用 30%、焦点 12%（暗 20%）、焦点描边取 primaryText 的 40%（spec 01 §1.3）。主题色怎么用（每屏只点一处）见全局 DESIGN.md 第 4 章。

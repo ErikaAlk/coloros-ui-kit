@@ -28,3 +28,12 @@ internal fun Window.coverSystemBars() {
         isNavigationBarContrastEnforced = false
     }
 }
+
+/**
+ * 弹层窗口不让系统上推（adjustPan），键盘高度只经 WindowInsets.ime 分发，由弹层自己逐帧让出（DESIGN §11.6）。
+ */
+internal fun Window.coImeResize() {
+    val mode = attributes.softInputMode
+    val resize = (mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+    if (mode != resize) setSoftInputMode(resize)
+}
