@@ -17,6 +17,19 @@ import androidx.compose.foundation.layout.widthIn
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +58,7 @@ import click.erikaalk.coloroskit.tokens.CoTypeStyle
 import kotlin.math.min
 
 private val B = CoTokens.Button
+private val CL = CoTokens.LoadingButton
 
 enum class CoButtonType { Primary, Secondary, Transparent }
 enum class CoButtonSize { Large, Small }
@@ -52,6 +66,8 @@ enum class CoButtonSize { Large, Small }
 /**
  * ColorOS 17 按钮（COUIButton，spec 05）。胶囊形；材质开启时底色由系统材质提供，关闭时画实色 + 按压遮罩。
  * 跟手动画三单元全开（与 COUIButton 一致）。触控高度照 COUI：大 44dp、小 28dp。
+ * [loading] 为 true 时是加载按钮（COUILoadingButton）：大按钮显示"文字 + 逐点明暗的省略号"，小按钮只显示 3 个点；加载中不接点击，
+ * 读屏状态为"正在加载"（COUI 加载时清空文字、不给替代描述，这里补上）。
  */
 @Composable
 fun CoButton(
@@ -62,6 +78,7 @@ fun CoButton(
     size: CoButtonSize = CoButtonSize.Large,
     enabled: Boolean = true,
     textColor: Color? = null,
+    loading: Boolean = false,
 ) {
     val c = CoTokens.Color
     val primary = coThemeColor.primary.current
@@ -90,21 +107,36 @@ fun CoButton(
         .widthIn(min = if (large) B.largeMinWidth else B.smallMinWidth)
         .coTouchMotion(enabled = enabled)
         .coSpotlight(spot, shape, enabled = enabled)
-        .clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
-        .semantics { role = Role.Button }
+        .clickable(interaction, indication = null, enabled = enabled && !loading, onClick = onClick)
+        .semantics { role = Role.Button; if (loading) stateDescription = "正在加载" }
     val content: @Composable BoxScope.() -> Unit = {
         // 材质开启时 COUI 关闭按压遮罩（spec 05）；关闭时遮罩弹簧 (0,0.3)，松手前至少涨到 70%
         if (!materialOn) CoPressMask(interaction, shape, B.pressMask, B.pressMaskMinProgress, Modifier.matchParentSize())
-        BasicText(
-            text,
-            modifier = Modifier.align(Alignment.Center).padding(
-                horizontal = if (large) B.largePaddingH else B.smallPaddingH,
-                vertical = if (large) B.largePaddingV else B.smallPaddingV,
-            ),
-            maxLines = if (large) 1 else 2,
-            overflow = TextOverflow.Ellipsis,
-            style = capped(if (large) B.largeText else B.smallText).copy(color = fg, textAlign = TextAlign.Center),
+        val pad = Modifier.align(Alignment.Center).padding(
+            horizontal = if (large) B.largePaddingH else B.smallPaddingH,
+            vertical = if (large) B.largePaddingV else B.smallPaddingV,
         )
+        val style = capped(if (large) B.largeText else B.smallText).copy(color = fg, textAlign = TextAlign.Center)
+        if (!loading) BasicText(text, modifier = pad, maxLines = if (large) 1 else 2, overflow = TextOverflow.Ellipsis, style = style)
+        else {
+            val t = rememberInfiniteTransition(label = "loading")
+            val ms by t.animateFloat(0f, CL.cycle.toFloat(), infiniteRepeatable(tween(CL.cycle, easing = LinearEasing)), label = "dots")
+            if (large) {
+                // 文字 + 三个逐点明暗的句点，与文字同基线
+                val dots = buildAnnotatedString {
+                    append(text)
+                    for (i in 0 until 3) withStyle(SpanStyle(color = fg.copy(alpha = fg.alpha * loadingDotAlpha(ms - i * CL.stagger)))) { append('.') }
+                }
+                BasicText(dots, modifier = pad, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style)
+            } else {
+                Canvas(pad.size(CL.dotRadius * 6 + CL.dotGap * 2, CL.dotRadius * 2)) {
+                    val r = CL.dotRadius.toPx()
+                    for (i in 0 until 3) {
+                        drawCircle(fg.copy(alpha = fg.alpha * loadingDotAlpha(ms - i * CL.stagger)), r, Offset(r + i * (2 * r + CL.dotGap.toPx()), r))
+                    }
+                }
+            }
+        }
     }
 
     if (LocalCoDrawableMaterial.current) {
@@ -137,6 +169,24 @@ fun CoButton(
         modifier = touch,
         content = content,
     )
+}
+
+/**
+ * 加载按钮每个点在周期内 [ms] 时刻的不透明度（COUILoadingButton）：0.2→0.5（133ms）→1（67ms），467ms 起 1→0.5（67ms）→0.2（133ms），线性。
+ * [ms] 可以是负数（后面的点错开 333 / 666ms），按周期取模。
+ */
+internal fun loadingDotAlpha(ms: Float): Float {
+    val t = ms.mod(CL.cycle.toFloat())
+    val r1 = CL.rise1.toFloat(); val r2 = CL.rise2.toFloat(); val f = CL.fallStart.toFloat()
+    val lo = CL.alphaLow; val mid = CL.alphaMid
+    return when {
+        t < r1 -> lo + (mid - lo) * t / r1
+        t < r1 + r2 -> mid + (1f - mid) * (t - r1) / r2
+        t < f -> 1f
+        t < f + r2 -> 1f - (1f - mid) * (t - f) / r2
+        t < f + r2 + r1 -> mid - (mid - lo) * (t - f - r2) / r1
+        else -> lo
+    }
 }
 
 /** 字号跟随系统缩放，但封顶 1.35 倍（COUIChangeTextUtil G4）。 */
