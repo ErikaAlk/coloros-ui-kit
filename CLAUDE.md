@@ -57,4 +57,6 @@ flutter/              Dart 包 coloros_ui_kit + example
 - Dart 代码是手写的 160 列紧凑风格，仓库不用 `dart format`：别对文件跑它，会把整份重排成 tall 风格、diff 爆掉（2026-09-24 两次误跑）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
 - kit 的测试：在 `android/` 下 `.\gradlew.bat :kit:testDebugUnitTest`。Compose 手势测试在 Robolectric 上跑，固定 `@Config(sdk = [36])`；测试 JVM 要 `--add-opens java.base/jdk.internal.access`，否则每条都报 `Failed to interact with raw FileDescriptor internals`（已写在 `kit/build.gradle.kts`）。写这类测试要先摸一次把手势协程起起来、再改参数、再摸，否则测不出陈旧捕获。
-- 测试机 PJZ110（ColorOS V17.0.0，API 37，density 4.0），adb 无线 `192.168.0.147:37379`（端口会变，先 `adb devices`）。
+- 测试机 PJZ110（ColorOS V17.0.0，API 37），在 Windows 上 USB 连接，序列号 `3B158N001K800000`（同时常开着一个模拟器，adb 要加 `-s`）；以前用过无线 `192.168.0.147:<端口>`。2026-11-17 起屏幕分辨率设成 1080×2376、density 3.0（原生 1440×3168、4.0），宽度仍是 360dp，截图量像素时按 1dp = 3px 换算。
+- `adb shell input swipe` 一步就跨过 touch slop，**测不出手势判定类的 bug**。模拟真手指要用 `input motionevent DOWN/MOVE/UP`，起手先走几步 1–3px（2026-11-17 Cadence 列表划不动的问题就是这样复现的）。
+- 应用里给二级页挡手势（防止点穿到底下那页）**不要 consume 事件**：拖动检测在越过 touch slop 之前看到事件被父级消费，就会放弃这次拖动，真手指划长列表时经常划不动。只放一个不 consume 的 `pointerInput` 占住命中区域就够了，Compose 的命中测试停在最上层的兄弟节点（2026-11-17 Cadence #32、Minto #45）。
