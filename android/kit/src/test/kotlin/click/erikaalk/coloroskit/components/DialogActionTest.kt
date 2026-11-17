@@ -7,7 +7,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import click.erikaalk.coloroskit.CoTheme
+import click.erikaalk.coloroskit.CoText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,6 +23,39 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h923dp")
 class DialogActionTest {
     @get:Rule val rule = createComposeRule()
+
+    @Test fun tappingContentKeepsDialogOpen() {
+        var dismissed = 0
+        rule.setContent {
+            CoTheme {
+                CoAlertDialog(onDismissRequest = { dismissed++ }, content = { CoText("支付方式") })
+            }
+        }
+        rule.onNodeWithText("支付方式", useUnmergedTree = true).performTouchInput { click() }
+        rule.mainClock.advanceTimeBy(1000)
+        rule.waitForIdle()
+        assertEquals(0, dismissed)
+    }
+
+    @Test fun loadingActionWaitsWithoutSubmittingAgain() {
+        var loading by mutableStateOf(true)
+        var clicks = 0
+        var dismissed = 0
+        rule.setContent {
+            CoTheme {
+                CoAlertDialog(onDismissRequest = { dismissed++ }, buttons = listOf(
+                    CoDialogButton("提交", loading = loading, dismissOnClick = false, onClick = { clicks++ }),
+                ))
+            }
+        }
+        rule.onNodeWithText("提交", substring = true).assertIsNotEnabled().performClick()
+        assertEquals(0, clicks)
+        assertEquals(0, dismissed)
+        rule.runOnIdle { loading = false }
+        rule.onNodeWithText("提交").performClick()
+        assertEquals(1, clicks)
+        assertEquals(0, dismissed)
+    }
 
     @Test fun refreshStaysOpenAndUsesTheSameButtonRow() {
         var refreshed = 0

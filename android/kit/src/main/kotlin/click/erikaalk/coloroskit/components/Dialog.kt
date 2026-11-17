@@ -1,6 +1,5 @@
 package click.erikaalk.coloroskit.components
 
-import click.erikaalk.coloroskit.coClearFocusOnTap
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -76,9 +76,11 @@ class CoDialogButton(
     val role: CoDialogButtonRole = CoDialogButtonRole.Normal,
     val enabled: Boolean = true,
     val dismissOnClick: Boolean = true,
+    val loading: Boolean = false,
     val onClick: () -> Unit,
 ) {
-    constructor(text: String, role: CoDialogButtonRole, onClick: () -> Unit) : this(text, role, true, true, onClick)
+    constructor(text: String, role: CoDialogButtonRole, onClick: () -> Unit) : this(text, role, true, true, false, onClick)
+    constructor(text: String, role: CoDialogButtonRole, enabled: Boolean, dismissOnClick: Boolean, onClick: () -> Unit) : this(text, role, enabled, dismissOnClick, false, onClick)
 }
 
 /**
@@ -118,6 +120,7 @@ fun CoAlertDialog(
             dismissOnBackPress = dismissEnabled, dismissOnClickOutside = dismissEnabled),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val focus = LocalFocusManager.current
         SideEffect {
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -155,7 +158,7 @@ fun CoAlertDialog(
                             translationY = (1f - p) * (size.height + D.insetBottom.toPx())
                         }
                     }
-                    .coClearFocusOnTap(consume = true)  // 点卡片空白处：输入框失焦收键盘，并吃掉点击、不触发外部关闭
+                    .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
                     .semantics(mergeDescendants = true) { paneTitle = title ?: "对话框" }, // 卡片是独立的语义节点，不并进外层遮罩的 clickable
             ) {
                 AndroidView(
@@ -191,7 +194,7 @@ fun CoAlertDialog(
                     }
                     content?.let { body -> Box(Modifier.weight(1f, fill = false)) { body() } }
                     if (buttons.isNotEmpty()) ButtonBar(buttons) { b ->
-                        if (!closing && b.enabled) {
+                        if (!closing && b.enabled && !b.loading) {
                             if (b.dismissOnClick) close { b.onClick(); onDismissRequest() }
                             else b.onClick()
                         }
@@ -218,6 +221,7 @@ private fun ButtonBar(buttons: List<CoDialogButton>, onClick: (CoDialogButton) -
                 type = if (b.role == CoDialogButtonRole.Recommended) CoButtonType.Primary else CoButtonType.Secondary,
                 enabled = b.enabled,
                 textColor = color,
+                loading = b.loading,
             )
         }
     }
