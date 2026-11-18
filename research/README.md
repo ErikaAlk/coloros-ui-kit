@@ -50,7 +50,7 @@
 | 评估 | 按第 4 节七项打分，定状态 | 记录的「采用状态」 | 人工，需要用户拍板的标明 |
 | 实验 | 在 `android/sample` 或 `flutter/example` 里做一页，不进 kit 公开 API | 示例页 + 截图 / 录屏 | 人工 |
 | 验证 | 真机（PJZ110）对照系统应用 A/B；性能看 Flutter `main_perf`；无障碍看 TalkBack 与系统字号 | 记录里的验证结果 | 半自动 |
-| 合并 | spec 先改文字 → token → `gen_tokens.py` → Compose / Flutter → 测试 → CHANGELOG | PR | 人工，CI 跑 `--check` |
+| 合并 | 更新 spec、token、生成文件、组件与 CHANGELOG，运行相关专项验证 | PR | 本地运行 `python tools/gen_tokens.py --check` |
 
 **任何一步都不会自动改 spec、token 或组件。** 脚本只负责发现。
 
