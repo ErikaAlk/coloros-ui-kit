@@ -12616,6 +12616,182 @@
     },
     "$description": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕"
   },
+  "ai": {
+    "fade": {
+      "$type": "duration",
+      "$value": {
+        "value": 200.0,
+        "unit": "ms"
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": {
+        "value": 20.0,
+        "unit": "ms"
+      }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.0,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "colorPhase": {
+      "$type": "number",
+      "$value": 0.5
+    },
+    "insetH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "insetV": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "bodyGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "ruleWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "bodyInset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "pressRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "titleStart": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "titleEnd": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "titleVertical": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "cornerWeight": {
+      "$type": "number",
+      "$value": 1.5
+    },
+    "surface": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.0392156862745098
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.10196078431372549
+        }
+      }
+    },
+    "rule": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.0784313725490196
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.10196078431372549
+        }
+      }
+    },
+    "$description": "短信 AgentCUIPrinterAnimTextView 与小布记忆 layout_conversation_think_fold，见候选 006"
+  },
   "expandableList": {
     "duration": {
       "$type": "duration",

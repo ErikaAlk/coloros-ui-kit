@@ -8,6 +8,8 @@
 
 ## 现状
 
+两端的 `CoStreamingText` 接收持续追加的累计正文。`CoThinkingSection` 提供进行中与完成状态，展开状态由应用保存。Flutter 示例从首页“流式文本与思考过程”进入，Compose 示例从“新组件”进入。[设计来源和接口行为](research/candidates/006-AI原生界面.md)
+
 | 部分 | 状态 |
 |---|---|
 | token 与生成器 | 可用 |

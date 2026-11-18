@@ -1984,6 +1984,13 @@
     "$comment": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕",
     "size": "24dp", "stroke": "1.4dp", "duration": "400ms", "ease": {"x1": 0.133, "y1": 0.0, "x2": 0.3, "y2": 1.0}
   },
+  "ai": {
+    "$comment": "短信 AgentCUIPrinterAnimTextView 与小布记忆 layout_conversation_think_fold，见候选 006",
+    "fade": "200ms", "stagger": "20ms", "ease": {"x1": 0.0, "y1": 0.0, "x2": 0.1, "y2": 1.0}, "colorPhase": 0.5,
+    "insetH": "16dp", "insetV": "12dp", "bodyGap": "8dp", "ruleWidth": "2dp", "bodyInset": "10dp", "pressRadius": "16dp",
+    "titleStart": "12dp", "titleEnd": "4dp", "titleVertical": "2dp", "cornerWeight": 1.5,
+    "surface": {"light": "#0A000000", "dark": "#1AFFFFFF"}, "rule": {"light": "#14000000", "dark": "#1AFFFFFF"}
+  },
   "expandableList": {
     "$comment": "文件管理 ExpandableRecyclerConnector：分组子项总高度从当前位置展开或收起，400ms，animation/f 的 PathInterpolator",
     "duration": "400ms", "ease": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}

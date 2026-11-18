@@ -1202,6 +1202,24 @@ object CoTokens {
         val duration = 400
         val ease = CoCurve(0.133f, 0.0f, 0.3f, 1.0f)
     }
+    object Ai {
+        val fade = 200
+        val stagger = 20
+        val ease = CoCurve(0.0f, 0.0f, 0.1f, 1.0f)
+        val colorPhase = 0.5f
+        val insetH = (16).dp
+        val insetV = (12).dp
+        val bodyGap = (8).dp
+        val ruleWidth = (2).dp
+        val bodyInset = (10).dp
+        val pressRadius = (16).dp
+        val titleStart = (12).dp
+        val titleEnd = (4).dp
+        val titleVertical = (2).dp
+        val cornerWeight = 1.5f
+        val surface = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+        val rule = Themed(androidx.compose.ui.graphics.Color(0x14000000), androidx.compose.ui.graphics.Color(0x1AFFFFFF))
+    }
     object ExpandableList {
         val duration = 400
         val ease = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)

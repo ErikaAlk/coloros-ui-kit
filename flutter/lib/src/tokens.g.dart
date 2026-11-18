@@ -47,6 +47,7 @@ abstract final class CoTokens {
   static final CoTokensDateTimePicker dateTimePicker = const CoTokensDateTimePicker._();
   static final CoTokensPageIndicator pageIndicator = const CoTokensPageIndicator._();
   static final CoTokensExpandArrow expandArrow = const CoTokensExpandArrow._();
+  static final CoTokensAi ai = const CoTokensAi._();
   static final CoTokensExpandableList expandableList = const CoTokensExpandableList._();
   static final CoTokensLoadingButton loadingButton = const CoTokensLoadingButton._();
   static final CoTokensSlideView slideView = const CoTokensSlideView._();
@@ -1541,6 +1542,26 @@ final class CoTokensExpandArrow {
   final stroke = 1.4;
   final duration = const Duration(milliseconds: 400);
   final ease = const CoCurve(0.133, 0.0, 0.3, 1.0);
+}
+
+final class CoTokensAi {
+  const CoTokensAi._();
+  final fade = const Duration(milliseconds: 200);
+  final stagger = const Duration(milliseconds: 20);
+  final ease = const CoCurve(0.0, 0.0, 0.1, 1.0);
+  final colorPhase = 0.5;
+  final insetH = 16.0;
+  final insetV = 12.0;
+  final bodyGap = 8.0;
+  final ruleWidth = 2.0;
+  final bodyInset = 10.0;
+  final pressRadius = 16.0;
+  final titleStart = 12.0;
+  final titleEnd = 4.0;
+  final titleVertical = 2.0;
+  final cornerWeight = 1.5;
+  final surface = const Themed(Color(0x0A000000), Color(0x1AFFFFFF));
+  final rule = const Themed(Color(0x14000000), Color(0x1AFFFFFF));
 }
 
 final class CoTokensExpandableList {

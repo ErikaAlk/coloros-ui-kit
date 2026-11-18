@@ -20,7 +20,7 @@
 | 2.7 Cadence 接入 | Cadence 已用 includeBuild 引入设计库，AGP 9.4.1、Kotlin 2.4.20 | 接入可从 Cadence 的 settings.gradle.kts、gradle/libs.versions.toml 核实 |
 | 3.1 动效语义 | 已有六档语义参数；既有 COUI 专用参数继续保留 | [候选 002](candidates/002-动效语义层.md) |
 | 3.2 照片容器变换 | 已核实相册缩略图边界、裁剪、背景与具体入口时长 | [候选 004](candidates/004-容器变换.md)。推广为通用公开 API 尚待决定 |
-| 3.3 AI 界面研究 | 已核实短信、小布记忆与 AI 笔记的流式文本、思考折叠及停止按钮 | [候选 006](candidates/006-AI原生界面.md)。通用 AI 组件属于候选设计 |
+| 3.3 AI 界面研究 | Compose 和 Flutter 已提供流式文本、受控思考折叠及示例 | [组件行为与研究来源](candidates/006-AI原生界面.md) |
 | 3.4 DTCG 导出 | 已生成设计工具用的参数文件，并用 Style Dictionary 导入生成 CSS | [DTCG 文件](../tokens/coloros17.tokens.json)，[字段映射](candidates/007-DTCG导出.md) |
 | 3.5 截图回归 | 两端具备本地截图基线，覆盖的用例及命令见 README | 离屏比较覆盖软件渲染外观，系统原生材质需要真机 |
 
