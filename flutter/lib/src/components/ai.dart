@@ -83,7 +83,7 @@ class _StreamingTextState extends State<CoStreamingText> with SingleTickerProvid
     final color = widget.color ?? widget.style?.color ?? CoTokens.color.label1.resolve(context);
     final style = (widget.style ?? CoTokens.type.bodyXL.toTextStyle()).copyWith(color: color);
     final t = CoTokens.ai;
-    return Semantics(liveRegion: true, label: widget.text, excludeSemantics: true, child: AnimatedBuilder(animation: _clock, builder: (context, _) {
+    return Semantics(container: true, liveRegion: true, label: widget.text, excludeSemantics: true, child: AnimatedBuilder(animation: _clock, builder: (context, _) {
       final now = _clock.value, fade = t.fade.inMilliseconds;
       while (_settled < _letters.length && _letters[_settled].start + fade <= now) { _settled++; }
       if (_settled == _letters.length) return Text(widget.text, style: style);
@@ -116,7 +116,7 @@ class CoThinkingSection extends StatelessWidget {
     return Container(padding: EdgeInsets.symmetric(horizontal: t.insetH, vertical: t.insetV), clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(color: t.surface.resolve(context), shape: coSmoothShape(CoTokens.radius.s)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Semantics(button: true, expanded: expanded, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onExpandedChange(!expanded),
+        Semantics(container: true, button: true, expanded: expanded, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onExpandedChange(!expanded),
           child: CoPressMask(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.pressRadius)), child: Row(children: [
             Expanded(child: Padding(padding: EdgeInsetsDirectional.fromSTEB(t.titleStart, t.titleVertical, t.titleEnd, t.titleVertical),
               child: Text(thinking ? '深度思考中…' : completedLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
