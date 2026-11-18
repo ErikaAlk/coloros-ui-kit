@@ -30,6 +30,23 @@ class _CalendarState extends State<CoCalendarPicker> {
   late PageController _controller = PageController(initialPage: _page);
   bool _choosingYear = false, _syncing = false;
   int _generation = 0;
+  final _touches = <int>{};
+
+  void _notifySettledPage() {
+    if (!mounted || !_controller.hasClients || _syncing || _touches.isNotEmpty || !widget.enabled) return;
+    final current = _controller.page!.round();
+    if (current == _page) return;
+    _page = current;
+    final first = _monthIndex(widget.min);
+    if (_monthIndex(widget.month) != first + _page) widget.onMonthChanged(_monthAt(first + _page));
+  }
+
+  void _touchEnded(int pointer) {
+    _touches.remove(pointer);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients && !_controller.position.isScrollingNotifier.value) _notifySettledPage();
+    });
+  }
 
   void _replaceController() {
     _generation++;
@@ -37,6 +54,7 @@ class _CalendarState extends State<CoCalendarPicker> {
     _page = _monthIndex(widget.month) - _monthIndex(widget.min);
     _controller = PageController(initialPage: _page);
     _syncing = false;
+    _touches.clear();
   }
 
   @override
@@ -103,14 +121,24 @@ class _CalendarState extends State<CoCalendarPicker> {
                 widget.onChanged(date);
                 if (_monthIndex(date) != month) widget.onMonthChanged(DateTime(date.year, date.month));
               }))
-            : PageView.builder(key: ValueKey('$first:$last'), controller: _controller, itemCount: last - first + 1, pageSnapping: false,
+            : Listener(onPointerDown: (event) {
+                _touches.add(event.pointer);
+                if (_syncing) {
+                  _generation++;
+                  _syncing = false;
+                }
+              }, onPointerUp: (event) => _touchEnded(event.pointer), onPointerCancel: (event) => _touchEnded(event.pointer),
+              child: NotificationListener<ScrollEndNotification>(onNotification: (notification) {
+                if (notification.depth == 0) _notifySettledPage();
+                return false;
+              }, child: PageView.builder(key: ValueKey('$first:$last'), controller: _controller, itemCount: last - first + 1, pageSnapping: false,
                 physics: widget.enabled ? const _CalendarPagePhysics() : const NeverScrollableScrollPhysics(),
                 onPageChanged: (page) {
                   if (_syncing || page == _page) return;
                   _page = page;
                   widget.onMonthChanged(_monthAt(first + page));
                 },
-                itemBuilder: (context, page) => _MonthView(key: ValueKey(first + page), picker: widget, month: _monthAt(first + page), min: a, max: b))),
+                itemBuilder: (context, page) => _MonthView(key: ValueKey(first + page), picker: widget, month: _monthAt(first + page), min: a, max: b))))),
         ])))));
   }
 }
