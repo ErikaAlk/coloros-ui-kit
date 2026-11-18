@@ -52,6 +52,7 @@ class SpotlightSpec(
  */
 fun Modifier.coSpotlight(spec: SpotlightSpec, shape: Shape, enabled: Boolean = true): Modifier = composed {
     if (!enabled || Build.VERSION.SDK_INT < 33 || !MaterialState.blurEnabled(LocalContext.current)) return@composed this
+    if (!pageAcceptsPressFeedback()) return@composed this
     val dark = LocalCoDark.current
     val scope = rememberCoroutineScope()
     val glow = remember { Animatable(0f, 0.001f) }     // 按下：0 → 1

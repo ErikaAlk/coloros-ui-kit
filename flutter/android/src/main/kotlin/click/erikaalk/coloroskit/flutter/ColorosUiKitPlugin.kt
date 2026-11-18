@@ -219,10 +219,17 @@ private class Spotlight(private val host: View, spec: Map<*, *>, private val cor
     private var running = false
     private val frame = Choreographer.FrameCallback { tick(it) }
 
-    /** [type]：0 按下、1 移动、2 抬起；坐标为相对材质左上角的 dp。 */
+    /** [type]：0 按下、1 移动、2 抬起、3 清除；坐标为相对材质左上角的 dp。 */
     fun pointer(type: Int, xDp: Float, yDp: Float) {
         val d = host.resources.displayMetrics.density
         when (type) {
+            3 -> {
+                stop()
+                glow.snap(0f)
+                fade.snap(0f)
+                host.invalidate()
+                return
+            }
             0 -> { releasing = false; x.snap(xDp * d); y.snap(yDp * d); glow.snap(0f); glow.to(1f, glowSpring) }
             1 -> { x.to(xDp * d, followSpring); y.to(yDp * d, followSpring) }
             else -> { releasing = true; fade.snap(glow.value); fade.to(0f, extinguishSpring, fromRest = true) }

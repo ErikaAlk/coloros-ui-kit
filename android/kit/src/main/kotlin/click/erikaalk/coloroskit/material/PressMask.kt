@@ -38,6 +38,7 @@ fun pressMaskTargets(interaction: Interaction, current: Float, minProgress: Floa
  */
 @Composable
 fun CoPressMask(interaction: InteractionSource, shape: Shape, spring: CoSpring, minProgress: Float, modifier: Modifier = Modifier) {
+    if (!pageAcceptsPressFeedback()) return
     val a = remember { Animatable(0f) }
     LaunchedEffect(interaction) {
         interaction.interactions.collectLatest { i ->
