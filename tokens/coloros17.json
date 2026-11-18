@@ -1399,6 +1399,8 @@
     "categoryMarginV": "8dp",
     "categoryIndent": "32dp",
     "groupTop": "16dp",
+    "cardGapMin": "12dp",
+    "cardGapSideMin": "8dp",
     "listBottomPadding": "32dp"
   },
   "emptyState": {
@@ -2078,9 +2080,17 @@
     "entryAlphaEase": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
   },
   "calendar": {
-    "$comment": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。",
+    "$comment": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题栏 coui_calendar_picker_header_material：高32dp、左右24dp（月视图本身已缩进16dp，这里再缩8dp）、上/下个月是24dp chevron 加4dp内边距的图标键（按压 ripple 半径24dp）、标题16sp medium 加16dp实心三角；整块上下各16dp。",
     "dayHeight": "40dp", "weekHeight": "40dp", "textSize": "14sp", "selectionDiameter": "32dp", "todayStroke": "1.8dp",
     "paddingH": "16dp", "minWidth": "300dp", "maxWidth": "724dp", "titleSize": "16sp",
+    "headerHeight": "32dp",
+    "headerInsetH": "8dp",
+    "navSize": "32dp",
+    "navIcon": "24dp",
+    "navStroke": "1.4dp",
+    "navPressRadius": "24dp",
+    "titleIconSize": "16dp",
+    "marginV": "16dp",
     "pageDuration": "300ms", "pageEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
     "selectionEnter": "280ms", "selectionExit": "150ms", "selectionScaleFrom": 0.8,
     "selectionEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},

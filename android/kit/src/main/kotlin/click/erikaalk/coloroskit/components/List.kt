@@ -194,6 +194,7 @@ private fun CardRowFrame(
     Box(modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)) {
         Box(
             cardModifier.fillMaxWidth()
+                .coCardProbe(position)
                 .clip(cardShape(position))
                 .background(c.card.current)
                 .then(action)
@@ -225,6 +226,7 @@ fun CoCard(
 ) {
     Column(
         modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)
+            .coCardProbe(CoCardPosition.Full)
             .clip(cardShape(CoCardPosition.Full))
             .background(CoTokens.Color.card.current)
             .padding(contentPadding),

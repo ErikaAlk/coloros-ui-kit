@@ -1027,6 +1027,8 @@ final class CoTokensList {
   final categoryMarginV = 8.0;
   final categoryIndent = 32.0;
   final groupTop = 16.0;
+  final cardGapMin = 12.0;
+  final cardGapSideMin = 8.0;
   final listBottomPadding = 32.0;
 }
 
@@ -1804,6 +1806,14 @@ final class CoTokensCalendar {
   final minWidth = 300.0;
   final maxWidth = 724.0;
   final titleSize = 16.0;
+  final headerHeight = 32.0;
+  final headerInsetH = 8.0;
+  final navSize = 32.0;
+  final navIcon = 24.0;
+  final navStroke = 1.4;
+  final navPressRadius = 24.0;
+  final titleIconSize = 16.0;
+  final marginV = 16.0;
   final pageDuration = const Duration(milliseconds: 300);
   final pageEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
   final selectionEnter = const Duration(milliseconds: 280);

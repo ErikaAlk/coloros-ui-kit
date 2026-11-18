@@ -27,6 +27,7 @@ flutter/              Dart 包 coloros_ui_kit + example
 - 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5）。
 - 不内置任何 OPPO 资产（图标、字体、图片）。图标由应用传入；字体走系统默认（ColorOS 上即 OPPO Sans）。
 - 逆向素材（OPPO 的 APK、jar、jadx 结果）只在 `~\Workspace\vendor\coloros17-ui\`，**永远不进这个仓库**。spec 里只写参数和行为描述。
+- **卡片不许贴在一起有代码约束**（DESIGN §6.1，用户 2026-11-17 第二次提）：`CoCardSpacing`（Compose `components/CardSpacing.kt`、Flutter `card_spacing.dart`）在 debug 构建里检查。改示例或加卡片类组件后跑 `CardSpacingTest` 和 example 的 `demo_card_spacing_test.dart`；新的卡片外观组件要包 `coCardProbe` / `CoCardProbe`，对话框、面板内容区要包 `CoNoCardZone`。不要为了过检查关掉它。
 - **Compose 组件的 `pointerInput` 里不要直接读会变的参数**：手势协程第一次触摸时启动，之后只在 key 变化时重启（Compose 1.12 里 lambda 换了实例不算），读到的一直是旧值，经局部函数间接读的也算。几何、范围这类重启手势无妨的进 key，回调和选中状态走 `rememberUpdatedState`。2026-09-26 开关、滑条、滚轮、底栏都踩过，`StaleGestureTest` 守着。
 
 ## ColorOS 更新时的跟进流程

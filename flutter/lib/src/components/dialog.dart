@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../card_spacing.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../window_material.dart';
@@ -144,7 +145,7 @@ class _DialogCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: _d.messageSize, height: _d.messageLineHeight / _d.messageSize, color: c.label2.of(dark))),
             ),
-          ?content,
+          if (content != null) CoNoCardZone(name: '对话框', child: content!),
           if (buttons.isNotEmpty)
             Padding(
               padding: EdgeInsets.fromLTRB(_d.buttonBarH, _d.buttonBarTop, _d.buttonBarH, _d.buttonBarBottom),

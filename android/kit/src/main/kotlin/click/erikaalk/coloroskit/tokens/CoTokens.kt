@@ -746,6 +746,8 @@ object CoTokens {
         val categoryMarginV = (8).dp
         val categoryIndent = (32).dp
         val groupTop = (16).dp
+        val cardGapMin = (12).dp
+        val cardGapSideMin = (8).dp
         val listBottomPadding = (32).dp
     }
     object EmptyState {
@@ -1436,6 +1438,14 @@ object CoTokens {
         val minWidth = (300).dp
         val maxWidth = (724).dp
         val titleSize = (16).sp
+        val headerHeight = (32).dp
+        val headerInsetH = (8).dp
+        val navSize = (32).dp
+        val navIcon = (24).dp
+        val navStroke = (1.4).dp
+        val navPressRadius = (24).dp
+        val titleIconSize = (16).dp
+        val marginV = (16).dp
         val pageDuration = 300
         val pageEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
         val selectionEnter = 280

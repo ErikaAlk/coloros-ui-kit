@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **卡片间距硬约束**（DESIGN §6.1）：Compose `CoCard`/`CoCardRow`/`CoListItem` 和 Flutter 同名组件在可调试构建里登记位置，布局停稳后检查同一页面的卡片：上下相邻的独立卡片至少隔 12dp（同组 Head/Middle/Tail 除外），并排至少 8dp，对话框和没开 `grouped` 的面板里不能放卡片。违规的卡片画红框；Compose 调用 `CoCardSpacing.onViolation`（`strict = true` 时直接抛异常，示例应用开着），Flutter 走 `FlutterError.reportError`，widget 测试直接失败。新增 token `list.cardGapMin`、`list.cardGapSideMin`。Flutter `showCoBottomSheet` 增加 `grouped`，与 Compose 一致。
+- 重做 `CoStreamingText` 和 `CoThinkingSection`（两端）：思考正文为空时不画竖线；展开收起按 400ms 高度过渡，收起后正文保持挂载、再展开不重播；竖线改为圆头色条，按压只画在箭头上；新增 `title` 参数传入“已深度思考（用时 N 秒）”“思考已停止”等结果文案；Compose 在组合阶段同步换正文，不再迟一帧；系统关闭动画时直接显示；读屏不再随每个片段重复播报整段。示例改为模拟模型输出的独立页面（问题、思考、回答、停止 / 重新生成）。
+- 日期、时间选择器的外框占满宽度、各列整体居中（Compose `CoTimePicker` 之前靠左）；限时选择器去掉横向滚动。
+- 月历标题栏按 `coui_calendar_picker_header_material` 重做：上 / 下个月是 24dp chevron 图标键，标题 16sp medium 加 16dp 实心三角，上下各留 16dp。新增 `calendar.header*`、`nav*`、`titleIconSize`、`marginV`。
+- Chip 标签栏左右留 16dp，不裁剪选中标签的阴影；Flutter 数字键盘的侧边操作支持读屏名称。
+- Flutter 示例重做：首页入口拼成一张卡片；私信改为会话列表 + 会话页，消息从输入栏和导航栏下面滚过，不再垫实色；日期与输入改为可滚动页面，标签切换时容器高度过渡，数字键盘放在深色壁纸上演示锁屏光效；搜索结果与标签栏之间留出间距。Compose 聊天页去掉导航栏处的实色底。
+
 - Compose 和 Flutter 新增 `CoStreamingText` 和 `CoThinkingSection`，支持累计正文分段追加、按字素淡入、思考过程展开收起和完成状态。
 
 - Flutter 新增 `CoCard`、`CoCardRow`、面板标题、顶栏菜单和浮动编辑工具栏。示例首页提供私信和日期输入入口。

@@ -41,12 +41,12 @@ void main() {
     await tab('数字键盘');
     await tester.tap(find.descendant(of: find.byType(CoNumericKeyboard), matching: find.text('5')));
     await tester.pumpAndSettle();
-    await tab('时间');
+    expect(find.bySemanticsLabel('已输入 1 位'), findsOneWidget);
+    await tab('时刻');
     expect(find.byType(CoTimeLimitPicker), findsOneWidget);
     await tab('数字键盘');
-    expect(find.text('删除'), findsOneWidget);
-    await tester.tap(find.text('删除'));
+    await tester.tap(find.bySemanticsLabel('删除'));
     await tester.pumpAndSettle();
-    expect(find.text('输入数字'), findsOneWidget);
+    expect(find.bySemanticsLabel('已输入 0 位'), findsOneWidget);
   });
 }

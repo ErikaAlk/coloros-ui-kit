@@ -73,7 +73,7 @@ class _DemoScreenState extends State<DemoScreen> {
 
   void _openSheet({bool blur = false}) {
     var duration = _duration, gradual = _s2;
-    showCoBottomSheet(context, blur: blur, builder: (sheet) => StatefulBuilder(builder: (context, update) => Column(mainAxisSize: MainAxisSize.min, children: [
+    showCoBottomSheet(context, blur: blur, grouped: true, builder: (sheet) => StatefulBuilder(builder: (context, update) => Column(mainAxisSize: MainAxisSize.min, children: [
       CoPanelTitleBar(title: '设置闹钟',
         dismiss: CoBarAction(semanticLabel: '取消', text: '取消', onTap: () => Navigator.of(sheet).pop()),
         confirm: CoBarAction(semanticLabel: '完成', text: '完成', onTap: () {
@@ -129,26 +129,26 @@ class _DemoScreenState extends State<DemoScreen> {
             // 列表卡片自带 16dp 边距，其他项各自加
             padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
             children: [
-              CoCardRow(
-                position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch,
-                children: [Expanded(child: Text('搜索闹钟', style: CoTokens.list.title.toTextStyle(color: c.label1.of(dark))))],
-              ),
-              CoListItem(title: '私信', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
-                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ChatDemo()))),
-              CoListItem(title: '日期与输入', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
-                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ControlsDemo()))),
-              CoListItem(title: '流式文本与思考过程', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
-                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const AiDemo()))),
-              CoListItem(
-                title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
-                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(
-                  color: c.bgGrouped.of(CoTheme.darkOf(page)),
-                  child: Align(alignment: Alignment.topCenter, child: CoTopBar(
-                    title: '页面预览', controller: null,
-                    navigation: CoBarAction(semanticLabel: '返回', onTap: () => Navigator.of(page).pop(), icon: (t) => CoBackIcon(t)),
-                  )),
-                ))),
-              ),
+              // 入口是同一组跳转行：拼成一张卡（CoCardGroup 自动算首中尾），不要一行一张 full 卡叠在一起（DESIGN §6.1）
+              CoCardGroup(items: [
+                CoListItem(title: '搜索闹钟', position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch),
+                CoListItem(title: '私信', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                  onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ChatDemo()))),
+                CoListItem(title: '日期与输入', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                  onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ControlsDemo()))),
+                CoListItem(title: '流式文本与思考过程', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                  onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const AiDemo()))),
+                CoListItem(
+                  title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                  onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(
+                    color: c.bgGrouped.of(CoTheme.darkOf(page)),
+                    child: Align(alignment: Alignment.topCenter, child: CoTopBar(
+                      title: '页面预览', controller: null,
+                      navigation: CoBarAction(semanticLabel: '返回', onTap: () => Navigator.of(page).pop(), icon: (t) => CoBackIcon(t)),
+                    )),
+                  ))),
+                ),
+              ]),
               const SizedBox(height: 12),
               card([
                 row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),

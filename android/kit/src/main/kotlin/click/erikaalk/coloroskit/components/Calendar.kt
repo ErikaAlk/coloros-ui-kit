@@ -60,22 +60,36 @@ fun CoCalendarPicker(
             easing = if (choosingYear) t.selectionExitEase.easing else t.selectionEase.easing), label = "calendar-navigation")
     BoxWithConstraints(modifier) {
         val width = maxWidth.coerceIn(t.minWidth, t.maxWidth)
-        Column(Modifier.horizontalScroll(rememberScrollState()).width(width).padding(horizontal = t.paddingH)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.horizontalScroll(rememberScrollState()).width(width).padding(horizontal = t.paddingH, vertical = t.marginV)) {
+            // 标题栏（coui_calendar_picker_header_material）：高 32dp，两端 24dp chevron 图标键，中间 16sp 标题 + 16dp 实心三角
+            Row(Modifier.fillMaxWidth().height(t.headerHeight).padding(horizontal = t.headerInsetH), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.graphicsLayer { alpha = buttonAlpha }.then(if (choosingYear) Modifier.clearAndSetSemantics {} else Modifier)) {
-                    CoButton("上个月", { onMonthChange(month.minusMonths(1)) }, enabled = enabled && !choosingYear && month > firstMonth,
-                        size = CoButtonSize.Small, type = CoButtonType.Secondary)
+                    CalendarNav("上个月", next = false, enabled = enabled && !choosingYear && month > firstMonth) { onMonthChange(month.minusMonths(1)) }
                 }
-                Row(Modifier.weight(1f).clickable(enabled = enabled, role = Role.Button) { choosingYear = !choosingYear }
-                    .semantics { stateDescription = if (choosingYear) "选择年份" else "选择月份" },
+                val arrow by animateFloatAsState(if (choosingYear) 180f else 0f, CoTokens.ExpandArrow.ease.tween(CoTokens.ExpandArrow.duration), label = "calendar-title")
+                Row(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button) { choosingYear = !choosingYear }
+                    .clearAndSetSemantics {
+                        contentDescription = "${month.year}年${month.monthValue}月"
+                        stateDescription = if (choosingYear) "正在选择年月" else "点按选择年月"
+                        role = Role.Button
+                    },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     BasicText("${month.year}年${month.monthValue}月", Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = TextStyle(fontSize = t.titleSize, color = if (enabled) CoTokens.Color.label1.current else CoTokens.Color.label3.current))
-                    Box(Modifier.clearAndSetSemantics {}) { CoExpandArrow(choosingYear) }
+                        style = TextStyle(fontSize = t.titleSize, fontWeight = FontWeight.Medium, color = if (enabled) CoTokens.Color.label1.current else CoTokens.Color.label3.current))
+                    val tri = CoTokens.Color.label2.current
+                    androidx.compose.foundation.Canvas(Modifier.size(t.titleIconSize).graphicsLayer { rotationZ = arrow }) {
+                        val k = size.width / 16f
+                        drawPath(androidx.compose.ui.graphics.Path().apply {
+                            moveTo(4.1f * k, 5.5f * k); lineTo(11.9f * k, 5.5f * k)
+                            quadraticTo(12.5f * k, 5.5f * k, 12.5f * k, 6.1f * k); quadraticTo(12.5f * k, 6.35f * k, 12.37f * k, 6.48f * k)
+                            lineTo(8.58f * k, 11.22f * k); quadraticTo(8f * k, 11.7f * k, 7.47f * k, 11.22f * k)
+                            lineTo(3.63f * k, 6.48f * k); quadraticTo(3.4f * k, 5.9f * k, 3.72f * k, 5.63f * k); quadraticTo(3.9f * k, 5.5f * k, 4.1f * k, 5.5f * k)
+                            close()
+                        }, tri)
+                    }
                 }
                 Box(Modifier.graphicsLayer { alpha = buttonAlpha }.then(if (choosingYear) Modifier.clearAndSetSemantics {} else Modifier)) {
-                    CoButton("下个月", { onMonthChange(month.plusMonths(1)) }, enabled = enabled && !choosingYear && month < lastMonth,
-                        size = CoButtonSize.Small, type = CoButtonType.Secondary)
+                    CalendarNav("下个月", next = true, enabled = enabled && !choosingYear && month < lastMonth) { onMonthChange(month.plusMonths(1)) }
                 }
             }
             Box(Modifier.fillMaxWidth().height(t.weekHeight + t.dayHeight * 6), contentAlignment = Alignment.Center) {
@@ -155,5 +169,24 @@ private fun CalendarDay(day: LocalDate, date: LocalDate, today: LocalDate, inMon
         if (inMonth && day == today && !selected) Box(Modifier.size(t.selectionDiameter).border(t.todayStroke, primary, CircleShape))
         BasicText(day.dayOfMonth.toString(), Modifier.clearAndSetSemantics {}, style = TextStyle(fontSize = t.textSize,
             color = when { !enabled || !inMonth -> c.label3.current; selected -> c.onPrimary.current; day == today -> primary; else -> c.label1.current }))
+    }
+}
+
+/** 上 / 下个月图标键：coui_ic_chevron_start/end（24dp、描边 1.4dp），32dp 点按区，按压画半径 24dp 的圆（coui_canlendar_menu_bg）。RTL 自动镜像。 */
+@Composable
+private fun CalendarNav(label: String, next: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val t = CoTokens.Calendar
+    val interaction = remember { MutableInteractionSource() }
+    val color = if (enabled) CoTokens.Color.label1.current else CoTokens.Color.label3.current
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Box(Modifier.size(t.navSize).clickable(interaction, null, enabled = enabled, role = Role.Button, onClick = onClick)
+        .clearAndSetSemantics { contentDescription = label; role = Role.Button; if (!enabled) disabled() }, contentAlignment = Alignment.Center) {
+        click.erikaalk.coloroskit.material.CoPressMask(interaction, CircleShape, CoTokens.List.pressMask, CoTokens.List.pressMaskMinProgress, Modifier.requiredSize(t.navPressRadius * 2))
+        androidx.compose.foundation.Canvas(Modifier.size(t.navIcon).graphicsLayer { scaleX = if (next != rtl) -1f else 1f }) {
+            val k = size.width / 24f
+            drawPath(androidx.compose.ui.graphics.Path().apply {
+                moveTo(13.84f * k, 5.636f * k); lineTo(7.976f * k, 11.5f * k); quadraticTo(7.634f * k, 12f * k, 7.976f * k, 12.5f * k); lineTo(13.84f * k, 18.364f * k)
+            }, color, style = androidx.compose.ui.graphics.drawscope.Stroke(t.navStroke.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
     }
 }

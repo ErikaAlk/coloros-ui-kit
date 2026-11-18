@@ -187,7 +187,8 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                                     .background(CoTokens.Color.controlTrack.current, CircleShape),
                             )
                         }
-                        content()
+                        // 没开 grouped 的面板不放卡片（DESIGN §8.1）；开了 grouped 才是 COUI 的“卡片分组面板”
+                        if (grouped) content() else CoNoCardZone("面板") { content() }
                     }
                 }
             }

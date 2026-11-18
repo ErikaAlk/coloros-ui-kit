@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
+import '../card_spacing.dart';
 import 'button.dart' show CoPressMask;
 import 'checkbox.dart';
 import 'switch.dart';
@@ -73,9 +74,9 @@ class CoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: _l.cardMarginH),
-    child: Container(width: double.infinity, padding: contentPadding ?? EdgeInsets.all(_l.paddingH),
+    child: CoCardProbe(position: CoCardPosition.full, child: Container(width: double.infinity, padding: contentPadding ?? EdgeInsets.all(_l.paddingH),
       clipBehavior: Clip.antiAlias, decoration: ShapeDecoration(shape: _cardShape(CoCardPosition.full), color: CoTokens.color.card.resolve(context)),
-      child: child),
+      child: child)),
   );
 }
 
@@ -163,9 +164,9 @@ class CoCardRow extends StatelessWidget {
         child: Padding(padding: contentPadding ?? EdgeInsets.symmetric(horizontal: _l.paddingH, vertical: _l.paddingV),
           child: Row(children: [...children, _Trailing(trailing, enabled)]))));
     if (tap != null || hold != null) row = CoPressMask(shape: const RoundedRectangleBorder(), child: row);
-    final card = ClipPath(clipper: ShapeBorderClipper(shape: _cardShape(position)), child: CustomPaint(
+    final card = CoCardProbe(position: position, child: ClipPath(clipper: ShapeBorderClipper(shape: _cardShape(position)), child: CustomPaint(
       foregroundPainter: tail ? null : _DividerPainter(CoTokens.color.divider.resolve(context), dividerStart ?? _l.paddingH, MediaQuery.devicePixelRatioOf(context)),
-      child: ColoredBox(color: CoTokens.color.card.resolve(context), child: row)));
+      child: ColoredBox(color: CoTokens.color.card.resolve(context), child: row))));
 
     return Semantics(
       button: !toggle && (onTap != null || onLongPress != null),

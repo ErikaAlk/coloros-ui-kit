@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../runtime.dart';
 import '../shapes.dart';
+import '../card_spacing.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../window_material.dart';
@@ -14,15 +15,15 @@ final _p = CoTokens.panel;
 /// 默认实色 surface（相册里只有 1 处面板开模糊）；[blur] 为 true 时用窗口类材质 + 软件边缘光，里面的按钮走软件材质模式。
 /// 拖动下滑关闭：向下速度 > 500px/s，或顶边低于展开位置与屏幕底部的中点；否则弹回。
 /// ponytail: 内容自己能滚动时没有和面板拖动衔接（嵌套滚动），需要时再接。
-Future<T?> showCoBottomSheet<T>(BuildContext context, {required WidgetBuilder builder, bool blur = false}) {
-  return Navigator.of(context).push<T>(_SheetRoute<T>(builder: builder, blur: blur));
+Future<T?> showCoBottomSheet<T>(BuildContext context, {required WidgetBuilder builder, bool blur = false, bool grouped = false}) {
+  return Navigator.of(context).push<T>(_SheetRoute<T>(builder: builder, blur: blur, grouped: grouped));
 }
 
 class _SheetRoute<T> extends PopupRoute<T> {
-  _SheetRoute({required this.builder, required this.blur});
+  _SheetRoute({required this.builder, required this.blur, this.grouped = false});
 
   final WidgetBuilder builder;
-  final bool blur;
+  final bool blur, grouped;
 
   @override
   Color? get barrierColor => null; // 遮罩由面板自己画，alpha 跟进出场进度走
@@ -37,14 +38,14 @@ class _SheetRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => Duration.zero;
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) => _Sheet(builder: builder, blur: blur);
+  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) => _Sheet(builder: builder, blur: blur, grouped: grouped);
 }
 
 class _Sheet extends StatefulWidget {
-  const _Sheet({required this.builder, required this.blur});
+  const _Sheet({required this.builder, required this.blur, this.grouped = false});
 
   final WidgetBuilder builder;
-  final bool blur;
+  final bool blur, grouped;
 
   @override
   State<_Sheet> createState() => _SheetState();
@@ -119,11 +120,11 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
     final content = Padding(
       // 键盘弹起时面板内容整体上移，输入框不被盖住
       padding: EdgeInsets.only(bottom: math.max(mq.viewPadding.bottom, mq.viewInsets.bottom)),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [handle, widget.builder(context)]),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [handle, widget.grouped ? widget.builder(context) : CoNoCardZone(name: '面板', child: Builder(builder: widget.builder))]),
     );
     final Widget surface = widget.blur
         ? CoWindowSurface(kind: CoWindowKind.panel, radius: _p.cornerRadius, weight: _p.cornerWeight, topCornersOnly: true, child: content)
-        : DecoratedBox(decoration: ShapeDecoration(color: CoTokens.color.surface.of(dark), shape: shape), child: content);
+        : DecoratedBox(decoration: ShapeDecoration(color: (widget.grouped ? CoTokens.color.surfaceGrouped : CoTokens.color.surface).of(dark), shape: shape), child: content);
 
     return PopScope(
       canPop: false,

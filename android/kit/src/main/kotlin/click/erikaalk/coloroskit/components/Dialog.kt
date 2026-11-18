@@ -190,7 +190,7 @@ fun CoAlertDialog(
                                 color = CoTokens.Color.label2.current, textAlign = TextAlign.Center),
                         )
                     }
-                    content?.let { body -> Box(Modifier.weight(1f, fill = false)) { body() } }
+                    content?.let { body -> Box(Modifier.weight(1f, fill = false)) { CoNoCardZone("对话框") { body() } } }
                     if (buttons.isNotEmpty()) ButtonBar(buttons) { b ->
                         if (!closing && b.enabled && !b.loading) {
                             if (b.dismissOnClick) close { b.onClick(); onDismissRequest() }

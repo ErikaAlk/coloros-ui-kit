@@ -62,10 +62,11 @@ fun CoChipTabBar(
     icons: List<(@Composable (Color) -> Unit)?> = emptyList(),
     counts: List<String?> = emptyList(),
     redDots: Set<Int> = emptySet(),
+    contentPadding: androidx.compose.ui.unit.Dp = CoTokens.List.cardMarginH,
 ) {
     require(tabs.isNotEmpty() && selectedIndex in tabs.indices)
     require((icons.isEmpty() || icons.size == tabs.size) && (counts.isEmpty() || counts.size == tabs.size) && redDots.all { it in tabs.indices })
-    Row(modifier.selectableGroup().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(CoTokens.ChipTab.gap)) {
+    Row(modifier.selectableGroup().horizontalScroll(rememberScrollState()).padding(horizontal = contentPadding), horizontalArrangement = Arrangement.spacedBy(CoTokens.ChipTab.gap)) {
         tabs.forEachIndexed { index, text ->
             val requester = remember { BringIntoViewRequester() }
             LaunchedEffect(selectedIndex) { if (index == selectedIndex) requester.bringIntoView() }
