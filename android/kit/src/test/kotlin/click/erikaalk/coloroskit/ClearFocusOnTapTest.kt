@@ -17,6 +17,10 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithText
+import click.erikaalk.coloroskit.components.CoSearchBar
+import click.erikaalk.coloroskit.components.CoSearchBarState
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -53,6 +57,36 @@ class ClearFocusOnTapTest {
      * 断言"焦点丢过一次"而不是"现在没焦点"：Robolectric 不在触摸模式，焦点清掉后系统会把它还给第一个可聚焦的控件；
      * 真机在触摸模式下不会，2026-11-17 PJZ110 上点聊天空白处键盘收起（mInputShown=false）。
      */
+    @Test
+    fun searchBar_tracksFocusAndPreservesQueryUntilCancelled() {
+        val state = CoSearchBarState()
+        text = "相册"
+        rule.setContent {
+            CoTheme(dark = false) {
+                Column {
+                    CoSearchBar(text, { text = it }, state = state)
+                    BasicTextField("", {}, Modifier.testTag("other"))
+                }
+            }
+        }
+        val search = rule.onAllNodes(hasSetTextAction())[0]
+        search.performClick()
+        rule.runOnIdle { assertTrue(state.editing) }
+        rule.onNodeWithTag("other").performClick()
+        rule.onNodeWithTag("other").assertIsFocused()
+        rule.runOnIdle {
+            assertEquals(false, state.editing)
+            assertEquals("相册", text)
+        }
+        search.performClick()
+        rule.runOnIdle { assertTrue(state.editing) }
+        rule.onNodeWithText("取消").performClick()
+        rule.runOnIdle {
+            assertEquals(false, state.editing)
+            assertEquals("", text)
+        }
+    }
+
     @Test
     fun tapBlank_clearsFocus() {
         content()

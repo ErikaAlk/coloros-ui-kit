@@ -119,7 +119,7 @@ fun CoSearchBar(
                     if (query.isEmpty()) BasicText(hint, maxLines = 1, style = TextStyle(fontSize = S.textSize, color = hintColor))
                     BasicTextField(
                         query, onQueryChange,
-                        Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) state.editing = true },
+                        Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { state.editing = it.isFocused },
                         enabled = enabled, singleLine = true,
                         textStyle = TextStyle(fontSize = S.textSize, color = textColor),
                         cursorBrush = SolidColor(coThemeColor.primary.current),
