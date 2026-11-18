@@ -1209,10 +1209,22 @@ final class CoTokensSearchBar {
   final moveEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
 }
 
+final class CoTokensPageTransitionPredictive {
+  const CoTokensPageTransitionPredictive._();
+  final followStiffness = 5000.0;
+  final commitStiffness = 400.0;
+  final cancelStiffness = 450.0;
+  final dampingRatio = 1.0;
+  final parallax = 0.25;
+  final minVelocity = 120.0;
+  final maxVelocity = 10000.0;
+}
+
 final class CoTokensPageTransition {
   const CoTokensPageTransition._();
   final duration = const Duration(milliseconds: 350);
   final enterFrom = 1.0;
+  final CoTokensPageTransitionPredictive predictive = const CoTokensPageTransitionPredictive._();
   final exitTo = -0.3;
   final dimAlpha = 0.5;
   final enter = const CoCurve(0.3, 0.1, 0.3, 1.0);

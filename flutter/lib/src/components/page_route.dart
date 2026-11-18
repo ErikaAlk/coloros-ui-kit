@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens.g.dart';
+import '../runtime.dart';
 
 final _p = CoTokens.pageTransition;
 
@@ -56,7 +61,19 @@ class _CoBackGesture extends StatefulWidget {
   State<_CoBackGesture> createState() => _CoBackGestureState();
 }
 
-class _CoBackGestureState extends State<_CoBackGesture> with WidgetsBindingObserver {
+class _CoBackGestureState extends State<_CoBackGesture> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  static final _motion = _p.predictive;
+  static CoSpring _spring(double stiffness) => CoSpring(1 - _motion.dampingRatio, 2 * math.pi / math.sqrt(stiffness));
+  static final _follow = _spring(_motion.followStiffness);
+  static final _commit = _spring(_motion.commitStiffness);
+  static final _cancel = _spring(_motion.cancelStiffness);
+  late final _springs = CoSprings(this)..addListener(_frame);
+  late final _position = _springs.add(0);
+  NavigatorState? _owner;
+  VelocityTracker? _velocity;
+  double _width = 0;
+  bool? _settle;
+
   @override
   void initState() {
     super.initState();
@@ -66,25 +83,69 @@ class _CoBackGestureState extends State<_CoBackGesture> with WidgetsBindingObser
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _springs.dispose();
+    _endGesture();
     super.dispose();
+  }
+
+  void _endGesture() {
+    final owner = _owner;
+    _owner = null;
+    _settle = null;
+    if (owner != null && owner.mounted) owner.didStopUserGesture();
+  }
+
+  void _frame() {
+    if (_owner == null) return;
+    final route = widget.route;
+    if (!route.isCurrent) { _endGesture(); return; }
+    route.handleUpdateBackGestureProgress(progress: 1 - _position.value.clamp(0.0, 1.0));
+    final commit = _settle;
+    if (commit == null) return;
+    final reachedEdge = commit && _position.value >= 1;
+    if (!reachedEdge && (_position.value != _position.target || _position.velocity != 0)) return;
+    if (commit) _owner!.pop();
+    _endGesture();
+  }
+
+  void _followEvent(PredictiveBackEvent event) {
+    final view = View.of(context);
+    final x = event.touchOffset!.dx;
+    final distance = event.swipeEdge == SwipeEdge.left ? x : view.physicalSize.width - x;
+    final target = distance.clamp(0.0, _width);
+    _velocity!.addPosition(SchedulerBinding.instance.currentSystemFrameTimeStamp, Offset(target, 0));
+    _position.animateTo(target / _width, _follow);
   }
 
   @override
   bool handleStartBackGesture(PredictiveBackEvent event) {
     final route = widget.route;
-    if (event.isButtonEvent || !route.isCurrent || !route.popGestureEnabled) return false;
-    route.handleStartBackGesture(progress: 1 - event.progress);
+    if (_owner != null || event.isButtonEvent || !route.isCurrent || !route.popGestureEnabled) return false;
+    _width = context.size!.width * View.of(context).devicePixelRatio;
+    if (_width <= 0) return false;
+    _owner = route.navigator!;
+    _velocity = VelocityTracker.withKind(PointerDeviceKind.touch);
+    _position.snap(0);
+    route.handleStartBackGesture(progress: 1);
+    _followEvent(event);
     return true;
   }
 
   @override
-  void handleUpdateBackGestureProgress(PredictiveBackEvent event) => widget.route.handleUpdateBackGestureProgress(progress: 1 - event.progress);
+  void handleUpdateBackGestureProgress(PredictiveBackEvent event) => _followEvent(event);
 
   @override
-  void handleCancelBackGesture() => widget.route.handleCancelBackGesture();
+  void handleCancelBackGesture() {
+    _settle = false;
+    _position.animateTo(0, _cancel, fromRest: true);
+  }
 
   @override
-  void handleCommitBackGesture() => widget.route.handleCommitBackGesture();
+  void handleCommitBackGesture() {
+    _settle = true;
+    _position.velocity = _velocity!.getVelocity().pixelsPerSecond.dx.clamp(_motion.minVelocity, _motion.maxVelocity) / _width;
+    _position.animateTo(1, _commit);
+  }
 
   @override
   Widget build(BuildContext context) => widget.child;
@@ -100,7 +161,7 @@ Widget coPageTransition(Animation<double> animation, Animation<double> secondary
       final self = dragging ? animation.value : (animation.status == AnimationStatus.reverse ? _p.popExit.curve.flipped : _p.enter.curve).transform(animation.value);
       final cover = dragging ? secondaryAnimation.value : (secondaryAnimation.status == AnimationStatus.reverse ? _p.popEnter.curve.flipped : _p.exit.curve).transform(secondaryAnimation.value);
       return FractionalTranslation(
-        translation: Offset((1 - self) * _p.enterFrom + cover * _p.exitTo, 0),
+        translation: Offset((1 - self) * _p.enterFrom + cover * (dragging ? -_p.predictive.parallax : _p.exitTo), 0),
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(color: Color.fromRGBO(0, 0, 0, dim ? (1 - _p.dimAlpha) * cover : 0)),
