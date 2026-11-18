@@ -29,7 +29,7 @@ class _ControlsDemoState extends State<ControlsDemo> {
         key: PageStorageKey(views[tab]), padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: MediaQuery.paddingOf(context).bottom), children: [
         if (tab == 0) CoCard(contentPadding: EdgeInsets.zero, child: CoCalendarPicker(date: _date, month: _month,
           onChanged: (value) => setState(() => _date = value), onMonthChanged: (value) => setState(() => _month = value))),
-        if (tab == 1) CoCard(contentPadding: EdgeInsets.zero, child: CoTimeLimitPicker(hour: _hour, minute: _minute,
+        if (tab == 1) CoCard(contentPadding: EdgeInsets.zero, child: CoTimeLimitPicker(hour: _hour, minute: _minute, showUnits: true,
           onChanged: (h, m) => setState(() { _hour = h; _minute = m; }))),
         if (tab == 2) CoCard(contentPadding: EdgeInsets.zero, child: Column(children: [
           Text(_digits.isEmpty ? '输入数字' : _digits, maxLines: 1, overflow: TextOverflow.ellipsis,
