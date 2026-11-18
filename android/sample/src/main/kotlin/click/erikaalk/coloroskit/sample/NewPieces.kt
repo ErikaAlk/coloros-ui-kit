@@ -35,6 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoText
@@ -43,6 +45,7 @@ import click.erikaalk.coloroskit.components.CoBarAction
 import click.erikaalk.coloroskit.components.CoBubbleGroup
 import click.erikaalk.coloroskit.components.CoChatBubble
 import click.erikaalk.coloroskit.components.CoChatComposer
+import click.erikaalk.coloroskit.components.CoChatReply
 import click.erikaalk.coloroskit.components.CoChatDivider
 import click.erikaalk.coloroskit.components.CoReaction
 import click.erikaalk.coloroskit.components.CoBarButton
@@ -158,7 +161,9 @@ private fun ChatScreen(onBack: () -> Unit) {
     }
     var text by rememberSaveable { mutableStateOf("") }
     var sheetFor by remember { mutableIntStateOf(-1) }
-    var replyTo by remember { mutableStateOf<String?>(null) }
+    var replyTo by remember { mutableStateOf<Msg?>(null) }
+    var composerHeight by remember { mutableIntStateOf(0) }
+    val bottomPadding = with(LocalDensity.current) { composerHeight.toDp() } + CoTokens.Chat.jumpGap
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height + CoTokens.Chat.headerNameHeight
@@ -166,7 +171,7 @@ private fun ChatScreen(onBack: () -> Unit) {
         Box(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
             LazyColumn(
                 Modifier.fillMaxSize(), state = listState,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = 96.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = bottomPadding),
             ) {
                 item { CoChatDivider("今天") }
                 itemsIndexed(msgs) { i, m ->
@@ -186,7 +191,7 @@ private fun ChatScreen(onBack: () -> Unit) {
                             androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF2193B0), androidx.compose.ui.graphics.Color(0xFF6DD5ED)))))
                     } else CoChatBubble(
                         m.text, m.mine, group = group, meta = m.meta, reactions = m.reactions,
-                        onLongPress = { sheetFor = i }, onReply = { replyTo = m.text },
+                        onLongPress = { sheetFor = i }, onReply = { replyTo = m },
                     )
                 }
                 item { Spacer(Modifier.height(12.dp)); CoTypingIndicator() }
@@ -196,12 +201,13 @@ private fun ChatScreen(onBack: () -> Unit) {
                 if (listState.canScrollForward) Box(Modifier.fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
                     click.erikaalk.coloroskit.components.CoChatRoundButton(CoBarAction("回到底部", { scope.launch { listState.animateScrollToItem(msgs.size + 1) } }, icon = { CoDownIcon(it) }))
                 }
-                replyTo?.let { CoText("回复：$it", Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = CoTokens.Type.caption) }
                 CoChatComposer(
                     text, { text = it },
+                    modifier = Modifier.onSizeChanged { composerHeight = it.height },
                     onSend = { msgs += Msg(text.trim(), true); text = ""; replyTo = null },
                     attach = CoBarAction("附件", {}, icon = vecIcon(Icons.Filled.Add)),
                     voice = CoBarAction("语音", {}, icon = vecIcon(Icons.Filled.Call)),
+                    reply = replyTo?.let { CoChatReply(if (it.mine) "自己" else "小林", if (it.media) "图片" else it.text) { replyTo = null } },
                 )
             }
         }
@@ -218,7 +224,7 @@ private fun ChatScreen(onBack: () -> Unit) {
                 onReact = { e -> msgs.getOrNull(i)?.let { m -> msgs[i] = Msg(m.text, m.mine, m.meta, m.reactions + CoReaction(e, 1, mine = true), m.media) }; sheetFor = -1 },
                 onMoreEmoji = {}, moreIcon = vecIcon(Icons.Filled.Add),
                 actions = listOf(
-                    CoMessageAction("回复", vecIcon(Icons.AutoMirrored.Filled.ArrowBack)) { replyTo = msgs.getOrNull(i)?.text; sheetFor = -1 },
+                    CoMessageAction("回复", vecIcon(Icons.AutoMirrored.Filled.ArrowBack)) { replyTo = msgs.getOrNull(i); sheetFor = -1 },
                     CoMessageAction("转发", vecIcon(Icons.Filled.Share)) { sheetFor = -1 },
                     CoMessageAction("置顶", vecIcon(Icons.Filled.Star)) { sheetFor = -1 },
                     CoMessageAction("复制", vecIcon(Icons.Filled.Create)) { sheetFor = -1 },
