@@ -1,14 +1,18 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../material_surface.dart';
+import '../runtime.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../touch_motion.dart';
 
 final _n = CoTokens.floatingNavBar;
+
+double _itemWidth(double available, int count, double maxWidth, double dpr) {
+  final raw = (available - _n.padding * 2 - _n.itemSpacing * (count - 1)) / count;
+  return (raw.clamp(0.0, maxWidth) * dpr).floorToDouble() / dpr;
+}
 
 /// 导航项。图标由应用提供：selected 为 true 时画实心图形，否则线框（COUI 选中态换图形、不换品牌色）。
 class CoNavItem {
@@ -59,8 +63,7 @@ class CoFloatingNavigationBar extends StatelessWidget {
             final n = items.length;
             final dpr = MediaQuery.devicePixelRatioOf(context);
             // item 宽 = min(70dp, (可用宽 − 两侧内边距 − 间距) / n)，截断到整 px
-            final raw = (c.maxWidth - room - _n.padding * 2 - _n.itemSpacing * (n - 1)) / n;
-            final itemW = (math.min(_n.itemMaxWidth, raw) * dpr).floorToDouble() / dpr;
+            final itemW = _itemWidth(c.maxWidth - room, n, _n.itemMaxWidth, dpr);
             final capsuleW = _n.padding * 2 + itemW * n + _n.itemSpacing * (n - 1);
             return SizedBox(
               height: _n.height,
@@ -77,6 +80,77 @@ class CoFloatingNavigationBar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 多选编辑操作。图标接收当前亮暗模式和可用状态对应的颜色。
+class CoToolItem {
+  const CoToolItem({required this.label, required this.icon, required this.onTap, this.enabled = true});
+  final String label;
+  final Widget Function(Color tint) icon;
+  final VoidCallback onTap;
+  final bool enabled;
+}
+
+/// 多选时替换底栏的编辑工具栏（spec 03 §4）。
+class CoFloatingEditToolbar extends StatefulWidget {
+  const CoFloatingEditToolbar({super.key, required this.items, required this.visible});
+  final List<CoToolItem> items;
+  final bool visible;
+  @override
+  State<CoFloatingEditToolbar> createState() => _EditToolbarState();
+}
+
+class _EditToolbarState extends State<CoFloatingEditToolbar> with SingleTickerProviderStateMixin {
+  late final _springs = CoSprings(this);
+  late final _shown = _springs.add(widget.visible ? 1 : 0);
+
+  @override
+  void didUpdateWidget(CoFloatingEditToolbar old) {
+    super.didUpdateWidget(old);
+    if (old.visible != widget.visible) _shown.animateTo(widget.visible ? 1 : 0, _n.editShow);
+  }
+
+  @override
+  void dispose() {
+    _springs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    if (items.isEmpty) return const SizedBox.shrink();
+    final active = items.any((item) => item.enabled);
+    final c = CoTokens.color;
+    final bar = Padding(padding: EdgeInsets.fromLTRB(_n.barPaddingH, _n.barPaddingTop, _n.barPaddingH, MediaQuery.viewPaddingOf(context).bottom + _n.toNavBar),
+      child: LayoutBuilder(builder: (context, bounds) {
+        final w = _itemWidth(bounds.maxWidth, items.length, items.length == 1 ? _n.editSingleItemMaxWidth : _n.itemMaxWidth, MediaQuery.devicePixelRatioOf(context));
+        return Align(heightFactor: 1, child: CoTouchMotion(enabled: active, child: CoMaterialSurface(
+          preset: CoMaterialPreset.floatingBar, fallbackColor: c.bar.resolve(context), shape: coCapsuleShape,
+          spotlight: active ? CoSpotlightSpec.opaqueMedium2 : null,
+          child: SizedBox(height: _n.height, child: Padding(padding: EdgeInsets.symmetric(horizontal: _n.padding),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final (i, item) in items.indexed) ...[
+                if (i > 0) SizedBox(width: _n.itemSpacing),
+                Semantics(button: true, enabled: item.enabled, child: GestureDetector(behavior: HitTestBehavior.opaque,
+                  onTap: item.enabled ? item.onTap : null, child: SizedBox(width: w, height: _n.itemHeight, child: Column(children: [
+                    SizedBox(height: _n.iconTop),
+                    SizedBox.square(dimension: _n.iconSize, child: item.icon((item.enabled ? c.label1 : c.label3).resolve(context))),
+                    SizedBox(height: _n.titleGap),
+                    Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: _n.titleSize, fontWeight: FontWeight.values[_n.titleWeight ~/ 100 - 1],
+                        color: (item.enabled ? c.label1 : c.label3).resolve(context))),
+                  ])))),
+              ],
+            ]))),
+        )));
+      }));
+    return AnimatedBuilder(animation: _springs, child: bar, builder: (context, child) {
+      if (!widget.visible && _shown.value == 0) return const SizedBox.shrink();
+      return ExcludeSemantics(excluding: !widget.visible, child: IgnorePointer(ignoring: !widget.visible,
+        child: FractionalTranslation(translation: Offset(0, 1 - _shown.value), child: child)));
+    });
   }
 }
 

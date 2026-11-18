@@ -9,17 +9,25 @@ import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../touch_motion.dart';
+import 'popup_menu.dart';
 
 final _t = CoTokens.topBar;
 
 /// 顶栏上的按钮：给 [icon] 画 40dp 圆形图标键，给 [text] 画最小 60×40dp 的胶囊文字键。
 class CoBarAction {
-  const CoBarAction({required this.semanticLabel, required this.onTap, this.text, this.icon});
+  const CoBarAction({required this.semanticLabel, required this.onTap, this.text, this.icon, this.enabled = true}) : menu = null;
+
+  const CoBarAction.menu({required this.semanticLabel, required List<CoMenuItem> items, this.text, this.icon, this.enabled = true})
+      : menu = items, onTap = _menuOpened;
+
+  static void _menuOpened() {}
 
   final String semanticLabel;
   final VoidCallback onTap;
   final String? text;
   final Widget Function(Color tint)? icon;
+  final List<CoMenuItem>? menu;
+  final bool enabled;
 }
 
 /// ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
@@ -310,6 +318,26 @@ class _CoBarBackdropState extends State<CoBarBackdrop> {
 }
 
 /// 顶栏材质按钮（ToolbarMaterialEffectDelegate）：TOP_BAR 材质 + 边缘光，聚光 OPAQUE_SMALL_2（数值同 MEDIUM_2）。
+class CoPanelTitleBar extends StatelessWidget {
+  const CoPanelTitleBar({super.key, required this.title, required this.dismiss, this.confirm});
+
+  final String title;
+  final CoBarAction dismiss;
+  final CoBarAction? confirm;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(height: _t.height, child: Padding(
+    padding: EdgeInsets.symmetric(horizontal: _t.paddingH),
+    child: Row(children: [
+      CoBarButton(dismiss),
+      Expanded(child: Padding(padding: EdgeInsets.symmetric(horizontal: _t.titleGap), child: Semantics(header: true, child:
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+          style: CoTokens.type.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context)))))),
+      if (confirm != null) CoBarButton(confirm!) else SizedBox(width: _t.textButtonMinWidth),
+    ]),
+  ));
+}
+
 class CoBarButton extends StatelessWidget {
   const CoBarButton(this.action, {super.key});
 
@@ -321,7 +349,7 @@ class CoBarButton extends StatelessWidget {
     final dark = CoTheme.darkOf(context);
     final circle = action.text == null;
     final shape = circle ? const CircleBorder() : coCapsuleShape;
-    final tint = c.label1.of(dark);
+    final tint = (action.enabled ? c.label1 : c.label3).of(dark);
     final Widget inner = circle
         ? SizedBox.square(dimension: _t.buttonSize, child: Center(child: SizedBox.square(dimension: _t.iconSize, child: action.icon?.call(tint))))
         : ConstrainedBox(
@@ -337,16 +365,23 @@ class CoBarButton extends StatelessWidget {
     return Semantics(
       label: action.semanticLabel,
       button: true,
+      enabled: action.enabled,
       child: CoTouchMotion(
+        enabled: action.enabled,
         child: GestureDetector(
-          onTap: action.onTap,
+          onTap: !action.enabled ? null : () {
+            final menu = action.menu;
+            if (menu == null) return action.onTap();
+            final box = context.findRenderObject()! as RenderBox;
+            showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: menu);
+          },
           behavior: HitTestBehavior.opaque,
           child: CoMaterialSurface(
             preset: circle ? CoMaterialPreset.topBarCircle : CoMaterialPreset.topBarCapsule,
             // 无模糊回退：亮 couiColorBar，暗 couiColorFillSolid（spec 02 §5.2）
             fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
             shape: shape,
-            spotlight: CoSpotlightSpec.opaqueMedium2,
+            spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
             child: inner,
           ),
         ),

@@ -4,6 +4,7 @@ import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import 'button.dart' show CoPressMask;
+import 'checkbox.dart';
 import 'switch.dart';
 
 final _l = CoTokens.list;
@@ -48,6 +49,36 @@ class CoTrailingSwitch extends CoTrailing {
   final ValueChanged<bool>? onChanged;
 }
 
+class CoTrailingCheckBox extends CoTrailing {
+  const CoTrailingCheckBox(this.value, this.onChanged);
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+}
+
+class CoTrailingCustom extends CoTrailing {
+  const CoTrailingCustom(this.child, {this.arrow = false});
+  final Widget child;
+  final bool arrow;
+}
+
+/// 包装卡片可见区域，可用于 Hero 或测量卡片边界。
+typedef CoCardBuilder = Widget Function(BuildContext context, Widget card);
+
+/// 独立卡片，默认内边距与设置列表的水平内边距一致。
+class CoCard extends StatelessWidget {
+  const CoCard({super.key, required this.child, this.contentPadding});
+  final Widget child;
+  final EdgeInsetsGeometry? contentPadding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: _l.cardMarginH),
+    child: Container(width: double.infinity, padding: contentPadding ?? EdgeInsets.all(_l.paddingH),
+      clipBehavior: Clip.antiAlias, decoration: ShapeDecoration(shape: _cardShape(CoCardPosition.full), color: CoTokens.color.card.resolve(context)),
+      child: child),
+  );
+}
+
 ShapeBorder _cardShape(CoCardPosition p) => coSmoothShape(
       _l.cardRadius,
       top: p == CoCardPosition.head || p == CoCardPosition.full,
@@ -66,6 +97,8 @@ class CoListItem extends StatelessWidget {
     this.trailing = const CoTrailingNone(),
     this.enabled = true,
     this.onTap,
+    this.onLongPress,
+    this.cardBuilder,
   });
 
   final String title;
@@ -74,26 +107,16 @@ class CoListItem extends StatelessWidget {
   final Widget? leading;
   final CoTrailing trailing;
   final bool enabled;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onLongPress;
+  final CoCardBuilder? cardBuilder;
 
   @override
   Widget build(BuildContext context) {
     final c = CoTokens.color;
     final dark = CoTheme.darkOf(context);
-    final shape = _cardShape(position);
-    final sw = trailing is CoTrailingSwitch ? trailing as CoTrailingSwitch : null;
-    final tap = !enabled
-        ? null
-        : sw != null
-            ? (sw.onChanged == null ? null : () => sw.onChanged!(!sw.value))
-            : onTap;
-    final divider = position == CoCardPosition.head || position == CoCardPosition.middle;
-
-    Widget row = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: _l.itemMinHeight),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: _l.paddingH),
-        child: Row(children: [
+    return CoCardRow(position: position, trailing: trailing, enabled: enabled, onTap: onTap, onLongPress: onLongPress,
+        cardBuilder: cardBuilder, contentPadding: EdgeInsets.symmetric(horizontal: _l.paddingH),
+        dividerStart: leading == null ? _l.paddingH : _l.paddingH + CoTokens.topBar.iconSize + _l.iconGap, children: [
           if (leading != null) ...[
             Padding(padding: EdgeInsets.symmetric(vertical: _l.iconPaddingV), child: leading),
             SizedBox(width: _l.iconGap),
@@ -107,38 +130,55 @@ class CoListItem extends StatelessWidget {
               ]),
             ),
           ),
-          _Trailing(trailing, enabled),
-        ]),
-      ),
-    );
-    if (tap != null) row = CoPressMask(shape: const RoundedRectangleBorder(), child: row);
+        ]);
+  }
+}
+
+/// 自定义卡片行。子项使用 Row 布局，行尾开关或复选框由整行响应点击。
+class CoCardRow extends StatelessWidget {
+  const CoCardRow({super.key, required this.position, required this.children, this.trailing = const CoTrailingNone(),
+    this.enabled = true, this.onTap, this.onLongPress, this.dividerStart, this.cardBuilder, this.contentPadding});
+
+  final CoCardPosition position;
+  final List<Widget> children;
+  final CoTrailing trailing;
+  final bool enabled;
+  final VoidCallback? onTap, onLongPress;
+  final double? dividerStart;
+  final CoCardBuilder? cardBuilder;
+  final EdgeInsetsGeometry? contentPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final sw = trailing is CoTrailingSwitch ? trailing as CoTrailingSwitch : null;
+    final cb = trailing is CoTrailingCheckBox ? trailing as CoTrailingCheckBox : null;
+    final toggle = sw != null || cb != null;
+    final changed = sw?.onChanged ?? cb?.onChanged;
+    final tap = !enabled ? null : !toggle ? onTap : changed == null ? null : () => changed(!(sw?.value ?? cb!.value));
+    final hold = enabled && !toggle ? onLongPress : null;
+    final head = position == CoCardPosition.head || position == CoCardPosition.full;
+    final tail = position == CoCardPosition.tail || position == CoCardPosition.full;
+    Widget row = Padding(padding: EdgeInsets.only(top: head ? _l.edgePadding : 0, bottom: tail ? _l.edgePadding : 0),
+      child: ConstrainedBox(constraints: BoxConstraints(minHeight: _l.itemMinHeight),
+        child: Padding(padding: contentPadding ?? EdgeInsets.symmetric(horizontal: _l.paddingH, vertical: _l.paddingV),
+          child: Row(children: [...children, _Trailing(trailing, enabled)]))));
+    if (tap != null || hold != null) row = CoPressMask(shape: const RoundedRectangleBorder(), child: row);
+    final card = ClipPath(clipper: ShapeBorderClipper(shape: _cardShape(position)), child: CustomPaint(
+      foregroundPainter: tail ? null : _DividerPainter(CoTokens.color.divider.resolve(context), dividerStart ?? _l.paddingH, MediaQuery.devicePixelRatioOf(context)),
+      child: ColoredBox(color: CoTokens.color.card.resolve(context), child: row)));
 
     return Semantics(
-      button: tap != null && sw == null,
+      button: !toggle && (onTap != null || onLongPress != null),
       toggled: sw?.value,
-      enabled: enabled,
+      checked: cb?.value,
+      enabled: enabled && (!toggle || changed != null),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: tap,
+        onLongPress: hold,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: _l.cardMarginH),
-          child: ClipPath(
-            clipper: ShapeBorderClipper(shape: shape),
-            child: CustomPaint(
-              // 分割线：起点对齐标题左缘（跳过图标），终点距卡片右缘 16dp；0.33dp 取整为 1 物理像素
-              foregroundPainter: divider ? _DividerPainter(c.divider.of(dark), leading != null, MediaQuery.devicePixelRatioOf(context)) : null,
-              child: ColoredBox(
-                color: c.card.of(dark),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: position == CoCardPosition.head || position == CoCardPosition.full ? _l.edgePadding : 0,
-                    bottom: position == CoCardPosition.tail || position == CoCardPosition.full ? _l.edgePadding : 0,
-                  ),
-                  child: row,
-                ),
-              ),
-            ),
-          ),
+          child: cardBuilder?.call(context, card) ?? card,
         ),
       ),
     );
@@ -146,16 +186,14 @@ class CoListItem extends StatelessWidget {
 }
 
 class _DividerPainter extends CustomPainter {
-  _DividerPainter(this.color, this.hasLeading, this.dpr);
+  _DividerPainter(this.color, this.start, this.dpr);
 
   final Color color;
-  final bool hasLeading;
+  final double start;
   final double dpr;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // ponytail: 有图标时起点按 COUI 常见 24dp 图标估算；图标尺寸不一时改成测量 leading 宽度
-    final start = _l.paddingH + (hasLeading ? 24 + _l.iconGap : 0);
     final y = size.height - 0.5 / dpr;
     canvas.drawLine(Offset(start, y), Offset(size.width - _l.paddingH, y), Paint()
       ..color = color
@@ -163,7 +201,7 @@ class _DividerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DividerPainter o) => o.color != color || o.hasLeading != hasLeading || o.dpr != dpr;
+  bool shouldRepaint(_DividerPainter o) => o.color != color || o.start != start || o.dpr != dpr;
 }
 
 class _Trailing extends StatelessWidget {
@@ -189,8 +227,13 @@ class _Trailing extends StatelessWidget {
       // 整行是可切换节点，开关本身不单独接收点击、不进无障碍树（COUI 的 Checkable 行转发）
       CoTrailingSwitch(:final value) => Row(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: _l.switchGap),
-          ExcludeSemantics(child: IgnorePointer(child: CoSwitch(value: value, onChanged: (_) {}, enabled: enabled))),
+          ExcludeSemantics(child: IgnorePointer(child: CoSwitch(value: value, onChanged: null, enabled: enabled))),
         ]),
+      CoTrailingCheckBox(:final value) => Padding(padding: EdgeInsets.only(left: _l.switchGap),
+          child: ExcludeSemantics(child: CoCheckBox.checked(checked: value, onChanged: null, enabled: enabled))),
+      CoTrailingCustom(:final child, :final arrow) => Row(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(width: _l.statusGap), child, if (arrow) ...[SizedBox(width: _l.arrowGap), const _Arrow(menu: false)],
+      ]),
     };
   }
 }
@@ -300,6 +343,8 @@ class CoCardGroup extends StatelessWidget {
           trailing: items[i].trailing,
           enabled: items[i].enabled,
           onTap: items[i].onTap,
+          onLongPress: items[i].onLongPress,
+          cardBuilder: items[i].cardBuilder,
         ),
     ]);
   }
