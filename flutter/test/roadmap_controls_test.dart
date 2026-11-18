@@ -90,4 +90,56 @@ void main() {
     expect(digit, 9);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('标签图标计数和通知组合可点击且图标形态保持32dp', (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(host(CoChipTabBar(tabs: const ['消息', '收藏'], selectedIndex: 0,
+      icons: const [Text('＋'), null], counts: const ['12', null], redDots: const {0}, onSelected: (value) => selected = value)));
+    await tester.pumpAndSettle();
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('＋'), findsOneWidget);
+    await tester.tap(find.text('收藏'));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+    await tester.pumpWidget(host(CoChipTab(text: '新增', selected: false, onTap: () {}, icon: const Text('＋'), iconOnly: true)));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.descendant(of: find.byType(CoChipTab), matching: find.byType(CoMaterialSurface))).width, CoTokens.chipTab.height);
+    expect(find.text('新增'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('页面联动保留页面状态且快速切换只显示最后选中页面', (tester) async {
+    var index = 0;
+    late StateSetter update;
+    await tester.pumpWidget(host(SizedBox(height: 300, child: StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return CoChipTabPages(selectedIndex: index, pageCount: 3, pageBuilder: (context, page) => _CounterPage(page));
+    }))));
+    await tester.tap(find.text('页面0：0'));
+    await tester.pump();
+    expect(find.text('页面0：1'), findsOneWidget);
+    update(() => index = 1);
+    await tester.pump();
+    update(() => index = 2);
+    await tester.pumpAndSettle();
+    expect(find.text('页面2：0').hitTestable(), findsOneWidget);
+    expect(find.text('页面1：0').hitTestable(), findsNothing);
+    update(() => index = 0);
+    await tester.pumpAndSettle();
+    expect(find.text('页面0：1').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _CounterPage extends StatefulWidget {
+  const _CounterPage(this.index);
+  final int index;
+  @override
+  State<_CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<_CounterPage> {
+  var _count = 0;
+  @override
+  Widget build(BuildContext context) => Center(child: GestureDetector(onTap: () => setState(() => _count++), child: Text('页面${widget.index}：$_count')));
 }

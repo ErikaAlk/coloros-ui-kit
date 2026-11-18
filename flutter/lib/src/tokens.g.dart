@@ -1675,12 +1675,34 @@ final class CoTokensAppInfo {
   final statementTitleGap = 12.0;
 }
 
+final class CoTokensChipTabSpotlight {
+  const CoTokensChipTabSpotlight._();
+  final blend = const Themed(BlendMode.plus, BlendMode.srcOver);
+  final intensity = const Themed(0.2, 0.3);
+  final radiusStart = 100.0;
+  final radiusEnd = 600.0;
+  final lightHeight = 200.0;
+  final ambient = 0.1;
+  final diffuse = 0.5;
+}
+
 final class CoTokensChipTab {
   const CoTokensChipTab._();
   final height = 32.0;
   final strokeWidth = 0.6;
   final textSize = 14.0;
   final gap = 8.0;
+  final iconSize = 16.0;
+  final iconGap = 4.0;
+  final countGap = 2.0;
+  final countSize = 13.0;
+  final dotGap = 2.0;
+  final dotTop = 6.0;
+  final dotEndPadding = 8.0;
+  final pageDelay = const Duration(milliseconds: 150);
+  final pageIn = const CoSpring(0.0, 0.3);
+  final pageOut = const CoSpring(0.0, 0.2);
+  final CoTokensChipTabSpotlight spotlight = const CoTokensChipTabSpotlight._();
   final uncheckedOverlay = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));
   final checkedOverlay = const Color(0x40FFFFFF);
   final stroke = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));

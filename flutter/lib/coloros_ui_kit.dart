@@ -14,6 +14,7 @@ export 'src/components/dialog.dart';
 export 'src/components/empty_state.dart';
 export 'src/components/calendar.dart';
 export 'src/components/chip_tab.dart';
+export 'src/components/chip_tab_pages.dart';
 export 'src/components/expandable_list.dart';
 export 'src/components/numeric_keyboard.dart';
 export 'src/components/lottie_loading.dart';
