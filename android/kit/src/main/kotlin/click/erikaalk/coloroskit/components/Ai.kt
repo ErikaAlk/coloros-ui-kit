@@ -38,6 +38,7 @@ private class StreamTimeline {
 
     fun update(next: String, now: Float, animateInitial: Boolean): Float {
         val old = text
+        if (next == old) return maxOf(now, (letters.lastOrNull()?.start ?: now - t.fade) + t.fade)
         text = next
         if (old == null && !animateInitial || old != null && !next.startsWith(old)) {
             letters.clear()
@@ -90,7 +91,7 @@ private class StreamTimeline {
 @Composable
 fun CoStreamingText(text: String, modifier: Modifier = Modifier, style: CoTypeStyle = CoTokens.Type.bodyXL,
     color: Color = CoTokens.Color.label1.current, animateInitial: Boolean = true) {
-    val timeline = remember { StreamTimeline() }
+    val timeline = remember { StreamTimeline().apply { update(text, 0f, animateInitial) } }
     val clock = remember { Animatable(0f) }
     LaunchedEffect(text) {
         val now = clock.value
