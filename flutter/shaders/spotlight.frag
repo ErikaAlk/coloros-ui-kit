@@ -33,15 +33,14 @@ void main() {
   float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uClipRadius;
   float cover = 1.0 - smoothstep(-0.5, 0.5, sd);
   float d = distance(p, uLight);
-  if (d >= uRadius || cover <= 0.0) {
-    fragColor = dst;
-    return;
+  fragColor = dst;
+  if (d < uRadius && cover > 0.0) {
+    float diff = uHeight / sqrt(d * d + uHeight * uHeight);
+    float att = 1.0 - smoothstep(0.0, 1.0, d / uRadius);
+    float v = clamp((uAmbient + uDiffuse * diff) * att * 1.5 * uIntensity, 0.0, 1.0) * cover;
+    // 预乘白光（alpha = v）叠到 dst：PLUS 为 D + v；OVERLAY 为 D + v·min(D, Da − D) + v·(1 − Da)
+    vec3 add = uPlus > 0.5 ? vec3(v) : v * (min(dst.rgb, dst.a - dst.rgb) + (1.0 - dst.a));
+    float a = uPlus > 0.5 ? min(dst.a + v, 1.0) : dst.a + v - v * dst.a;
+    fragColor = vec4(min(dst.rgb + add, vec3(a)), a);
   }
-  float diff = uHeight / sqrt(d * d + uHeight * uHeight);
-  float att = 1.0 - smoothstep(0.0, 1.0, d / uRadius);
-  float v = clamp((uAmbient + uDiffuse * diff) * att * 1.5 * uIntensity, 0.0, 1.0) * cover;
-  // 预乘白光（alpha = v）叠到 dst：PLUS 为 D + v；OVERLAY 为 D + v·min(D, Da − D) + v·(1 − Da)
-  vec3 add = uPlus > 0.5 ? vec3(v) : v * (min(dst.rgb, dst.a - dst.rgb) + (1.0 - dst.a));
-  float a = uPlus > 0.5 ? min(dst.a + v, 1.0) : dst.a + v - v * dst.a;
-  fragColor = vec4(min(dst.rgb + add, vec3(a)), a);
 }
