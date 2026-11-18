@@ -25,12 +25,13 @@ class _ControlsDemoState extends State<ControlsDemo> {
       CoTopBar(title: '日期与输入', controller: null,
         navigation: CoBarAction(semanticLabel: '返回', icon: CoBackIcon.new, onTap: () => Navigator.of(context).pop())),
       CoChipTabBar(tabs: views, selectedIndex: _tab, onSelected: (value) => setState(() => _tab = value)),
-      Expanded(child: ListView(padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: MediaQuery.paddingOf(context).bottom), children: [
-        if (_tab == 0) CoCard(contentPadding: EdgeInsets.zero, child: CoCalendarPicker(date: _date, month: _month,
+      Expanded(child: CoChipTabPages(selectedIndex: _tab, pageCount: views.length, pageBuilder: (context, tab) => ListView(
+        key: PageStorageKey(views[tab]), padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: MediaQuery.paddingOf(context).bottom), children: [
+        if (tab == 0) CoCard(contentPadding: EdgeInsets.zero, child: CoCalendarPicker(date: _date, month: _month,
           onChanged: (value) => setState(() => _date = value), onMonthChanged: (value) => setState(() => _month = value))),
-        if (_tab == 1) CoCard(contentPadding: EdgeInsets.zero, child: CoTimeLimitPicker(hour: _hour, minute: _minute,
+        if (tab == 1) CoCard(contentPadding: EdgeInsets.zero, child: CoTimeLimitPicker(hour: _hour, minute: _minute,
           onChanged: (h, m) => setState(() { _hour = h; _minute = m; }))),
-        if (_tab == 2) CoCard(contentPadding: EdgeInsets.zero, child: Column(children: [
+        if (tab == 2) CoCard(contentPadding: EdgeInsets.zero, child: Column(children: [
           Text(_digits.isEmpty ? '输入数字' : _digits, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: CoTokens.type.headlineS.toTextStyle(color: color.label1.resolve(context))),
           CoNumericKeyboard(onDigit: (value) => setState(() => _digits += value.toString()),
@@ -43,7 +44,7 @@ class _ControlsDemoState extends State<ControlsDemo> {
             CoListItem(title: '日期', position: CoCardPosition.middle, trailing: CoTrailingStatus('${_date.year}年${_date.month}月${_date.day}日', arrow: false)),
             CoListItem(title: '时间', position: CoCardPosition.tail, trailing: CoTrailingStatus(time, arrow: false)),
           ]),
-      ])),
+      ]))),
     ]));
   }
 }
