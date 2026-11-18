@@ -14,11 +14,14 @@ void main() {
     ));
     final detail = find.byKey(const ValueKey('详情'));
     final home = find.byKey(const ValueKey('首页'));
-    nav.currentState!.push(CoPageRoute<void>(builder: (_) => const SizedBox.expand(key: ValueKey('详情'))));
-    await tester.pumpAndSettle();
+    Future<void> open() async {
+      nav.currentState!.push(CoPageRoute<void>(builder: (_) => const SizedBox.expand(key: ValueKey('详情'))));
+      await tester.pumpAndSettle();
+    }
+    await open();
     final width = tester.getSize(detail).width;
     Future<void> gesture(String method, [double? progress]) async {
-      final data = progress == null ? null : {'progress': progress, 'swipeEdge': 0, 'touchOffset': [0.0, 120.0]};
+      final data = progress == null ? null : {'progress': progress, 'swipeEdge': 0, 'touchOffset': [width * tester.view.devicePixelRatio * progress, 120.0]};
       await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
         'flutter/backgesture', const StandardMethodCodec().encodeMethodCall(MethodCall(method, data)), (_) {},
       );
@@ -29,13 +32,36 @@ void main() {
       await gesture('startBackGesture', 0);
       for (final progress in [0.25, 0.6, 0.4]) {
         await gesture('updateBackGestureProgress', progress);
+        await tester.pumpAndSettle();
         expect(tester.getTopLeft(detail).dx, closeTo(width * progress, 0.01));
-        expect(tester.getTopLeft(home).dx, closeTo(width * (1 - progress) * CoTokens.pageTransition.exitTo, 0.01));
+        expect(tester.getTopLeft(home).dx, closeTo(-width * (1 - progress) * CoTokens.pageTransition.predictive.parallax, 0.01));
       }
       await gesture(commit ? 'commitBackGesture' : 'cancelBackGesture');
+      expect(tester.getTopLeft(detail).dx, closeTo(width * 0.4, 0.01));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(commit ? home : detail).dx, 0);
       expect(nav.currentState!.canPop(), !commit);
     }
+
+    Future<double> firstReleaseFrame(Duration interval) async {
+      await open();
+      await gesture('startBackGesture', 0);
+      for (final progress in [0.1, 0.2, 0.3, 0.4]) {
+        await tester.pump(interval);
+        await gesture('updateBackGestureProgress', progress);
+      }
+      final before = tester.getTopLeft(detail).dx;
+      await gesture('commitBackGesture');
+      expect(tester.getTopLeft(detail).dx, closeTo(before, 0.01));
+      await tester.pump(const Duration(milliseconds: 16));
+      final distance = tester.getTopLeft(detail).dx - before;
+      await tester.pumpAndSettle();
+      expect(nav.currentState!.canPop(), isFalse);
+      return distance;
+    }
+    final slow = await firstReleaseFrame(const Duration(milliseconds: 32));
+    final fast = await firstReleaseFrame(const Duration(milliseconds: 8));
+    expect(slow, greaterThan(0));
+    expect(fast, greaterThan(slow));
   });
 }

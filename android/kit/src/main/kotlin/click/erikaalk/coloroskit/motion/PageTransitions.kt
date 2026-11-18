@@ -62,7 +62,7 @@ object CoPageTransitions {
 
     /** 系统已将手指位移换算为进度，直接按该进度移动两页。 */
     fun previewEnter(dim: Boolean = true): EnterTransition =
-        slideInHorizontally(tween(P.duration, easing = LinearEasing)) { frac(it, P.exitTo) } +
+        slideInHorizontally(tween(P.duration, easing = LinearEasing)) { frac(it, -CoTokens.PageTransition.Predictive.parallax) } +
             if (dim) fadeIn(tween(P.duration, easing = LinearEasing), initialAlpha = P.dimAlpha) else EnterTransition.None
 
     fun previewExit(): ExitTransition =

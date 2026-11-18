@@ -123,6 +123,17 @@ class _DemoScreenState extends State<DemoScreen> {
             // 列表卡片自带 16dp 边距，其他项各自加
             padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
             children: [
+              CoListItem(
+                title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(
+                  color: c.bgGrouped.of(CoTheme.darkOf(page)),
+                  child: Align(alignment: Alignment.topCenter, child: CoTopBar(
+                    title: '页面预览', controller: null,
+                    navigation: CoBarAction(semanticLabel: '返回', onTap: () => Navigator.of(page).pop(), icon: (t) => CoBackIcon(t)),
+                  )),
+                ))),
+              ),
+              const SizedBox(height: 12),
               card([
                 row('相册样式（两侧圆钮）', CoSwitch(value: _accessory, onChanged: (v) => setState(() => _accessory = v))),
                 row('开关', CoSwitch(value: _s1, onChanged: (v) => setState(() => _s1 = v))),

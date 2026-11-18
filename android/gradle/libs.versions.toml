@@ -15,6 +15,7 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version = "2.10.2" }
+androidx-dynamicanimation = { module = "androidx.dynamicanimation:dynamicanimation", version = "1.1.0" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # 只给 kit 的 JVM 测试用：在 Robolectric 上跑 Compose 手势
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

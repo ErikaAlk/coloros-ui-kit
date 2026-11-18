@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Compose `CoNavHost` 和 Flutter `CoPageRoute` 支持 Android 预测性返回。侧滑时两页跟随系统手势进度移动，松手后继续返回或恢复当前页。
+- Compose `CoNavHost` 和 Flutter `CoPageRoute` 使用 ColorOS 的预测性返回弹簧。拖动时前景页跟随触点，松手后按手势速度继续退出，取消时从当前位置复位。
 
 - 聊天输入栏展开和收起回复预览时平滑改变高度，切换回复对象时名称与摘要交叉淡化。
 

@@ -941,6 +941,15 @@ export const CoTokens = {
   pageTransition: {
     duration: 350,
     enterFrom: 1,
+    predictive: {
+      followStiffness: 5000,
+      commitStiffness: 400,
+      cancelStiffness: 450,
+      dampingRatio: 1,
+      parallax: 0.25,
+      minVelocity: 120,
+      maxVelocity: 10000,
+    },
     exitTo: -0.3,
     dimAlpha: 0.5,
     enter: [0.3, 0.1, 0.3, 1],

@@ -945,6 +945,15 @@ object CoTokens {
     object PageTransition {
         val duration = 350
         val enterFrom = 1.0f
+        object Predictive {
+            val followStiffness = 5000.0f
+            val commitStiffness = 400.0f
+            val cancelStiffness = 450.0f
+            val dampingRatio = 1.0f
+            val parallax = 0.25f
+            val minVelocity = 120.0f
+            val maxVelocity = 10000.0f
+        }
         val exitTo = -0.3f
         val dimAlpha = 0.5f
         val enter = CoCurve(0.3f, 0.1f, 0.3f, 1.0f)
