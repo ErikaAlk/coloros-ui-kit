@@ -48,7 +48,7 @@ class CoSearchBar extends StatefulWidget {
 }
 
 class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderStateMixin {
-  final _focus = FocusNode();
+  late final _focus = FocusNode(canRequestFocus: widget.enabled);
   final _outside = CoTapOutside();
   late final _springs = CoSprings(this);
   late final _p = _springs.add(0);
@@ -67,6 +67,9 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
   @override
   void didUpdateWidget(CoSearchBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled != widget.enabled) {
+      _focus.canRequestFocus = widget.enabled;
+    }
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
