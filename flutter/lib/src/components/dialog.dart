@@ -48,6 +48,20 @@ class _CoDialogRoute<T> extends PopupRoute<T> {
   final CoDialogPlacement placement;
   final bool dismissible;
   final WidgetBuilder builder;
+  late final _progress = CurvedAnimation(parent: animation!, curve: _d.enterCurve.curve, reverseCurve: _d.exitCurve.curve.flipped);
+  double? _exitScaleProgress;
+
+  @override
+  bool didPop(T? result) {
+    _exitScaleProgress = _progress.value;
+    return super.didPop(result);
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
 
   @override
   Color? get barrierColor => Color.fromRGBO(0, 0, 0, _d.dim.of(dark));
@@ -67,39 +81,33 @@ class _CoDialogRoute<T> extends PopupRoute<T> {
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     final mq = MediaQuery.of(context);
+    final card = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: _d.maxWidth, maxHeight: _d.maxHeight),
+      child: Semantics(scopesRoute: true, namesRoute: true, explicitChildNodes: true, child: builder(context)),
+    );
     return Padding(
       // 左右 16dp；底部 32dp 加导航条高度（与 Compose 版相同）
       // 键盘弹起时整张卡随键盘上移（viewInsets 逐帧跟随系统键盘动画），收起时回到导航条上方
       padding: EdgeInsets.fromLTRB(_d.insetH, mq.viewPadding.top + _d.insetBottom, _d.insetH, math.max(mq.viewPadding.bottom, mq.viewInsets.bottom) + _d.insetBottom),
       child: Align(
         alignment: placement == CoDialogPlacement.center ? Alignment.center : Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _d.maxWidth, maxHeight: _d.maxHeight),
-          child: Semantics(scopesRoute: true, namesRoute: true, explicitChildNodes: true, child: builder(context)),
+        child: AnimatedBuilder(
+          animation: _progress,
+          child: card,
+          builder: (context, child) {
+            final p = _progress.value;
+            if (placement == CoDialogPlacement.center) {
+              return Opacity(opacity: p, child: Transform.scale(scale: _d.enterScale + (1 - _d.enterScale) * (_exitScaleProgress ?? p), child: child));
+            }
+            final remaining = 1 - p;
+            return Transform.translate(offset: Offset(0, remaining * _d.insetBottom),
+                child: FractionalTranslation(translation: Offset(0, remaining), child: child));
+          },
         ),
       ),
     );
   }
 
-  @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-    // 进场 cubic(0.3, 0, 0.1, 1)；出场 cubic(0.3, 0, 1, 1)（spec 04 §1）
-    final a = CurvedAnimation(parent: animation, curve: const Cubic(0.3, 0, 0.1, 1), reverseCurve: const Cubic(0.3, 0, 1, 1).flipped);
-    if (placement == CoDialogPlacement.center) {
-      return FadeTransition(
-        opacity: a,
-        child: ScaleTransition(scale: Tween(begin: _d.enterScale, end: 1.0).animate(a), child: child),
-      );
-    }
-    return AnimatedBuilder(
-      animation: a,
-      builder: (context, child) {
-        final h = (context.findRenderObject() as RenderBox?)?.size.height ?? MediaQuery.sizeOf(context).height;
-        return Transform.translate(offset: Offset(0, (1 - a.value) * h), child: child);
-      },
-      child: child,
-    );
-  }
 }
 
 class _DialogCard extends StatelessWidget {

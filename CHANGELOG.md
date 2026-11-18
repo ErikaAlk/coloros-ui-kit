@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compose 和 Flutter 的普通页面打开与返回采用 ColorOS 系统滑动弹簧。居中对话框关闭时原位淡出，Flutter 底部对话框按卡片高度滑入。申请通知权限时，从功能入口直接调用系统授权弹窗。
+
 - Compose `CoNavHost` 和 Flutter `CoPageRoute` 使用 ColorOS 的预测性返回弹簧。拖动时前景页跟随触点，松手后按手势速度继续退出，取消时从当前位置复位。
 
 - 聊天输入栏展开和收起回复预览时平滑改变高度，切换回复对象时名称与摘要交叉淡化。

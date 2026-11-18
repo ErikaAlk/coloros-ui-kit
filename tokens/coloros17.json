@@ -1210,6 +1210,8 @@
     },
     "enterDuration": "250ms",
     "exitDurationCenter": "150ms",
+    "enterCurve": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "exitCurve": {"x1": 0.3, "y1": 0.0, "x2": 1.0, "y2": 1.0},
     "exitDurationBottom": "250ms",
     "enterScale": 0.8
   },
@@ -1765,6 +1767,9 @@
     "$comment": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例。ColorOS 17 系统实际播放的 oplus_*_slide_* 位移与曲线相同，真机上旧页同样变暗（2026-11-17 逐帧，spec 07 §7.1），组件默认 dim = true；dim = false 为 NoAlpha 变体",
     "duration": "350ms",
     "enterFrom": 1.0,
+    "slideStiffness": 350.0,
+    "slideDampingRatio": 1.0,
+    "slideThreshold": "1.3px",
     "predictive": {
       "$comment": "ColorOS 17.0.0.103 系统界面 CrossBackAnimationExt。刚度按质量 1，释放速度为物理 px/s。",
       "followStiffness": 5000.0, "commitStiffness": 400.0, "cancelStiffness": 450.0,
