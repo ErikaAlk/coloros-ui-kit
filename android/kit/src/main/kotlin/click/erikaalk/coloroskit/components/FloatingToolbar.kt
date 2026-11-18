@@ -135,36 +135,36 @@ private fun ToolbarGroup(items: List<CoToolbarAction>, visible: Boolean, shown: 
     val c = CoTokens.Color
     val anyEnabled = items.any { it.enabled }
     val animating = progress.value != 1f || gap.value != 0f
-            CoMaterialSurface(
-                material = { ctx, dark -> SystemMaterial.Presets.floatingBar(ctx, dark) },
-                fallbackColor = c.bar.current,
-                shape = CoCapsuleShape,
-                fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
-                fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
-                modifier = Modifier.height(F.height)
-                    .graphicsLayer { scaleX = shown; scaleY = shown; alpha = shown.coerceIn(0f, 1f) }
-                    .coTouchMotion(enabled = anyEnabled && visible && !animating)
-                    .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCapsuleShape, enabled = anyEnabled && visible),
-            ) {
-                Row(
-                    Modifier.align(Alignment.Center).padding(horizontal = F.backgroundInset * (insetFrom + (insetTo - insetFrom) * progress.value.coerceIn(0f, 1f))),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    entries.forEachIndexed { index, old ->
-                        val item = items.firstOrNull { it.key == old.key } ?: old
-                        val amount = fraction(old.key)
-                        val preceding = entries.take(index).sumOf { fraction(it.key).toDouble() }.toFloat().coerceAtMost(1f)
-                        Spacer(Modifier.width(F.itemGap * (1f + direction * gap.value) * amount.coerceAtMost(1f) * preceding))
-                        Box(Modifier.layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints.copy(minWidth = 0))
-                            val width = (placeable.width * amount).roundToInt().coerceAtLeast(0)
-                            layout(width, placeable.height) { placeable.placeRelative((width - placeable.width) / 2, 0) }
-                        }.graphicsLayer { scaleX = amount; scaleY = amount; alpha = amount.coerceIn(0f, 1f) }) {
-                            ToolbarItem(item, visible && old.key in keys && amount > 0f)
-                        }
-                    }
+    CoMaterialSurface(
+        material = { ctx, dark -> SystemMaterial.Presets.floatingBar(ctx, dark) },
+        fallbackColor = c.bar.current,
+        shape = CoCapsuleShape,
+        fallbackElevation = CoTokens.Shadow.FallbackLevel2.elevation,
+        fallbackShadowColor = CoTokens.Shadow.FallbackLevel2.color,
+        modifier = Modifier.height(F.height)
+            .graphicsLayer { scaleX = shown; scaleY = shown; alpha = shown.coerceIn(0f, 1f) }
+            .coTouchMotion(enabled = anyEnabled && visible && !animating)
+            .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCapsuleShape, enabled = anyEnabled && visible),
+    ) {
+        Row(
+            Modifier.align(Alignment.Center).padding(horizontal = F.backgroundInset * (insetFrom + (insetTo - insetFrom) * progress.value.coerceIn(0f, 1f))),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            entries.forEachIndexed { index, old ->
+                val item = items.firstOrNull { it.key == old.key } ?: old
+                val amount = fraction(old.key)
+                val preceding = entries.take(index).sumOf { fraction(it.key).toDouble() }.toFloat().coerceAtMost(1f)
+                Spacer(Modifier.width(F.itemGap * (1f + direction * gap.value) * amount.coerceAtMost(1f) * preceding))
+                Box(Modifier.layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints.copy(minWidth = 0))
+                    val width = (placeable.width * amount).roundToInt().coerceAtLeast(0)
+                    layout(width, placeable.height) { placeable.placeRelative((width - placeable.width) / 2, 0) }
+                }.graphicsLayer { scaleX = amount; scaleY = amount; alpha = amount.coerceIn(0f, 1f) }) {
+                    ToolbarItem(item, visible && old.key in keys && amount > 0f)
                 }
             }
+        }
+    }
 }
 
 @Composable
