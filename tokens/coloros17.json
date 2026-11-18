@@ -139,6 +139,86 @@
     }
   },
   "themeColor": {
+    "singleFirst": {
+      "primary": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "primaryText": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "primaryContainer": {"light": "#26FF6436", "dark": "#4DFF6436"},
+      "primaryDisabled": {"light": "#4DFF6436", "dark": "#4DFF6436"},
+      "focus": {"light": "#1FFF6436", "dark": "#33FF6436"},
+      "focusOutline": {"light": "#66FF6436", "dark": "#66FF6436"}
+    },
+    "singleSecond": {
+      "primary": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "primaryText": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "primaryContainer": {"light": "#26FFCB1B", "dark": "#4DFFCB1B"},
+      "primaryDisabled": {"light": "#4DFFCB1B", "dark": "#4DFFCB1B"},
+      "focus": {"light": "#1FFFCB1B", "dark": "#33FFCB1B"},
+      "focusOutline": {"light": "#66FFCB1B", "dark": "#66FFCB1B"}
+    },
+    "singleThird": {
+      "primary": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "primaryText": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "primaryContainer": {"light": "#2638D7D5", "dark": "#4D38D7D5"},
+      "primaryDisabled": {"light": "#4D38D7D5", "dark": "#4D38D7D5"},
+      "focus": {"light": "#1F38D7D5", "dark": "#3338D7D5"},
+      "focusOutline": {"light": "#6638D7D5", "dark": "#6638D7D5"}
+    },
+    "singleFourth": {
+      "primary": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "primaryText": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "primaryContainer": {"light": "#2666B92C", "dark": "#4D66B92C"},
+      "primaryDisabled": {"light": "#4D66B92C", "dark": "#4D66B92C"},
+      "focus": {"light": "#1F66B92C", "dark": "#3366B92C"},
+      "focusOutline": {"light": "#6666B92C", "dark": "#6666B92C"}
+    },
+    "singleFifth": {
+      "primary": {"light": "#FF4696B4", "dark": "#FF4696B4"},
+      "primaryText": {"light": "#FF4696B4", "dark": "#FF4696B4"},
+      "primaryContainer": {"light": "#264696B4", "dark": "#4D4696B4"},
+      "primaryDisabled": {"light": "#4D4696B4", "dark": "#4D4696B4"},
+      "focus": {"light": "#1F4696B4", "dark": "#334696B4"},
+      "focusOutline": {"light": "#664696B4", "dark": "#664696B4"}
+    },
+    "singleSixth": {
+      "primary": {"light": "#FFCD2638", "dark": "#FFCD2638"},
+      "primaryText": {"light": "#FFCD2638", "dark": "#FFCD2638"},
+      "primaryContainer": {"light": "#26CD2638", "dark": "#4DCD2638"},
+      "primaryDisabled": {"light": "#4DCD2638", "dark": "#4DCD2638"},
+      "focus": {"light": "#1FCD2638", "dark": "#33CD2638"},
+      "focusOutline": {"light": "#66CD2638", "dark": "#66CD2638"}
+    },
+    "singleSeventh": {
+      "primary": {"light": "#FF007AFF", "dark": "#FF007AFF"},
+      "primaryText": {"light": "#FF007AFF", "dark": "#FF007AFF"},
+      "primaryContainer": {"light": "#26007AFF", "dark": "#4D007AFF"},
+      "primaryDisabled": {"light": "#4D007AFF", "dark": "#4D007AFF"},
+      "focus": {"light": "#1F007AFF", "dark": "#33007AFF"},
+      "focusOutline": {"light": "#66007AFF", "dark": "#66007AFF"}
+    },
+    "singleEighth": {
+      "primary": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
+      "primaryText": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
+      "primaryContainer": {"light": "#267E70FF", "dark": "#4D7E70FF"},
+      "primaryDisabled": {"light": "#4D7E70FF", "dark": "#4D7E70FF"},
+      "focus": {"light": "#1F7E70FF", "dark": "#337E70FF"},
+      "focusOutline": {"light": "#667E70FF", "dark": "#667E70FF"}
+    },
+    "singleNinth": {
+      "primary": {"light": "#FFC35570", "dark": "#FFC35570"},
+      "primaryText": {"light": "#FFC35570", "dark": "#FFC35570"},
+      "primaryContainer": {"light": "#26C35570", "dark": "#4DC35570"},
+      "primaryDisabled": {"light": "#4DC35570", "dark": "#4DC35570"},
+      "focus": {"light": "#1FC35570", "dark": "#33C35570"},
+      "focusOutline": {"light": "#66C35570", "dark": "#66C35570"}
+    },
+    "singleTenth": {
+      "primary": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "primaryText": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "primaryContainer": {"light": "#2663E5A7", "dark": "#4D63E5A7"},
+      "primaryDisabled": {"light": "#4D63E5A7", "dark": "#4D63E5A7"},
+      "focus": {"light": "#1F63E5A7", "dark": "#3363E5A7"},
+      "focusOutline": {"light": "#6663E5A7", "dark": "#6663E5A7"}
+    },
     "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应，onPrimary 各主题都是白。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
     "orange": {
       "primary": {

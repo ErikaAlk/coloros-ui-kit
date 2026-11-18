@@ -89,6 +89,27 @@
   `progress.ringTrack`、`toolTip.bg`）是蓝主题下的值，Compose 组件改从 `CoThemeColor` 取。
 - **未确认**：代码里的"壁纸"分支只选到固定色相。真正的壁纸取色值是否由系统主题引擎直接替换资源，反编译里看不到。
 
+### 1.4 十种单色主题
+
+`themeColor.singleFirst` 至 `singleTenth` 按 `coui_theme_arrays_single` 的顺序对应 `COUIOverlay.Theme.Single.First` 至 `Tenth`。Compose 入口为 `CoThemeColor.SingleFirst` 至 `SingleTenth`，列表为 `Singles`；Flutter 为 `singleFirst` 至 `singleTenth`，列表为 `singles`。应用品牌蓝和橙继续保留。
+
+| 序号 | primary / primaryText，亮暗相同 |
+|---|---|
+| First | #FF6436 |
+| Second | #FFCB1B |
+| Third | #38D7D5 |
+| Fourth | #66B92C |
+| Fifth | #4696B4 |
+| Sixth | #CD2638 |
+| Seventh | #007AFF |
+| Eighth | #7E70FF |
+| Ninth | #C35570 |
+| Tenth | #63E5A7 |
+
+其余角色取对应 `couiSingle*` 原始资源：`primaryContainer` 亮色 alpha 为 0x26、暗色为 **0x4D**；`primaryDisabled` 两种模式均为 0x4D；`focus` 亮色 0x1F、暗色 0x33；`focusOutline` 两种模式均为 0x66。暗色只覆盖 LightNormal 和 ColorFocusNormal，其余继承默认资源。onPrimary 为白色。
+
+来源〔确〕：Gallery 17.9.24 的 `values/arrays.xml`、`values/styles.xml`、`values/colors.xml` 与 `values-night/colors.xml`，2026-11-17 逐项核实。此组对应原始 Single overlay；Patch.P、Repatch.P 为独立配方，本库未将其混入此组。
+
 ## 2. 字体排版
 
 `couiText*`（新命名）的父样式都是 `couiTextAppearance`：fontFamily 为 `sans-serif`，`elegantTextHeight=false`，`textAllCaps=false`。字号全部用 **sp**。行距用 `lineSpacingMultiplier`：API ≥ 35 读 `values-v35`（本机 API 37 走这里），更低的系统读 `values` 里 1.0～1.2 的旧值。

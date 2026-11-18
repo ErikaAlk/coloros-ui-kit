@@ -46,6 +46,86 @@ object CoTokens {
         val success = Themed(androidx.compose.ui.graphics.Color(0xFF00BD13), androidx.compose.ui.graphics.Color(0xFF24B232))
     }
     object ThemeColor {
+        object SingleFirst {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFF6436), androidx.compose.ui.graphics.Color(0xFFFF6436))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFFF6436), androidx.compose.ui.graphics.Color(0xFFFF6436))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26FF6436), androidx.compose.ui.graphics.Color(0x4DFF6436))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DFF6436), androidx.compose.ui.graphics.Color(0x4DFF6436))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FFF6436), androidx.compose.ui.graphics.Color(0x33FF6436))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66FF6436), androidx.compose.ui.graphics.Color(0x66FF6436))
+        }
+        object SingleSecond {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFFCB1B), androidx.compose.ui.graphics.Color(0xFFFFCB1B))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFFFCB1B), androidx.compose.ui.graphics.Color(0xFFFFCB1B))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26FFCB1B), androidx.compose.ui.graphics.Color(0x4DFFCB1B))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DFFCB1B), androidx.compose.ui.graphics.Color(0x4DFFCB1B))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FFFCB1B), androidx.compose.ui.graphics.Color(0x33FFCB1B))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66FFCB1B), androidx.compose.ui.graphics.Color(0x66FFCB1B))
+        }
+        object SingleThird {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF38D7D5), androidx.compose.ui.graphics.Color(0xFF38D7D5))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF38D7D5), androidx.compose.ui.graphics.Color(0xFF38D7D5))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2638D7D5), androidx.compose.ui.graphics.Color(0x4D38D7D5))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D38D7D5), androidx.compose.ui.graphics.Color(0x4D38D7D5))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F38D7D5), androidx.compose.ui.graphics.Color(0x3338D7D5))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6638D7D5), androidx.compose.ui.graphics.Color(0x6638D7D5))
+        }
+        object SingleFourth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF66B92C), androidx.compose.ui.graphics.Color(0xFF66B92C))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF66B92C), androidx.compose.ui.graphics.Color(0xFF66B92C))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2666B92C), androidx.compose.ui.graphics.Color(0x4D66B92C))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D66B92C), androidx.compose.ui.graphics.Color(0x4D66B92C))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F66B92C), androidx.compose.ui.graphics.Color(0x3366B92C))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6666B92C), androidx.compose.ui.graphics.Color(0x6666B92C))
+        }
+        object SingleFifth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF4696B4), androidx.compose.ui.graphics.Color(0xFF4696B4))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF4696B4), androidx.compose.ui.graphics.Color(0xFF4696B4))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x264696B4), androidx.compose.ui.graphics.Color(0x4D4696B4))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D4696B4), androidx.compose.ui.graphics.Color(0x4D4696B4))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F4696B4), androidx.compose.ui.graphics.Color(0x334696B4))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x664696B4), androidx.compose.ui.graphics.Color(0x664696B4))
+        }
+        object SingleSixth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFCD2638), androidx.compose.ui.graphics.Color(0xFFCD2638))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFCD2638), androidx.compose.ui.graphics.Color(0xFFCD2638))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26CD2638), androidx.compose.ui.graphics.Color(0x4DCD2638))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DCD2638), androidx.compose.ui.graphics.Color(0x4DCD2638))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FCD2638), androidx.compose.ui.graphics.Color(0x33CD2638))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66CD2638), androidx.compose.ui.graphics.Color(0x66CD2638))
+        }
+        object SingleSeventh {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF007AFF), androidx.compose.ui.graphics.Color(0xFF007AFF))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF007AFF), androidx.compose.ui.graphics.Color(0xFF007AFF))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26007AFF), androidx.compose.ui.graphics.Color(0x4D007AFF))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D007AFF), androidx.compose.ui.graphics.Color(0x4D007AFF))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F007AFF), androidx.compose.ui.graphics.Color(0x33007AFF))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66007AFF), androidx.compose.ui.graphics.Color(0x66007AFF))
+        }
+        object SingleEighth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF7E70FF), androidx.compose.ui.graphics.Color(0xFF7E70FF))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF7E70FF), androidx.compose.ui.graphics.Color(0xFF7E70FF))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x267E70FF), androidx.compose.ui.graphics.Color(0x4D7E70FF))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D7E70FF), androidx.compose.ui.graphics.Color(0x4D7E70FF))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F7E70FF), androidx.compose.ui.graphics.Color(0x337E70FF))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x667E70FF), androidx.compose.ui.graphics.Color(0x667E70FF))
+        }
+        object SingleNinth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFC35570), androidx.compose.ui.graphics.Color(0xFFC35570))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFC35570), androidx.compose.ui.graphics.Color(0xFFC35570))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26C35570), androidx.compose.ui.graphics.Color(0x4DC35570))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DC35570), androidx.compose.ui.graphics.Color(0x4DC35570))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FC35570), androidx.compose.ui.graphics.Color(0x33C35570))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66C35570), androidx.compose.ui.graphics.Color(0x66C35570))
+        }
+        object SingleTenth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF63E5A7), androidx.compose.ui.graphics.Color(0xFF63E5A7))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF63E5A7), androidx.compose.ui.graphics.Color(0xFF63E5A7))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2663E5A7), androidx.compose.ui.graphics.Color(0x4D63E5A7))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D63E5A7), androidx.compose.ui.graphics.Color(0x4D63E5A7))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F63E5A7), androidx.compose.ui.graphics.Color(0x3363E5A7))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6663E5A7), androidx.compose.ui.graphics.Color(0x6663E5A7))
+        }
         object Orange {
             val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFF7700), androidx.compose.ui.graphics.Color(0xFFF08222))
             val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFEB6E00), androidx.compose.ui.graphics.Color(0xFFF08222))

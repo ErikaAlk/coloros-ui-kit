@@ -1,5 +1,5 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 /// A/B 调试入口：测试图案上只放悬浮栏，和 Compose 示例 `--ez bg true`（推同样图案的 bg.png）逐像素对比材质、边缘光、焦散。
