@@ -1,8 +1,31 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:coloros_ui_kit_example/main.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('首页搜索闹钟，按名称和日期筛选后可以恢复列表', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.tap(find.text('搜索闹钟'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CoSearchIcon));
+    await tester.enterText(find.byType(EditableText), '午休');
+    await tester.pumpAndSettle();
+    expect(find.text('12:30'), findsOneWidget);
+    expect(find.text('07:00'), findsNothing);
+    await tester.tap(find.descendant(of: find.byType(CoTabLayout), matching: find.text('周末')));
+    await tester.pumpAndSettle();
+    expect(find.text('未找到闹钟'), findsOneWidget);
+    await tester.tap(find.text('查看全部闹钟'));
+    await tester.pumpAndSettle();
+    expect(find.text('07:00'), findsOneWidget);
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('12:30'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('页面转场'), findsOneWidget);
+  });
+
   testWidgets('编辑中禁用后释放焦点，保留搜索词并允许重新启用', (tester) async {
     final controller = TextEditingController(text: '相册');
     final enabled = ValueNotifier(true);
