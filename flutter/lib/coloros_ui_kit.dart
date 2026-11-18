@@ -11,6 +11,7 @@ export 'src/components/choice.dart';
 export 'src/components/chip.dart';
 export 'src/components/date_time_picker.dart';
 export 'src/components/dialog.dart';
+export 'src/components/empty_state.dart';
 export 'src/components/floating_button.dart';
 export 'src/components/floating_toolbar.dart';
 export 'src/components/index_bar.dart';
