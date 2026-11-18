@@ -2,6 +2,8 @@ import 'package:coloros_ui_kit/coloros_ui_kit.dart';
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
+import 'search_demo.dart';
+
 void main() => runApp(const DemoApp());
 
 class DemoApp extends StatelessWidget {
@@ -64,6 +66,8 @@ class _DemoScreenState extends State<DemoScreen> {
   final _code = TextEditingController();
   final _scroll = ScrollController();
 
+  void _openSearch() => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const SearchDemo()));
+
   Widget _sheet(BuildContext context) {
     final t = CoTokens.type;
     return Column(mainAxisSize: MainAxisSize.min, children: [
@@ -123,6 +127,9 @@ class _DemoScreenState extends State<DemoScreen> {
             // 列表卡片自带 16dp 边距，其他项各自加
             padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
             children: [
+              CoListItem(
+                title: '搜索闹钟', position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch,
+              ),
               CoListItem(
                 title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
                 onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(
@@ -346,7 +353,7 @@ class _DemoScreenState extends State<DemoScreen> {
             selectedIndex: tab,
             onSelect: (i) => setState(() => _tab = i),
             startAccessory: _accessory ? CoAccessory(semanticLabel: '菜单', onTap: () {}, icon: (t) => Icon(Icons.menu, color: t)) : null,
-            endAccessory: _accessory ? CoAccessory(semanticLabel: '搜索', onTap: () {}, icon: (t) => Icon(Icons.search, color: t)) : null,
+            endAccessory: _accessory ? CoAccessory(semanticLabel: '搜索', onTap: _openSearch, icon: (t) => Icon(Icons.search, color: t)) : null,
           ),
         ),
       ]),

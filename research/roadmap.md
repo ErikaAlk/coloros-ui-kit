@@ -16,6 +16,7 @@
    - 转场对照设置进二级页，120fps 录屏逐帧比位移。
 
    2026-11-17 已上机（静态截图 + 约 30fps 录屏）：搜索栏、TabLayout 的尺寸和颜色通过，转场确认旧页变暗。动画时长和位移的逐帧对比还没做（见 2.1）。
+   2026-11-17 Flutter 示例首页已接入“搜索闹钟”，同页使用搜索栏、分类标签和页面转场。
 5. 上机通过后在 CHANGELOG 去掉「未上机」标注。
 
 ## 1. 快速改进（每项 ≤ 1 天，低风险）
@@ -35,7 +36,7 @@
 | 2.1 跟进 ColorOS 17 正式版 | 按 CLAUDE.md 流程从手机重新拉相册、时钟、设置的 APK 和 oplus-framework，与内测基线逐组件 diff，改 spec 与 token，真机 A/B。**这是「跟上最新设计」最重要的一项**。2026-11-16 进度：已拉取 17.0.0.103 的 426 个系统包和 27 个第一方用户包。COUI 资源对 145 个应用取多数值，与基准相册 17.9.24 只有 Snackbar 5 项不一致，都是相册自己的覆盖，spec 没用到。相册 17.10.41、便签、日历、健康、设置的 3663 个 COUI 常量中，真实变化只有面板导航栏衬底渐变，已写进 spec 04 §2。**结论：正式版 COUI 参数与基线一致，token 不用改。** oplus-framework 的材质接口也没变。之后已做：组件研究（spec 05 §8、§15–17，06 §11–13），聊天对照（10 §10），AI（候选 006），系统转场（07 §7.1）。2026-11-17 真机 A/B：搜索栏、TabLayout 静态对照通过（补了搜索栏内 4dp 留白、指示条改直角）；转场逐帧看过，系统转场里旧页**会**变暗，`dim` 默认改回 true。**还剩**：搜索栏进编辑态、Tab 切换、转场位移的录屏逐帧对比（需要 120fps 录屏，`screenrecord` 只有约 30fps），搜索栏外阴影差异 | 否（流程已定），但参数变化大时先汇报 |
 | ~~2.2 减弱动画~~ | 候选 001，2026-11-16 完成（Flutter `CoSprings`；Compose 框架本身已遵从），待 `flutter test` 与真机核对 | 已确认 |
 | 2.3 大屏三件套（2026-11-17 列表-详情、侧边导航栏已做；侧边窗格未做） | 列表-详情双栏、侧边导航栏、侧边窗格（spec 06 §1.4、03 §9 参数已有）。targetSdk 37 后大屏上一定会出现横屏和分屏 | 否 |
-| 2.4 Flutter 补齐 | `CoCard`、`CoCardRow`、`CoEmptyState`、`CoPanelTitleBar`、溢出菜单、`CoFloatingEditToolbar`、`cardModifier` | 否 |
+| 2.4 Flutter 补齐 | `CoEmptyState` 已于 2026-11-17 接入搜索示例。其余跟进项包括 `CoCard`、`CoCardRow`、`CoPanelTitleBar`、溢出菜单、`CoFloatingEditToolbar`、`cardModifier` | 否 |
 | ~~2.5 剩余 spec 已有的件~~（2026-11-17 完成，浮动工具栏增删项的两段动画未做） | 浮动工具栏（03 §3）、可拖动滚动条（06 §6）、关于页与全屏声明（06 §7）、加载按钮、对话框单选 / 多选列表 | 否 |
 | 2.6 新逆向的件（2026-11-17 日期时间选择器、左滑、字母索引、指示点、展开箭头、下拉刷新已做；Lottie 加载、Chip 标签栏、数字键盘、可展开列表、日历、限时选择器未做） | 2026-11-16 spec 已写：日期 / 时间选择器（05 §8）、左滑操作、字母索引条（06 §11、§12）、页面指示点、展开箭头、Lottie 加载（05 §15–17）。下拉刷新、拖动排序、Toast、骨架屏在 COUI 里没有（06 §13）。待实现。系统应用里还有用得多、spec 没写的：Chip 标签栏 `COUIChipTabLayout`、数字键盘 `COUINumericKeyboard`、可展开列表 `COUIExpandableRecyclerView`、日历选择器 `COUICalendarPicker`、限时选择器 `COUITimeLimitPicker`（统计见 `lab/coui-scan/results/usage.json`） | 否 |
 | 2.6b 聊天收尾 | spec 10 里〔待对照〕的布局拿 X 截图核对；补会话列表行；sample / example 加聊天演示页 | 否 |
