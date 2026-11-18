@@ -1190,6 +1190,10 @@ object CoTokens {
         val duration = 400
         val ease = CoCurve(0.133f, 0.0f, 0.3f, 1.0f)
     }
+    object ExpandableList {
+        val duration = 400
+        val ease = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
     object LoadingButton {
         val dotRadius = (1).dp
         val dotGap = (2).dp

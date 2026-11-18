@@ -28,7 +28,8 @@
 | TabLayout CoTabLayout、搜索栏 CoSearchBar、页面转场（CoPageTransitions / CoPageRoute） | Compose 示例从“新组件”进入，Flutter 示例从“搜索闹钟”进入，可按名称、时间和日期分类筛选 |
 | 聊天：会话列表行、气泡、回应条、输入栏、正在输入、日期分隔 | Compose、Flutter 均提供组件。Flutter 示例从首页进入私信列表，可打开对话、回复和发送消息 |
 | 场景组件：单选 / 多选对话框、日期 / 时间 / 日期时间选择器、页面指示点、展开箭头、加载按钮、左滑操作（含拉到底删除）、字母索引条、可拖动滚动条、下拉刷新、浮动工具栏、侧边导航栏、列表-详情双栏、关于页头、全屏声明页 | Compose、Flutter 可用（2026-11-17）。Compose 版在 PJZ110 上跑过 sample「场景组件」页：对话框、加载、选择器、指示点、左滑展开 / 点删除 / 拉到底删除都验证过；**还没和系统应用逐项 A/B**，Flutter 版只编译和测试过 |
-| 标签 | 不单独封装：COUITagView 没有预设样式，就是图标 + 10dp 白字 + 使用方给的底色，用 Box / Container 组合 |
+| Chip 标签栏、月历、限时选择器、数字键盘、可展开分组、Lottie 加载 | Compose、Flutter 均提供。Flutter 示例从首页“日期与输入”进入；Lottie 动画由调用方提供。见 [补充控件](spec/11-补充控件.md) |
+| 标签 | COUITagView 由应用使用 Box / Container 组合图标、10dp 白字和底色 |
 
 ## 在应用里使用（Compose）
 

@@ -12522,6 +12522,25 @@
     },
     "$description": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕"
   },
+  "expandableList": {
+    "duration": {
+      "$type": "duration",
+      "$value": {
+        "value": 400.0,
+        "unit": "ms"
+      }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "$description": "文件管理 ExpandableRecyclerConnector：分组子项总高度从当前位置展开或收起，400ms，animation/f 的 PathInterpolator"
+  },
   "loadingButton": {
     "dotRadius": {
       "$type": "dimension",

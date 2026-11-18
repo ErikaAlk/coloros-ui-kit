@@ -1981,6 +1981,10 @@
     "$comment": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕",
     "size": "24dp", "stroke": "1.4dp", "duration": "400ms", "ease": {"x1": 0.133, "y1": 0.0, "x2": 0.3, "y2": 1.0}
   },
+  "expandableList": {
+    "$comment": "文件管理 ExpandableRecyclerConnector：分组子项总高度从当前位置展开或收起，400ms，animation/f 的 PathInterpolator",
+    "duration": "400ms", "ease": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
+  },
   "loadingButton": {
     "$comment": "COUILoadingButton（spec 05 §1）：3 个点，半径 1dp、间距 2dp，颜色取文字色；每点 alpha 51→127.5（133ms）→255（67ms），467ms 起回落 127.5（67ms）→51（133ms），线性；三点错开 0 / 333 / 666ms，周期 1332ms",
     "dotRadius": "1dp", "dotGap": "2dp", "alphaLow": 0.2, "alphaMid": 0.5, "rise1": "133ms", "rise2": "67ms", "fallStart": "467ms", "stagger": "333ms", "cycle": "1332ms"

@@ -1,9 +1,14 @@
 package click.erikaalk.coloroskit.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import click.erikaalk.coloroskit.tokens.CoTokens
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 
@@ -22,6 +27,10 @@ fun CoExpandableListGroup(
         CoListItem(title, if (expanded) CoCardPosition.Head else CoCardPosition.Full,
             Modifier.semantics { stateDescription = coExpandState(expanded) }, summary = summary, enabled = enabled,
             trailing = CoTrailing.Custom { CoExpandArrow(expanded) }, onClick = { onExpandedChange(!expanded) })
-        if (expanded) content()
+        val animation = CoTokens.ExpandableList
+        AnimatedVisibility(expanded, enter = expandVertically(animation.ease.tween(animation.duration), Alignment.Top),
+            exit = shrinkVertically(animation.ease.tween(animation.duration), Alignment.Top)) {
+            Column(content = content)
+        }
     }
 }

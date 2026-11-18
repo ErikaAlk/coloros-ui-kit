@@ -1186,6 +1186,10 @@ export const CoTokens = {
     duration: 400,
     ease: [0.133, 0, 0.3, 1],
   },
+  expandableList: {
+    duration: 400,
+    ease: [0.3, 0, 0.1, 1],
+  },
   loadingButton: {
     dotRadius: 1,
     dotGap: 2,
