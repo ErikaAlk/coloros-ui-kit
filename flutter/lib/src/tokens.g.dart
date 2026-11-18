@@ -1556,6 +1556,39 @@ final class CoTokensNumericKeyboard {
   final rows = 4;
   final columns = 3;
   final haptic = 301;
+  final innerLight = const CoSpring(0.0, 0.3);
+  final outerLightIn = const CoSpring(0.0, 0.3);
+  final outerLightOut = const CoSpring(0.0, 0.6);
+  final lightRadius = 124.0;
+  final lightStartRatio = 0.6;
+  final innerStop = 0.7;
+  final outerStop1 = 0.3;
+  final outerStop2 = 0.6;
+  final outerStop3 = 0.8;
+  final innerColor1 = const Color(0x8FFFFFFF);
+  final innerColor2 = const Color(0xE6FFFFFF);
+  final outerColor1 = const Color(0x80FFFFFF);
+  final outerColor2 = const Color(0x33FFFFFF);
+  final outerColor3 = const Color(0x0DFFFFFF);
+  final upperShadowRadius = 32.0;
+  final upperShadowY = -8.0;
+  final upperShadowStroke = 20.0;
+  final upperShadowColor = const Color(0x5CFFFFFF);
+  final lowerShadowRadius = 8.0;
+  final lowerShadowY = 2.0;
+  final lowerShadowStroke = 12.0;
+  final lowerShadowColor = const Color(0x33FFFFFF);
+  final shadowSigmaScale = 0.57735;
+  final shadowSigmaOffset = 0.5;
+  final borderWidth = 0.6;
+  final borderColor = const Color(0x0DFFFFFF);
+  final entryOffset = 258.0;
+  final entryTranslateDuration = const Duration(milliseconds: 500);
+  final entryAlphaDuration = const Duration(milliseconds: 167);
+  final entryAlphaDelay = const Duration(milliseconds: 166);
+  final entryStagger = const Duration(milliseconds: 16);
+  final entryTranslateEase = const CoCurve(0.0, 0.0, 0.1, 1.0);
+  final entryAlphaEase = const CoCurve(0.33, 0.0, 0.67, 1.0);
 }
 
 final class CoTokensCalendar {

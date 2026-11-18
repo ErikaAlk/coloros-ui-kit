@@ -1950,9 +1950,24 @@
     "selection": {"bounce": 0.0, "response": 0.2}
   },
   "numericKeyboard": {
-    "$comment": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。深浅跟随 Dark.Light / Dark.Dark 主题文字；此实现沿用共用按压反馈，原生光效待设备验收（spec 11）",
+    "$comment": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。光效显式启用，LightEffectHelper 径向白光和两层物理像素内阴影；入场参数来自 getEnterAnim（spec 11）。",
     "width": "248dp", "height": "326dp", "keySize": "68dp", "numberSize": "32dp", "numberOffsetY": "1dp",
-    "rows": 4, "columns": 3, "haptic": 301
+    "rows": 4, "columns": 3, "haptic": 301,
+    "innerLight": {"bounce": 0.0, "response": 0.3},
+    "outerLightIn": {"bounce": 0.0, "response": 0.3},
+    "outerLightOut": {"bounce": 0.0, "response": 0.6},
+    "lightRadius": "124dp", "lightStartRatio": 0.6,
+    "innerStop": 0.7, "outerStop1": 0.3, "outerStop2": 0.6, "outerStop3": 0.8,
+    "innerColor1": "#8FFFFFFF", "innerColor2": "#E6FFFFFF",
+    "outerColor1": "#80FFFFFF", "outerColor2": "#33FFFFFF", "outerColor3": "#0DFFFFFF",
+    "upperShadowRadius": "32px", "upperShadowY": "-8px", "upperShadowStroke": "20px", "upperShadowColor": "#5CFFFFFF",
+    "lowerShadowRadius": "8px", "lowerShadowY": "2px", "lowerShadowStroke": "12px", "lowerShadowColor": "#33FFFFFF",
+    "shadowSigmaScale": 0.57735, "shadowSigmaOffset": 0.5,
+    "borderWidth": "0.6dp", "borderColor": "#0DFFFFFF",
+    "entryOffset": "258dp", "entryTranslateDuration": "500ms", "entryAlphaDuration": "167ms",
+    "entryAlphaDelay": "166ms", "entryStagger": "16ms",
+    "entryTranslateEase": {"x1": 0.0, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "entryAlphaEase": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
   },
   "calendar": {
     "$comment": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。",
