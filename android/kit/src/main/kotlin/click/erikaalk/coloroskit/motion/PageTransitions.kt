@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -57,4 +59,12 @@ object CoPageTransitions {
 
     /** 返回：上层离开，translateX 0 → 100%。 */
     fun popExit(): ExitTransition = slideOutHorizontally(spec<IntOffset>(P.popExit)) { frac(it, P.enterFrom) }
+
+    /** 系统已将手指位移换算为进度，直接按该进度移动两页。 */
+    fun previewEnter(dim: Boolean = true): EnterTransition =
+        slideInHorizontally(tween(P.duration, easing = LinearEasing)) { frac(it, P.exitTo) } +
+            if (dim) fadeIn(tween(P.duration, easing = LinearEasing), initialAlpha = P.dimAlpha) else EnterTransition.None
+
+    fun previewExit(): ExitTransition =
+        slideOutHorizontally(tween(P.duration, easing = LinearEasing)) { frac(it, P.enterFrom) }
 }

@@ -1,10 +1,11 @@
 package click.erikaalk.coloroskit.sample
 
-import click.erikaalk.coloroskit.motion.coPageHost
+import click.erikaalk.coloroskit.motion.CoNavHost
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import click.erikaalk.coloroskit.components.CoTypingIndicator
 import click.erikaalk.coloroskit.components.coChatGap
-import click.erikaalk.coloroskit.motion.CoPageTransitions
 import click.erikaalk.coloroskit.tokens.CoTokens
 
 /**
@@ -77,24 +77,23 @@ import click.erikaalk.coloroskit.tokens.CoTokens
  */
 @Composable
 fun SampleRoot(start: String?) {
-    var page by rememberSaveable { mutableStateOf(start ?: "home") }
-    BackHandler(page != "home") { page = if (page == "chat" || page == "scenes") "new" else "home" }
-    val depth = { p: String -> when (p) { "home" -> 0; "new" -> 1; else -> 2 } }
-    AnimatedContent(
-        page,
-        Modifier.coPageHost(),
-        transitionSpec = {
-            if (depth(targetState) > depth(initialState)) CoPageTransitions.enter() togetherWith CoPageTransitions.exit()
-            else CoPageTransitions.popEnter() togetherWith CoPageTransitions.popExit()
-        },
-        label = "page",
-    ) { p ->
-        when (p) {
-            "new" -> NewPiecesScreen(onBack = { page = "home" }, openChat = { page = "chat" }, openScenes = { page = "scenes" })
-            "scenes" -> ScenesScreen(onBack = { page = "new" })
-            "chat" -> ChatScreen(onBack = { page = "new" })
-            else -> SampleScreen(openNew = { page = "new" })
+    val nav = rememberNavController()
+    val back = { nav.navigateUp(); Unit }
+    CoNavHost(nav, "home") {
+        composable("home") { SampleScreen(openNew = { nav.navigate("new") }) }
+        composable("new") {
+            NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") })
         }
+        composable("chat") { ChatScreen(onBack = back) }
+        composable("scenes") { ScenesScreen(onBack = back) }
+    }
+    var openedStart by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(start) {
+        if (!openedStart && start in listOf("new", "chat", "scenes")) {
+            nav.navigate("new")
+            if (start == "chat" || start == "scenes") nav.navigate(start)
+        }
+        openedStart = true
     }
 }
 

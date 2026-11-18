@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens.g.dart';
@@ -43,27 +44,68 @@ class CoPageRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
-      coPageTransition(animation, secondaryAnimation, child, dim: dim);
+      _CoBackGesture(route: this, child: coPageTransition(animation, secondaryAnimation, child, dim: dim, navigator: navigator));
+}
+
+class _CoBackGesture extends StatefulWidget {
+  const _CoBackGesture({required this.route, required this.child});
+  final PageRoute<dynamic> route;
+  final Widget child;
+
+  @override
+  State<_CoBackGesture> createState() => _CoBackGestureState();
+}
+
+class _CoBackGestureState extends State<_CoBackGesture> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent event) {
+    final route = widget.route;
+    if (event.isButtonEvent || !route.isCurrent || !route.popGestureEnabled) return false;
+    route.handleStartBackGesture(progress: 1 - event.progress);
+    return true;
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent event) => widget.route.handleUpdateBackGestureProgress(progress: 1 - event.progress);
+
+  @override
+  void handleCancelBackGesture() => widget.route.handleCancelBackGesture();
+
+  @override
+  void handleCommitBackGesture() => widget.route.handleCommitBackGesture();
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// [CoPageRoute] 的转场本身，给自定义路由（go_router 的 CustomTransitionPage 等）复用。
-Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = true}) {
-  // 本页进入（100% → 0）/ 本页离开（0 → 100%）
-  final self = CurvedAnimation(parent: animation, curve: _p.enter.curve, reverseCurve: _p.popExit.curve.flipped);
-  // 被新页盖住（0 → −30%、1 → 0.5）/ 新页返回后回位
-  final cover = CurvedAnimation(parent: secondaryAnimation, curve: _p.exit.curve, reverseCurve: _p.popEnter.curve.flipped);
+Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = true, NavigatorState? navigator}) {
   return AnimatedBuilder(
-    animation: Listenable.merge([self, cover]),
+    animation: Listenable.merge([animation, secondaryAnimation, navigator?.userGestureInProgressNotifier]),
     child: child,
     builder: (context, child) {
-      final dx = (1 - self.value) * _p.enterFrom + cover.value * _p.exitTo;
-      final body = FractionalTranslation(translation: Offset(dx, 0), child: child);
-      if (!dim || cover.value == 0) return body;
-      // 变暗是叠黑（系统转场的做法，spec 07 §7.1），不是降透明度：降透明度会透出后面浅色的窗口背景，整屏发灰闪一下（2026-11-17 Compose 版录屏）
-      return DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(color: Color.fromRGBO(0, 0, 0, (1 - _p.dimAlpha) * cover.value)),
-        child: body,
+      final dragging = navigator?.userGestureInProgress ?? false;
+      final self = dragging ? animation.value : (animation.status == AnimationStatus.reverse ? _p.popExit.curve.flipped : _p.enter.curve).transform(animation.value);
+      final cover = dragging ? secondaryAnimation.value : (secondaryAnimation.status == AnimationStatus.reverse ? _p.popEnter.curve.flipped : _p.exit.curve).transform(secondaryAnimation.value);
+      return FractionalTranslation(
+        translation: Offset((1 - self) * _p.enterFrom + cover * _p.exitTo, 0),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(color: Color.fromRGBO(0, 0, 0, dim ? (1 - _p.dimAlpha) * cover : 0)),
+          child: child,
+        ),
       );
     },
   );
