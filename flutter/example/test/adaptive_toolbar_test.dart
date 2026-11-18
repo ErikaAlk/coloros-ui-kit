@@ -1,0 +1,58 @@
+import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget host(Widget child) => CoTheme.system(child: Directionality(textDirection: TextDirection.ltr,
+  child: MediaQuery(data: const MediaQueryData(), child: child)));
+
+void main() {
+  testWidgets('侧边窗格在大屏推开内容，中屏遮罩接收关闭', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var open = true;
+    late StateSetter update;
+    Widget page(bool overlay) => host(StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return CoSidePane(open: open, overlay: overlay, onOpenChange: (value) => setState(() => open = value),
+        pane: const ColoredBox(key: ValueKey('pane'), color: Color(0xFFFFFFFF)),
+        content: (_, inset) => const SizedBox.expand(key: ValueKey('content')));
+    }));
+    await tester.pumpWidget(page(false));
+    expect(tester.getTopLeft(find.byKey(const ValueKey('content'))).dx, CoTokens.adaptive.sidePaneWidth);
+    update(() => open = false);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pane')), findsNothing);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('content'))).dx, 0);
+    open = true;
+    await tester.pumpWidget(page(true));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byKey(const ValueKey('content'))).dx, 0);
+    await tester.tapAt(const Offset(700, 500));
+    await tester.pumpAndSettle();
+    expect(open, isFalse);
+  });
+
+  testWidgets('工具栏预备阶段保留旧项，弹簧结束后移除并支持中断', (tester) async {
+    var labels = ['复制', '分享'];
+    late StateSetter update;
+    await tester.pumpWidget(host(StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return Align(alignment: Alignment.bottomCenter, child: CoFloatingToolbar(groups: [
+        [for (final label in labels) CoToolbarAction(label: label, onTap: () {})],
+      ]));
+    })));
+    await tester.pumpAndSettle();
+    update(() => labels = ['复制']);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('分享'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 150));
+    update(() => labels = ['复制', '收藏']);
+    await tester.pumpAndSettle();
+    expect(find.text('分享'), findsNothing);
+    expect(find.text('收藏'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

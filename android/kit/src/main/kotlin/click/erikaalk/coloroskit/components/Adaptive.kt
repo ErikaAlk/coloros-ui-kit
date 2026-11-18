@@ -32,10 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -47,6 +50,48 @@ import androidx.compose.ui.unit.LayoutDirection
 import click.erikaalk.coloroskit.tokens.CoTokens
 
 private val A = CoTokens.Adaptive
+
+/** 侧边窗格（spec 03 §9）。中屏覆盖内容，大屏推开内容；[content] 收到工具栏起始预留宽度。
+ * [toggle] 由应用提供带语义的按钮，参数为当前开合状态与切换回调。紧凑窗口只呈现内容。
+ */
+@Composable
+fun CoSidePane(
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    pane: @Composable () -> Unit,
+    content: @Composable (toolbarStartInset: Dp) -> Unit,
+    modifier: Modifier = Modifier,
+    overlay: Boolean? = null,
+    toggle: (@Composable (open: Boolean, onToggle: () -> Unit) -> Unit)? = null,
+) {
+    val progress = remember { Animatable(if (open) 1f else 0f) }
+    LaunchedEffect(open) { progress.animateTo(if (open) 1f else 0f, tween(A.sidePaneDuration, easing = A.sidePaneEase.easing)) }
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
+        if (maxWidth < A.breakpoint || maxHeight < A.sidePaneMediumHeight) {
+            content(A.sidePaneContentInset * 0f)
+            return@BoxWithConstraints
+        }
+        val covering = overlay ?: (maxHeight < A.sidePaneExpandedHeight)
+        val p = progress.value
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val mask = CoTokens.Color.scrim.current
+        Box(Modifier.fillMaxSize().padding(start = if (covering) A.sidePaneWidth * 0f else A.sidePaneWidth * p)) {
+            content(if (toggle == null) A.sidePaneContentInset * 0f else A.sidePaneContentInset * (1f - p))
+            if (covering && p > 0f) Box(
+                Modifier.fillMaxSize().background(mask.copy(alpha = mask.alpha * p))
+                    .semantics { contentDescription = "关闭侧边窗格" }
+                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = { onOpenChange(false) }),
+            )
+        }
+        if (p > 0f) Box(
+            Modifier.align(Alignment.CenterStart).width(A.sidePaneWidth).fillMaxHeight()
+                .graphicsLayer { translationX = (if (rtl) 1f else -1f) * A.sidePaneWidth.toPx() * (1f - p) },
+        ) { pane() }
+        if (toggle != null) Box(
+            Modifier.align(Alignment.TopStart).padding(start = A.sidePaneButtonStart, top = A.sidePaneButtonTop).size(A.sidePaneButtonSize),
+        ) { toggle(open) { onOpenChange(!open) } }
+    }
+}
 
 /** 窗口宽 ≥ 600dp（COUI 的中 / 大屏，列表-详情开始双栏的宽度）。 */
 fun coIsExpanded(width: Dp): Boolean = width >= A.breakpoint
