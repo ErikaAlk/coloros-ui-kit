@@ -41,6 +41,11 @@ object BridgeTokens {
     object Caustic {
         val color1 = BThemed(0x2EFFFFFF.toInt(), 0x33FFFFFF.toInt())
         val color2 = BThemed(0x42FFFFFF.toInt(), 0x42FFFFFF.toInt())
+        val color3 = BThemed(0xCCFFFFFF.toInt(), 0x33FFFFFF.toInt())
+        object Level1 {
+            val bottom = 4.3f
+            val sdf = 9.23f
+        }
         val factor0 = 0.6f
         val factor1 = 0.6f
         val speed = 18.0f
@@ -92,6 +97,13 @@ object BridgeTokens {
         }
         object ChipTab {
             val radius = 40.0f
+            object Shadow {
+                val elevation = 100.0f
+                val alpha = 34
+                val lightY = -200.0f
+                val lightZ = 10000.0f
+                val lightR = 2000.0f
+            }
             val c1 = BThemed(0x144E4E4E.toInt(), 0x33B2B2B2.toInt())
             val selectedC1 = BThemed(0x66A3A1A1.toInt(), 0xA6505050.toInt())
             val m1 = BThemed(android.graphics.BlendMode.COLOR_DODGE, android.graphics.BlendMode.LUMINOSITY)

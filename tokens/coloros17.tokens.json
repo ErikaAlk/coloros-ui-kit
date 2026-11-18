@@ -3357,6 +3357,54 @@
         }
       }
     },
+    "color3": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.8
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.2
+        }
+      }
+    },
+    "level1": {
+      "bottom": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4.3,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "dp"
+        }
+      },
+      "sdf": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9.23,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "dp"
+        }
+      }
+    },
     "factor0": {
       "$type": "number",
       "$value": 0.6
@@ -3733,6 +3781,52 @@
         },
         "$extensions": {
           "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "shadow": {
+        "elevation": {
+          "$type": "dimension",
+          "$value": {
+            "value": 100.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "alpha": {
+          "$type": "number",
+          "$value": 34
+        },
+        "lightY": {
+          "$type": "dimension",
+          "$value": {
+            "value": -200.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "lightZ": {
+          "$type": "dimension",
+          "$value": {
+            "value": 10000.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "lightR": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2000.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
         }
       },
       "c1": {

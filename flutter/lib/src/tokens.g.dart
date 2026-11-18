@@ -300,6 +300,12 @@ final class CoTokensShadow {
   final CoTokensShadowFallbackLevel2 fallbackLevel2 = const CoTokensShadowFallbackLevel2._();
 }
 
+final class CoTokensCausticLevel1 {
+  const CoTokensCausticLevel1._();
+  final bottom = 4.3;
+  final sdf = 9.23;
+}
+
 final class CoTokensCausticLevel2 {
   const CoTokensCausticLevel2._();
   final bottom = 4.9;
@@ -328,6 +334,8 @@ final class CoTokensCaustic {
   const CoTokensCaustic._();
   final color1 = const Themed(Color(0x2EFFFFFF), Color(0x33FFFFFF));
   final color2 = const Themed(Color(0x42FFFFFF), Color(0x42FFFFFF));
+  final color3 = const Themed(Color(0xCCFFFFFF), Color(0x33FFFFFF));
+  final CoTokensCausticLevel1 level1 = const CoTokensCausticLevel1._();
   final factor0 = 0.6;
   final factor1 = 0.6;
   final speed = 18.0;
@@ -371,6 +379,15 @@ final class CoTokensMaterialBottomBar {
   final m2 = const Themed(BlendMode.luminosity, BlendMode.luminosity);
 }
 
+final class CoTokensMaterialChipTabShadow {
+  const CoTokensMaterialChipTabShadow._();
+  final elevation = 100.0;
+  final alpha = 34;
+  final lightY = -200.0;
+  final lightZ = 10000.0;
+  final lightR = 2000.0;
+}
+
 final class CoTokensMaterialChipTabStroke {
   const CoTokensMaterialChipTabStroke._();
   final edgeAlpha = const Themed(0.2, 0.6);
@@ -383,6 +400,7 @@ final class CoTokensMaterialChipTabStroke {
 final class CoTokensMaterialChipTab {
   const CoTokensMaterialChipTab._();
   final radius = 40.0;
+  final CoTokensMaterialChipTabShadow shadow = const CoTokensMaterialChipTabShadow._();
   final c1 = const Themed(Color(0x144E4E4E), Color(0x33B2B2B2));
   final selectedC1 = const Themed(Color(0x66A3A1A1), Color(0xA6505050));
   final m1 = const Themed(BlendMode.colorDodge, BlendMode.luminosity);
