@@ -96,7 +96,7 @@ class _StreamingTextState extends State<CoStreamingText> with SingleTickerProvid
         spans.add(TextSpan(text: widget.text.substring(offset, letter.end), style: TextStyle(color: ink.withValues(alpha: color.a * progress))));
         offset = letter.end;
       }
-      if (offset < widget.text.length) spans.add(TextSpan(text: widget.text.substring(offset), style: const TextStyle(color: Color(0))));
+      if (offset < widget.text.length) spans.add(TextSpan(text: widget.text.substring(offset), style: const TextStyle(color: Color(0x00000000))));
       return Text.rich(TextSpan(children: spans), style: style);
     }));
   }
