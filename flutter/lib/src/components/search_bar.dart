@@ -60,9 +60,7 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() {
-      if (_focus.hasFocus) _setEditing(true);
-    });
+    _focus.addListener(() => _setEditing(_focus.hasFocus));
     widget.controller.addListener(_onText);
   }
 
@@ -134,6 +132,7 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
               child: Stack(alignment: Alignment.centerLeft, children: [
                 if (text.isEmpty) IgnorePointer(child: Text(widget.hint, maxLines: 1, style: TextStyle(fontSize: _s.textSize, color: hintColor))),
                 EditableText(
+                  groupId: _focus,
                   controller: widget.controller,
                   focusNode: _focus,
                   readOnly: !e,
@@ -145,7 +144,6 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
                   cursorColor: accent,
                   backgroundCursorColor: c.label3.of(dark),
                   selectionColor: accent.withValues(alpha: 0.3),
-                  // 点外部只收键盘，不退出编辑态（"取消"键还在）
                   onTapOutside: _outside.down,
                   onTapUpOutside: (e) => _outside.up(e, _focus),
                 ),
@@ -182,7 +180,7 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
               final p = _p.value;
               return Row(children: [
                 if (widget.navigation != null) ...[CoBarButton(widget.navigation!), SizedBox(width: _s.buttonGap)],
-                Expanded(child: capsule),
+                Expanded(child: TextFieldTapRegion(groupId: _focus, child: capsule)),
                 if (widget.actions.isNotEmpty)
                   _collapse(1 - p, _s.outerScaleEdit, Row(mainAxisSize: MainAxisSize.min, children: [
                     for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a)],
