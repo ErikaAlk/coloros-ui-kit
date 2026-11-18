@@ -303,6 +303,8 @@
       "light": "#42FFFFFF",
       "dark": "#42FFFFFF"
     },
+    "color3": {"light": "#CCFFFFFF", "dark": "#33FFFFFF"},
+    "level1": {"bottom": "4.3dp", "sdf": "9.23dp"},
     "factor0": 0.6,
     "factor1": 0.6,
     "speed": 18.0,
@@ -367,6 +369,7 @@
     "chipTab": {
       "$comment": "COUIChipTab：CONTENT_CHIP_TAB / SELECTED，40px；两态共用混合模式，按选中层进度插值。描边 FRAMEWORK_CAPSULE_2 从零插值。",
       "radius": "40px",
+      "shadow": {"elevation": "100dp", "alpha": 34, "lightY": "-200dp", "lightZ": "10000dp", "lightR": "2000dp"},
       "c1": {"light": "#144E4E4E", "dark": "#33B2B2B2"},
       "selectedC1": {"light": "#66A3A1A1", "dark": "#A6505050"},
       "m1": {"light": "blend:COLOR_DODGE", "dark": "blend:LUMINOSITY"},

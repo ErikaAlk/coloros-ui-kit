@@ -108,6 +108,11 @@ export const CoTokens = {
   caustic: {
     color1: { light: '#FFFFFF2E', dark: '#FFFFFF33' },
     color2: { light: '#FFFFFF42', dark: '#FFFFFF42' },
+    color3: { light: '#FFFFFFCC', dark: '#FFFFFF33' },
+    level1: {
+      bottom: 4.3,
+      sdf: 9.23,
+    },
     factor0: 0.6,
     factor1: 0.6,
     speed: 18,
@@ -159,6 +164,13 @@ export const CoTokens = {
     },
     chipTab: {
       radius: 40,
+      shadow: {
+        elevation: 100,
+        alpha: 34,
+        lightY: -200,
+        lightZ: 10000,
+        lightR: 2000,
+      },
       c1: { light: '#4E4E4E14', dark: '#B2B2B233' },
       selectedC1: { light: '#A3A1A166', dark: '#505050A6' },
       m1: { light: 'color-dodge', dark: 'luminosity' },

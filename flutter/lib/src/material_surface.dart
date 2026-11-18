@@ -38,9 +38,13 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled, double fraction
 
 /// 外阴影（颜色, 高度 dp）：悬浮栏与附属圆钮为焦散下阴影（等级 7），顶栏按钮为等级 6；材质关闭时悬浮栏退回 fallbackLevel2。FAB 始终是 fallbackLevel2（12dp）。
 /// ponytail: 用 Flutter 的 drawShadow（与 Android 同一套 Skia 阴影），没有复现 OplusView 覆盖的光源几何
-(Color, double)? _shadowFor(CoMaterialPreset p, bool materialOff) {
+(Color, double)? _shadowFor(CoMaterialPreset p, bool materialOff, double fraction, bool chipCaustic) {
   final s = CoTokens.shadow;
   switch (p) {
+    case CoMaterialPreset.chipTab:
+      if (chipCaustic) return (Color.fromARGB(s.causticUpper.alpha, 0, 0, 0), s.causticUpper.elevation * fraction);
+      final ordinary = CoTokens.material.chipTab.shadow;
+      return (Color.fromARGB(ordinary.alpha, 0, 0, 0), ordinary.elevation * fraction);
     case CoMaterialPreset.floatingBar:
     case CoMaterialPreset.accessory:
       return materialOff ? (s.fallbackLevel2.color, s.fallbackLevel2.elevation) : (Color.fromARGB(s.causticDown.alpha, 0, 0, 0), s.causticDown.elevation);
@@ -56,9 +60,10 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled, double fraction
 }
 
 /// 焦散（spec 02 §2.5）：悬浮栏 level4、附属圆钮 level5 用 color_2，顶栏按钮 level2 用 color_1；其他预设没有。
-({Color color, double bottom, double sdf})? _causticFor(CoMaterialPreset p, bool dark) {
+({Color color, double bottom, double sdf})? _causticFor(CoMaterialPreset p, bool dark, double fraction, bool chipCaustic) {
   final c = CoTokens.caustic;
   return switch (p) {
+    CoMaterialPreset.chipTab when chipCaustic => (color: c.color3.of(dark).withValues(alpha: c.color3.of(dark).a * fraction), bottom: c.level1.bottom, sdf: c.level1.sdf),
     CoMaterialPreset.floatingBar => (color: c.color2.of(dark), bottom: c.level4.bottom, sdf: c.level4.sdf),
     CoMaterialPreset.accessory => (color: c.color2.of(dark), bottom: c.level5.bottom, sdf: c.level5.sdf),
     CoMaterialPreset.topBarCircle || CoMaterialPreset.topBarCapsule => (color: c.color1.of(dark), bottom: c.level2.bottom, sdf: c.level2.sdf),
@@ -258,11 +263,13 @@ class CoMaterialSurface extends StatelessWidget {
             ),
           );
           // 焦散跟描边开关走（isCausticShadowEffectEnable：描边开且 OS ≥ 40.12）
-          final caustic = s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark);
+          final caustic = s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
           surface = caustic == null ? blurred : _CausticGlow(spec: caustic, child: blurred);
         }
-        final shadow = _shadowFor(preset, s.materialOff);
-        final shadowed = shadow == null ? surface : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: surface);
+        final independentCaustic = preset == CoMaterialPreset.chipTab && s.chipTabCaustic && (s.materialOff || !approximate || CoDrawableMaterial.of(context));
+        final layered = independentCaustic ? _CausticGlow(spec: _causticFor(preset, dark, fraction, true)!, child: surface) : surface;
+        final shadow = _shadowFor(preset, s.materialOff, fraction, s.chipTabCaustic);
+        final shadowed = shadow == null ? layered : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: layered);
         final spot = spotlight;
         if (spot == null || s.materialOff) return shadowed;
         return CoSpotlight(spec: spot, shape: shape, child: shadowed);
@@ -297,7 +304,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
   @override
   void didUpdateWidget(_NativeMaterial oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.preset == CoMaterialPreset.chipTab && oldWidget.fraction != widget.fraction && _id != null) {
+    if (widget.preset == CoMaterialPreset.chipTab && _id != null) {
       const MethodChannel('coloros_ui_kit').invokeMethod<void>('chipTabFraction', [_id, widget.fraction]);
     }
   }
@@ -553,7 +560,8 @@ class _CoSpotlightState extends State<CoSpotlight> with SingleTickerProviderStat
       ..setFloat(11, br.dx)
       ..setFloat(12, br.dy)
       ..setFloat(13, (br - tl).dx.abs() < (br - tl).dy.abs() ? (br.dx - tl.dx) / 2 : (br.dy - tl.dy) / 2)
-      ..setFloat(14, spec.blend.of(dark) == BlendMode.plus ? 1 : 0);
+      ..setFloat(14, switch (spec.blend.of(dark)) { BlendMode.overlay => 0, BlendMode.plus => 1, BlendMode.srcOver => 2,
+        _ => throw StateError('不支持的光斑混合模式') });
     return ClipRect(child: BackdropFilter(filter: ui.ImageFilter.shader(shader), child: const SizedBox.expand()));
   }
 }

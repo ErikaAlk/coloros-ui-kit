@@ -112,6 +112,11 @@ object CoTokens {
     object Caustic {
         val color1 = Themed(androidx.compose.ui.graphics.Color(0x2EFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
         val color2 = Themed(androidx.compose.ui.graphics.Color(0x42FFFFFF), androidx.compose.ui.graphics.Color(0x42FFFFFF))
+        val color3 = Themed(androidx.compose.ui.graphics.Color(0xCCFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        object Level1 {
+            val bottom = (4.3).dp
+            val sdf = (9.23).dp
+        }
         val factor0 = 0.6f
         val factor1 = 0.6f
         val speed = 18.0f
@@ -163,6 +168,13 @@ object CoTokens {
         }
         object ChipTab {
             val radius = 40.0f
+            object Shadow {
+                val elevation = (100).dp
+                val alpha = 34
+                val lightY = (-200).dp
+                val lightZ = (10000).dp
+                val lightR = (2000).dp
+            }
             val c1 = Themed(androidx.compose.ui.graphics.Color(0x144E4E4E), androidx.compose.ui.graphics.Color(0x33B2B2B2))
             val selectedC1 = Themed(androidx.compose.ui.graphics.Color(0x66A3A1A1), androidx.compose.ui.graphics.Color(0xA6505050))
             val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.Luminosity)

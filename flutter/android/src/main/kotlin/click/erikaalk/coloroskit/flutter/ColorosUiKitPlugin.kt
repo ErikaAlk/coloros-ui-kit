@@ -59,6 +59,7 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
         "stroke" to MaterialState.strokeEnabled(context),
         "windowBlur" to MaterialState.windowBlurEnabled(context),
         "smoothCorner" to SmoothPath.available,
+        "chipTabCaustic" to click.erikaalk.coloroskit.bridge.chipTabCausticEnabled(context),
     )
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -217,7 +218,12 @@ private class Spotlight(private val host: View, spec: Map<*, *>, private val cor
     private val shader = RuntimeShader(SpotlightShader.AGSL)
     private val paint = Paint().apply {
         shader = this@Spotlight.shader
-        blendMode = runCatching { BlendMode.valueOf((spec["blend"] as String).uppercase()) }.getOrDefault(BlendMode.OVERLAY)
+        blendMode = when (val blend = spec["blend"] as String) {
+            "overlay" -> BlendMode.OVERLAY
+            "plus" -> BlendMode.PLUS
+            "srcOver" -> BlendMode.SRC_OVER
+            else -> error("不支持的光斑混合模式：$blend")
+        }
     }
     private val glow = SpringValue(0f)
     private val fade = SpringValue(0f)
