@@ -104,6 +104,10 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
     var tab2 by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = remember { CoSearchBarState() }
+    var aiStep by rememberSaveable { mutableIntStateOf(0) }
+    var thinkingExpanded by rememberSaveable { mutableStateOf(true) }
+    val notes = listOf("读取起点和终点。", "比较两条路线的步行时间。")
+    val answer = listOf("建议步行前往东门。", "沿湖边小路行走约十分钟。")
     BackHandler(search.editing) { search.cancel() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
@@ -120,6 +124,13 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
                 listOf("推荐", "关注", "科技", "设计", "摄影", "旅行", "美食", "音乐", "电影", "读书"), tab2, { tab2 = it }, middle = true,
             )
             Spacer(Modifier.height(8.dp))
+            click.erikaalk.coloroskit.components.CoThinkingSection(notes.take(aiStep).joinToString(""), thinkingExpanded,
+                { thinkingExpanded = it }, thinking = aiStep < notes.size)
+            Card {
+                click.erikaalk.coloroskit.components.CoStreamingText(answer.take(aiStep).joinToString(""))
+                click.erikaalk.coloroskit.components.CoButton(if (aiStep < notes.size) "追加片段" else "重新演示",
+                    { aiStep = if (aiStep < notes.size) aiStep + 1 else 0 })
+            }
             Card {
                 CoText("聊天（布局交互参考 X 私信，视觉用 COUI）")
                 click.erikaalk.coloroskit.components.CoButton("打开聊天演示", openChat, Modifier.fillMaxWidth())

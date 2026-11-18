@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compose 和 Flutter 新增 `CoStreamingText` 和 `CoThinkingSection`，支持累计正文分段追加、按字素淡入、思考过程展开收起和完成状态。
+
 - Flutter 新增 `CoCard`、`CoCardRow`、面板标题、顶栏菜单和浮动编辑工具栏。示例首页提供私信和日期输入入口。
 - Compose 和 Flutter 新增侧边窗格、会话列表行、Chip 标签栏、月历、限时选择器、数字键盘、可展开分组和 Lottie 加载，浮动工具栏支持增删操作中途改变。
 - 十种单色主题使用系统资源中的独立参数。生成器支持 DTCG，两端示例提供本地截图回归基线。Flutter 示例升级到 3.50。

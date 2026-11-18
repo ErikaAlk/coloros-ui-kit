@@ -52,3 +52,4 @@ export 'src/theme.dart';
 export 'src/tokens.g.dart';
 export 'src/touch_motion.dart';
 export 'src/shapes.dart';
+export 'src/components/ai.dart';
