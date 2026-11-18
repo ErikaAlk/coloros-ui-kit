@@ -13,6 +13,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,7 +74,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.coThemeColor
@@ -81,7 +83,6 @@ import click.erikaalk.coloroskit.material.CoMaterialSurface
 import click.erikaalk.coloroskit.motion.coTouchMotion
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val H = CoTokens.Chat
@@ -100,7 +101,7 @@ class CoReaction(val emoji: String, val count: Int, val mine: Boolean)
  * 自己的消息靠右、主题色底；对方的靠左、fill8 底。最宽行宽 × 0.78。同一人连续消息用 [group] 收拢相邻角。
  * 只有 1–3 个表情的消息不画气泡、放大到 36sp（X 的做法）。
  * 整体跟手按压；长按振动后回调 [onLongPress]（应用在这里弹 [CoBottomSheet] + [CoMessageActionPanel]，同 X 的长按面板）。
- * [onReply] 非空时可向右滑动回复：阻力 0.5、最多 80dp，越过 56dp 振动、松手触发，弹簧回位。读屏有「回复」操作。
+ * [onReply] 非空时可向内侧滑动回复。越过阈值振动，松手触发，读屏有「回复」操作。
  * [meta] 是组尾下方的时间 / 状态行；[avatar] 是群聊里对方组尾的头像（32dp）。
  * 圆角用普通圆角：平滑圆角只支持统一半径，分组后四角不同〔推〕。
  */
@@ -121,7 +122,8 @@ fun CoChatBubble(
     val view = LocalView.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val drag = remember { Animatable(0f) }
+    val direction = if (mine == (LocalLayoutDirection.current == LayoutDirection.Ltr)) -1f else 1f
+    val drag = remember(direction, onReply != null) { Animatable(0f) }
     val replyNow by rememberUpdatedState(onReply)
     val threshold = with(density) { H.replyThreshold.toPx() }
     val maxDrag = with(density) { H.replyMaxDrag.toPx() }
@@ -146,15 +148,15 @@ fun CoChatBubble(
                     Box(Modifier.size(H.avatarSize)) { if (last) avatar() }
                     Spacer(Modifier.width(H.avatarGap))
                 }
-                Box(contentAlignment = Alignment.CenterStart) {
+                Box(contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                     // 回复图标：跟着位移从 0 到 1
                     if (onReply != null) ReplyIcon(c.label2.current, Modifier.graphicsLayer {
                         val f = (drag.value / threshold).coerceIn(0f, 1f)
                         alpha = f; scaleX = 0.5f + 0.5f * f; scaleY = scaleX
-                        translationX = drag.value / 2 - size.width
+                        translationX = direction * (drag.value - size.width) / 2
                     })
                     Column(
-                        Modifier.offset { IntOffset(drag.value.roundToInt(), 0) },
+                        Modifier.graphicsLayer { translationX = direction * drag.value },
                         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
                     ) {
                         Box(
@@ -166,7 +168,7 @@ fun CoChatBubble(
                                     onLongClick = onLongPress?.let { cb -> { haptic(view); cb() } }, onClick = {},
                                 )
                                 .let { m ->
-                                    if (onReply == null) m else m.pointerInput(threshold, maxDrag) {
+                                    if (onReply == null) m else m.pointerInput(threshold, maxDrag, direction) {
                                         var crossed = false
                                         detectHorizontalDragGestures(
                                             onDragStart = { crossed = false },
@@ -176,8 +178,8 @@ fun CoChatBubble(
                                             },
                                             onDragCancel = { scope.launch { drag.animateTo(0f, H.replyReturn.spec()) } },
                                         ) { change, dx ->
-                                            val next = (drag.value + dx * H.replyResistance).coerceIn(0f, maxDrag)
-                                            if (next == drag.value && dx < 0) return@detectHorizontalDragGestures
+                                            val next = (drag.value + dx * direction * H.replyResistance).coerceIn(0f, maxDrag)
+                                            if (next == drag.value && dx * direction < 0) return@detectHorizontalDragGestures
                                             change.consume()
                                             val nowCrossed = next >= threshold
                                             if (nowCrossed && !crossed) haptic(view)
@@ -363,6 +365,29 @@ fun CoChatHeader(
     }
 }
 
+class CoChatReply(val sender: String, val summary: String, val onCancel: () -> Unit)
+
+@Composable
+private fun ReplyPreview(reply: CoChatReply) {
+    val c = CoTokens.Color
+    Row(Modifier.fillMaxWidth().padding(start = H.composerGap, end = H.composerTrailingGap, top = H.composerGap),
+        horizontalArrangement = Arrangement.spacedBy(H.composerGap), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(CoTokens.TopBar.buttonSize).background(c.fill8.current, RoundedCornerShape(H.composerGap)), contentAlignment = Alignment.Center) {
+            ReplyIcon(c.label2.current, Modifier)
+        }
+        Column(Modifier.weight(1f)) {
+            BasicText("回复给 ${reply.sender}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.headlineS.toTextStyle().copy(color = c.label1.current))
+            BasicText(reply.summary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label2.current))
+        }
+        Box(Modifier.size(H.composerMinHeight).clip(CoCircleShape).clickable(role = Role.Button, onClick = reply.onCancel)
+            .semantics { contentDescription = "取消回复" }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(H.replyIconSize).background(c.fill8.current, CoCircleShape), contentAlignment = Alignment.Center) {
+                BasicText("×", style = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label2.current))
+            }
+        }
+    }
+}
+
 /**
  * 聊天输入栏（spec 10 §5；布局参考 X）：左侧附件圆钮 [attach] → 材质输入胶囊（最多 5 行）。
  * 胶囊右端：没有文字时是 [voice]（语音键，应用给图标），有文字时换成 32dp 主题色实心圆的发送键，从 0.5 放大进来。
@@ -379,6 +404,7 @@ fun CoChatComposer(
     attach: CoBarAction? = null,
     voice: CoBarAction? = null,
     sendLabel: String = "发送",
+    reply: CoChatReply? = null,
 ) {
     val c = CoTokens.Color
     val dark = LocalCoDark.current
@@ -407,6 +433,8 @@ fun CoChatComposer(
             shape = RoundedCornerShape(H.composerMinHeight / 2),
             modifier = Modifier.weight(1f).heightIn(min = H.composerMinHeight),
         ) {
+            Column {
+            if (reply != null) ReplyPreview(reply)
             Row(Modifier.fillMaxWidth().padding(start = H.composerInputPaddingH, end = H.composerTrailingGap), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f).heightIn(min = H.composerMinHeight).padding(vertical = H.bubblePaddingV), contentAlignment = Alignment.CenterStart) {
                     if (text.isEmpty()) BasicText(hint, maxLines = 1, style = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label2.current))
@@ -435,6 +463,7 @@ fun CoChatComposer(
                         contentAlignment = Alignment.Center,
                     ) { SendIcon(c.onPrimary.current) }
                 }
+            }
             }
         }
     }

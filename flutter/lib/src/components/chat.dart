@@ -33,7 +33,7 @@ double coChatGap(bool sameSender) => sameSender ? _h.groupGap : _h.senderGap;
 /// 聊天气泡（spec 10 §2–3；布局与交互参考 X 私信，视觉用本库 token）。与 Compose `CoChatBubble` 同规则：
 /// 自己的靠右、主题色底；对方的靠左、fill8 底；最宽行宽 × 0.78；只有 1–3 个表情时不画气泡、放大到 36sp；
 /// 整体跟手按压；长按振动后回调 [onLongPress]（应用在这里弹 `showCoBottomSheet` + [CoMessageActionPanel]）；
-/// [onReply] 非空时可向右滑动回复（阻力 0.5、最多 80dp，越过 56dp 振动、松手触发，弹簧回位），读屏有「回复」操作。
+/// [onReply] 非空时可向内侧滑动回复。越过阈值振动，松手触发，读屏有「回复」操作。
 class CoChatBubble extends StatefulWidget {
   const CoChatBubble({
     super.key,
@@ -73,16 +73,22 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
     super.dispose();
   }
 
+  double get _direction => widget.mine == (Directionality.of(context) == TextDirection.ltr) ? -1 : 1;
+
   void _update(DragUpdateDetails d) {
-    final next = (_drag.value + d.delta.dx * _h.replyResistance).clamp(0.0, _h.replyMaxDrag);
+    final next = (_drag.value + d.delta.dx * _direction * _h.replyResistance).clamp(0.0, _h.replyMaxDrag);
     _drag.snap(next);
     final crossed = next >= _h.replyThreshold;
     if (crossed && !_crossed) CoNative.haptic(302);
     _crossed = crossed;
   }
 
-  void _end([DragEndDetails? _]) {
+  void _end(DragEndDetails _) {
     if (_crossed) widget.onReply?.call();
+    _reset();
+  }
+
+  void _reset() {
     _crossed = false;
     _drag.animateTo(0, _h.replyReturn);
   }
@@ -122,7 +128,7 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
                   },
             onHorizontalDragUpdate: widget.onReply == null ? null : _update,
             onHorizontalDragEnd: widget.onReply == null ? null : _end,
-            onHorizontalDragCancel: widget.onReply == null ? null : _end,
+            onHorizontalDragCancel: widget.onReply == null ? null : _reset,
             // 只有 1–3 个表情的消息不画气泡，直接放大显示（X 私信的做法）
             child: jumbo
                 ? Text(widget.text, style: TextStyle(fontSize: _h.jumboEmojiSize))
@@ -135,6 +141,10 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
                   ),
           ),
         ),
+      );
+      bubble = Listener(
+        onPointerCancel: widget.onReply == null ? null : (_) => _reset(),
+        child: bubble,
       );
       bubble = Semantics(
         customSemanticsActions: widget.onReply == null ? null : {const CustomSemanticsAction(label: '回复'): widget.onReply!},
@@ -159,14 +169,15 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
           final f = (_drag.value / _h.replyThreshold).clamp(0.0, 1.0);
           return Stack(clipBehavior: Clip.none, alignment: AlignmentDirectional.centerStart, children: [
             if (widget.onReply != null)
-              Positioned(
-                left: _drag.value / 2 - _h.replyIconSize,
+              PositionedDirectional(
+                start: mine ? null : (_drag.value - _h.replyIconSize) / 2,
+                end: mine ? (_drag.value - _h.replyIconSize) / 2 : null,
                 child: Opacity(
                   opacity: f,
                   child: Transform.scale(scale: 0.5 + 0.5 * f, child: CustomPaint(size: Size.square(_h.replyIconSize), painter: _ReplyPainter(c.label2.of(dark)))),
                 ),
               ),
-            Transform.translate(offset: Offset(_drag.value, 0), child: child),
+            Transform.translate(offset: Offset(_direction * _drag.value, 0), child: child),
           ]);
         },
         child: column,
@@ -420,7 +431,7 @@ class CoChatHeader extends StatelessWidget {
 /// `MediaQuery.removeViewInsets` 让过的不会重复让。底下不托渐变模糊（用户 2026-11-17 定），消息从输入栏后面露出；
 /// 附件钮、输入胶囊用悬浮底栏材质（自带模糊）。点输入栏以外的地方失焦收键盘。
 class CoChatComposer extends StatefulWidget {
-  const CoChatComposer({super.key, required this.controller, required this.onSend, this.hint = '私信', this.attach, this.voice, this.sendLabel = '发送'});
+  const CoChatComposer({super.key, required this.controller, required this.onSend, this.hint = '私信', this.attach, this.voice, this.sendLabel = '发送', this.reply});
 
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -428,6 +439,7 @@ class CoChatComposer extends StatefulWidget {
   final CoBarAction? attach;
   final CoBarAction? voice;
   final String sendLabel;
+  final CoChatReply? reply;
 
   @override
   State<CoChatComposer> createState() => _CoChatComposerState();
@@ -528,7 +540,9 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
       preset: CoMaterialPreset.floatingBar,
       fallbackColor: c.bar.of(dark),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_h.composerMinHeight / 2)),
-      child: ConstrainedBox(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (widget.reply case final reply?) _ReplyPreview(reply),
+        ConstrainedBox(
         constraints: BoxConstraints(minHeight: _h.composerMinHeight),
         child: Padding(
           padding: EdgeInsets.only(left: _h.composerInputPaddingH, right: _h.composerTrailingGap),
@@ -558,7 +572,8 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
             SizedBox(height: _h.composerMinHeight, child: Center(child: trailing)),
           ]),
         ),
-      ),
+        ),
+      ]),
     );
     // 键盘弹起时 viewInsets 是键盘高度、padding 底部归零；收起时反过来，所以两者相加就是要让出的高度
     final bottom = MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
@@ -580,6 +595,46 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
         ),
         ),
       ),
+    );
+  }
+}
+
+class CoChatReply {
+  const CoChatReply({required this.sender, required this.summary, required this.onCancel});
+
+  final String sender;
+  final String summary;
+  final VoidCallback onCancel;
+}
+
+class _ReplyPreview extends StatelessWidget {
+  const _ReplyPreview(this.reply);
+  final CoChatReply reply;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CoTheme.darkOf(context);
+    final c = CoTokens.color;
+    final secondary = c.label2.of(dark);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: _h.composerGap, end: _h.composerTrailingGap, top: _h.composerGap),
+      child: Row(children: [
+        Container(width: CoTokens.topBar.buttonSize, height: CoTokens.topBar.buttonSize, alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.fill8.of(dark), borderRadius: BorderRadius.circular(_h.composerGap)),
+          child: CustomPaint(size: Size.square(_h.replyIconSize), painter: _ReplyPainter(secondary))),
+        SizedBox(width: _h.composerGap),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('回复给 ${reply.sender}', maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.headlineS.toTextStyle(color: c.label1.of(dark))),
+          Text(reply.summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.type.bodyL.toTextStyle(color: secondary)),
+        ])),
+        SizedBox(width: _h.composerGap),
+        Semantics(button: true, label: '取消回复', child: GestureDetector(onTap: reply.onCancel, behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(dimension: _h.composerMinHeight, child: Center(child: Container(
+            width: _h.replyIconSize, height: _h.replyIconSize, alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.fill8.of(dark), shape: BoxShape.circle),
+            child: ExcludeSemantics(child: Text('×', style: CoTokens.type.bodyXL.toTextStyle(color: secondary))),
+          ))))),
+      ]),
     );
   }
 }
