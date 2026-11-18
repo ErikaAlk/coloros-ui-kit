@@ -30,6 +30,7 @@ dependencies {
     api(libs.compose.foundation)
     api(libs.androidx.navigation.compose)
     implementation(libs.androidx.dynamicanimation)
+    implementation("com.airbnb.android:lottie-compose:6.7.1")
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)

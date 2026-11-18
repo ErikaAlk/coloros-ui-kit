@@ -161,6 +161,22 @@ object CoTokens {
             val c2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0xB3262626))
             val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Luminosity)
         }
+        object ChipTab {
+            val radius = 40.0f
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0x144E4E4E), androidx.compose.ui.graphics.Color(0x33B2B2B2))
+            val selectedC1 = Themed(androidx.compose.ui.graphics.Color(0x66A3A1A1), androidx.compose.ui.graphics.Color(0xA6505050))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.Luminosity)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x14606060), androidx.compose.ui.graphics.Color(0x33303030))
+            val selectedC2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0x4CA7A7A7))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Overlay)
+            object Stroke {
+                val edgeAlpha = Themed(0.2f, 0.6f)
+                val edgeWidth = Themed((2).dp, (2).dp)
+                val fadeIn = Themed(0.1f, 0.02f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
+        }
         object SecondaryButton {
             val radius = 25.0f
             val c1 = Themed(androidx.compose.ui.graphics.Color(0xCCFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
@@ -1202,6 +1218,45 @@ object CoTokens {
         val statementExitSize = (16).sp
         val statementExitMinHeight = (32).dp
         val statementTitleGap = (12).dp
+    }
+    object ChipTab {
+        val height = (32).dp
+        val strokeWidth = (0.6).dp
+        val textSize = (14).sp
+        val gap = (8).dp
+        val uncheckedOverlay = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
+        val checkedOverlay = androidx.compose.ui.graphics.Color(0x40FFFFFF)
+        val stroke = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
+        val selection = CoSpring(0.0f, 0.2f)
+    }
+    object NumericKeyboard {
+        val width = (248).dp
+        val height = (326).dp
+        val keySize = (68).dp
+        val numberSize = (32).dp
+        val numberOffsetY = (1).dp
+        val rows = 4
+        val columns = 3
+        val haptic = 301
+    }
+    object Calendar {
+        val dayHeight = (40).dp
+        val weekHeight = (40).dp
+        val textSize = (14).sp
+        val selectionDiameter = (32).dp
+        val todayStroke = (1.8).dp
+        val paddingH = (16).dp
+        val minWidth = (300).dp
+        val maxWidth = (724).dp
+        val titleSize = (16).sp
+    }
+    object TimeLimitPicker {
+        val columnWidth = (76).dp
+        val unitSize = (16).dp
+    }
+    object LottieLoading {
+        val large = (26).dp
+        val small = (16).dp
     }
     object PullRefresh {
         val trigger = (72).dp

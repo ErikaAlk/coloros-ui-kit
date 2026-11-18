@@ -48,6 +48,12 @@ class CoTrailingSwitch extends CoTrailing {
   final ValueChanged<bool>? onChanged;
 }
 
+/// 自定义行尾内容，与标题之间保留列表的状态间距。
+class CoTrailingCustom extends CoTrailing {
+  const CoTrailingCustom(this.child);
+  final Widget child;
+}
+
 ShapeBorder _cardShape(CoCardPosition p) => coSmoothShape(
       _l.cardRadius,
       top: p == CoCardPosition.head || p == CoCardPosition.full,
@@ -186,6 +192,7 @@ class _Trailing extends StatelessWidget {
           SizedBox(width: _l.arrowGap),
           const _Arrow(menu: true),
         ]),
+      CoTrailingCustom(:final child) => Padding(padding: EdgeInsets.only(left: _l.statusGap), child: child),
       // 整行是可切换节点，开关本身不单独接收点击、不进无障碍树（COUI 的 Checkable 行转发）
       CoTrailingSwitch(:final value) => Row(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: _l.switchGap),

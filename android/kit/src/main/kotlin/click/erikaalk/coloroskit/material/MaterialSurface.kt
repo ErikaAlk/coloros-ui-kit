@@ -38,6 +38,7 @@ fun CoMaterialSurface(
     modifier: Modifier = Modifier,
     fallbackElevation: Dp = 0.dp,
     fallbackShadowColor: Color = Color.Black,
+    keepFallbackWithoutBlur: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -63,7 +64,7 @@ fun CoMaterialSurface(
                 }
             },
         )
-        if (!applied) {
+        if (!applied || keepFallbackWithoutBlur && !MaterialState.blurEnabled(ctx)) {
             Box(
                 Modifier.matchParentSize()
                     .shadow(fallbackElevation, shape, ambientColor = fallbackShadowColor, spotColor = fallbackShadowColor)

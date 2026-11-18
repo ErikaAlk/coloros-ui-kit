@@ -169,4 +169,36 @@ internal fun dateOrder(locale: Locale): List<Char> {
 private fun yearLabel(y: Int, locale: Locale) = when (locale.language) { "zh", "ja" -> "${y}年"; "ko" -> "${y}년"; else -> "$y" }
 private fun dayLabel(d: Int, locale: Locale) = when (locale.language) { "zh", "ja" -> "${d}日"; "ko" -> "${d}일"; else -> "$d" }
 
+/** COUITimeLimitPicker 的无单位文字形态：时分列各 76dp，24 小时制补零，数值范围为时刻。 */
+@Composable
+fun CoTimeLimitPicker(
+    time: LocalTime,
+    onTimeChange: (LocalTime) -> Unit,
+    modifier: Modifier = Modifier,
+    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+    locale: Locale = Locale.getDefault(),
+) {
+    val width = CoTokens.TimeLimitPicker.columnWidth
+    val amPmFirst = remember(locale) { DateFormat.getBestDateTimePattern(locale, "hm").startsWith("a") }
+    val amPm: @Composable () -> Unit = {
+        val labels = remember(locale) { java.text.DateFormatSymbols.getInstance(locale).amPmStrings }
+        CoNumberPicker(time.hour / 12, { onTimeChange(time.withHour(time.hour % 12 + it * 12)) }, 0..1,
+            Modifier.width(T.ampmWidth), format = { labels[it] }, showDivider = false)
+    }
+    PickerFrame(modifier) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!is24Hour && amPmFirst) amPm()
+                CoNumberPicker(if (is24Hour) time.hour else (time.hour + 11) % 12 + 1,
+                    { onTimeChange(time.withHour(if (is24Hour) it else it % 12 + time.hour / 12 * 12)) },
+                    if (is24Hour) 0..23 else 1..12, Modifier.width(width), wrap = true,
+                    format = { if (is24Hour) "%02d".format(locale, it) else it.toString() }, showDivider = false)
+                CoNumberPicker(time.minute, { onTimeChange(time.withMinute(it)) }, 0..59, Modifier.width(width), wrap = true,
+                    format = { "%02d".format(locale, it) }, showDivider = false)
+                if (!is24Hour && !amPmFirst) amPm()
+            }
+        }
+    }
+}
+
 private fun LocalDate.coerceIn(a: LocalDate, b: LocalDate) = if (isBefore(a)) a else if (isAfter(b)) b else this
