@@ -209,6 +209,17 @@ class _CoPressMaskState extends State<CoPressMask> with SingleTickerProviderStat
   Timer? _pending;
   Offset? _down;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false) {
+      _pending?.cancel();
+      _pending = null;
+      _down = null;
+      _a.value = 0;
+    }
+  }
+
   Future<void> _to(double v) => _a.animateWith(SpringSimulation(_b.pressMask.description, _a.value, v, _a.velocity));
 
   void _onDown(PointerDownEvent e) {

@@ -6,6 +6,40 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('入口的按压高光不会延续到页面返回', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    var openPage = true;
+    final entry = GestureDetector(
+      onTap: () {
+        if (openPage) nav.currentState!.push(CoPageRoute<void>(builder: (_) => const SizedBox.expand()));
+      },
+      child: const CoPressMask(shape: RoundedRectangleBorder(), child: Text('打开')),
+    );
+    await tester.pumpWidget(WidgetsApp(
+      navigatorKey: nav, color: const Color(0xff000000),
+      pageRouteBuilder: <T>(settings, builder) => CoPageRoute<T>(settings: settings, builder: builder),
+      home: Center(child: entry),
+    ));
+    double maskAlpha() {
+      final mask = find.descendant(of: find.byType(CoPressMask), matching: find.byType(DecoratedBox));
+      return (tester.widget<DecoratedBox>(mask).decoration as ShapeDecoration).color!.a;
+    }
+    await tester.tap(find.text('打开'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    nav.currentState!.pop();
+    await tester.pump();
+    expect(maskAlpha(), 0);
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(maskAlpha(), 0);
+    await tester.pumpAndSettle();
+    openPage = false;
+    await tester.tap(find.text('打开'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(maskAlpha(), greaterThan(0));
+  });
+
   testWidgets('点按打开采用系统滑动弹簧，中途返回从当前显示位置继续', (tester) async {
     final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(WidgetsApp(

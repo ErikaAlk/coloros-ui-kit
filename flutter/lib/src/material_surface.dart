@@ -284,6 +284,17 @@ class _NativeMaterial extends StatefulWidget {
 class _NativeMaterialState extends State<_NativeMaterial> {
   int? _id;
   int? _pointer;
+  bool _hasSpot = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false && _hasSpot) {
+      _hasSpot = false;
+      _pointer = null;
+      if (_id case final id?) CoNative.spot(id, 3, Offset.zero);
+    }
+  }
 
   // 光斑的弹簧在原生侧跑，这里只转发触点（相对材质左上角的逻辑像素）
   void _send(int type, PointerEvent e) {
@@ -349,6 +360,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
       onPointerDown: (e) {
         if (_pointer != null) return;
         _pointer = e.pointer;
+        _hasSpot = true;
         _send(0, e);
       },
       onPointerMove: (e) {
@@ -423,6 +435,17 @@ class _CoSpotlightState extends State<CoSpotlight> with SingleTickerProviderStat
   late final _glow = _s.add(0), _fade = _s.add(0), _x = _s.add(0.5), _y = _s.add(0.5);
   bool _releasing = false;
   int? _pointer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false && (_pointer != null || _releasing)) {
+      _pointer = null;
+      _releasing = false;
+      _glow.snap(0);
+      _fade.snap(0);
+    }
+  }
 
   @override
   void initState() {
