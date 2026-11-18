@@ -51,6 +51,7 @@ fun CoMaterialSurface(
     }
     // 尺寸变了要重新应用：材质的平滑圆角路径、描边按应用时的尺寸生成，输入框长高后不重设就只剩一层半透明叠色（2026-11-16 聊天输入栏真机发现）
     var sizeVersion by remember { mutableIntStateOf(0) }
+    settingsVersion
     Box(modifier) {
         AndroidView(
             factory = { View(it) },

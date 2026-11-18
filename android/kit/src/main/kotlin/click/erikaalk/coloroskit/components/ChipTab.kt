@@ -1,12 +1,10 @@
 package click.erikaalk.coloroskit.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,9 +16,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,7 +68,12 @@ fun CoChipTab(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
     val unchecked = t.uncheckedOverlay.current.let { it.copy(alpha = it.alpha * (1f - alpha)) }
     val checked = t.checkedOverlay.let { it.copy(alpha = it.alpha * alpha) }
     val stroke = t.stroke.current.let { it.copy(alpha = it.alpha * alpha) }
-    val nativeStroke = MaterialState.strokeEnabled(LocalContext.current)
+    val context = LocalContext.current
+    var nativeStroke by remember(context) { mutableStateOf(MaterialState.strokeEnabled(context)) }
+    DisposableEffect(context) {
+        val stop = MaterialState.observe(context) { nativeStroke = MaterialState.strokeEnabled(context) }
+        onDispose { stop() }
+    }
     CoMaterialSurface(material = { context, dark -> chipTabMaterial(context, dark, alpha) },
         fallbackColor = checked.compositeOver(unchecked.compositeOver(base)), shape = CoCapsuleShape, keepFallbackWithoutBlur = true,
         modifier = modifier.heightIn(min = t.height).widthIn(min = CoTokens.Chip.minWidth, max = CoTokens.Chip.maxWidth)
