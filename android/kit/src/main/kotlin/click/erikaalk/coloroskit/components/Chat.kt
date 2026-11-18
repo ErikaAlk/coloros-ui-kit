@@ -5,6 +5,12 @@ import click.erikaalk.coloroskit.material.SpotlightSpec
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.union
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -368,7 +374,25 @@ fun CoChatHeader(
 class CoChatReply(val sender: String, val summary: String, val onCancel: () -> Unit)
 
 @Composable
-private fun ReplyPreview(reply: CoChatReply) {
+private fun ReplyPreview(reply: CoChatReply?) {
+    val current = reply?.let { it.sender to it.summary }
+    AnimatedContent(
+        targetState = current, modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopStart,
+        transitionSpec = {
+            val fade = H.replyPreviewEase.tween<Float>(H.replyPreviewDuration)
+            val height = H.replyPreviewEase.tween<androidx.compose.ui.unit.IntSize>(H.replyPreviewDuration)
+            val enter = if (initialState == null) fadeIn(fade) + expandVertically(height, Alignment.Top) else fadeIn(fade)
+            val exit = if (targetState == null) fadeOut(fade) + shrinkVertically(height, Alignment.Top) else fadeOut(fade)
+            (enter togetherWith exit).using(null)
+        }, label = "回复预览",
+    ) { target ->
+        if (target != null) ReplyPreviewRow(target.first, target.second, reply?.onCancel.takeIf { target == current })
+    }
+}
+
+@Composable
+private fun ReplyPreviewRow(sender: String, summary: String, onCancel: (() -> Unit)?) {
     val c = CoTokens.Color
     Row(Modifier.fillMaxWidth().padding(start = H.composerGap, end = H.composerTrailingGap, top = H.composerGap),
         horizontalArrangement = Arrangement.spacedBy(H.composerGap), verticalAlignment = Alignment.CenterVertically) {
@@ -376,10 +400,10 @@ private fun ReplyPreview(reply: CoChatReply) {
             ReplyIcon(c.label2.current, Modifier)
         }
         Column(Modifier.weight(1f)) {
-            BasicText("回复给 ${reply.sender}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.headlineS.toTextStyle().copy(color = c.label1.current))
-            BasicText(reply.summary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label2.current))
+            BasicText("回复给 $sender", maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.headlineS.toTextStyle().copy(color = c.label1.current))
+            BasicText(summary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = CoTokens.Type.bodyL.toTextStyle().copy(color = c.label2.current))
         }
-        Box(Modifier.size(H.composerMinHeight).clip(CoCircleShape).clickable(role = Role.Button, onClick = reply.onCancel)
+        Box(Modifier.size(H.composerMinHeight).clip(CoCircleShape).clickable(enabled = onCancel != null, role = Role.Button) { onCancel?.invoke() }
             .semantics { contentDescription = "取消回复" }, contentAlignment = Alignment.Center) {
             Box(Modifier.size(H.replyIconSize).background(c.fill8.current, CoCircleShape), contentAlignment = Alignment.Center) {
                 BasicText("×", style = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label2.current))
@@ -434,7 +458,7 @@ fun CoChatComposer(
             modifier = Modifier.weight(1f).heightIn(min = H.composerMinHeight),
         ) {
             Column {
-            if (reply != null) ReplyPreview(reply)
+            ReplyPreview(reply)
             Row(Modifier.fillMaxWidth().padding(start = H.composerInputPaddingH, end = H.composerTrailingGap), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f).heightIn(min = H.composerMinHeight).padding(vertical = H.bubblePaddingV), contentAlignment = Alignment.CenterStart) {
                     if (text.isEmpty()) BasicText(hint, maxLines = 1, style = CoTokens.Type.bodyXL.toTextStyle().copy(color = c.label2.current))

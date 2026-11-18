@@ -1261,6 +1261,8 @@ final class CoTokensChat {
   final replyResistance = 0.5;
   final replyIconSize = 24.0;
   final replyReturn = const CoSpring(0.2, 0.4);
+  final replyPreviewDuration = const Duration(milliseconds: 200);
+  final replyPreviewEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
   final reactionHeight = 24.0;
   final reactionPaddingH = 6.0;
   final reactionGap = 4.0;

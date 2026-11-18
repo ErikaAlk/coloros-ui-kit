@@ -979,6 +979,8 @@ export const CoTokens = {
     replyResistance: 0.5,
     replyIconSize: 24,
     replyReturn: { bounce: 0.2, response: 0.4 },
+    replyPreviewDuration: 200,
+    replyPreviewEase: [0.3, 0, 0.1, 1],
     reactionHeight: 24,
     reactionPaddingH: 6,
     reactionGap: 4,
