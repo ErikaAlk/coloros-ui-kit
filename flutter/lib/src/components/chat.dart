@@ -499,15 +499,17 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
             if (widget.voice != null)
               Opacity(
                 opacity: (1 - v).clamp(0.0, 1.0),
-                child: Semantics(
+                child: Builder(builder: (anchor) => Semantics(
                   button: true,
                   label: widget.voice!.semanticLabel,
+                  enabled: !has && widget.voice!.enabled,
+                  onTap: has ? null : widget.voice!.callbackFor(anchor),
                   excludeSemantics: true,
                   child: GestureDetector(
-                    onTap: has ? null : widget.voice!.onTap,
-                    child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.voice!.icon?.call(c.label1.of(dark))),
+                    onTap: has ? null : widget.voice!.callbackFor(anchor),
+                    child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.voice!.icon?.call((widget.voice!.enabled ? c.label1 : c.label3).of(dark))),
                   ),
-                ),
+                )),
               ),
             Opacity(
               opacity: v.clamp(0.0, 1.0),
@@ -685,17 +687,20 @@ class CoChatRoundButton extends StatelessWidget {
       button: true,
       label: action.semanticLabel,
       excludeSemantics: true,
+      enabled: action.enabled,
+      onTap: action.callbackFor(context),
       child: CoTouchMotion(
+        enabled: action.enabled,
         child: GestureDetector(
-          onTap: action.onTap,
+          onTap: action.callbackFor(context),
           child: SizedBox.square(
             dimension: CoTokens.topBar.buttonSize,
             child: CoMaterialSurface(
               preset: CoMaterialPreset.accessory,
               fallbackColor: c.bar.of(dark),
               shape: const CircleBorder(),
-              spotlight: CoSpotlightSpec.opaqueMedium2,
-              child: Center(child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: action.icon?.call(c.label1.of(dark)))),
+              spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
+              child: Center(child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: action.icon?.call((action.enabled ? c.label1 : c.label3).of(dark)))),
             ),
           ),
         ),
@@ -918,12 +923,13 @@ class CoConversationRow extends StatelessWidget {
             ExcludeSemantics(child: ClipOval(child: SizedBox.square(dimension: row.avatar, child: avatar))),
             SizedBox(width: row.avatarGap),
             Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
+              LayoutBuilder(builder: (_, box) => Row(children: [
                 Expanded(child: Text.rich(TextSpan(text: title, style: titleStyle, children: [
                   if (note != null && note!.isNotEmpty) TextSpan(text: '  ${note!}', style: secondary),
                 ]), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                Text(time, style: type.caption.toTextStyle(color: c.label2.resolve(context))),
-              ]),
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: math.min(box.maxWidth / 2, CoTokens.list.statusMaxWidth)),
+                  child: Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: type.caption.toTextStyle(color: c.label2.resolve(context)))),
+              ])),
               SizedBox(height: row.previewGap),
               Row(children: [
                 Expanded(child: Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: secondary)),

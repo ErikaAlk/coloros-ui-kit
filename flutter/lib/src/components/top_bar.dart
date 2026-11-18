@@ -17,8 +17,8 @@ final _t = CoTokens.topBar;
 class CoBarAction {
   const CoBarAction({required this.semanticLabel, required this.onTap, this.text, this.icon, this.enabled = true}) : menu = null;
 
-  const CoBarAction.menu({required this.semanticLabel, required List<CoMenuItem> items, this.text, this.icon, this.enabled = true})
-      : menu = items, onTap = _menuOpened;
+  const CoBarAction.menu({required this.semanticLabel, required List<CoMenuItem> items, this.text, this.icon, this.enabled = true,
+    this.onTap = _menuOpened}) : menu = items;
 
   static void _menuOpened() {}
 
@@ -28,6 +28,17 @@ class CoBarAction {
   final Widget Function(Color tint)? icon;
   final List<CoMenuItem>? menu;
   final bool enabled;
+
+  /// 返回绑定到当前按钮的操作。菜单使用按钮的屏幕边界定位。
+  VoidCallback? callbackFor(BuildContext context) {
+    if (!enabled) return null;
+    if (menu == null) return onTap;
+    return () {
+      final box = context.findRenderObject()! as RenderBox;
+      showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: menu!);
+      onTap();
+    };
+  }
 }
 
 /// ColorOS 17 顶栏（COUIToolbar，spec 03 §6）。高 52dp（另加状态栏），导航键和菜单项各自是材质按钮。
@@ -369,12 +380,7 @@ class CoBarButton extends StatelessWidget {
       child: CoTouchMotion(
         enabled: action.enabled,
         child: GestureDetector(
-          onTap: !action.enabled ? null : () {
-            final menu = action.menu;
-            if (menu == null) return action.onTap();
-            final box = context.findRenderObject()! as RenderBox;
-            showCoMenu(context, anchor: box.localToGlobal(Offset.zero) & box.size, items: menu);
-          },
+          onTap: action.callbackFor(context),
           behavior: HitTestBehavior.opaque,
           child: CoMaterialSurface(
             preset: circle ? CoMaterialPreset.topBarCircle : CoMaterialPreset.topBarCapsule,

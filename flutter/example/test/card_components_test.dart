@@ -38,4 +38,25 @@ void main() {
     await tester.longPress(find.text('长按'));
     expect(holds, 1);
   });
+
+  testWidgets('编辑工具栏隐藏后立即停止响应，重新显示后仍可操作', (tester) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    var count = 0;
+    await tester.pumpWidget(WidgetsApp(color: const Color(0xff000000), builder: (_, _) => Align(
+      alignment: Alignment.bottomCenter, child: ValueListenableBuilder<bool>(valueListenable: shown, builder: (_, visible, _) =>
+        CoFloatingEditToolbar(visible: visible, items: [CoToolItem(label: '收藏', icon: (_) => const SizedBox(), onTap: () => count++)])))));
+    await tester.tap(find.text('收藏'));
+    expect(count, 1);
+    shown.value = false;
+    await tester.pump();
+    await tester.tapAt(tester.getCenter(find.text('收藏')));
+    expect(count, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('收藏'), findsNothing);
+    shown.value = true;
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('收藏'));
+    expect(count, 2);
+  });
 }
