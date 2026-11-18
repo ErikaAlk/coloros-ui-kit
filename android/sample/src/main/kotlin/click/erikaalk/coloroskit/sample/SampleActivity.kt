@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import click.erikaalk.coloroskit.components.CoRedDot
 import click.erikaalk.coloroskit.components.CoCircleProgress
 import click.erikaalk.coloroskit.components.CoLoading
+import click.erikaalk.coloroskit.components.CoLottieLoading
 import click.erikaalk.coloroskit.components.CoProgressBar
 import click.erikaalk.coloroskit.components.CoTextField
 import androidx.compose.runtime.mutableFloatStateOf
@@ -246,6 +247,7 @@ internal fun SampleScreen(openNew: () -> Unit) {
                     CoProgressBar(seek)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         CoLoading(); CoLoading(large = true); CoCircleProgress(seek, large = true)
+                        CoLottieLoading("loading/light.json", "loading/dark.json")
                         CoRedDot(); CoRedDot(3); CoRedDot(42); CoRedDot(1200)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {

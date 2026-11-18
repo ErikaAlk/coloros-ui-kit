@@ -59,11 +59,17 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
         "stroke" to MaterialState.strokeEnabled(context),
         "windowBlur" to MaterialState.windowBlurEnabled(context),
         "smoothCorner" to SmoothPath.available,
+        "chipTabCaustic" to click.erikaalk.coloroskit.bridge.chipTabCausticEnabled(context),
     )
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "materialState" -> result.success(state())
+            "chipTabFraction" -> {
+                val values = call.arguments as List<*>
+                materialViews[(values[0] as Number).toInt()]?.updateChipTabFraction((values[1] as Number).toFloat())
+                result.success(null)
+            }
             "spot" -> {
                 val a = call.arguments as List<*>
                 materialViews[(a[0] as Number).toInt()]?.spotlight?.pointer((a[1] as Number).toInt(), (a[2] as Number).toFloat(), (a[3] as Number).toFloat())
@@ -96,15 +102,21 @@ private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INS
         val p = args as? Map<*, *> ?: emptyMap<String, Any>()
         return MaterialPlatformView(context, viewId, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
             (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f,
-            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat())
+            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat(), (p["fraction"] as? Number)?.toFloat() ?: 1f)
     }
 }
 
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
 private class MaterialPlatformView(
-    context: Context, private val id: Int, preset: String, dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
-    cornerRadiusDp: Float?,
+    private val context: Context, private val id: Int, private val preset: String, private val dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
+    cornerRadiusDp: Float?, initialFraction: Float,
 ) : PlatformView {
+    private var chipTabFraction = initialFraction
+    fun updateChipTabFraction(fraction: Float) {
+        require(fraction.isFinite())
+        chipTabFraction = fraction.coerceIn(0f, 1f)
+        if (preset == "chipTab") SystemMaterial.apply(view, click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction))
+    }
     private val view = MaterialView(context)
     val spotlight = if (spot != null && Build.VERSION.SDK_INT >= 33)
         Spotlight(view, spot, if (preset == "accessory" || preset == "topBarCircle") BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule) else null
@@ -118,6 +130,7 @@ private class MaterialPlatformView(
         view.spotlight = spotlight
         view.post {
             val m = when (preset) {
+                "chipTab" -> click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction)
                 "accessory" -> SystemMaterial.Presets.accessory(context, dark)
                 "primaryButton" -> SystemMaterial.Presets.primaryButton(context, dark, primary, enabled)
                 "secondaryButton" -> SystemMaterial.Presets.secondaryButton(context, dark, enabled)
@@ -205,7 +218,12 @@ private class Spotlight(private val host: View, spec: Map<*, *>, private val cor
     private val shader = RuntimeShader(SpotlightShader.AGSL)
     private val paint = Paint().apply {
         shader = this@Spotlight.shader
-        blendMode = runCatching { BlendMode.valueOf((spec["blend"] as String).uppercase()) }.getOrDefault(BlendMode.OVERLAY)
+        blendMode = when (val blend = spec["blend"] as String) {
+            "overlay" -> BlendMode.OVERLAY
+            "plus" -> BlendMode.PLUS
+            "srcOver" -> BlendMode.SRC_OVER
+            else -> error("不支持的光斑混合模式：$blend")
+        }
     }
     private val glow = SpringValue(0f)
     private val fade = SpringValue(0f)

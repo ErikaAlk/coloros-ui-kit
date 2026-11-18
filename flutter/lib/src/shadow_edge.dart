@@ -28,6 +28,10 @@ class CoStroke {
   CoStroke.of(dynamic preset, bool dark)
       : alpha = preset.edgeAlpha.of(dark), widthDp = preset.edgeWidth.of(dark), fadeIn = preset.fadeIn.of(dark), fadeScale = preset.fadeScale.of(dark);
 
+  CoStroke.scaled(dynamic preset, bool dark, double fraction)
+      : alpha = preset.edgeAlpha.of(dark) * fraction, widthDp = preset.edgeWidth.of(dark) * fraction,
+        fadeIn = preset.fadeIn.of(dark) * fraction, fadeScale = preset.fadeScale.of(dark) * fraction;
+
   final double alpha, widthDp, fadeIn, fadeScale;
 }
 

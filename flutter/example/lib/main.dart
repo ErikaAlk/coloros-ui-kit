@@ -1,8 +1,10 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import 'search_demo.dart';
+import 'chat_demo.dart';
+import 'controls_demo.dart';
 
 void main() => runApp(const DemoApp());
 
@@ -68,23 +70,24 @@ class _DemoScreenState extends State<DemoScreen> {
 
   void _openSearch() => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const SearchDemo()));
 
-  Widget _sheet(BuildContext context) {
-    final t = CoTokens.type;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('设置闹钟', style: t.headlineS.toTextStyle(color: CoTokens.color.label1.resolve(context)))),
-      CoCardGroup(items: [
-        CoListItem(title: '响铃时长', position: CoCardPosition.head, trailing: CoTrailingMenu(_durations[_duration]), onTap: () {}),
-        CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.tail, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
-      ]),
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(children: [
-          Expanded(child: CoButton(text: '取消', type: CoButtonType.secondary, onPressed: () => Navigator.of(context).maybePop())),
-          const SizedBox(width: 8),
-          Expanded(child: CoButton(text: '完成', onPressed: () => Navigator.of(context).maybePop())),
-        ]),
-      ),
-    ]);
+  void _openSheet({bool blur = false}) {
+    var duration = _duration, gradual = _s2;
+    showCoBottomSheet(context, blur: blur, builder: (sheet) => StatefulBuilder(builder: (context, update) => Column(mainAxisSize: MainAxisSize.min, children: [
+      CoPanelTitleBar(title: '设置闹钟',
+        dismiss: CoBarAction(semanticLabel: '取消', text: '取消', onTap: () => Navigator.of(sheet).pop()),
+        confirm: CoBarAction(semanticLabel: '完成', text: '完成', onTap: () {
+          setState(() { _duration = duration; _s2 = gradual; });
+          Navigator.of(sheet).pop();
+        })),
+      Builder(builder: (row) => CoListItem(title: '响铃时长', position: CoCardPosition.head, trailing: CoTrailingMenu(_durations[duration]), onTap: () {
+        final box = row.findRenderObject()! as RenderBox;
+        showCoMenu(row, anchor: box.localToGlobal(Offset.zero) & box.size, items: [
+          for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == duration, onTap: () => update(() => duration = i)),
+        ]);
+      })),
+      CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.tail,
+        trailing: CoTrailingSwitch(gradual, (v) => update(() => gradual = v))),
+    ])));
   }
 
   @override
@@ -107,10 +110,8 @@ class _DemoScreenState extends State<DemoScreen> {
         ]);
     // 每张卡片一个 BackdropGroup：卡片里的材质按钮共用一次背景快照
     Widget card(List<Widget> children) => BackdropGroup(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: ShapeDecoration(color: c.card.of(dark), shape: coSmoothShape(20)),
+          child: CoCard(
+            contentPadding: EdgeInsets.symmetric(horizontal: CoTokens.list.paddingH, vertical: CoTokens.list.categoryMarginV),
             child: Column(children: [for (final w in children) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w)]),
           ),
         );
@@ -127,9 +128,14 @@ class _DemoScreenState extends State<DemoScreen> {
             // 列表卡片自带 16dp 边距，其他项各自加
             padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
             children: [
-              CoListItem(
-                title: '搜索闹钟', position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch,
+              CoCardRow(
+                position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch,
+                children: [Expanded(child: Text('搜索闹钟', style: CoTokens.list.title.toTextStyle(color: c.label1.of(dark))))],
               ),
+              CoListItem(title: '私信', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ChatDemo()))),
+              CoListItem(title: '日期与输入', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ControlsDemo()))),
               CoListItem(
                 title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
                 onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(
@@ -193,11 +199,11 @@ class _DemoScreenState extends State<DemoScreen> {
                 ),
                 SizedBox(
                   width: double.infinity,
-                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, builder: _sheet)),
+                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: _openSheet),
                 ),
                 SizedBox(
                   width: double.infinity,
-                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, blur: true, builder: _sheet)),
+                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => _openSheet(blur: true)),
                 ),
                 row(
                   '响铃时长',
@@ -249,6 +255,8 @@ class _DemoScreenState extends State<DemoScreen> {
                   const CoLoading(large: true),
                   const SizedBox(width: 16),
                   CoCircleProgress(value: _seek, large: true),
+                  SizedBox(width: CoTokens.list.paddingH),
+                  const CoLottieLoading(lightAsset: 'assets/loading/light.json', darkAsset: 'assets/loading/dark.json'),
                   const SizedBox(width: 16),
                   const CoRedDot(),
                   const SizedBox(width: 16),
@@ -331,7 +339,8 @@ class _DemoScreenState extends State<DemoScreen> {
             controller: _scroll,
             largeTitle: true,
             navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
-            actions: [CoBarAction(semanticLabel: '更多', onTap: () {}, icon: (t) => Icon(Icons.more_vert, size: 24, color: t))],
+            actions: [CoBarAction.menu(semanticLabel: '更多', icon: (t) => Icon(Icons.more_vert, size: CoTokens.topBar.iconSize, color: t),
+              items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: _openSheet)])],
           ),
         ),
         Positioned(

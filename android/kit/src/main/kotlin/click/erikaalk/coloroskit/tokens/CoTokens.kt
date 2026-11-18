@@ -46,6 +46,86 @@ object CoTokens {
         val success = Themed(androidx.compose.ui.graphics.Color(0xFF00BD13), androidx.compose.ui.graphics.Color(0xFF24B232))
     }
     object ThemeColor {
+        object SingleFirst {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFF6436), androidx.compose.ui.graphics.Color(0xFFFF6436))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFFF6436), androidx.compose.ui.graphics.Color(0xFFFF6436))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26FF6436), androidx.compose.ui.graphics.Color(0x4DFF6436))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DFF6436), androidx.compose.ui.graphics.Color(0x4DFF6436))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FFF6436), androidx.compose.ui.graphics.Color(0x33FF6436))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66FF6436), androidx.compose.ui.graphics.Color(0x66FF6436))
+        }
+        object SingleSecond {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFFCB1B), androidx.compose.ui.graphics.Color(0xFFFFCB1B))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFFFCB1B), androidx.compose.ui.graphics.Color(0xFFFFCB1B))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26FFCB1B), androidx.compose.ui.graphics.Color(0x4DFFCB1B))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DFFCB1B), androidx.compose.ui.graphics.Color(0x4DFFCB1B))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FFFCB1B), androidx.compose.ui.graphics.Color(0x33FFCB1B))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66FFCB1B), androidx.compose.ui.graphics.Color(0x66FFCB1B))
+        }
+        object SingleThird {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF38D7D5), androidx.compose.ui.graphics.Color(0xFF38D7D5))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF38D7D5), androidx.compose.ui.graphics.Color(0xFF38D7D5))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2638D7D5), androidx.compose.ui.graphics.Color(0x4D38D7D5))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D38D7D5), androidx.compose.ui.graphics.Color(0x4D38D7D5))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F38D7D5), androidx.compose.ui.graphics.Color(0x3338D7D5))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6638D7D5), androidx.compose.ui.graphics.Color(0x6638D7D5))
+        }
+        object SingleFourth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF66B92C), androidx.compose.ui.graphics.Color(0xFF66B92C))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF66B92C), androidx.compose.ui.graphics.Color(0xFF66B92C))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2666B92C), androidx.compose.ui.graphics.Color(0x4D66B92C))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D66B92C), androidx.compose.ui.graphics.Color(0x4D66B92C))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F66B92C), androidx.compose.ui.graphics.Color(0x3366B92C))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6666B92C), androidx.compose.ui.graphics.Color(0x6666B92C))
+        }
+        object SingleFifth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF4696B4), androidx.compose.ui.graphics.Color(0xFF4696B4))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF4696B4), androidx.compose.ui.graphics.Color(0xFF4696B4))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x264696B4), androidx.compose.ui.graphics.Color(0x4D4696B4))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D4696B4), androidx.compose.ui.graphics.Color(0x4D4696B4))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F4696B4), androidx.compose.ui.graphics.Color(0x334696B4))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x664696B4), androidx.compose.ui.graphics.Color(0x664696B4))
+        }
+        object SingleSixth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFCD2638), androidx.compose.ui.graphics.Color(0xFFCD2638))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFCD2638), androidx.compose.ui.graphics.Color(0xFFCD2638))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26CD2638), androidx.compose.ui.graphics.Color(0x4DCD2638))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DCD2638), androidx.compose.ui.graphics.Color(0x4DCD2638))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FCD2638), androidx.compose.ui.graphics.Color(0x33CD2638))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66CD2638), androidx.compose.ui.graphics.Color(0x66CD2638))
+        }
+        object SingleSeventh {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF007AFF), androidx.compose.ui.graphics.Color(0xFF007AFF))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF007AFF), androidx.compose.ui.graphics.Color(0xFF007AFF))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26007AFF), androidx.compose.ui.graphics.Color(0x4D007AFF))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D007AFF), androidx.compose.ui.graphics.Color(0x4D007AFF))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F007AFF), androidx.compose.ui.graphics.Color(0x33007AFF))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66007AFF), androidx.compose.ui.graphics.Color(0x66007AFF))
+        }
+        object SingleEighth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF7E70FF), androidx.compose.ui.graphics.Color(0xFF7E70FF))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF7E70FF), androidx.compose.ui.graphics.Color(0xFF7E70FF))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x267E70FF), androidx.compose.ui.graphics.Color(0x4D7E70FF))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D7E70FF), androidx.compose.ui.graphics.Color(0x4D7E70FF))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F7E70FF), androidx.compose.ui.graphics.Color(0x337E70FF))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x667E70FF), androidx.compose.ui.graphics.Color(0x667E70FF))
+        }
+        object SingleNinth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFFC35570), androidx.compose.ui.graphics.Color(0xFFC35570))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFC35570), androidx.compose.ui.graphics.Color(0xFFC35570))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x26C35570), androidx.compose.ui.graphics.Color(0x4DC35570))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4DC35570), androidx.compose.ui.graphics.Color(0x4DC35570))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1FC35570), androidx.compose.ui.graphics.Color(0x33C35570))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x66C35570), androidx.compose.ui.graphics.Color(0x66C35570))
+        }
+        object SingleTenth {
+            val primary = Themed(androidx.compose.ui.graphics.Color(0xFF63E5A7), androidx.compose.ui.graphics.Color(0xFF63E5A7))
+            val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFF63E5A7), androidx.compose.ui.graphics.Color(0xFF63E5A7))
+            val primaryContainer = Themed(androidx.compose.ui.graphics.Color(0x2663E5A7), androidx.compose.ui.graphics.Color(0x4D63E5A7))
+            val primaryDisabled = Themed(androidx.compose.ui.graphics.Color(0x4D63E5A7), androidx.compose.ui.graphics.Color(0x4D63E5A7))
+            val focus = Themed(androidx.compose.ui.graphics.Color(0x1F63E5A7), androidx.compose.ui.graphics.Color(0x3363E5A7))
+            val focusOutline = Themed(androidx.compose.ui.graphics.Color(0x6663E5A7), androidx.compose.ui.graphics.Color(0x6663E5A7))
+        }
         object Orange {
             val primary = Themed(androidx.compose.ui.graphics.Color(0xFFFF7700), androidx.compose.ui.graphics.Color(0xFFF08222))
             val primaryText = Themed(androidx.compose.ui.graphics.Color(0xFFEB6E00), androidx.compose.ui.graphics.Color(0xFFF08222))
@@ -112,6 +192,11 @@ object CoTokens {
     object Caustic {
         val color1 = Themed(androidx.compose.ui.graphics.Color(0x2EFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
         val color2 = Themed(androidx.compose.ui.graphics.Color(0x42FFFFFF), androidx.compose.ui.graphics.Color(0x42FFFFFF))
+        val color3 = Themed(androidx.compose.ui.graphics.Color(0xCCFFFFFF), androidx.compose.ui.graphics.Color(0x33FFFFFF))
+        object Level1 {
+            val bottom = (4.3).dp
+            val sdf = (9.23).dp
+        }
         val factor0 = 0.6f
         val factor1 = 0.6f
         val speed = 18.0f
@@ -160,6 +245,29 @@ object CoTokens {
             val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.Overlay)
             val c2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0xB3262626))
             val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Luminosity)
+        }
+        object ChipTab {
+            val radius = 40.0f
+            object Shadow {
+                val elevation = (100).dp
+                val alpha = 34
+                val lightY = (-200).dp
+                val lightZ = (10000).dp
+                val lightR = (2000).dp
+            }
+            val c1 = Themed(androidx.compose.ui.graphics.Color(0x144E4E4E), androidx.compose.ui.graphics.Color(0x33B2B2B2))
+            val selectedC1 = Themed(androidx.compose.ui.graphics.Color(0x66A3A1A1), androidx.compose.ui.graphics.Color(0xA6505050))
+            val m1 = Themed(androidx.compose.ui.graphics.BlendMode.ColorDodge, androidx.compose.ui.graphics.BlendMode.Luminosity)
+            val c2 = Themed(androidx.compose.ui.graphics.Color(0x14606060), androidx.compose.ui.graphics.Color(0x33303030))
+            val selectedC2 = Themed(androidx.compose.ui.graphics.Color(0x99F5F5F5), androidx.compose.ui.graphics.Color(0x4CA7A7A7))
+            val m2 = Themed(androidx.compose.ui.graphics.BlendMode.Luminosity, androidx.compose.ui.graphics.BlendMode.Overlay)
+            object Stroke {
+                val edgeAlpha = Themed(0.2f, 0.6f)
+                val edgeWidth = Themed((2).dp, (2).dp)
+                val fadeIn = Themed(0.1f, 0.02f)
+                val fadeOut = Themed(1.0f, 1.0f)
+                val fadeScale = Themed(1.0f, 1.0f)
+            }
         }
         object SecondaryButton {
             val radius = 25.0f
@@ -980,6 +1088,14 @@ object CoTokens {
     }
     object Chat {
         val bubbleMaxWidth = 0.78f
+        object Conversation {
+            val avatar = (48).dp
+            val minHeight = (80).dp
+            val paddingH = (16).dp
+            val paddingV = (10).dp
+            val avatarGap = (16).dp
+            val previewGap = (3).dp
+        }
         val bubbleRadius = (20).dp
         val bubbleTightRadius = (6).dp
         val bubblePaddingH = (14).dp
@@ -1086,6 +1202,10 @@ object CoTokens {
         val duration = 400
         val ease = CoCurve(0.133f, 0.0f, 0.3f, 1.0f)
     }
+    object ExpandableList {
+        val duration = 400
+        val ease = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
     object LoadingButton {
         val dotRadius = (1).dp
         val dotGap = (2).dp
@@ -1165,6 +1285,15 @@ object CoTokens {
         val railTop = (4).dp
         val railBottom = (16).dp
         val railItemGap = (4).dp
+        val sidePaneWidth = (224).dp
+        val sidePaneMediumHeight = (480).dp
+        val sidePaneExpandedHeight = (900).dp
+        val sidePaneDuration = 483
+        val sidePaneEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val sidePaneButtonSize = (48).dp
+        val sidePaneButtonTop = (45).dp
+        val sidePaneButtonStart = (12).dp
+        val sidePaneContentInset = (72).dp
     }
     object FloatingToolbar {
         val height = (44).dp
@@ -1181,6 +1310,10 @@ object CoTokens {
         val minHeight = (76).dp
         val show = CoSpring(0.4f, 0.5f)
         val hide = CoSpring(0.0f, 0.25f)
+        val itemPendingDuration = 200
+        val itemGapExtra = 0.75f
+        val backgroundInset = (6).dp
+        val itemTransition = CoSpring(0.4f, 0.5f)
     }
     object AppInfo {
         val iconSize = (60).dp
@@ -1202,6 +1335,111 @@ object CoTokens {
         val statementExitSize = (16).sp
         val statementExitMinHeight = (32).dp
         val statementTitleGap = (12).dp
+    }
+    object ChipTab {
+        val height = (32).dp
+        val strokeWidth = (0.6).dp
+        val textSize = (14).sp
+        val gap = (8).dp
+        val iconSize = (16).dp
+        val iconGap = (4).dp
+        val countGap = (2).dp
+        val countSize = (13).sp
+        val dotGap = (2).dp
+        val dotTop = (6).dp
+        val dotEndPadding = (8).dp
+        val pageDelay = 150
+        val pageIn = CoSpring(0.0f, 0.3f)
+        val pageOut = CoSpring(0.0f, 0.2f)
+        object Spotlight {
+            val blend = Themed(androidx.compose.ui.graphics.BlendMode.Plus, androidx.compose.ui.graphics.BlendMode.SrcOver)
+            val intensity = Themed(0.2f, 0.3f)
+            val radiusStart = 100.0f
+            val radiusEnd = 600.0f
+            val lightHeight = 200.0f
+            val ambient = 0.1f
+            val diffuse = 0.5f
+        }
+        val uncheckedOverlay = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
+        val checkedOverlay = androidx.compose.ui.graphics.Color(0x40FFFFFF)
+        val stroke = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
+        val selection = CoSpring(0.0f, 0.2f)
+    }
+    object NumericKeyboard {
+        val width = (248).dp
+        val height = (326).dp
+        val keySize = (68).dp
+        val numberSize = (32).dp
+        val numberOffsetY = (1).dp
+        val rows = 4
+        val columns = 3
+        val haptic = 301
+        val innerLight = CoSpring(0.0f, 0.3f)
+        val outerLightIn = CoSpring(0.0f, 0.3f)
+        val outerLightOut = CoSpring(0.0f, 0.6f)
+        val lightRadius = (124).dp
+        val lightStartRatio = 0.6f
+        val innerStop = 0.7f
+        val outerStop1 = 0.3f
+        val outerStop2 = 0.6f
+        val outerStop3 = 0.8f
+        val innerColor1 = androidx.compose.ui.graphics.Color(0x8FFFFFFF)
+        val innerColor2 = androidx.compose.ui.graphics.Color(0xE6FFFFFF)
+        val outerColor1 = androidx.compose.ui.graphics.Color(0x80FFFFFF)
+        val outerColor2 = androidx.compose.ui.graphics.Color(0x33FFFFFF)
+        val outerColor3 = androidx.compose.ui.graphics.Color(0x0DFFFFFF)
+        val upperShadowRadius = 32.0f
+        val upperShadowY = -8.0f
+        val upperShadowStroke = 20.0f
+        val upperShadowColor = androidx.compose.ui.graphics.Color(0x5CFFFFFF)
+        val lowerShadowRadius = 8.0f
+        val lowerShadowY = 2.0f
+        val lowerShadowStroke = 12.0f
+        val lowerShadowColor = androidx.compose.ui.graphics.Color(0x33FFFFFF)
+        val shadowSigmaScale = 0.57735f
+        val shadowSigmaOffset = 0.5f
+        val borderWidth = (0.6).dp
+        val borderColor = androidx.compose.ui.graphics.Color(0x0DFFFFFF)
+        val entryOffset = (258).dp
+        val entryTranslateDuration = 500
+        val entryAlphaDuration = 167
+        val entryAlphaDelay = 166
+        val entryStagger = 16
+        val entryTranslateEase = CoCurve(0.0f, 0.0f, 0.1f, 1.0f)
+        val entryAlphaEase = CoCurve(0.33f, 0.0f, 0.67f, 1.0f)
+    }
+    object Calendar {
+        val dayHeight = (40).dp
+        val weekHeight = (40).dp
+        val textSize = (14).sp
+        val selectionDiameter = (32).dp
+        val todayStroke = (1.8).dp
+        val paddingH = (16).dp
+        val minWidth = (300).dp
+        val maxWidth = (724).dp
+        val titleSize = (16).sp
+        val pageDuration = 300
+        val pageEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val selectionEnter = 280
+        val selectionExit = 150
+        val selectionScaleFrom = 0.8f
+        val selectionEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val selectionExitEase = CoCurve(0.33f, 0.0f, 0.67f, 1.0f)
+    }
+    object TimeLimitPicker {
+        val columnWidth = (76).dp
+        val unitSize = (16).dp
+        val inlineUnitSize = (14).dp
+        val unitGap = (4).dp
+        val unitBottom = (2).dp
+        val numberWidth = (18).dp
+        val labelWidth = (50).dp
+        val labelOverlap = (10).dp
+        val minuteLabelPadding = (56).dp
+    }
+    object LottieLoading {
+        val large = (26).dp
+        val small = (16).dp
     }
     object PullRefresh {
         val trigger = (72).dp

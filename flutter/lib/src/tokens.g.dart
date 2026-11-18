@@ -47,6 +47,7 @@ abstract final class CoTokens {
   static final CoTokensDateTimePicker dateTimePicker = const CoTokensDateTimePicker._();
   static final CoTokensPageIndicator pageIndicator = const CoTokensPageIndicator._();
   static final CoTokensExpandArrow expandArrow = const CoTokensExpandArrow._();
+  static final CoTokensExpandableList expandableList = const CoTokensExpandableList._();
   static final CoTokensLoadingButton loadingButton = const CoTokensLoadingButton._();
   static final CoTokensSlideView slideView = const CoTokensSlideView._();
   static final CoTokensIndexBar indexBar = const CoTokensIndexBar._();
@@ -54,6 +55,11 @@ abstract final class CoTokens {
   static final CoTokensAdaptive adaptive = const CoTokensAdaptive._();
   static final CoTokensFloatingToolbar floatingToolbar = const CoTokensFloatingToolbar._();
   static final CoTokensAppInfo appInfo = const CoTokensAppInfo._();
+  static final CoTokensChipTab chipTab = const CoTokensChipTab._();
+  static final CoTokensNumericKeyboard numericKeyboard = const CoTokensNumericKeyboard._();
+  static final CoTokensCalendar calendar = const CoTokensCalendar._();
+  static final CoTokensTimeLimitPicker timeLimitPicker = const CoTokensTimeLimitPicker._();
+  static final CoTokensLottieLoading lottieLoading = const CoTokensLottieLoading._();
   static final CoTokensPullRefresh pullRefresh = const CoTokensPullRefresh._();
 }
 
@@ -100,6 +106,106 @@ final class CoTokensColor {
   final success = const Themed(Color(0xFF00BD13), Color(0xFF24B232));
 }
 
+final class CoTokensThemeColorSingleFirst {
+  const CoTokensThemeColorSingleFirst._();
+  final primary = const Themed(Color(0xFFFF6436), Color(0xFFFF6436));
+  final primaryText = const Themed(Color(0xFFFF6436), Color(0xFFFF6436));
+  final primaryContainer = const Themed(Color(0x26FF6436), Color(0x4DFF6436));
+  final primaryDisabled = const Themed(Color(0x4DFF6436), Color(0x4DFF6436));
+  final focus = const Themed(Color(0x1FFF6436), Color(0x33FF6436));
+  final focusOutline = const Themed(Color(0x66FF6436), Color(0x66FF6436));
+}
+
+final class CoTokensThemeColorSingleSecond {
+  const CoTokensThemeColorSingleSecond._();
+  final primary = const Themed(Color(0xFFFFCB1B), Color(0xFFFFCB1B));
+  final primaryText = const Themed(Color(0xFFFFCB1B), Color(0xFFFFCB1B));
+  final primaryContainer = const Themed(Color(0x26FFCB1B), Color(0x4DFFCB1B));
+  final primaryDisabled = const Themed(Color(0x4DFFCB1B), Color(0x4DFFCB1B));
+  final focus = const Themed(Color(0x1FFFCB1B), Color(0x33FFCB1B));
+  final focusOutline = const Themed(Color(0x66FFCB1B), Color(0x66FFCB1B));
+}
+
+final class CoTokensThemeColorSingleThird {
+  const CoTokensThemeColorSingleThird._();
+  final primary = const Themed(Color(0xFF38D7D5), Color(0xFF38D7D5));
+  final primaryText = const Themed(Color(0xFF38D7D5), Color(0xFF38D7D5));
+  final primaryContainer = const Themed(Color(0x2638D7D5), Color(0x4D38D7D5));
+  final primaryDisabled = const Themed(Color(0x4D38D7D5), Color(0x4D38D7D5));
+  final focus = const Themed(Color(0x1F38D7D5), Color(0x3338D7D5));
+  final focusOutline = const Themed(Color(0x6638D7D5), Color(0x6638D7D5));
+}
+
+final class CoTokensThemeColorSingleFourth {
+  const CoTokensThemeColorSingleFourth._();
+  final primary = const Themed(Color(0xFF66B92C), Color(0xFF66B92C));
+  final primaryText = const Themed(Color(0xFF66B92C), Color(0xFF66B92C));
+  final primaryContainer = const Themed(Color(0x2666B92C), Color(0x4D66B92C));
+  final primaryDisabled = const Themed(Color(0x4D66B92C), Color(0x4D66B92C));
+  final focus = const Themed(Color(0x1F66B92C), Color(0x3366B92C));
+  final focusOutline = const Themed(Color(0x6666B92C), Color(0x6666B92C));
+}
+
+final class CoTokensThemeColorSingleFifth {
+  const CoTokensThemeColorSingleFifth._();
+  final primary = const Themed(Color(0xFF4696B4), Color(0xFF4696B4));
+  final primaryText = const Themed(Color(0xFF4696B4), Color(0xFF4696B4));
+  final primaryContainer = const Themed(Color(0x264696B4), Color(0x4D4696B4));
+  final primaryDisabled = const Themed(Color(0x4D4696B4), Color(0x4D4696B4));
+  final focus = const Themed(Color(0x1F4696B4), Color(0x334696B4));
+  final focusOutline = const Themed(Color(0x664696B4), Color(0x664696B4));
+}
+
+final class CoTokensThemeColorSingleSixth {
+  const CoTokensThemeColorSingleSixth._();
+  final primary = const Themed(Color(0xFFCD2638), Color(0xFFCD2638));
+  final primaryText = const Themed(Color(0xFFCD2638), Color(0xFFCD2638));
+  final primaryContainer = const Themed(Color(0x26CD2638), Color(0x4DCD2638));
+  final primaryDisabled = const Themed(Color(0x4DCD2638), Color(0x4DCD2638));
+  final focus = const Themed(Color(0x1FCD2638), Color(0x33CD2638));
+  final focusOutline = const Themed(Color(0x66CD2638), Color(0x66CD2638));
+}
+
+final class CoTokensThemeColorSingleSeventh {
+  const CoTokensThemeColorSingleSeventh._();
+  final primary = const Themed(Color(0xFF007AFF), Color(0xFF007AFF));
+  final primaryText = const Themed(Color(0xFF007AFF), Color(0xFF007AFF));
+  final primaryContainer = const Themed(Color(0x26007AFF), Color(0x4D007AFF));
+  final primaryDisabled = const Themed(Color(0x4D007AFF), Color(0x4D007AFF));
+  final focus = const Themed(Color(0x1F007AFF), Color(0x33007AFF));
+  final focusOutline = const Themed(Color(0x66007AFF), Color(0x66007AFF));
+}
+
+final class CoTokensThemeColorSingleEighth {
+  const CoTokensThemeColorSingleEighth._();
+  final primary = const Themed(Color(0xFF7E70FF), Color(0xFF7E70FF));
+  final primaryText = const Themed(Color(0xFF7E70FF), Color(0xFF7E70FF));
+  final primaryContainer = const Themed(Color(0x267E70FF), Color(0x4D7E70FF));
+  final primaryDisabled = const Themed(Color(0x4D7E70FF), Color(0x4D7E70FF));
+  final focus = const Themed(Color(0x1F7E70FF), Color(0x337E70FF));
+  final focusOutline = const Themed(Color(0x667E70FF), Color(0x667E70FF));
+}
+
+final class CoTokensThemeColorSingleNinth {
+  const CoTokensThemeColorSingleNinth._();
+  final primary = const Themed(Color(0xFFC35570), Color(0xFFC35570));
+  final primaryText = const Themed(Color(0xFFC35570), Color(0xFFC35570));
+  final primaryContainer = const Themed(Color(0x26C35570), Color(0x4DC35570));
+  final primaryDisabled = const Themed(Color(0x4DC35570), Color(0x4DC35570));
+  final focus = const Themed(Color(0x1FC35570), Color(0x33C35570));
+  final focusOutline = const Themed(Color(0x66C35570), Color(0x66C35570));
+}
+
+final class CoTokensThemeColorSingleTenth {
+  const CoTokensThemeColorSingleTenth._();
+  final primary = const Themed(Color(0xFF63E5A7), Color(0xFF63E5A7));
+  final primaryText = const Themed(Color(0xFF63E5A7), Color(0xFF63E5A7));
+  final primaryContainer = const Themed(Color(0x2663E5A7), Color(0x4D63E5A7));
+  final primaryDisabled = const Themed(Color(0x4D63E5A7), Color(0x4D63E5A7));
+  final focus = const Themed(Color(0x1F63E5A7), Color(0x3363E5A7));
+  final focusOutline = const Themed(Color(0x6663E5A7), Color(0x6663E5A7));
+}
+
 final class CoTokensThemeColorOrange {
   const CoTokensThemeColorOrange._();
   final primary = const Themed(Color(0xFFFF7700), Color(0xFFF08222));
@@ -112,6 +218,16 @@ final class CoTokensThemeColorOrange {
 
 final class CoTokensThemeColor {
   const CoTokensThemeColor._();
+  final CoTokensThemeColorSingleFirst singleFirst = const CoTokensThemeColorSingleFirst._();
+  final CoTokensThemeColorSingleSecond singleSecond = const CoTokensThemeColorSingleSecond._();
+  final CoTokensThemeColorSingleThird singleThird = const CoTokensThemeColorSingleThird._();
+  final CoTokensThemeColorSingleFourth singleFourth = const CoTokensThemeColorSingleFourth._();
+  final CoTokensThemeColorSingleFifth singleFifth = const CoTokensThemeColorSingleFifth._();
+  final CoTokensThemeColorSingleSixth singleSixth = const CoTokensThemeColorSingleSixth._();
+  final CoTokensThemeColorSingleSeventh singleSeventh = const CoTokensThemeColorSingleSeventh._();
+  final CoTokensThemeColorSingleEighth singleEighth = const CoTokensThemeColorSingleEighth._();
+  final CoTokensThemeColorSingleNinth singleNinth = const CoTokensThemeColorSingleNinth._();
+  final CoTokensThemeColorSingleTenth singleTenth = const CoTokensThemeColorSingleTenth._();
   final CoTokensThemeColorOrange orange = const CoTokensThemeColorOrange._();
 }
 
@@ -184,6 +300,12 @@ final class CoTokensShadow {
   final CoTokensShadowFallbackLevel2 fallbackLevel2 = const CoTokensShadowFallbackLevel2._();
 }
 
+final class CoTokensCausticLevel1 {
+  const CoTokensCausticLevel1._();
+  final bottom = 4.3;
+  final sdf = 9.23;
+}
+
 final class CoTokensCausticLevel2 {
   const CoTokensCausticLevel2._();
   final bottom = 4.9;
@@ -212,6 +334,8 @@ final class CoTokensCaustic {
   const CoTokensCaustic._();
   final color1 = const Themed(Color(0x2EFFFFFF), Color(0x33FFFFFF));
   final color2 = const Themed(Color(0x42FFFFFF), Color(0x42FFFFFF));
+  final color3 = const Themed(Color(0xCCFFFFFF), Color(0x33FFFFFF));
+  final CoTokensCausticLevel1 level1 = const CoTokensCausticLevel1._();
   final factor0 = 0.6;
   final factor1 = 0.6;
   final speed = 18.0;
@@ -253,6 +377,37 @@ final class CoTokensMaterialBottomBar {
   final m1 = const Themed(BlendMode.colorDodge, BlendMode.overlay);
   final c2 = const Themed(Color(0x99F5F5F5), Color(0xB3262626));
   final m2 = const Themed(BlendMode.luminosity, BlendMode.luminosity);
+}
+
+final class CoTokensMaterialChipTabShadow {
+  const CoTokensMaterialChipTabShadow._();
+  final elevation = 100.0;
+  final alpha = 34;
+  final lightY = -200.0;
+  final lightZ = 10000.0;
+  final lightR = 2000.0;
+}
+
+final class CoTokensMaterialChipTabStroke {
+  const CoTokensMaterialChipTabStroke._();
+  final edgeAlpha = const Themed(0.2, 0.6);
+  final edgeWidth = const Themed(2.0, 2.0);
+  final fadeIn = const Themed(0.1, 0.02);
+  final fadeOut = const Themed(1.0, 1.0);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialChipTab {
+  const CoTokensMaterialChipTab._();
+  final radius = 40.0;
+  final CoTokensMaterialChipTabShadow shadow = const CoTokensMaterialChipTabShadow._();
+  final c1 = const Themed(Color(0x144E4E4E), Color(0x33B2B2B2));
+  final selectedC1 = const Themed(Color(0x66A3A1A1), Color(0xA6505050));
+  final m1 = const Themed(BlendMode.colorDodge, BlendMode.luminosity);
+  final c2 = const Themed(Color(0x14606060), Color(0x33303030));
+  final selectedC2 = const Themed(Color(0x99F5F5F5), Color(0x4CA7A7A7));
+  final m2 = const Themed(BlendMode.luminosity, BlendMode.overlay);
+  final CoTokensMaterialChipTabStroke stroke = const CoTokensMaterialChipTabStroke._();
 }
 
 final class CoTokensMaterialSecondaryButton {
@@ -612,6 +767,7 @@ final class CoTokensMaterial {
   final CoTokensMaterialTopBar topBar = const CoTokensMaterialTopBar._();
   final CoTokensMaterialTopBarBlur topBarBlur = const CoTokensMaterialTopBarBlur._();
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
+  final CoTokensMaterialChipTab chipTab = const CoTokensMaterialChipTab._();
   final CoTokensMaterialSecondaryButton secondaryButton = const CoTokensMaterialSecondaryButton._();
   final CoTokensMaterialTransparentButton transparentButton = const CoTokensMaterialTransparentButton._();
   final CoTokensMaterialFab fab = const CoTokensMaterialFab._();
@@ -1258,9 +1414,20 @@ final class CoTokensMotion {
   final CoTokensMotionEffects effects = const CoTokensMotionEffects._();
 }
 
+final class CoTokensChatConversation {
+  const CoTokensChatConversation._();
+  final avatar = 48.0;
+  final minHeight = 80.0;
+  final paddingH = 16.0;
+  final paddingV = 10.0;
+  final avatarGap = 16.0;
+  final previewGap = 3.0;
+}
+
 final class CoTokensChat {
   const CoTokensChat._();
   final bubbleMaxWidth = 0.78;
+  final CoTokensChatConversation conversation = const CoTokensChatConversation._();
   final bubbleRadius = 20.0;
   final bubbleTightRadius = 6.0;
   final bubblePaddingH = 14.0;
@@ -1376,6 +1543,12 @@ final class CoTokensExpandArrow {
   final ease = const CoCurve(0.133, 0.0, 0.3, 1.0);
 }
 
+final class CoTokensExpandableList {
+  const CoTokensExpandableList._();
+  final duration = const Duration(milliseconds: 400);
+  final ease = const CoCurve(0.3, 0.0, 0.1, 1.0);
+}
+
 final class CoTokensLoadingButton {
   const CoTokensLoadingButton._();
   final dotRadius = 1.0;
@@ -1464,6 +1637,15 @@ final class CoTokensAdaptive {
   final railTop = 4.0;
   final railBottom = 16.0;
   final railItemGap = 4.0;
+  final sidePaneWidth = 224.0;
+  final sidePaneMediumHeight = 480.0;
+  final sidePaneExpandedHeight = 900.0;
+  final sidePaneDuration = const Duration(milliseconds: 483);
+  final sidePaneEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final sidePaneButtonSize = 48.0;
+  final sidePaneButtonTop = 45.0;
+  final sidePaneButtonStart = 12.0;
+  final sidePaneContentInset = 72.0;
 }
 
 final class CoTokensFloatingToolbar {
@@ -1482,6 +1664,10 @@ final class CoTokensFloatingToolbar {
   final minHeight = 76.0;
   final show = const CoSpring(0.4, 0.5);
   final hide = const CoSpring(0.0, 0.25);
+  final itemPendingDuration = const Duration(milliseconds: 200);
+  final itemGapExtra = 0.75;
+  final backgroundInset = 6.0;
+  final itemTransition = const CoSpring(0.4, 0.5);
 }
 
 final class CoTokensAppInfo {
@@ -1505,6 +1691,124 @@ final class CoTokensAppInfo {
   final statementExitSize = 16.0;
   final statementExitMinHeight = 32.0;
   final statementTitleGap = 12.0;
+}
+
+final class CoTokensChipTabSpotlight {
+  const CoTokensChipTabSpotlight._();
+  final blend = const Themed(BlendMode.plus, BlendMode.srcOver);
+  final intensity = const Themed(0.2, 0.3);
+  final radiusStart = 100.0;
+  final radiusEnd = 600.0;
+  final lightHeight = 200.0;
+  final ambient = 0.1;
+  final diffuse = 0.5;
+}
+
+final class CoTokensChipTab {
+  const CoTokensChipTab._();
+  final height = 32.0;
+  final strokeWidth = 0.6;
+  final textSize = 14.0;
+  final gap = 8.0;
+  final iconSize = 16.0;
+  final iconGap = 4.0;
+  final countGap = 2.0;
+  final countSize = 13.0;
+  final dotGap = 2.0;
+  final dotTop = 6.0;
+  final dotEndPadding = 8.0;
+  final pageDelay = const Duration(milliseconds: 150);
+  final pageIn = const CoSpring(0.0, 0.3);
+  final pageOut = const CoSpring(0.0, 0.2);
+  final CoTokensChipTabSpotlight spotlight = const CoTokensChipTabSpotlight._();
+  final uncheckedOverlay = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));
+  final checkedOverlay = const Color(0x40FFFFFF);
+  final stroke = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));
+  final selection = const CoSpring(0.0, 0.2);
+}
+
+final class CoTokensNumericKeyboard {
+  const CoTokensNumericKeyboard._();
+  final width = 248.0;
+  final height = 326.0;
+  final keySize = 68.0;
+  final numberSize = 32.0;
+  final numberOffsetY = 1.0;
+  final rows = 4;
+  final columns = 3;
+  final haptic = 301;
+  final innerLight = const CoSpring(0.0, 0.3);
+  final outerLightIn = const CoSpring(0.0, 0.3);
+  final outerLightOut = const CoSpring(0.0, 0.6);
+  final lightRadius = 124.0;
+  final lightStartRatio = 0.6;
+  final innerStop = 0.7;
+  final outerStop1 = 0.3;
+  final outerStop2 = 0.6;
+  final outerStop3 = 0.8;
+  final innerColor1 = const Color(0x8FFFFFFF);
+  final innerColor2 = const Color(0xE6FFFFFF);
+  final outerColor1 = const Color(0x80FFFFFF);
+  final outerColor2 = const Color(0x33FFFFFF);
+  final outerColor3 = const Color(0x0DFFFFFF);
+  final upperShadowRadius = 32.0;
+  final upperShadowY = -8.0;
+  final upperShadowStroke = 20.0;
+  final upperShadowColor = const Color(0x5CFFFFFF);
+  final lowerShadowRadius = 8.0;
+  final lowerShadowY = 2.0;
+  final lowerShadowStroke = 12.0;
+  final lowerShadowColor = const Color(0x33FFFFFF);
+  final shadowSigmaScale = 0.57735;
+  final shadowSigmaOffset = 0.5;
+  final borderWidth = 0.6;
+  final borderColor = const Color(0x0DFFFFFF);
+  final entryOffset = 258.0;
+  final entryTranslateDuration = const Duration(milliseconds: 500);
+  final entryAlphaDuration = const Duration(milliseconds: 167);
+  final entryAlphaDelay = const Duration(milliseconds: 166);
+  final entryStagger = const Duration(milliseconds: 16);
+  final entryTranslateEase = const CoCurve(0.0, 0.0, 0.1, 1.0);
+  final entryAlphaEase = const CoCurve(0.33, 0.0, 0.67, 1.0);
+}
+
+final class CoTokensCalendar {
+  const CoTokensCalendar._();
+  final dayHeight = 40.0;
+  final weekHeight = 40.0;
+  final textSize = 14.0;
+  final selectionDiameter = 32.0;
+  final todayStroke = 1.8;
+  final paddingH = 16.0;
+  final minWidth = 300.0;
+  final maxWidth = 724.0;
+  final titleSize = 16.0;
+  final pageDuration = const Duration(milliseconds: 300);
+  final pageEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final selectionEnter = const Duration(milliseconds: 280);
+  final selectionExit = const Duration(milliseconds: 150);
+  final selectionScaleFrom = 0.8;
+  final selectionEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final selectionExitEase = const CoCurve(0.33, 0.0, 0.67, 1.0);
+}
+
+final class CoTokensTimeLimitPicker {
+  const CoTokensTimeLimitPicker._();
+  final columnWidth = 76.0;
+  final unitSize = 16.0;
+  final inlineUnitSize = 14.0;
+  final unitGap = 4.0;
+  final unitBottom = 2.0;
+  final numberWidth = 18.0;
+  final labelWidth = 50.0;
+  final labelOverlap = 10.0;
+  final minuteLabelPadding = 56.0;
+}
+
+final class CoTokensLottieLoading {
+  const CoTokensLottieLoading._();
+  final large = 26.0;
+  final small = 16.0;
 }
 
 final class CoTokensPullRefresh {

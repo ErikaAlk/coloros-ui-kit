@@ -21,3 +21,5 @@ research/.cache/
 .design-watch-src/
 .design-watch-cache/
 .shots/
+.project/
+flutter/test/failures/

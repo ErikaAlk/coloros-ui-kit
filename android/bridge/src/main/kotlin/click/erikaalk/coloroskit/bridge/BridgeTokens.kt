@@ -41,6 +41,11 @@ object BridgeTokens {
     object Caustic {
         val color1 = BThemed(0x2EFFFFFF.toInt(), 0x33FFFFFF.toInt())
         val color2 = BThemed(0x42FFFFFF.toInt(), 0x42FFFFFF.toInt())
+        val color3 = BThemed(0xCCFFFFFF.toInt(), 0x33FFFFFF.toInt())
+        object Level1 {
+            val bottom = 4.3f
+            val sdf = 9.23f
+        }
         val factor0 = 0.6f
         val factor1 = 0.6f
         val speed = 18.0f
@@ -89,6 +94,29 @@ object BridgeTokens {
             val m1 = BThemed(android.graphics.BlendMode.COLOR_DODGE, android.graphics.BlendMode.OVERLAY)
             val c2 = BThemed(0x99F5F5F5.toInt(), 0xB3262626.toInt())
             val m2 = BThemed(android.graphics.BlendMode.LUMINOSITY, android.graphics.BlendMode.LUMINOSITY)
+        }
+        object ChipTab {
+            val radius = 40.0f
+            object Shadow {
+                val elevation = 100.0f
+                val alpha = 34
+                val lightY = -200.0f
+                val lightZ = 10000.0f
+                val lightR = 2000.0f
+            }
+            val c1 = BThemed(0x144E4E4E.toInt(), 0x33B2B2B2.toInt())
+            val selectedC1 = BThemed(0x66A3A1A1.toInt(), 0xA6505050.toInt())
+            val m1 = BThemed(android.graphics.BlendMode.COLOR_DODGE, android.graphics.BlendMode.LUMINOSITY)
+            val c2 = BThemed(0x14606060.toInt(), 0x33303030.toInt())
+            val selectedC2 = BThemed(0x99F5F5F5.toInt(), 0x4CA7A7A7.toInt())
+            val m2 = BThemed(android.graphics.BlendMode.LUMINOSITY, android.graphics.BlendMode.OVERLAY)
+            object Stroke {
+                val edgeAlpha = BThemed(0.2f, 0.6f)
+                val edgeWidth = BThemed(2.0f, 2.0f)
+                val fadeIn = BThemed(0.1f, 0.02f)
+                val fadeOut = BThemed(1.0f, 1.0f)
+                val fadeScale = BThemed(1.0f, 1.0f)
+            }
         }
         object SecondaryButton {
             val radius = 25.0f

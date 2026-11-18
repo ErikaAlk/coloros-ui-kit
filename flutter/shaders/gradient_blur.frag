@@ -29,18 +29,18 @@ void main() {
   float r = outside ? 0.0 : uMaxRadius * (1.0 - pow(t, uSpeed));
   if (r < 0.5) {
     fragColor = texture(uTexture, uv);
-    return;
+  } else {
+    // 半径换算成 sigma（与 Android RenderEffect 相同的约定），25 个采样、间距 σ/4，覆盖 ±3σ
+    float sigma = r * 0.57735 + 0.5;
+    float step = sigma * 0.25;
+    vec4 acc = vec4(0.0);
+    float wsum = 0.0;
+    for (int i = -12; i <= 12; i++) {
+      float x = float(i) * step;
+      float w = exp(-0.5 * x * x / (sigma * sigma));
+      acc += texture(uTexture, uv + uDir * x / uSize) * w;
+      wsum += w;
+    }
+    fragColor = acc / wsum;
   }
-  // 半径换算成 sigma（与 Android RenderEffect 相同的约定），25 个采样、间距 σ/4，覆盖 ±3σ
-  float sigma = r * 0.57735 + 0.5;
-  float step = sigma * 0.25;
-  vec4 acc = vec4(0.0);
-  float wsum = 0.0;
-  for (int i = -12; i <= 12; i++) {
-    float x = float(i) * step;
-    float w = exp(-0.5 * x * x / (sigma * sigma));
-    acc += texture(uTexture, uv + uDir * x / uSize) * w;
-    wsum += w;
-  }
-  fragColor = acc / wsum;
 }

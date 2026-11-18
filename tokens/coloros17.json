@@ -139,6 +139,86 @@
     }
   },
   "themeColor": {
+    "singleFirst": {
+      "primary": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "primaryText": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "primaryContainer": {"light": "#26FF6436", "dark": "#4DFF6436"},
+      "primaryDisabled": {"light": "#4DFF6436", "dark": "#4DFF6436"},
+      "focus": {"light": "#1FFF6436", "dark": "#33FF6436"},
+      "focusOutline": {"light": "#66FF6436", "dark": "#66FF6436"}
+    },
+    "singleSecond": {
+      "primary": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "primaryText": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "primaryContainer": {"light": "#26FFCB1B", "dark": "#4DFFCB1B"},
+      "primaryDisabled": {"light": "#4DFFCB1B", "dark": "#4DFFCB1B"},
+      "focus": {"light": "#1FFFCB1B", "dark": "#33FFCB1B"},
+      "focusOutline": {"light": "#66FFCB1B", "dark": "#66FFCB1B"}
+    },
+    "singleThird": {
+      "primary": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "primaryText": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "primaryContainer": {"light": "#2638D7D5", "dark": "#4D38D7D5"},
+      "primaryDisabled": {"light": "#4D38D7D5", "dark": "#4D38D7D5"},
+      "focus": {"light": "#1F38D7D5", "dark": "#3338D7D5"},
+      "focusOutline": {"light": "#6638D7D5", "dark": "#6638D7D5"}
+    },
+    "singleFourth": {
+      "primary": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "primaryText": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "primaryContainer": {"light": "#2666B92C", "dark": "#4D66B92C"},
+      "primaryDisabled": {"light": "#4D66B92C", "dark": "#4D66B92C"},
+      "focus": {"light": "#1F66B92C", "dark": "#3366B92C"},
+      "focusOutline": {"light": "#6666B92C", "dark": "#6666B92C"}
+    },
+    "singleFifth": {
+      "primary": {"light": "#FF4696B4", "dark": "#FF4696B4"},
+      "primaryText": {"light": "#FF4696B4", "dark": "#FF4696B4"},
+      "primaryContainer": {"light": "#264696B4", "dark": "#4D4696B4"},
+      "primaryDisabled": {"light": "#4D4696B4", "dark": "#4D4696B4"},
+      "focus": {"light": "#1F4696B4", "dark": "#334696B4"},
+      "focusOutline": {"light": "#664696B4", "dark": "#664696B4"}
+    },
+    "singleSixth": {
+      "primary": {"light": "#FFCD2638", "dark": "#FFCD2638"},
+      "primaryText": {"light": "#FFCD2638", "dark": "#FFCD2638"},
+      "primaryContainer": {"light": "#26CD2638", "dark": "#4DCD2638"},
+      "primaryDisabled": {"light": "#4DCD2638", "dark": "#4DCD2638"},
+      "focus": {"light": "#1FCD2638", "dark": "#33CD2638"},
+      "focusOutline": {"light": "#66CD2638", "dark": "#66CD2638"}
+    },
+    "singleSeventh": {
+      "primary": {"light": "#FF007AFF", "dark": "#FF007AFF"},
+      "primaryText": {"light": "#FF007AFF", "dark": "#FF007AFF"},
+      "primaryContainer": {"light": "#26007AFF", "dark": "#4D007AFF"},
+      "primaryDisabled": {"light": "#4D007AFF", "dark": "#4D007AFF"},
+      "focus": {"light": "#1F007AFF", "dark": "#33007AFF"},
+      "focusOutline": {"light": "#66007AFF", "dark": "#66007AFF"}
+    },
+    "singleEighth": {
+      "primary": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
+      "primaryText": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
+      "primaryContainer": {"light": "#267E70FF", "dark": "#4D7E70FF"},
+      "primaryDisabled": {"light": "#4D7E70FF", "dark": "#4D7E70FF"},
+      "focus": {"light": "#1F7E70FF", "dark": "#337E70FF"},
+      "focusOutline": {"light": "#667E70FF", "dark": "#667E70FF"}
+    },
+    "singleNinth": {
+      "primary": {"light": "#FFC35570", "dark": "#FFC35570"},
+      "primaryText": {"light": "#FFC35570", "dark": "#FFC35570"},
+      "primaryContainer": {"light": "#26C35570", "dark": "#4DC35570"},
+      "primaryDisabled": {"light": "#4DC35570", "dark": "#4DC35570"},
+      "focus": {"light": "#1FC35570", "dark": "#33C35570"},
+      "focusOutline": {"light": "#66C35570", "dark": "#66C35570"}
+    },
+    "singleTenth": {
+      "primary": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "primaryText": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "primaryContainer": {"light": "#2663E5A7", "dark": "#4D63E5A7"},
+      "primaryDisabled": {"light": "#4D63E5A7", "dark": "#4D63E5A7"},
+      "focus": {"light": "#1F63E5A7", "dark": "#3363E5A7"},
+      "focusOutline": {"light": "#6663E5A7", "dark": "#6663E5A7"}
+    },
     "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应，onPrimary 各主题都是白。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
     "orange": {
       "primary": {
@@ -303,6 +383,8 @@
       "light": "#42FFFFFF",
       "dark": "#42FFFFFF"
     },
+    "color3": {"light": "#CCFFFFFF", "dark": "#33FFFFFF"},
+    "level1": {"bottom": "4.3dp", "sdf": "9.23dp"},
     "factor0": 0.6,
     "factor1": 0.6,
     "speed": 18.0,
@@ -362,6 +444,21 @@
       "m2": {
         "light": "blend:LUMINOSITY",
         "dark": "blend:LUMINOSITY"
+      }
+    },
+    "chipTab": {
+      "$comment": "COUIChipTab：CONTENT_CHIP_TAB / SELECTED，40px；两态共用混合模式，按选中层进度插值。描边 FRAMEWORK_CAPSULE_2 从零插值。",
+      "radius": "40px",
+      "shadow": {"elevation": "100dp", "alpha": 34, "lightY": "-200dp", "lightZ": "10000dp", "lightR": "2000dp"},
+      "c1": {"light": "#144E4E4E", "dark": "#33B2B2B2"},
+      "selectedC1": {"light": "#66A3A1A1", "dark": "#A6505050"},
+      "m1": {"light": "blend:COLOR_DODGE", "dark": "blend:LUMINOSITY"},
+      "c2": {"light": "#14606060", "dark": "#33303030"},
+      "selectedC2": {"light": "#99F5F5F5", "dark": "#4CA7A7A7"},
+      "m2": {"light": "blend:LUMINOSITY", "dark": "blend:OVERLAY"},
+      "stroke": {
+        "edgeAlpha": {"light": 0.2, "dark": 0.6}, "edgeWidth": {"light": "2dp", "dark": "2dp"},
+        "fadeIn": {"light": 0.1, "dark": 0.02}, "fadeOut": {"light": 1.0, "dark": 1.0}, "fadeScale": {"light": 1.0, "dark": 1.0}
       }
     },
     "secondaryButton": {
@@ -1800,6 +1897,10 @@
   "chat": {
     "$comment": "聊天（spec 10）。布局与交互参考 X 私信（2026-11-16 在 PJZ110 上看过 X 的私信页，尺寸以本库 40dp 圆钮为尺子量得〔推〕），视觉全部用本库 token：自己的气泡主题色、对方的 color.fill8、正文 type.bodyXL、容器与按钮用 COUI 材质和面板",
     "bubbleMaxWidth": 0.78,
+    "conversation": {
+      "$comment": "spec 10 §8、§10：头像用库内 48dp 规格，行高与文字间距参考短信会话列表。",
+      "avatar": "48dp", "minHeight": "80dp", "paddingH": "16dp", "paddingV": "10dp", "avatarGap": "16dp", "previewGap": "3dp"
+    },
     "bubbleRadius": "20dp",
     "bubbleTightRadius": "6dp",
     "bubblePaddingH": "14dp",
@@ -1883,6 +1984,10 @@
     "$comment": "COUIRotateView（spec 05 §16）：展开 / 收起旋转 180°，400ms Path(0.133, 0, 0.3, 1)。图标尺寸 COUI 由使用方给，这里取列表箭头同一档 24dp 视口〔自定〕",
     "size": "24dp", "stroke": "1.4dp", "duration": "400ms", "ease": {"x1": 0.133, "y1": 0.0, "x2": 0.3, "y2": 1.0}
   },
+  "expandableList": {
+    "$comment": "文件管理 ExpandableRecyclerConnector：分组子项总高度从当前位置展开或收起，400ms，animation/f 的 PathInterpolator",
+    "duration": "400ms", "ease": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
+  },
   "loadingButton": {
     "$comment": "COUILoadingButton（spec 05 §1）：3 个点，半径 1dp、间距 2dp，颜色取文字色；每点 alpha 51→127.5（133ms）→255（67ms），467ms 起回落 127.5（67ms）→51（133ms），线性；三点错开 0 / 333 / 666ms，周期 1332ms",
     "dotRadius": "1dp", "dotGap": "2dp", "alphaLow": 0.2, "alphaMid": 0.5, "rise1": "133ms", "rise2": "67ms", "fallStart": "467ms", "stagger": "333ms", "cycle": "1332ms"
@@ -1913,20 +2018,75 @@
   "adaptive": {
     "$comment": "大屏布局（spec 06 §1.4、03 §9）：列表-详情在宽 ≥ 600dp 时主栏 clamp(0.4 × 总宽, 280, 412dp)，中间 0.33dp 分割线；侧边导航栏宽 72dp、项 64dp、图标 24dp、文字 10dp（不缩放）、文字顶距 2dp、项底圆角 8dp，上 4dp、下 16dp，右侧 0.33dp 分割线。选中项底色 COUI 未给，取 fill8〔推〕",
     "breakpoint": "600dp", "listRatio": 0.4, "listMin": "280dp", "listMax": "412dp", "divider": "0.33dp",
-    "railWidth": "72dp", "railItem": "64dp", "railIcon": "24dp", "railText": "10dp", "railTextTop": "2dp", "railItemRadius": "8dp", "railTop": "4dp", "railBottom": "16dp", "railItemGap": "4dp"
+    "railWidth": "72dp", "railItem": "64dp", "railIcon": "24dp", "railText": "10dp", "railTextTop": "2dp", "railItemRadius": "8dp", "railTop": "4dp", "railBottom": "16dp", "railItemGap": "4dp",
+    "$sidePane": "COUISidePaneLayout（spec 03 §9）：中屏宽≥600高≥480，展开式高≥900；224dp 窗格，483ms COUIMoveEase，按钮48dp、起始12dp、顶部45dp，内容工具栏起始边距72dp随展开收回",
+    "sidePaneWidth": "224dp", "sidePaneMediumHeight": "480dp", "sidePaneExpandedHeight": "900dp",
+    "sidePaneDuration": "483ms", "sidePaneEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "sidePaneButtonSize": "48dp", "sidePaneButtonTop": "45dp", "sidePaneButtonStart": "12dp", "sidePaneContentInset": "72dp"
   },
   "floatingToolbar": {
     "$comment": "COUIBottomFloatingToolbar（spec 03 §3）：非导航的底部操作栏，最多 3 组胶囊；胶囊高 44dp，项最小 44×40dp，图标 24dp，纯文字项 16sp medium、左右 16dp、宽 52–200dp；项间距 4dp、背景内缩 6dp；组间距至少 16dp；栏左右边距小 / 中 / 大屏 16 / 24 / 40dp；组出现 (0.4, 0.5)、消失 (0, 0.25)",
     "height": "44dp", "itemMinWidth": "44dp", "itemHeight": "40dp", "iconSize": "24dp",
     "text": {"size": "16sp", "lineHeight": "22sp", "weight": 500}, "textPaddingH": "16dp", "textMinWidth": "52dp", "textMaxWidth": "200dp",
     "itemGap": "4dp", "groupGap": "16dp", "marginH": "16dp", "minHeight": "76dp",
-    "show": {"bounce": 0.4, "response": 0.5}, "hide": {"bounce": 0.0, "response": 0.25}
+    "show": {"bounce": 0.4, "response": 0.5}, "hide": {"bounce": 0.0, "response": 0.25},
+    "$itemAnimation": "ItemViewAnimatorImpl：200ms线性预备间距±75%，随后200ms回弹与(0.4,0.5)增删进度弹簧同时运行；背景内缩为6dp",
+    "itemPendingDuration": "200ms", "itemGapExtra": 0.75, "backgroundInset": "6dp", "itemTransition": {"bounce": 0.4, "response": 0.5}
   },
   "appInfo": {
     "$comment": "关于页头 COUIAppInfoPreference 与全屏声明 COUIFullPageStatement（spec 06 §7）",
     "iconSize": "60dp", "iconRadius": "16dp", "top": "42dp", "nameSize": "20sp", "nameTop": "8dp", "versionSize": "12sp", "versionTop": "4dp", "bottom": "24dp",
     "statementTitleSize": "16sp", "statementBodySize": "13sp", "statementPaddingH": "24dp", "statementBodyMaxHeight": "248dp", "statementFade": "32dp",
     "statementButtonWidth": "174dp", "statementButtonTop": "20dp", "statementButtonBottom": "16dp", "statementExitSize": "16sp", "statementExitMinHeight": "32dp", "statementTitleGap": "12dp"
+  },
+  "chipTab": {
+    "$comment": "COUIChipTabDrawable：32dp 胶囊，选中层 (0,0.2)，0.6dp 描边；API 37 未选基底透明并叠 Container4，选中 Elevated 叠 25% 白。采用材质关闭外观（spec 11）",
+    "height": "32dp", "strokeWidth": "0.6dp", "textSize": "14sp", "gap": "8dp",
+    "iconSize": "16dp", "iconGap": "4dp", "countGap": "2dp", "countSize": "13sp", "dotGap": "2dp", "dotTop": "6dp", "dotEndPadding": "8dp",
+    "pageDelay": "150ms", "pageIn": {"bounce": 0.0, "response": 0.3}, "pageOut": {"bounce": 0.0, "response": 0.2},
+    "spotlight": {"blend": {"light": "blend:PLUS", "dark": "blend:SRC_OVER"}, "intensity": {"light": 0.2, "dark": 0.3},
+      "radiusStart": "100px", "radiusEnd": "600px", "lightHeight": "200px", "ambient": 0.1, "diffuse": 0.5},
+    "uncheckedOverlay": {"light": "#0A000000", "dark": "#0AFFFFFF"},
+    "checkedOverlay": "#40FFFFFF", "stroke": {"light": "#0A000000", "dark": "#0AFFFFFF"},
+    "selection": {"bounce": 0.0, "response": 0.2}
+  },
+  "numericKeyboard": {
+    "$comment": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。光效显式启用，LightEffectHelper 径向白光和两层物理像素内阴影；入场参数来自 getEnterAnim（spec 11）。",
+    "width": "248dp", "height": "326dp", "keySize": "68dp", "numberSize": "32dp", "numberOffsetY": "1dp",
+    "rows": 4, "columns": 3, "haptic": 301,
+    "innerLight": {"bounce": 0.0, "response": 0.3},
+    "outerLightIn": {"bounce": 0.0, "response": 0.3},
+    "outerLightOut": {"bounce": 0.0, "response": 0.6},
+    "lightRadius": "124dp", "lightStartRatio": 0.6,
+    "innerStop": 0.7, "outerStop1": 0.3, "outerStop2": 0.6, "outerStop3": 0.8,
+    "innerColor1": "#8FFFFFFF", "innerColor2": "#E6FFFFFF",
+    "outerColor1": "#80FFFFFF", "outerColor2": "#33FFFFFF", "outerColor3": "#0DFFFFFF",
+    "upperShadowRadius": "32px", "upperShadowY": "-8px", "upperShadowStroke": "20px", "upperShadowColor": "#5CFFFFFF",
+    "lowerShadowRadius": "8px", "lowerShadowY": "2px", "lowerShadowStroke": "12px", "lowerShadowColor": "#33FFFFFF",
+    "shadowSigmaScale": 0.57735, "shadowSigmaOffset": 0.5,
+    "borderWidth": "0.6dp", "borderColor": "#0DFFFFFF",
+    "entryOffset": "258dp", "entryTranslateDuration": "500ms", "entryAlphaDuration": "167ms",
+    "entryAlphaDelay": "166ms", "entryStagger": "16ms",
+    "entryTranslateEase": {"x1": 0.0, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "entryAlphaEase": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
+  },
+  "calendar": {
+    "$comment": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。",
+    "dayHeight": "40dp", "weekHeight": "40dp", "textSize": "14sp", "selectionDiameter": "32dp", "todayStroke": "1.8dp",
+    "paddingH": "16dp", "minWidth": "300dp", "maxWidth": "724dp", "titleSize": "16sp",
+    "pageDuration": "300ms", "pageEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "selectionEnter": "280ms", "selectionExit": "150ms", "selectionScaleFrom": 0.8,
+    "selectionEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "selectionExitEase": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
+  },
+  "timeLimitPicker": {
+    "$comment": "COUITimeLimitPicker：时分数字列76dp；独立标签16dp；滚轮单位14dp、数字宽18dp、间隔4dp、基线上移2dp；独立标签和滚轮单位分别开关（spec 11）",
+    "columnWidth": "76dp", "unitSize": "16dp", "inlineUnitSize": "14dp", "unitGap": "4dp", "unitBottom": "2dp", "numberWidth": "18dp",
+    "labelWidth": "50dp", "labelOverlap": "10dp", "minuteLabelPadding": "56dp"
+  },
+  "lottieLoading": {
+    "$comment": "COUILottieLoadingView：大26dp、小16dp，主题亮暗资产由调用方提供（spec 11）",
+    "large": "26dp", "small": "16dp"
   },
   "pullRefresh": {
     "$comment": "下拉刷新：COUI 没有（spec 06 §13），本库自有规范。跟手阻力用 list.overscrollGain 的同一公式，指示用 CoLoading large；触发距离、停留高度为自定（spec 06 §13.1）",

@@ -11,6 +11,8 @@ import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../touch_motion.dart';
+import 'button.dart' show CoPressMask;
+import 'red_dot_stepper.dart' show CoRedDot;
 import 'top_bar.dart';
 
 final _h = CoTokens.chat;
@@ -497,15 +499,17 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
             if (widget.voice != null)
               Opacity(
                 opacity: (1 - v).clamp(0.0, 1.0),
-                child: Semantics(
+                child: Builder(builder: (anchor) => Semantics(
                   button: true,
                   label: widget.voice!.semanticLabel,
+                  enabled: !has && widget.voice!.enabled,
+                  onTap: has ? null : widget.voice!.callbackFor(anchor),
                   excludeSemantics: true,
                   child: GestureDetector(
-                    onTap: has ? null : widget.voice!.onTap,
-                    child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.voice!.icon?.call(c.label1.of(dark))),
+                    onTap: has ? null : widget.voice!.callbackFor(anchor),
+                    child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: widget.voice!.icon?.call((widget.voice!.enabled ? c.label1 : c.label3).of(dark))),
                   ),
-                ),
+                )),
               ),
             Opacity(
               opacity: v.clamp(0.0, 1.0),
@@ -683,17 +687,20 @@ class CoChatRoundButton extends StatelessWidget {
       button: true,
       label: action.semanticLabel,
       excludeSemantics: true,
+      enabled: action.enabled,
+      onTap: action.callbackFor(context),
       child: CoTouchMotion(
+        enabled: action.enabled,
         child: GestureDetector(
-          onTap: action.onTap,
+          onTap: action.callbackFor(context),
           child: SizedBox.square(
             dimension: CoTokens.topBar.buttonSize,
             child: CoMaterialSurface(
               preset: CoMaterialPreset.accessory,
               fallbackColor: c.bar.of(dark),
               shape: const CircleBorder(),
-              spotlight: CoSpotlightSpec.opaqueMedium2,
-              child: Center(child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: action.icon?.call(c.label1.of(dark)))),
+              spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
+              child: Center(child: SizedBox.square(dimension: CoTokens.topBar.iconSize, child: action.icon?.call((action.enabled ? c.label1 : c.label3).of(dark)))),
             ),
           ),
         ),
@@ -892,4 +899,44 @@ class _SendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SendPainter o) => o.color != color;
+}
+/// 会话列表行（spec 10 §8）。头像由应用提供，未读状态同时提供给读屏。
+class CoConversationRow extends StatelessWidget {
+  const CoConversationRow({super.key, required this.title, required this.preview, required this.time, required this.avatar,
+    required this.onTap, this.note, this.unread = false});
+  final String title, preview, time;
+  final String? note;
+  final Widget avatar;
+  final VoidCallback onTap;
+  final bool unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = CoTokens.chat.conversation, c = CoTokens.color, type = CoTokens.type;
+    final titleStyle = type.bodyXL.toTextStyle(color: c.label1.resolve(context)).copyWith(fontWeight: unread ? FontWeight.bold : FontWeight.w500);
+    final secondary = type.bodyL.toTextStyle(color: c.label2.resolve(context));
+    return MergeSemantics(child: Semantics(button: true, value: unread ? '未读' : null,
+      child: GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: CoPressMask(shape: const RoundedRectangleBorder(),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: row.minHeight), child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: row.paddingH, vertical: row.paddingV),
+          child: Row(children: [
+            ExcludeSemantics(child: ClipOval(child: SizedBox.square(dimension: row.avatar, child: avatar))),
+            SizedBox(width: row.avatarGap),
+            Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              LayoutBuilder(builder: (_, box) => Row(children: [
+                Expanded(child: Text.rich(TextSpan(text: title, style: titleStyle, children: [
+                  if (note != null && note!.isNotEmpty) TextSpan(text: '  ${note!}', style: secondary),
+                ]), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: math.min(box.maxWidth / 2, CoTokens.list.statusMaxWidth)),
+                  child: Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: type.caption.toTextStyle(color: c.label2.resolve(context)))),
+              ])),
+              SizedBox(height: row.previewGap),
+              Row(children: [
+                Expanded(child: Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: secondary)),
+                if (unread) const ExcludeSemantics(child: CoRedDot()),
+              ]),
+            ])),
+          ]),
+        ))))));
+  }
 }

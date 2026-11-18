@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 /// 系统材质的开关状态（来自原生端 MaterialState，系统设置变化时自动更新）。
 @immutable
 class CoMaterialState {
-  const CoMaterialState({this.viewMaterial = false, this.blur = false, this.stroke = false, this.windowBlur = false, this.smoothCorner = false});
+  const CoMaterialState({this.viewMaterial = false, this.blur = false, this.stroke = false, this.windowBlur = false, this.smoothCorner = false, this.chipTabCaustic = false});
 
   factory CoMaterialState.fromMap(Map<Object?, Object?> m) => CoMaterialState(
         viewMaterial: m['viewMaterial'] == true,
@@ -12,6 +12,7 @@ class CoMaterialState {
         stroke: m['stroke'] == true,
         windowBlur: m['windowBlur'] == true,
         smoothCorner: m['smoothCorner'] == true,
+        chipTabCaustic: m['chipTabCaustic'] == true,
       );
 
   /// 系统版本支持视图级材质（ColorOS 17，OPLUS 40.2+）。
@@ -22,6 +23,7 @@ class CoMaterialState {
   final bool stroke;
   final bool windowBlur;
   final bool smoothCorner;
+  final bool chipTabCaustic;
 
   /// 该不该用原生系统材质（还要应用打开 [CoNative.systemMaterial]）。
   bool get useNative => viewMaterial && blur && CoNative.systemMaterial;

@@ -3,7 +3,7 @@
 把 ColorOS 17 的设计规范（COUI 组件库 + 系统材质）做成 Compose 库和 Flutter 包，作为我所有应用的统一设计来源。
 
 - 规范从系统应用里的 COUI 逆向整理，每个参数都标了来源和确认程度，见 `spec/`。
-- 所有参数只在 `tokens/coloros17.json` 写一次，脚本生成 Kotlin 和 Dart 代码。
+- 所有参数只在 `tokens/coloros17.json` 写一次，脚本生成 Kotlin、Dart、TypeScript 和设计工具可读取的 DTCG 文件。
 - 在 ColorOS 17 上直接调用系统材质（反射调用 oplus-framework 的公开类，三方应用可用，已实测）；其他设备退回 COUI 自身的降级外观。
 
 ## 现状
@@ -23,12 +23,13 @@
 | 复选框、Chip、分段按钮（段宽分配、指示器宽度弹跳、拖动橡皮筋）、滑块（含甩动、按压光斑） | Compose、Flutter 可用（交互上机验证） |
 | 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
 | 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证） |
-| 独立卡片 CoCard、自定义卡片行 CoCardRow、面板顶栏 CoPanelTitleBar、顶栏溢出菜单 | Compose 可用（Minto 接入时补，模拟器上验证），Flutter 未做 |
+| 独立卡片 CoCard、自定义卡片行 CoCardRow、面板顶栏 CoPanelTitleBar、顶栏溢出菜单、编辑工具栏 | Compose、Flutter 可用；Flutter 的设置演示使用独立卡片，首页搜索入口使用自定义卡片行 |
 | 空状态 CoEmptyState | Compose、Flutter 可用，支持标题、说明、插图和操作 |
 | TabLayout CoTabLayout、搜索栏 CoSearchBar、页面转场（CoPageTransitions / CoPageRoute） | Compose 示例从“新组件”进入，Flutter 示例从“搜索闹钟”进入，可按名称、时间和日期分类筛选 |
-| 聊天：气泡、回应条、输入栏、正在输入、日期分隔（spec 10，布局交互参考 X 私信） | Compose、Flutter 已编译、测试通过，**未上机**；会话列表行未做（2026-11-16） |
+| 聊天：会话列表行、气泡、回应条、输入栏、正在输入、日期分隔 | Compose、Flutter 均提供组件。Flutter 示例从首页进入私信列表，可打开对话、回复和发送消息 |
 | 场景组件：单选 / 多选对话框、日期 / 时间 / 日期时间选择器、页面指示点、展开箭头、加载按钮、左滑操作（含拉到底删除）、字母索引条、可拖动滚动条、下拉刷新、浮动工具栏、侧边导航栏、列表-详情双栏、关于页头、全屏声明页 | Compose、Flutter 可用（2026-11-17）。Compose 版在 PJZ110 上跑过 sample「场景组件」页：对话框、加载、选择器、指示点、左滑展开 / 点删除 / 拉到底删除都验证过；**还没和系统应用逐项 A/B**，Flutter 版只编译和测试过 |
-| 标签 | 不单独封装：COUITagView 没有预设样式，就是图标 + 10dp 白字 + 使用方给的底色，用 Box / Container 组合 |
+| Chip 标签栏、月历、限时选择器、数字键盘、可展开分组、Lottie 加载 | Compose、Flutter 均提供。Flutter 示例从首页“日期与输入”进入；Lottie 动画由调用方提供。见 [补充控件](spec/11-补充控件.md) |
+| 标签 | COUITagView 由应用使用 Box / Container 组合图标、10dp 白字和底色 |
 
 ## 在应用里使用（Compose）
 
@@ -100,9 +101,13 @@ FlutterActivity 保持默认渲染模式即可。完整示例见 `flutter/exampl
 python tools/gen_tokens.py
 ```
 
-改完 `tokens/coloros17.json` 后运行，重新生成 Kotlin 和 Dart。`--check` 只校验生成物是否与 JSON 一致。
+修改 `tokens/coloros17.json` 后运行，重新生成各端代码和 `tokens/coloros17.tokens.json`。设计工具可直接导入后者，明暗主题值分别在 light、dark 子项。`--check` 校验所有产物是否与源文件一致。
 
 ## 演示应用
+
+Flutter 示例使用 Flutter 3.50.0、Dart 3.14。独立卡片使用 `CoCard(child: ...)`，卡片行用 `CoCardRow(position: ..., children: [...])`，自定义区域可放置 `Expanded`、文字或其他组件。给卡片行的 `cardBuilder` 传入包装函数即可给可见卡片添加 Hero，左右外边距仍由列表管理。
+
+Compose 和 Flutter 的十种单色主题各有亮暗截图基线。本地校验命令及测试环境见[接入规范](spec/09-三方应用接入.md)。
 
 ```bash
 cd android && ./gradlew.bat :sample:assembleDebug
