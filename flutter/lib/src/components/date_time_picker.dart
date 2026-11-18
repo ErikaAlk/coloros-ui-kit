@@ -126,6 +126,33 @@ class CoTimePicker extends StatelessWidget {
   }
 }
 
+/// COUITimeLimitPicker 的无单位文字形态：时分列各 76dp，使用时刻范围，24 小时制补零。
+class CoTimeLimitPicker extends StatelessWidget {
+  const CoTimeLimitPicker({super.key, required this.hour, required this.minute, required this.onChanged, this.use24Hour,
+    this.amPm = const ['上午', '下午'], this.amPmFirst = true});
+  final int hour, minute;
+  final void Function(int hour, int minute) onChanged;
+  final bool? use24Hour;
+  final List<String> amPm;
+  final bool amPmFirst;
+  @override
+  Widget build(BuildContext context) {
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || amPm.length != 2) throw ArgumentError('时间或上下午标签无效');
+    final h24 = use24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context), width = CoTokens.timeLimitPicker.columnWidth;
+    final period = SizedBox(width: _t.ampmWidth, child: CoNumberPicker(value: hour ~/ 12, min: 0, max: 1,
+      onChanged: (v) => onChanged(hour % 12 + v * 12, minute), format: (v) => amPm[v], showDivider: false));
+    return Directionality(textDirection: TextDirection.ltr, child: _PickerFrame(children: [
+      if (!h24 && amPmFirst) period,
+      SizedBox(width: width, child: CoNumberPicker(value: h24 ? hour : (hour + 11) % 12 + 1, min: h24 ? 0 : 1, max: h24 ? 23 : 12,
+        onChanged: (v) => onChanged(h24 ? v : v % 12 + hour ~/ 12 * 12, minute), wrap: true,
+        format: (v) => h24 ? '$v'.padLeft(2, '0') : '$v', showDivider: false)),
+      SizedBox(width: width, child: CoNumberPicker(value: minute, min: 0, max: 59, onChanged: (v) => onChanged(hour, v), wrap: true,
+        format: (v) => '$v'.padLeft(2, '0'), showDivider: false)),
+      if (!h24 && !amPmFirst) period,
+    ]));
+  }
+}
+
 /// 日期 + 时间选择器（COUITimePicker 完整形态）：日期列 150dp 显示"M月d日 周几"，当天显示"今天"，后接时、分（与可选上 / 下午）。
 /// 日期列范围是 [min]–[max]，默认前后各一年。
 class CoDateTimePicker extends StatelessWidget {

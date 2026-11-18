@@ -3724,6 +3724,211 @@
         }
       }
     },
+    "chipTab": {
+      "radius": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "c1": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3058823529411765,
+              0.3058823529411765,
+              0.3058823529411765
+            ],
+            "alpha": 0.0784313725490196
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6980392156862745,
+              0.6980392156862745,
+              0.6980392156862745
+            ],
+            "alpha": 0.2
+          }
+        }
+      },
+      "selectedC1": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392156862745098,
+              0.6313725490196078,
+              0.6313725490196078
+            ],
+            "alpha": 0.4
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3137254901960784,
+              0.3137254901960784,
+              0.3137254901960784
+            ],
+            "alpha": 0.6509803921568628
+          }
+        }
+      },
+      "m1": {
+        "light": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:COLOR_DODGE"
+          }
+        },
+        "dark": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:LUMINOSITY"
+          }
+        }
+      },
+      "c2": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3764705882352941,
+              0.3764705882352941,
+              0.3764705882352941
+            ],
+            "alpha": 0.0784313725490196
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.18823529411764706,
+              0.18823529411764706,
+              0.18823529411764706
+            ],
+            "alpha": 0.2
+          }
+        }
+      },
+      "selectedC2": {
+        "light": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9607843137254902,
+              0.9607843137254902,
+              0.9607843137254902
+            ],
+            "alpha": 0.6
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6549019607843137,
+              0.6549019607843137,
+              0.6549019607843137
+            ],
+            "alpha": 0.2980392156862745
+          }
+        }
+      },
+      "m2": {
+        "light": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:LUMINOSITY"
+          }
+        },
+        "dark": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:OVERLAY"
+          }
+        }
+      },
+      "stroke": {
+        "edgeAlpha": {
+          "light": {
+            "$type": "number",
+            "$value": 0.2
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 0.6
+          }
+        },
+        "edgeWidth": {
+          "light": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.0,
+              "unit": "px"
+            },
+            "$extensions": {
+              "click.erikaalk.sourceUnit": "dp"
+            }
+          },
+          "dark": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.0,
+              "unit": "px"
+            },
+            "$extensions": {
+              "click.erikaalk.sourceUnit": "dp"
+            }
+          }
+        },
+        "fadeIn": {
+          "light": {
+            "$type": "number",
+            "$value": 0.1
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 0.02
+          }
+        },
+        "fadeOut": {
+          "light": {
+            "$type": "number",
+            "$value": 1.0
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 1.0
+          }
+        },
+        "fadeScale": {
+          "light": {
+            "$type": "number",
+            "$value": 1.0
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 1.0
+          }
+        }
+      },
+      "$description": "COUIChipTab：CONTENT_CHIP_TAB / SELECTED，40px；两态共用混合模式，按选中层进度插值。描边 FRAMEWORK_CAPSULE_2 从零插值。"
+    },
     "secondaryButton": {
       "radius": {
         "$type": "dimension",
@@ -13506,6 +13711,335 @@
       }
     },
     "$description": "关于页头 COUIAppInfoPreference 与全屏声明 COUIFullPageStatement（spec 06 §7）"
+  },
+  "chipTab": {
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "strokeWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.6,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "textSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "sp"
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "uncheckedOverlay": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.0392156862745098
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.0392156862745098
+        }
+      }
+    },
+    "checkedOverlay": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.25098039215686274
+      }
+    },
+    "stroke": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.0392156862745098
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.0392156862745098
+        }
+      }
+    },
+    "selection": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "$description": "COUIChipTabDrawable：32dp 胶囊，选中层 (0,0.2)，0.6dp 描边；API 37 未选基底透明并叠 Container4，选中 Elevated 叠 25% 白。采用材质关闭外观（spec 11）"
+  },
+  "numericKeyboard": {
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 248.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 326.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "keySize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 68.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "numberSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "numberOffsetY": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "rows": {
+      "$type": "number",
+      "$value": 4
+    },
+    "columns": {
+      "$type": "number",
+      "$value": 3
+    },
+    "haptic": {
+      "$type": "number",
+      "$value": 301
+    },
+    "$description": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。深浅跟随 Dark.Light / Dark.Dark 主题文字；此实现沿用共用按压反馈，原生光效待设备验收（spec 11）"
+  },
+  "calendar": {
+    "dayHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "weekHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "textSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "sp"
+      }
+    },
+    "selectionDiameter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "todayStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.8,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "paddingH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "minWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 300.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 724.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "titleSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "sp"
+      }
+    },
+    "$description": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。"
+  },
+  "timeLimitPicker": {
+    "columnWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 76.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "unitSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "COUITimeLimitPicker / coui_time_limit_picker：时分数字列76dp；单位16dp；这里采用源码 setUnitVisible 的行内单位形式，不绘制布局里独立 TextView（spec 11）"
+  },
+  "lottieLoading": {
+    "large": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "small": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "COUILottieLoadingView：大26dp、小16dp，主题亮暗资产由调用方提供（spec 11）"
   },
   "pullRefresh": {
     "trigger": {

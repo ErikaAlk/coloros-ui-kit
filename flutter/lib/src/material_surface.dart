@@ -15,11 +15,11 @@ import 'tokens.g.dart';
 
 /// 视图级材质预设（与原生端 SystemMaterial.Presets 同名）。
 /// 顺序有意义：primaryButton 及之后的预设把边缘光画在内容之上。
-enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton, topBarCircle, topBarCapsule, fab, fabLabel }
+enum CoMaterialPreset { floatingBar, accessory, primaryButton, secondaryButton, transparentButton, topBarCircle, topBarCapsule, fab, fabLabel, chipTab }
 
 /// 自绘材质的边缘光：用 COUI 喂给软件着色器的预设（带 * 的类型），不是系统原生渲染用的 framework 预设。
 /// 附属圆钮、FAB 在 COUI 里没有软件预设，圆形借用顶栏圆钮的 CIRCLE_4，FAB 标签借用主按钮的 CONTENT_4。
-CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
+CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled, double fraction) {
   final s = CoTokens.material.softStroke;
   return switch (p) {
     CoMaterialPreset.floatingBar => CoEdgeSpec.capsule(CoStroke.of(s.capsule12, dark)),
@@ -32,6 +32,7 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled) {
     CoMaterialPreset.topBarCapsule => CoEdgeSpec.capsule(CoStroke.of(s.capsule8, dark)),
     CoMaterialPreset.fab => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
     CoMaterialPreset.fabLabel => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content4 : s.content4Disabled, dark)),
+    CoMaterialPreset.chipTab => CoEdgeSpec.capsule(CoStroke.scaled(CoTokens.material.chipTab.stroke, dark, fraction)),
   };
 }
 
@@ -144,12 +145,16 @@ class _ShadowPainter extends CustomPainter {
 }
 
 /// 自绘材质的配方：blur 半径（px）+ 两层混色，与系统材质参数相同。
-({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled, Color primary) {
+({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) _recipe(CoMaterialPreset p, bool dark, bool enabled, Color primary, double fraction) {
   final m = CoTokens.material;
   // 主题色模糊（主按钮、FAB）：层 1 = 主色改 alpha 后 SRC_OVER（与 SystemMaterial.Presets.primaryButton / fab 相同）
   ({double radiusPx, Color c1, BlendMode m1, Color c2, BlendMode m2}) theme(double radius, int alpha, Color c2, BlendMode m2) =>
       (radiusPx: radius, c1: primary.withAlpha(alpha), m1: BlendMode.srcOver, c2: c2, m2: m2);
   switch (p) {
+    case CoMaterialPreset.chipTab:
+      final b = m.chipTab;
+      return (radiusPx: b.radius, c1: Color.lerp(b.c1.of(dark), b.selectedC1.of(dark), fraction)!, m1: b.m1.of(dark),
+        c2: Color.lerp(b.c2.of(dark), b.selectedC2.of(dark), fraction)!, m2: b.m2.of(dark));
     case CoMaterialPreset.floatingBar:
     case CoMaterialPreset.accessory:
       final b = m.bottomBar;
@@ -189,6 +194,7 @@ class CoMaterialSurface extends StatelessWidget {
     this.spotlight,
     this.approximate = true,
     this.enabled = true,
+    this.fraction = 1,
   });
 
   final CoMaterialPreset preset;
@@ -200,6 +206,7 @@ class CoMaterialSurface extends StatelessWidget {
   final CoSpotlightSpec? spotlight;
   final bool approximate;
   final bool enabled;
+  final double fraction;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +219,7 @@ class CoMaterialSurface extends StatelessWidget {
           // 统一圆角的圆角矩形把半径传给原生材质（否则原生按胶囊画）；其他形状照旧
           final sh = shape;
           final radius = sh is RoundedRectangleBorder && sh.borderRadius is BorderRadius ? (sh.borderRadius as BorderRadius).topLeft.x : null;
-          return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius, child: child);
+          return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius, fraction: fraction, child: child);
         }
         final Widget surface;
         if (!s.materialOff && CoDrawableMaterial.of(context)) {
@@ -227,17 +234,17 @@ class CoMaterialSurface extends StatelessWidget {
                   _ => fallbackColor,
                 };
           final filled = DecoratedBox(decoration: ShapeDecoration(color: fill, shape: shape), child: child);
-          surface = s.viewMaterial && !s.stroke
+          surface = s.viewMaterial && !s.stroke || preset == CoMaterialPreset.chipTab && fraction == 0
               ? filled
-              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: filled);
+              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled, fraction), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: filled);
         } else if (s.materialOff || !approximate) {
           surface = DecoratedBox(decoration: ShapeDecoration(color: fallbackColor, shape: shape), child: child);
         } else {
           // 边缘光：按钮画在文字之上，悬浮栏画在图标之下（COUI 的绘制时机，spec 02 §5.3）；ColorOS 上随系统描边开关
-          final edged = s.viewMaterial && !s.stroke
+          final edged = s.viewMaterial && !s.stroke || preset == CoMaterialPreset.chipTab && fraction == 0
               ? child
-              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
-          final r = _recipe(preset, dark, enabled, CoThemeColor.of(context).primary.of(dark));
+              : CoShadowEdge(spec: _edgeFor(preset, dark, enabled, fraction), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
+          final r = _recipe(preset, dark, enabled, CoThemeColor.of(context).primary.of(dark), fraction);
           final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           // 有 BackdropGroup 祖先时共用一次背景快照（同一张卡片里互不重叠的材质控件），省掉逐个整屏拷贝
           final blurred = ClipPath(
@@ -268,7 +275,7 @@ class CoMaterialSurface extends StatelessWidget {
 const double _outset = 40;
 
 class _NativeMaterial extends StatefulWidget {
-  const _NativeMaterial({required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child, this.cornerRadius});
+  const _NativeMaterial({required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child, this.cornerRadius, this.fraction = 1});
 
   final CoMaterialPreset preset;
   final bool dark;
@@ -276,6 +283,7 @@ class _NativeMaterial extends StatefulWidget {
   final CoSpotlightSpec? spotlight;
   final Widget child;
   final double? cornerRadius;
+  final double fraction;
 
   @override
   State<_NativeMaterial> createState() => _NativeMaterialState();
@@ -285,6 +293,14 @@ class _NativeMaterialState extends State<_NativeMaterial> {
   int? _id;
   int? _pointer;
   bool _hasSpot = false;
+
+  @override
+  void didUpdateWidget(_NativeMaterial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.preset == CoMaterialPreset.chipTab && oldWidget.fraction != widget.fraction && _id != null) {
+      const MethodChannel('coloros_ui_kit').invokeMethod<void>('chipTabFraction', [_id, widget.fraction]);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -319,6 +335,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
       'enabled': widget.enabled,
       'primary': primary.toARGB32(),
       'outset': _outset,
+      'fraction': widget.fraction,
       if (spot != null) 'spot': spot._toNative(dark),
       if (widget.cornerRadius != null) 'cornerRadius': widget.cornerRadius,
     };

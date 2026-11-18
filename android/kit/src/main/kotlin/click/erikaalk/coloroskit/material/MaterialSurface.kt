@@ -38,6 +38,7 @@ fun CoMaterialSurface(
     modifier: Modifier = Modifier,
     fallbackElevation: Dp = 0.dp,
     fallbackShadowColor: Color = Color.Black,
+    keepFallbackWithoutBlur: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -50,6 +51,7 @@ fun CoMaterialSurface(
     }
     // 尺寸变了要重新应用：材质的平滑圆角路径、描边按应用时的尺寸生成，输入框长高后不重设就只剩一层半透明叠色（2026-11-16 聊天输入栏真机发现）
     var sizeVersion by remember { mutableIntStateOf(0) }
+    settingsVersion
     Box(modifier) {
         AndroidView(
             factory = { View(it) },
@@ -63,7 +65,7 @@ fun CoMaterialSurface(
                 }
             },
         )
-        if (!applied) {
+        if (!applied || keepFallbackWithoutBlur && !MaterialState.blurEnabled(ctx)) {
             Box(
                 Modifier.matchParentSize()
                     .shadow(fallbackElevation, shape, ambientColor = fallbackShadowColor, spotColor = fallbackShadowColor)

@@ -54,6 +54,11 @@ abstract final class CoTokens {
   static final CoTokensAdaptive adaptive = const CoTokensAdaptive._();
   static final CoTokensFloatingToolbar floatingToolbar = const CoTokensFloatingToolbar._();
   static final CoTokensAppInfo appInfo = const CoTokensAppInfo._();
+  static final CoTokensChipTab chipTab = const CoTokensChipTab._();
+  static final CoTokensNumericKeyboard numericKeyboard = const CoTokensNumericKeyboard._();
+  static final CoTokensCalendar calendar = const CoTokensCalendar._();
+  static final CoTokensTimeLimitPicker timeLimitPicker = const CoTokensTimeLimitPicker._();
+  static final CoTokensLottieLoading lottieLoading = const CoTokensLottieLoading._();
   static final CoTokensPullRefresh pullRefresh = const CoTokensPullRefresh._();
 }
 
@@ -363,6 +368,27 @@ final class CoTokensMaterialBottomBar {
   final m1 = const Themed(BlendMode.colorDodge, BlendMode.overlay);
   final c2 = const Themed(Color(0x99F5F5F5), Color(0xB3262626));
   final m2 = const Themed(BlendMode.luminosity, BlendMode.luminosity);
+}
+
+final class CoTokensMaterialChipTabStroke {
+  const CoTokensMaterialChipTabStroke._();
+  final edgeAlpha = const Themed(0.2, 0.6);
+  final edgeWidth = const Themed(2.0, 2.0);
+  final fadeIn = const Themed(0.1, 0.02);
+  final fadeOut = const Themed(1.0, 1.0);
+  final fadeScale = const Themed(1.0, 1.0);
+}
+
+final class CoTokensMaterialChipTab {
+  const CoTokensMaterialChipTab._();
+  final radius = 40.0;
+  final c1 = const Themed(Color(0x144E4E4E), Color(0x33B2B2B2));
+  final selectedC1 = const Themed(Color(0x66A3A1A1), Color(0xA6505050));
+  final m1 = const Themed(BlendMode.colorDodge, BlendMode.luminosity);
+  final c2 = const Themed(Color(0x14606060), Color(0x33303030));
+  final selectedC2 = const Themed(Color(0x99F5F5F5), Color(0x4CA7A7A7));
+  final m2 = const Themed(BlendMode.luminosity, BlendMode.overlay);
+  final CoTokensMaterialChipTabStroke stroke = const CoTokensMaterialChipTabStroke._();
 }
 
 final class CoTokensMaterialSecondaryButton {
@@ -722,6 +748,7 @@ final class CoTokensMaterial {
   final CoTokensMaterialTopBar topBar = const CoTokensMaterialTopBar._();
   final CoTokensMaterialTopBarBlur topBarBlur = const CoTokensMaterialTopBarBlur._();
   final CoTokensMaterialBottomBar bottomBar = const CoTokensMaterialBottomBar._();
+  final CoTokensMaterialChipTab chipTab = const CoTokensMaterialChipTab._();
   final CoTokensMaterialSecondaryButton secondaryButton = const CoTokensMaterialSecondaryButton._();
   final CoTokensMaterialTransparentButton transparentButton = const CoTokensMaterialTransparentButton._();
   final CoTokensMaterialFab fab = const CoTokensMaterialFab._();
@@ -1639,6 +1666,55 @@ final class CoTokensAppInfo {
   final statementExitSize = 16.0;
   final statementExitMinHeight = 32.0;
   final statementTitleGap = 12.0;
+}
+
+final class CoTokensChipTab {
+  const CoTokensChipTab._();
+  final height = 32.0;
+  final strokeWidth = 0.6;
+  final textSize = 14.0;
+  final gap = 8.0;
+  final uncheckedOverlay = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));
+  final checkedOverlay = const Color(0x40FFFFFF);
+  final stroke = const Themed(Color(0x0A000000), Color(0x0AFFFFFF));
+  final selection = const CoSpring(0.0, 0.2);
+}
+
+final class CoTokensNumericKeyboard {
+  const CoTokensNumericKeyboard._();
+  final width = 248.0;
+  final height = 326.0;
+  final keySize = 68.0;
+  final numberSize = 32.0;
+  final numberOffsetY = 1.0;
+  final rows = 4;
+  final columns = 3;
+  final haptic = 301;
+}
+
+final class CoTokensCalendar {
+  const CoTokensCalendar._();
+  final dayHeight = 40.0;
+  final weekHeight = 40.0;
+  final textSize = 14.0;
+  final selectionDiameter = 32.0;
+  final todayStroke = 1.8;
+  final paddingH = 16.0;
+  final minWidth = 300.0;
+  final maxWidth = 724.0;
+  final titleSize = 16.0;
+}
+
+final class CoTokensTimeLimitPicker {
+  const CoTokensTimeLimitPicker._();
+  final columnWidth = 76.0;
+  final unitSize = 16.0;
+}
+
+final class CoTokensLottieLoading {
+  const CoTokensLottieLoading._();
+  final large = 26.0;
+  final small = 16.0;
 }
 
 final class CoTokensPullRefresh {
