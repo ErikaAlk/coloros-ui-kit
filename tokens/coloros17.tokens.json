@@ -14094,7 +14094,321 @@
       "$type": "number",
       "$value": 301
     },
-    "$description": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。深浅跟随 Dark.Light / Dark.Dark 主题文字；此实现沿用共用按压反馈，原生光效待设备验收（spec 11）"
+    "innerLight": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.3
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "outerLightIn": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.3
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "outerLightOut": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.6
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "lightRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 124.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "lightStartRatio": {
+      "$type": "number",
+      "$value": 0.6
+    },
+    "innerStop": {
+      "$type": "number",
+      "$value": 0.7
+    },
+    "outerStop1": {
+      "$type": "number",
+      "$value": 0.3
+    },
+    "outerStop2": {
+      "$type": "number",
+      "$value": 0.6
+    },
+    "outerStop3": {
+      "$type": "number",
+      "$value": 0.8
+    },
+    "innerColor1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.5607843137254902
+      }
+    },
+    "innerColor2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.9019607843137255
+      }
+    },
+    "outerColor1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.5019607843137255
+      }
+    },
+    "outerColor2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.2
+      }
+    },
+    "outerColor3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.050980392156862744
+      }
+    },
+    "upperShadowRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "upperShadowY": {
+      "$type": "dimension",
+      "$value": {
+        "value": -8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "upperShadowStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "upperShadowColor": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.3607843137254902
+      }
+    },
+    "lowerShadowRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "lowerShadowY": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "lowerShadowStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "px"
+      }
+    },
+    "lowerShadowColor": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.2
+      }
+    },
+    "shadowSigmaScale": {
+      "$type": "number",
+      "$value": 0.57735
+    },
+    "shadowSigmaOffset": {
+      "$type": "number",
+      "$value": 0.5
+    },
+    "borderWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.6,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "borderColor": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.050980392156862744
+      }
+    },
+    "entryOffset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 258.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "entryTranslateDuration": {
+      "$type": "duration",
+      "$value": {
+        "value": 500.0,
+        "unit": "ms"
+      }
+    },
+    "entryAlphaDuration": {
+      "$type": "duration",
+      "$value": {
+        "value": 167.0,
+        "unit": "ms"
+      }
+    },
+    "entryAlphaDelay": {
+      "$type": "duration",
+      "$value": {
+        "value": 166.0,
+        "unit": "ms"
+      }
+    },
+    "entryStagger": {
+      "$type": "duration",
+      "$value": {
+        "value": 16.0,
+        "unit": "ms"
+      }
+    },
+    "entryTranslateEase": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.0,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "entryAlphaEase": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.33,
+        0.0,
+        0.67,
+        1.0
+      ]
+    },
+    "$description": "COUINumericKeyboard：248×326dp，3列4行68dp圆形按键，数字32dp、中心上移1dp。光效显式启用，LightEffectHelper 径向白光和两层物理像素内阴影；入场参数来自 getEnterAnim（spec 11）。"
   },
   "calendar": {
     "dayHeight": {

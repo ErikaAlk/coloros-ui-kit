@@ -34,7 +34,7 @@ class _ControlsDemoState extends State<ControlsDemo> {
         if (tab == 2) CoCard(contentPadding: EdgeInsets.zero, child: Column(children: [
           Text(_digits.isEmpty ? '输入数字' : _digits, maxLines: 1, overflow: TextOverflow.ellipsis,
             style: CoTokens.type.headlineS.toTextStyle(color: color.label1.resolve(context))),
-          CoNumericKeyboard(onDigit: (value) => setState(() => _digits += value.toString()),
+          CoNumericKeyboard(lightEffect: true, animateEntry: true, onDigit: (value) => setState(() => _digits += value.toString()),
             rightAction: _digits.isEmpty ? null : const Text('删除'),
             onRightAction: _digits.isEmpty ? null : () => setState(() => _digits = _digits.substring(0, _digits.length - 1))),
         ])),
