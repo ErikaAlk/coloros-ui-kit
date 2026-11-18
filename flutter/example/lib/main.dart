@@ -13,7 +13,7 @@ class DemoApp extends StatelessWidget {
       color: const Color(0xFF0080FF),
       debugShowCheckedModeBanner: false,
       // 对话框、菜单是路由，需要 Navigator；CoTheme 包在 Navigator 外面，路由里也能拿到主题
-      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      pageRouteBuilder: <T>(settings, builder) => CoPageRoute<T>(settings: settings, builder: builder),
       home: const DemoScreen(),
       builder: (context, child) => CoTheme.system(child: child!),
     );

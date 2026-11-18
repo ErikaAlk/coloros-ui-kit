@@ -55,7 +55,9 @@ CoTheme {
 
 `CoTheme` 还会把窗口设成 adjustResize（键盘高度由页面和弹层逐帧让出，不整窗上推），并在点空白处时清除焦点、收起键盘。对话框、面板、聊天输入栏自己让出键盘；页面里的滚动容器加 `imePadding()`，聚焦的输入框会自动滚进可见区。
 
-页面切换用 `CoPageTransitions`，NavHost / AnimatedContent 要加 `Modifier.coPageHost()`（旧页变暗衬黑底，否则会整屏发灰闪一下）。`CoTopBar` 的 `scrolledPx` 必填：内容滚到顶栏下面，背景随滚动渐显成渐变模糊。
+页面切换使用 `CoNavHost(rememberNavController(), startDestination)`，按 Navigation Compose 的方式用 `composable` 注册页面。打开页面和点按返回按钮使用 COUI 转场，Android 预测性返回手势直接驱动两页的位置和上一页的亮度。自定义 NavHost 可分别使用 `CoPageTransitions.previewEnter()` 和 `previewExit()` 配置预测性返回，并使用 `Modifier.coPageHost()` 提供转场背景。
+
+`CoTopBar` 的 `scrolledPx` 必填：内容滚到顶栏下面，背景随滚动渐显成渐变模糊。
 
 对话框操作通过 `CoAlertDialog.buttons` 传入。`CoDialogButton(enabled = false)` 禁用操作；`dismissOnClick = false` 可执行刷新等保持窗口的动作。两个按钮默认并排，文字放不下时自动改为竖排。
 
@@ -63,6 +65,8 @@ CoTheme {
 自己画的东西要主题色时读 `coThemeColor`（Flutter `CoThemeColor.of(context)`），别读 `CoTokens.Color.primary*`，那是蓝主题的值。
 
 ## 在应用里使用（Flutter）
+
+使用 `CoPageRoute(builder: ...)` 打开页面，首页也通过同一路由创建时，两页会共同响应 Android 预测性返回。宿主应用需启用系统预测性返回，页面可以使用 `PopScope` 控制能否返回。
 
 ```yaml
 # pubspec.yaml
