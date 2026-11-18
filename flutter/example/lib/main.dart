@@ -247,6 +247,8 @@ class _DemoScreenState extends State<DemoScreen> {
                   const CoLoading(large: true),
                   const SizedBox(width: 16),
                   CoCircleProgress(value: _seek, large: true),
+                  SizedBox(width: CoTokens.list.paddingH),
+                  const CoLottieLoading(lightAsset: 'assets/loading/light.json', darkAsset: 'assets/loading/dark.json'),
                   const SizedBox(width: 16),
                   const CoRedDot(),
                   const SizedBox(width: 16),
