@@ -53,8 +53,10 @@ flutter/              Dart 包 coloros_ui_kit + example
 - 系统材质模式走平台视图混合组合（`initExpensiveAndroidView`），默认 surface 模式即可（实测）。平台视图四边比材质大 `_outset`（40dp）给外阴影留位置，删掉会出现齐边黑框。把原生 View 直接叠在 FlutterView 上则必须 `RenderMode.texture`。
 - Flutter 光斑在原生侧画：由材质 View 自己的 onDraw 绘制（插件 `MaterialView` + `Spotlight`），Dart 只转发触点。画在 Flutter 图层只剩白光；画在兄弟 View 里混合丢失；给父容器开硬件层会让材质退化（spec 09 §3）。
 - Flutter 跟手类动画用 `CoSprings`（runtime.dart），不要每个触摸事件调一次 `AnimationController.animateWith`：它从 t=0 重启，事件和帧一样密时值卡住不动（2026-09-24 光斑、跟手、开关拖动都因此卡顿）。
-- Flutter 自绘材质每个 BackdropFilter 都要整屏拷一次背景（1440×3168），示例页顶部十几个材质按钮时滚动掉帧 22%、raster p90 13ms；关掉自绘模糊只剩 2–4%。同一容器里互不重叠、背景先画的材质控件用 `BackdropGroup` + `BackdropFilter.grouped` 共用一次快照，降到约 6%、raster p90 9.4ms（2026-09-24 实测）。不要给整页包一个组：快照在组内第一个滤镜处拍，之后画的内容进不了后面滤镜的输入。剩下的大头是顶栏渐变模糊的两遍全屏着色器，减采样数无效（成本在带宽）。之前以为的“冷启动第一次滚动卡”其实是不同区域内容成本不同，同一段反复滚结果一样。
+- Flutter 自绘材质每个 BackdropFilter 都要整屏拷一次背景（1440×3168），示例页顶部十几个材质按钮时滚动掉帧 22%、raster p90 13ms；关掉自绘模糊只剩 2–4%。同一容器里互不重叠、背景先画的材质控件用 `BackdropGroup` + `BackdropFilter.grouped` 共用一次快照，降到约 6%、raster p90 9.4ms（2026-09-24 实测）。不要给整页包一个组：快照在组内第一个滤镜处拍，之后画的内容进不了后面滤镜的输入。顶栏渐变模糊 2026-11-18 起是 6 条等半径 `ImageFilter.blur` 横条（原来的按行变半径着色器采样太稀，文字出小方格），每多一条约 +0.25ms 光栅。之前以为的“冷启动第一次滚动卡”其实是不同区域内容成本不同，同一段反复滚结果一样。
 - Flutter（Impeller）用 OVERLAY 这类高级混合绘制时，会在覆盖区域（几何包围盒与父级裁剪的交集）的对角线上多混一次，露出一条细线；和几何怎么剖分无关。自绘光斑因此改成 BackdropFilter + `ImageFilter.shader`，在着色器里读背后像素自己算混合（`shaders/spotlight.frag`）。新写的 Flutter 效果不要用 `Paint.blendMode` 的高级混合（2026-09-24 实测）。
+- **Impeller 的 `BackdropFilter.grouped` 配纯混色滤镜（不带模糊）会出错**：二级页转场结束后，顶栏按钮和搜索胶囊整颗变亮（暗色 30 → 89），换成单独的 `BackdropFilter` 就正常（2026-11-18，Flutter 3.50）。顶栏按钮材质因此不进组；新的纯混色材质也别进组。
+- **示例测性能要用 profile 包**：debug 包（JIT）滑动本来就卡，不代表真实表现。`lab/coui-scan/flutter_build.ps1`、`flutter_perf.ps1` 构建 `main_perf.dart` 并统计帧耗时；ssh 上构建前先 `gradlew --stop`，否则复用的 daemon 会按 `C:\Users\...\Workspace` 联接路径建目录而失败。
 - Dart 代码是手写的 160 列紧凑风格，仓库不用 `dart format`：别对文件跑它，会把整份重排成 tall 风格、diff 爆掉（2026-09-24 两次误跑）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
 - kit 的测试：在 `android/` 下 `.\gradlew.bat :kit:testDebugUnitTest`。Compose 手势测试在 Robolectric 上跑，固定 `@Config(sdk = [36])`；测试 JVM 要 `--add-opens java.base/jdk.internal.access`，否则每条都报 `Failed to interact with raw FileDescriptor internals`（已写在 `kit/build.gradle.kts`）。写这类测试要先摸一次把手势协程起起来、再改参数、再摸，否则测不出陈旧捕获。

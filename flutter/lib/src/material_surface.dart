@@ -255,15 +255,14 @@ class CoMaterialSurface extends StatelessWidget {
           final r = _recipe(preset, dark, enabled, CoThemeColor.of(context).primary.of(dark), fraction);
           final sigma = r.radiusPx == 0 ? 0.0 : (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           // 有 BackdropGroup 祖先时共用一次背景快照（同一张卡片里互不重叠的材质控件），省掉逐个整屏拷贝
+          final colors = ui.ImageFilter.compose(outer: ui.ColorFilter.mode(r.c2, r.m2), inner: ui.ColorFilter.mode(r.c1, r.m1));
+          // 半径 0（顶栏按钮）只叠两层色、不模糊，也不进 BackdropGroup：Flutter 3.50 / Impeller 下这种纯混色滤镜共用快照时，
+          // 转场结束后整颗按钮会变亮（暗色 30 → 89，二级页的顶栏与搜索栏，2026-11-18 PJZ110 实测；单独快照正常）
           final blurred = ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
-            child: BackdropFilter.grouped(
-              filter: ui.ImageFilter.compose(
-                outer: ui.ColorFilter.mode(r.c2, r.m2),
-                inner: ui.ImageFilter.compose(outer: ui.ColorFilter.mode(r.c1, r.m1), inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)),
-              ),
-              child: edged,
-            ),
+            child: r.radiusPx <= 0
+                ? BackdropFilter(filter: colors, child: edged)
+                : BackdropFilter.grouped(filter: ui.ImageFilter.compose(outer: colors, inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)), child: edged),
           );
           // 焦散跟描边开关走（isCausticShadowEffectEnable：描边开且 OS ≥ 40.12）
           final caustic = s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
