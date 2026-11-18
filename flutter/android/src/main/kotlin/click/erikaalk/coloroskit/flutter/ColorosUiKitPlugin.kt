@@ -103,14 +103,15 @@ private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INS
         val p = args as? Map<*, *> ?: emptyMap<String, Any>()
         return MaterialPlatformView(context, viewId, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
             (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f,
-            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat(), (p["fraction"] as? Number)?.toFloat() ?: 1f, (p["fallbackColor"] as Number).toInt())
+            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat(), (p["fraction"] as? Number)?.toFloat() ?: 1f, (p["fallbackColor"] as Number).toInt(),
+            p["shadow"] as? Boolean ?: true)
     }
 }
 
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
 private class MaterialPlatformView(
     private val context: Context, private val id: Int, private val preset: String, private val dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
-    cornerRadiusDp: Float?, initialFraction: Float, fallbackColor: Int,
+    cornerRadiusDp: Float?, initialFraction: Float, fallbackColor: Int, shadow: Boolean,
 ) : PlatformView {
     private var chipTabFraction = initialFraction
     fun updateChipTabFraction(fraction: Float, fallbackColor: Int) {
@@ -139,8 +140,8 @@ private class MaterialPlatformView(
                 "primaryButton" -> SystemMaterial.Presets.primaryButton(context, dark, primary, enabled)
                 "secondaryButton" -> SystemMaterial.Presets.secondaryButton(context, dark, enabled)
                 "transparentButton" -> SystemMaterial.Presets.transparentButton(context, dark, enabled)
-                "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true)
-                "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false)
+                "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true, shadow = shadow)
+                "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false, shadow = shadow)
                 "fab" -> SystemMaterial.Presets.fab(context, dark, primary, enabled)
                 "fabLabel" -> SystemMaterial.Presets.fab(context, dark, primary, enabled, label = true)
                 else -> SystemMaterial.Presets.floatingBar(context, dark)

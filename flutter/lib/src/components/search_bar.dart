@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -102,14 +104,16 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
   }
 
   /// 按进度 [f]（0 收起、1 展开）缩放、淡入，占位宽度按同一进度收放；弹簧回冲时宽度可以略超，透明度截在 [0, 1]。
-  Widget _collapse(double f, double scaleFrom, Widget child) => Align(
-        alignment: Alignment.centerLeft,
-        widthFactor: f < 0 ? 0 : f,
-        child: Opacity(
-          opacity: f.clamp(0.0, 1.0),
-          child: Transform.scale(scale: scaleFrom + (1 - scaleFrom) * f.clamp(0.0, 1.2), child: child),
-        ),
-      );
+  /// [blurFromPx] > 0 时入场过程中模糊半径（物理像素）从它降到 0（取消键，COUISearchBar.updateBlurWithAnimationProgress）。
+  Widget _collapse(double f, double scaleFrom, Widget child, {double blurFromPx = 0}) {
+    final r = blurFromPx * (1 - f.clamp(0.0, 1.0));
+    Widget c = Transform.scale(scale: scaleFrom + (1 - scaleFrom) * f.clamp(0.0, 1.2), child: child);
+    if (r > 0.5 && f > 0) {
+      final sigma = (r * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
+      c = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal), child: c);
+    }
+    return Align(alignment: Alignment.centerLeft, widthFactor: f < 0 ? 0 : f, child: Opacity(opacity: f.clamp(0.0, 1.0), child: c));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +128,7 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
       behavior: HitTestBehavior.opaque,
       child: CoMaterialSurface(
         preset: CoMaterialPreset.topBarCapsule,
+        shadow: false,
         fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
         shape: coCapsuleShape,
         child: Container(
@@ -182,32 +187,32 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
             builder: (context, _) {
               final p = _p.value;
               return Row(children: [
-                if (widget.navigation != null) ...[CoBarButton(widget.navigation!), SizedBox(width: _s.buttonGap)],
+                // 搜索栏里的胶囊和按钮都没有外阴影（不走 ToolbarMaterialEffectDelegate），与顶栏按钮不同
+                if (widget.navigation != null) ...[CoBarButton(widget.navigation!, shadow: false), SizedBox(width: _s.buttonGap)],
                 Expanded(child: TextFieldTapRegion(groupId: _focus, child: capsule)),
                 if (widget.actions.isNotEmpty)
                   _collapse(1 - p, _s.outerScaleEdit, Row(mainAxisSize: MainAxisSize.min, children: [
-                    for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a)],
+                    for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a, shadow: false)],
                   ])),
+                // “取消”功能键：顶栏材质胶囊（SearchBarFunctionButton），从 0.5 放大进来
                 _collapse(
                   p,
                   _s.functionScaleFrom,
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      onTap: _editing ? cancel : null,
-                      behavior: HitTestBehavior.opaque,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: _s.buttonSize, maxWidth: _s.functionMaxWidth + _s.buttonGap),
-                        child: Padding(
-                          padding: EdgeInsets.only(left: _s.buttonGap),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Text(widget.cancelText, maxLines: 1, style: TextStyle(fontSize: _s.functionTextSize, color: c.label1.of(dark))),
-                          ),
-                        ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: _s.functionMaxWidth + _s.buttonGap),
+                    child: Padding(
+                      padding: EdgeInsets.only(left: _s.buttonGap),
+                      child: CoBarButton(
+                        // 不判断编辑态：点“取消”会先触发输入框的点外部失焦；收起后宽度为 0，点不到
+                        CoBarAction(semanticLabel: widget.cancelText, text: widget.cancelText, onTap: cancel),
+                        textStyle: TextStyle(fontSize: _s.functionTextSize, fontWeight: FontWeight.w500,
+                            fontVariations: [FontVariation('wght', _s.functionTextWeight.toDouble())]),
+                        textPaddingH: _s.functionPaddingH,
+                        shadow: false,
                       ),
                     ),
                   ),
+                  blurFromPx: _s.functionBlurFrom,
                 ),
               ]);
             },

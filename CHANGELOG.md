@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- 搜索栏“取消”改为顶栏材质胶囊（两端，COUISearchBar 默认即时搜索类型的 SearchBarFunctionButton）：高 40dp、左右 16dp、14sp medium；入场在平移、缩放、淡入之外加模糊半径 30px → 0（`searchBar.functionBlurFrom`，Compose 需 API 31+）。`searchBar.functionTextSize` 16sp → 14sp，新增 `functionTextWeight`。
+- 搜索栏里的胶囊、返回键和右侧按钮不再画焦散与外阴影（系统搜索栏不走 ToolbarMaterialEffectDelegate）。`SystemMaterial.Presets.topBarButton`、Flutter `CoMaterialSurface`、`CoBarButton` 新增 `shadow` 参数，默认 true。
+- Flutter `CoBarButton` 文字胶囊不再随父级行高拉伸（之前在 52dp 的搜索栏行里被拉成 52dp 高）。
+- Flutter 着色器统一经 `coLoadShader` 载入，本包自己跑 `flutter test` 时也能找到（之前 3 个测试因资源键带 `packages/` 前缀而失败）；加载动画的测试移到示例工程。
+
 - Flutter 顶栏渐变模糊改为 6 条等半径横条（每条一个 `ImageFilter.blur`，同一 `BackdropGroup` 共用快照），删除 `shaders/gradient_blur.frag`：原着色器 25 个采样间距约 4px，文字被采成一格一格的小方格（PJZ110 实测）。`CoBarBackdrop` 改为无状态组件，参数不变。
 - Flutter 顶栏按钮材质（半径 0，只叠两层色）不再进 `BackdropGroup`、也不挂模糊：Impeller 下共用快照时，二级页转场结束后按钮和搜索胶囊整颗变亮（暗色 30 → 89），点一下恢复、随后又变亮。
 - Compose `CoListItem` / `CoCardRow` 的按压蒙层铺满整张卡片：之前蒙层在首尾 2dp 内边距里面，独立卡片按下时上下各露出一条。

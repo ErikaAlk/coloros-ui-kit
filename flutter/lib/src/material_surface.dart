@@ -12,6 +12,7 @@ import 'shadow_edge.dart';
 import 'window_material.dart';
 import 'theme.dart';
 import 'tokens.g.dart';
+import 'shader_asset.dart';
 
 /// 视图级材质预设（与原生端 SystemMaterial.Presets 同名）。
 /// 顺序有意义：primaryButton 及之后的预设把边缘光画在内容之上。
@@ -93,7 +94,7 @@ class _CausticGlowState extends State<_CausticGlow> {
   @override
   void initState() {
     super.initState();
-    _program ??= ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/caustic.frag');
+    _program ??= coLoadShader('caustic.frag');
     _program!.then((p) {
       if (mounted) setState(() => _shader = p.fragmentShader());
     });
@@ -202,7 +203,11 @@ class CoMaterialSurface extends StatelessWidget {
     this.approximate = true,
     this.enabled = true,
     this.fraction = 1,
+    this.shadow = true,
   });
+
+  /// false 时不画焦散与外阴影（搜索栏里的胶囊和按钮，COUISearchBar 不挂 elevation）。
+  final bool shadow;
 
   final CoMaterialPreset preset;
   final Color fallbackColor;
@@ -227,7 +232,7 @@ class CoMaterialSurface extends StatelessWidget {
           final sh = shape;
           final radius = sh is RoundedRectangleBorder && sh.borderRadius is BorderRadius ? (sh.borderRadius as BorderRadius).topLeft.x : null;
           return _NativeMaterial(key: ValueKey(s.stroke), preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius,
-              fallbackColor: fallbackColor, fraction: fraction, child: child);
+              fallbackColor: fallbackColor, fraction: fraction, shadow: shadow, child: child);
         }
         final Widget surface;
         if (!s.materialOff && CoDrawableMaterial.of(context)) {
@@ -265,13 +270,13 @@ class CoMaterialSurface extends StatelessWidget {
                 : BackdropFilter.grouped(filter: ui.ImageFilter.compose(outer: colors, inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)), child: edged),
           );
           // 焦散跟描边开关走（isCausticShadowEffectEnable：描边开且 OS ≥ 40.12）
-          final caustic = s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
+          final caustic = !shadow || s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
           surface = caustic == null ? blurred : _CausticGlow(spec: caustic, child: blurred);
         }
         final independentCaustic = preset == CoMaterialPreset.chipTab && s.chipTabCaustic && (s.materialOff || !approximate || CoDrawableMaterial.of(context));
         final layered = independentCaustic ? _CausticGlow(spec: _causticFor(preset, dark, fraction, true)!, child: surface) : surface;
-        final shadow = _shadowFor(preset, s.materialOff, fraction, s.chipTabCaustic);
-        final shadowed = shadow == null ? layered : CustomPaint(painter: _ShadowPainter(shape, shadow.$1, shadow.$2), child: layered);
+        final outer = shadow ? _shadowFor(preset, s.materialOff, fraction, s.chipTabCaustic) : null;
+        final shadowed = outer == null ? layered : CustomPaint(painter: _ShadowPainter(shape, outer.$1, outer.$2), child: layered);
         final spot = spotlight;
         if (spot == null || s.materialOff) return shadowed;
         return CoSpotlight(spec: spot, shape: shape, child: shadowed);
@@ -285,7 +290,9 @@ const double _outset = 40;
 
 class _NativeMaterial extends StatefulWidget {
   const _NativeMaterial({super.key, required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child,
-    required this.fallbackColor, this.cornerRadius, this.fraction = 1});
+    required this.fallbackColor, this.cornerRadius, this.fraction = 1, this.shadow = true});
+
+  final bool shadow;
 
   final CoMaterialPreset preset;
   final Color fallbackColor;
@@ -350,6 +357,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
       'fraction': widget.fraction,
       if (spot != null) 'spot': spot._toNative(dark),
       if (widget.cornerRadius != null) 'cornerRadius': widget.cornerRadius,
+      if (!widget.shadow) 'shadow': false,
     };
     final content = Stack(fit: StackFit.passthrough, clipBehavior: Clip.none, children: [
       Positioned(
@@ -359,7 +367,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
         bottom: -_outset,
         child: PlatformViewLink(
           key: ValueKey((widget.preset, dark, widget.enabled, widget.preset == CoMaterialPreset.chipTab ? spot != null : spot,
-            primary, widget.cornerRadius, widget.preset == CoMaterialPreset.chipTab ? null : widget.fallbackColor)),
+            primary, widget.cornerRadius, widget.preset == CoMaterialPreset.chipTab ? null : widget.fallbackColor, widget.shadow)),
           viewType: viewType,
           surfaceFactory: (context, controller) => AndroidViewSurface(
             controller: controller as AndroidViewController,
@@ -480,7 +488,7 @@ class _CoSpotlightState extends State<CoSpotlight> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
-    _program ??= ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/spotlight.frag');
+    _program ??= coLoadShader('spotlight.frag');
     _program!.then((p) {
       if (mounted) setState(() => _shader = p.fragmentShader());
     });

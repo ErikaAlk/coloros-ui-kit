@@ -1360,7 +1360,9 @@ final class CoTokensSearchBar {
   final functionMaxWidth = 152.0;
   final functionPaddingH = 16.0;
   final textSize = 15.0;
-  final functionTextSize = 16.0;
+  final functionTextSize = 14.0;
+  final functionTextWeight = 500;
+  final functionBlurFrom = 30.0;
   final toEdit = const CoSpring(0.25, 0.5);
   final toNormal = const CoSpring(0.25, 0.5);
   final functionScaleFrom = 0.5;

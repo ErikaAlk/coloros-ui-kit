@@ -1045,7 +1045,9 @@ object CoTokens {
         val functionMaxWidth = (152).dp
         val functionPaddingH = (16).dp
         val textSize = (15).sp
-        val functionTextSize = (16).sp
+        val functionTextSize = (14).sp
+        val functionTextWeight = 500
+        val functionBlurFrom = 30.0f
         val toEdit = CoSpring(0.25f, 0.5f)
         val toNormal = CoSpring(0.25f, 0.5f)
         val functionScaleFrom = 0.5f

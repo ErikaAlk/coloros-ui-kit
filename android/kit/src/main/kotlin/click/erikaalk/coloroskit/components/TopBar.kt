@@ -237,7 +237,11 @@ internal fun TopBarBackground(fraction: Float, barHeight: Dp, fromBottom: Boolea
 
 /** 顶栏材质按钮（ToolbarMaterialEffectDelegate）：TOP_BAR 材质 + CIRCLE_1 / CAPSULE_1 描边 + 焦散，聚光 OPAQUE_SMALL_2（数值同 MEDIUM_2）。 */
 @Composable
-fun CoBarButton(action: CoBarAction) {
+fun CoBarButton(action: CoBarAction) = BarButton(action)
+
+/** [textStyle] / [textPaddingH] 给搜索栏“取消”这类字号不同的胶囊文字键用（SearchBarFunctionButton：14sp medium，左右 16dp）。 */
+@Composable
+internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type.bodyL.toTextStyle(), textPaddingH: Dp = T.textButtonPaddingH, shadow: Boolean = true) {
     val c = CoTokens.Color
     val circle = action.text == null
     val shape = if (circle) CoCircleShape else CoCapsuleShape
@@ -257,8 +261,8 @@ fun CoBarButton(action: CoBarAction) {
         val tint = if (action.enabled) c.label1.current else c.label3.current
         if (circle) Box(Modifier.align(Alignment.Center).size(T.iconSize)) { action.icon?.invoke(tint) }
         else BasicText(
-            action.text!!, Modifier.align(Alignment.Center).padding(horizontal = T.textButtonPaddingH), maxLines = 1,
-            style = CoTokens.Type.bodyL.toTextStyle().copy(color = tint),
+            action.text!!, Modifier.align(Alignment.Center).padding(horizontal = textPaddingH), maxLines = 1,
+            style = textStyle.copy(color = tint),
         )
     }
     // 菜单放在按钮所在的 Box 里，锚点就是按钮自己
@@ -274,7 +278,7 @@ fun CoBarButton(action: CoBarAction) {
             )
         } else {
             CoMaterialSurface(
-                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle) },
+                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle, shadow) },
                 fallbackColor = fallback,
                 shape = shape,
                 modifier = touch,

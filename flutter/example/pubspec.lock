@@ -168,7 +168,7 @@ packages:
     source: hosted
     version: "1.0.1"
   lottie:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: lottie
       sha256: "3ce005da56c2ce38b97d2fe8ca812627d12aae3d13bb611f735c4a506cdf46b9"

@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:coloros_ui_kit/src/shader_asset.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<int> renderRed(double mode) async {
@@ -7,7 +8,7 @@ Future<int> renderRed(double mode) async {
   ui.Canvas(backgroundRecorder).drawColor(const ui.Color(0xFF333333), ui.BlendMode.src);
   final backgroundPicture = backgroundRecorder.endRecording();
   final background = await backgroundPicture.toImage(4, 4);
-  final program = await ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/spotlight.frag');
+  final program = await coLoadShader('spotlight.frag');
   final shader = program.fragmentShader();
   final uniforms = <double>[4, 4, 2, 2, 200, 600, 0.5, 1, 0, 0, 0, 4, 4, 0, mode];
   for (var index = 0; index < uniforms.length; index++) { shader.setFloat(index, uniforms[index]); }

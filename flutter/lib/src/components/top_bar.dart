@@ -317,9 +317,16 @@ class CoPanelTitleBar extends StatelessWidget {
 }
 
 class CoBarButton extends StatelessWidget {
-  const CoBarButton(this.action, {super.key});
+  const CoBarButton(this.action, {super.key, this.textStyle, this.textPaddingH, this.shadow = true});
+
+  /// false 时不画焦散与外阴影（搜索栏里的按钮）。
+  final bool shadow;
 
   final CoBarAction action;
+
+  /// 胶囊文字键的字样与左右内边距，默认 bodyL、`topBar.textButtonPaddingH`；搜索栏“取消”用 14sp medium、16dp（SearchBarFunctionButton）。
+  final TextStyle? textStyle;
+  final double? textPaddingH;
 
   @override
   Widget build(BuildContext context) {
@@ -334,9 +341,10 @@ class CoBarButton extends StatelessWidget {
             constraints: BoxConstraints(minHeight: _t.buttonSize, minWidth: _t.textButtonMinWidth),
             child: Center(
               widthFactor: 1,
+              heightFactor: 1, // 不随父级行高拉伸（搜索栏行高 52dp，胶囊应为 40dp）
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: _t.textButtonPaddingH),
-                child: Text(action.text!, maxLines: 1, style: CoTokens.type.bodyL.toTextStyle(color: tint)),
+                padding: EdgeInsets.symmetric(horizontal: textPaddingH ?? _t.textButtonPaddingH),
+                child: Text(action.text!, maxLines: 1, style: (textStyle ?? CoTokens.type.bodyL.toTextStyle()).copyWith(color: tint)),
               ),
             ),
           );
@@ -355,6 +363,7 @@ class CoBarButton extends StatelessWidget {
             fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
             shape: shape,
             spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
+            shadow: shadow,
             child: inner,
           ),
         ),
