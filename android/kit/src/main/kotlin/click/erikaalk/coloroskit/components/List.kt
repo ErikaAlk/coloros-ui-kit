@@ -202,14 +202,13 @@ private fun CardRowFrame(
                     // 终点距卡片右缘 16dp；0.33dp 在 density 4 下取整为 1px
                     val y = size.height - 1f
                     drawLine(divider, Offset(dividerStart(), y), Offset(size.width - L.paddingH.toPx(), y), strokeWidth = 1f)
-                }
-                .padding(
-                    top = if (position == CoCardPosition.Head || position == CoCardPosition.Full) L.edgePadding else 0.dp,
-                    bottom = if (position == CoCardPosition.Tail || position == CoCardPosition.Full) L.edgePadding else 0.dp,
-                ),
+                },
         ) {
             if (interaction != null) CoPressMask(interaction, RectangleShape, L.pressMask, L.pressMaskMinProgress, Modifier.matchParentSize())
-            content()
+            Box(Modifier.padding(
+                top = if (position == CoCardPosition.Head || position == CoCardPosition.Full) L.edgePadding else 0.dp,
+                bottom = if (position == CoCardPosition.Tail || position == CoCardPosition.Full) L.edgePadding else 0.dp,
+            ), content = content)
         }
     }
 }

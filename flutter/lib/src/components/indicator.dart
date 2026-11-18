@@ -55,47 +55,29 @@ class CoPageIndicator extends StatefulWidget {
 class _CoPageIndicatorState extends State<CoPageIndicator> with TickerProviderStateMixin {
   int _ws = 0;
   late final _sel = AnimationController.unbounded(vsync: this, value: widget.page);
-  late final _size = AnimationController(vsync: this, duration: _i.sizeDuration, value: 1);
-  List<double> _from = [], _to = [];
-
-  List<double> _target() {
-    _ws = coIndicatorWindow(widget.page.round(), _ws, widget.count);
-    return [for (final l in coIndicatorLevels(widget.count, _ws)) switch (l) { 3 => _i.dot, 2 => _i.dotMedium, 1 => _i.dotSmall, _ => 0.0 }];
-  }
-
-  List<double> get _sizes {
-    final t = _i.ease.curve.transform(_size.value);
-    return [for (var k = 0; k < _to.length; k++) (k < _from.length ? _from[k] : _to[k]) + (_to[k] - (k < _from.length ? _from[k] : _to[k])) * t];
-  }
+  double _diameter(int level) => switch (level) { 3 => _i.dot, 2 => _i.dotMedium, 1 => _i.dotSmall, _ => 0.0 };
 
   @override
   void initState() {
     super.initState();
-    _from = _to = _target();
+    _ws = coIndicatorWindow(widget.page.floor(), 0, widget.count);
   }
 
   @override
   void didUpdateWidget(CoPageIndicator old) {
     super.didUpdateWidget(old);
     if (old.page != widget.page) {
-      if (CoMotion.reduced) {
+      if (CoMotion.reduced || widget.page != widget.page.roundToDouble()) {
         _sel.value = widget.page;
       } else {
         _sel.animateWith(SpringSimulation(_i.follow.description, _sel.value, widget.page, _sel.velocity));
       }
-    }
-    final next = _target();
-    if (next.length != _to.length || [for (var k = 0; k < next.length; k++) next[k] != _to[k]].any((x) => x)) {
-      _from = next.length == _to.length ? _sizes : next;
-      _to = next;
-      _size.forward(from: 0);
     }
   }
 
   @override
   void dispose() {
     _sel.dispose();
-    _size.dispose();
     super.dispose();
   }
 
@@ -108,11 +90,16 @@ class _CoPageIndicatorState extends State<CoPageIndicator> with TickerProviderSt
     return Semantics(
       label: desc,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_sel, _size]),
+        animation: _sel,
         builder: (context, _) {
-          final sizes = _sizes;
-          final visible = sizes.where((s) => s > 0).length;
-          final width = sizes.fold<double>(0, (a, b) => a + b) + _i.gap * math.max(0, visible - 1);
+          final page = _sel.value.clamp(0, n - 1).toDouble();
+          final f = page - page.floor();
+          final left = coIndicatorWindow(page.floor(), _ws, n), right = coIndicatorWindow(page.ceil(), _ws, n);
+          _ws = f == 0 || left >= _ws ? left : right;
+          final from = coIndicatorLevels(n, left), to = coIndicatorLevels(n, right);
+          final sizes = [for (var k = 0; k < n; k++) _diameter(from[k]) * (1 - f) + _diameter(to[k]) * f];
+          final gaps = [for (var k = 0; k < n; k++) _i.gap * ((from[k] > 0 ? 1 - f : 0.0) + (to[k] > 0 ? f : 0.0))];
+          final width = sizes.fold<double>(0, (a, b) => a + b) + gaps.fold<double>(0, (a, b) => a + b) - _i.gap;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: widget.onPageTap == null
@@ -121,13 +108,13 @@ class _CoPageIndicatorState extends State<CoPageIndicator> with TickerProviderSt
                     var x = 0.0;
                     for (var k = 0; k < n; k++) {
                       if (sizes[k] <= 0) continue;
-                      if (d.localPosition.dx < x + sizes[k] + _i.gap / 2) return widget.onPageTap!(k);
-                      x += sizes[k] + _i.gap;
+                      if (d.localPosition.dx < x + sizes[k] + gaps[k] / 2) return widget.onPageTap!(k);
+                      x += sizes[k] + gaps[k];
                     }
                   },
             child: CustomPaint(
               size: Size(width, _i.dot),
-              painter: _DotsPainter(sizes, _sel.value.clamp(0, n - 1).toDouble(), _i.color.resolve(context), _i.selected.resolve(context)),
+              painter: _DotsPainter(sizes, gaps, page, _i.color.resolve(context), _i.selected.resolve(context)),
             ),
           );
         },
@@ -137,9 +124,9 @@ class _CoPageIndicatorState extends State<CoPageIndicator> with TickerProviderSt
 }
 
 class _DotsPainter extends CustomPainter {
-  _DotsPainter(this.sizes, this.sel, this.color, this.selected);
+  _DotsPainter(this.sizes, this.gaps, this.sel, this.color, this.selected);
 
-  final List<double> sizes;
+  final List<double> sizes, gaps;
   final double sel;
   final Color color, selected;
 
@@ -152,7 +139,7 @@ class _DotsPainter extends CustomPainter {
       centers[k] = x + sizes[k] / 2;
       if (sizes[k] > 0) {
         canvas.drawCircle(Offset(x + sizes[k] / 2, cy), sizes[k] / 2, Paint()..color = color);
-        x += sizes[k] + _i.gap;
+        x += sizes[k] + gaps[k];
       }
     }
     final a = sel.floor().clamp(0, sizes.length - 1), b = math.min(a + 1, sizes.length - 1);

@@ -42,6 +42,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,6 +209,12 @@ fun LazyListState.coScrolledPx(): Float = if (firstVisibleItemIndex > 0) Float.M
 
 @Composable
 internal fun TopBarBackground(fraction: Float, barHeight: Dp, fromBottom: Boolean = false) {
+    val ctx = LocalContext.current
+    var settingsVersion by remember { mutableIntStateOf(0) }
+    DisposableEffect(ctx) {
+        val stop = MaterialState.observe(ctx) { settingsVersion++ }
+        onDispose { stop() }
+    }
     val dark = LocalCoDark.current
     val page = CoTokens.Color.bgGrouped.current
     var applied by remember { mutableStateOf(false) }
@@ -215,6 +223,7 @@ internal fun TopBarBackground(fraction: Float, barHeight: Dp, fromBottom: Boolea
         // fromBottom（聊天输入栏托底）时填满父容器，由调用方给出包含向上淡出区和导航栏的高度
         modifier = if (fromBottom) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight),
         update = { v ->
+            settingsVersion
             val f = fraction
             v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f, fromBottom) }
         },

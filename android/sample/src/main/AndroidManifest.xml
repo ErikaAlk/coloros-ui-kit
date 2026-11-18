@@ -5,6 +5,7 @@
         android:theme="@style/Sample">
         <activity
             android:name=".SampleActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -28,10 +28,10 @@ class DemoApp extends StatelessWidget {
 Widget Function(bool, Color) _icon(IconData on, IconData off) => (selected, tint) => Icon(selected ? on : off, size: 24, color: tint);
 
 final _items = [
-  CoNavItem(label: '首页', icon: _icon(Icons.home, Icons.home_outlined)),
-  CoNavItem(label: '收藏', icon: _icon(Icons.favorite, Icons.favorite_border)),
-  CoNavItem(label: '我的', icon: _icon(Icons.person, Icons.person_outline)),
-  CoNavItem(label: '设置', icon: _icon(Icons.settings, Icons.settings_outlined)),
+  CoNavItem(label: '首页', icon: _icon(Icons.home_rounded, Icons.home_outlined)),
+  CoNavItem(label: '收藏', icon: _icon(Icons.favorite_rounded, Icons.favorite_border_rounded)),
+  CoNavItem(label: '我的', icon: _icon(Icons.person_rounded, Icons.person_outline_rounded)),
+  CoNavItem(label: '设置', icon: _icon(Icons.settings_rounded, Icons.settings_outlined)),
 ];
 
 const _swatches = [
