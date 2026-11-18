@@ -3,6 +3,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('折叠按钮和流式正文分别提供读屏节点', (tester) async {
+    var expanded = true;
+    await tester.pumpWidget(WidgetsApp(color: const Color(0xff000000), builder: (_, _) => StatefulBuilder(
+      builder: (_, update) => CoThinkingSection(text: '读取起点和终点。', expanded: expanded,
+        onExpandedChange: (v) => update(() => expanded = v)))));
+    final heading = find.bySemanticsLabel(RegExp(r'^深度思考中…$'));
+    final body = find.bySemanticsLabel(RegExp(r'^读取起点和终点。$'));
+    expect(tester.getSemantics(heading).id, isNot(tester.getSemantics(body).id));
+    await tester.tap(heading);
+    await tester.pumpAndSettle();
+    expect(body, findsNothing);
+  });
+
   testWidgets('跨片段字素保持完整，动画途中替换或移除动画时立即显示正文', (tester) async {
     final value = ValueNotifier('你👩');
     addTearDown(value.dispose);
