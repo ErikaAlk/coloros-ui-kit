@@ -13772,6 +13772,181 @@
         "click.erikaalk.sourceUnit": "dp"
       }
     },
+    "iconSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "iconGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "countGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "countSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 13.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "sp"
+      }
+    },
+    "dotGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dotTop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dotEndPadding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "pageDelay": {
+      "$type": "duration",
+      "$value": {
+        "value": 150.0,
+        "unit": "ms"
+      }
+    },
+    "pageIn": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.3
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "pageOut": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "spotlight": {
+      "blend": {
+        "light": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:PLUS"
+          }
+        },
+        "dark": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": "blend:SRC_OVER"
+          }
+        }
+      },
+      "intensity": {
+        "light": {
+          "$type": "number",
+          "$value": 0.2
+        },
+        "dark": {
+          "$type": "number",
+          "$value": 0.3
+        }
+      },
+      "radiusStart": {
+        "$type": "dimension",
+        "$value": {
+          "value": 100.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "radiusEnd": {
+        "$type": "dimension",
+        "$value": {
+          "value": 600.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "lightHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 200.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "ambient": {
+        "$type": "number",
+        "$value": 0.1
+      },
+      "diffuse": {
+        "$type": "number",
+        "$value": 0.5
+      }
+    },
     "uncheckedOverlay": {
       "light": {
         "$type": "color",
