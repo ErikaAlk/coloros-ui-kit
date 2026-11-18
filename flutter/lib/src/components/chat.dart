@@ -11,6 +11,8 @@ import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../touch_motion.dart';
+import 'button.dart' show CoPressMask;
+import 'red_dot_stepper.dart' show CoRedDot;
 import 'top_bar.dart';
 
 final _h = CoTokens.chat;
@@ -892,4 +894,43 @@ class _SendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SendPainter o) => o.color != color;
+}
+/// 会话列表行（spec 10 §8）。头像由应用提供，未读状态同时提供给读屏。
+class CoConversationRow extends StatelessWidget {
+  const CoConversationRow({super.key, required this.title, required this.preview, required this.time, required this.avatar,
+    required this.onTap, this.note, this.unread = false});
+  final String title, preview, time;
+  final String? note;
+  final Widget avatar;
+  final VoidCallback onTap;
+  final bool unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = CoTokens.chat.conversation, c = CoTokens.color, type = CoTokens.type;
+    final titleStyle = type.bodyXL.toTextStyle(color: c.label1.resolve(context)).copyWith(fontWeight: unread ? FontWeight.bold : FontWeight.w500);
+    final secondary = type.bodyL.toTextStyle(color: c.label2.resolve(context));
+    return MergeSemantics(child: Semantics(button: true, value: unread ? '未读' : null,
+      child: GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: CoPressMask(shape: const RoundedRectangleBorder(),
+        child: ConstrainedBox(constraints: BoxConstraints(minHeight: row.minHeight), child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: row.paddingH, vertical: row.paddingV),
+          child: Row(children: [
+            ExcludeSemantics(child: ClipOval(child: SizedBox.square(dimension: row.avatar, child: avatar))),
+            SizedBox(width: row.avatarGap),
+            Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text.rich(TextSpan(text: title, style: titleStyle, children: [
+                  if (note != null && note!.isNotEmpty) TextSpan(text: '  ${note!}', style: secondary),
+                ]), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Text(time, style: type.caption.toTextStyle(color: c.label2.resolve(context))),
+              ]),
+              SizedBox(height: row.previewGap),
+              Row(children: [
+                Expanded(child: Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: secondary)),
+                if (unread) const ExcludeSemantics(child: CoRedDot()),
+              ]),
+            ])),
+          ]),
+        ))))));
+  }
 }
