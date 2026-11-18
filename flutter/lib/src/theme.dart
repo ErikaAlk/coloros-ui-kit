@@ -40,6 +40,32 @@ class CoThemeColor {
     focusOutline: CoTokens.themeColor.orange.focusOutline,
   );
 
+  /// COUIOverlay.Theme.Single，顺序与 coui_theme_arrays_single 一致。
+  static final singleFirst = (() { final c = CoTokens.themeColor.singleFirst; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleSecond = (() { final c = CoTokens.themeColor.singleSecond; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleThird = (() { final c = CoTokens.themeColor.singleThird; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleFourth = (() { final c = CoTokens.themeColor.singleFourth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleFifth = (() { final c = CoTokens.themeColor.singleFifth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleSixth = (() { final c = CoTokens.themeColor.singleSixth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleSeventh = (() { final c = CoTokens.themeColor.singleSeventh; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleEighth = (() { final c = CoTokens.themeColor.singleEighth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleNinth = (() { final c = CoTokens.themeColor.singleNinth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+  static final singleTenth = (() { final c = CoTokens.themeColor.singleTenth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+
+  static final List<CoThemeColor> singles = List.unmodifiable([
+    singleFirst, singleSecond, singleThird, singleFourth, singleFifth, singleSixth, singleSeventh, singleEighth, singleNinth, singleTenth,
+  ]);
+
   /// 当前应用的主题色。
   static CoThemeColor of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<CoTheme>()?.themeColor ?? blue;
 }

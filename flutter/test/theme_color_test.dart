@@ -5,6 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('十种 Single overlay 保留原始亮暗角色', () {
+    expect(CoThemeColor.singles, hasLength(10));
+    for (final theme in CoThemeColor.singles) {
+      expect(theme.primary.dark, theme.primary.light);
+      expect(theme.primaryText.dark, theme.primary.dark);
+      expect(theme.primaryContainer.light.a, closeTo(0x26 / 255, 1e-8));
+      expect(theme.primaryContainer.dark.a, closeTo(0x4D / 255, 1e-8));
+      expect(theme.primaryDisabled.light.a, closeTo(0x4D / 255, 1e-8));
+      expect(theme.primaryDisabled.dark.a, closeTo(0x4D / 255, 1e-8));
+      expect(theme.focus.light.a, closeTo(0x1F / 255, 1e-8));
+      expect(theme.focus.dark.a, closeTo(0x33 / 255, 1e-8));
+      expect(theme.focusOutline.dark.a, closeTo(0x66 / 255, 1e-8));
+    }
+  });
   // 主题色只有一个入口 CoThemeColor.of。组件直接读 CoTokens.color.primary* 不会报错，只会在别的主题色的应用里悄悄画出一块蓝，所以按源码扫一遍。
   test('组件的主题色都从 CoThemeColor.of 取', () {
     final direct = RegExp(r'(CoTokens\.color|\bc)\.(primary|primaryText|primaryContainer|primaryDisabled|focus|focusOutline)\b');

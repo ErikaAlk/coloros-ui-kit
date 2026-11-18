@@ -50,6 +50,20 @@ data class CoThemeColor(
 
         /** Theme.COUI.Orange：笔记、指南针、计算器、水平仪。 */
         val Orange = CoTokens.ThemeColor.Orange.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+
+        /** COUIOverlay.Theme.Single，顺序与 coui_theme_arrays_single 一致。 */
+        val SingleFirst = CoTokens.ThemeColor.SingleFirst.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleSecond = CoTokens.ThemeColor.SingleSecond.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleThird = CoTokens.ThemeColor.SingleThird.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleFourth = CoTokens.ThemeColor.SingleFourth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleFifth = CoTokens.ThemeColor.SingleFifth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleSixth = CoTokens.ThemeColor.SingleSixth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleSeventh = CoTokens.ThemeColor.SingleSeventh.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleEighth = CoTokens.ThemeColor.SingleEighth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleNinth = CoTokens.ThemeColor.SingleNinth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleTenth = CoTokens.ThemeColor.SingleTenth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+
+        val Singles: List<CoThemeColor> = listOf(SingleFirst, SingleSecond, SingleThird, SingleFourth, SingleFifth, SingleSixth, SingleSeventh, SingleEighth, SingleNinth, SingleTenth)
     }
 }
 
