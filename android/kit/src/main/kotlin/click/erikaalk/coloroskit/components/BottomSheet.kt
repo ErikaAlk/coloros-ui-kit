@@ -120,6 +120,30 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                 coImeResize()
             }
         }
+        // 入场等对话框窗口真正显示到屏幕上再开始：Dialog 窗口从创建到显示要几帧，动画时钟却已经在走，
+        // 之前一显示出来面板就快到位、遮罩一下子全暗（2026-11-17 真机录屏：遮罩亮度一帧内从 16 跳到 8.5）
+        val dialogView = LocalView.current
+        var windowShown by remember { mutableStateOf(false) }
+        androidx.compose.runtime.DisposableEffect(dialogView) {
+            val vto = dialogView.viewTreeObserver
+            // 窗口拿到焦点 = 已经显示在屏幕上（画完第一帧后 WMS 还要一段时间才把它显示出来，只等画完不够）；
+            // 拿不到焦点的情况（比如不可聚焦的窗口）画完第一帧 200ms 后也开始
+            if (dialogView.hasWindowFocus()) windowShown = true
+            val focus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { if (it) windowShown = true }
+            val draw = android.view.ViewTreeObserver.OnDrawListener { if (!windowShown) dialogView.postDelayed({ windowShown = true }, 200) }
+            vto.addOnWindowFocusChangeListener(focus)
+            vto.addOnDrawListener(draw)
+            onDispose { if (vto.isAlive) { vto.removeOnWindowFocusChangeListener(focus); vto.removeOnDrawListener(draw) } }
+        }
+        androidx.compose.runtime.LaunchedEffect(windowShown, sheetH > 0f) {
+            if (windowShown && sheetH > 0f && !closing) {
+                // 再等两帧，让内容排完、高度稳定
+                androidx.compose.runtime.withFrameNanos { }
+                androidx.compose.runtime.withFrameNanos { }
+                offset.snapTo(sheetH)
+                offset.animateTo(0f, spec(enter = true))
+            }
+        }
         val scrim = CoTokens.Color.scrim.current
         val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Box(Modifier.fillMaxSize().onSizeChanged { parentH = it.height.toFloat() }) {
@@ -140,9 +164,10 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                     .heightIn(max = with(density) { (parentH.toDp() - statusTop - P.topMin) }.coerceAtLeast(P.handleAreaHeight))
                     .onSizeChanged {
-                        val first = sheetH == 0f
                         sheetH = it.height.toFloat()
-                        if (first) scope.launch { offset.snapTo(sheetH); offset.animateTo(0f, spec(enter = true)) }
+                        // 入场开始前一直停在屏幕外（初值 100000），入场时才 snap 到面板高度：第一次测量可能只有手柄
+                        // （内容晚一帧才排出来，72px → 1332px），按第一次的高度 snap 会让面板从 72px 处“入场”，
+                        // 看起来就是一下子弹出、遮罩一下子全暗（2026-11-17 真机日志）
                     }
                     .offset { IntOffset(0, offset.value.roundToInt()) }
                     .draggable(

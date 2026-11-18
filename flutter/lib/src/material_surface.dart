@@ -32,7 +32,9 @@ CoEdgeSpec _edgeFor(CoMaterialPreset p, bool dark, bool enabled, double fraction
     CoMaterialPreset.topBarCapsule => CoEdgeSpec.capsule(CoStroke.of(s.capsule8, dark)),
     CoMaterialPreset.fab => CoEdgeSpec.circle(CoStroke.of(s.circle4, dark)),
     CoMaterialPreset.fabLabel => CoEdgeSpec.capsule(CoStroke.of(enabled ? s.content4 : s.content4Disabled, dark)),
-    CoMaterialPreset.chipTab => CoEdgeSpec.capsule(CoStroke.scaled(CoTokens.material.chipTab.stroke, dark, fraction)),
+    // ChipTab 的原生描边是 FRAMEWORK_CAPSULE_2（暗色 α0.6），那是系统渲染器的尺度；软件着色器用同族的 CAPSULE_8*（暗色 α0.15），
+    // 直接把 framework 参数喂给软件着色器会亮约 4 倍（2026-11-17 真机 A/B：自绘选中标签一圈白边，原生几乎看不出）
+    CoMaterialPreset.chipTab => CoEdgeSpec.capsule(CoStroke.scaled(s.capsule8, dark, fraction)),
   };
 }
 

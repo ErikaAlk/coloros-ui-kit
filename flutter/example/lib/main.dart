@@ -7,7 +7,11 @@ import 'chat_demo.dart';
 import 'controls_demo.dart';
 import 'ai_demo.dart';
 
-void main() => runApp(const DemoApp());
+void main() {
+  // A/B：flutter run --dart-define=CO_NATIVE=true 改用系统原生材质，和默认的自绘材质在真机上对比
+  CoNative.systemMaterial = const bool.fromEnvironment('CO_NATIVE');
+  runApp(const DemoApp());
+}
 
 class DemoApp extends StatelessWidget {
   const DemoApp({super.key});

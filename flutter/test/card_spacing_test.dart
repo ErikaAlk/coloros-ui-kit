@@ -57,4 +57,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(reports.single, contains('面板'));
   });
+
+  testWidgets('展开分组收起、展开途中逐帧都不报（被裁掉的行不算贴在一起）', (tester) async {
+    final reports = <String>[];
+    final old = CoCardSpacing.onViolation;
+    CoCardSpacing.onViolation = reports.add;
+    addTearDown(() => CoCardSpacing.onViolation = old);
+    final expanded = ValueNotifier(true);
+    addTearDown(expanded.dispose);
+    await tester.pumpWidget(WidgetsApp(color: const Color(0xff000000), builder: (_, _) => ValueListenableBuilder<bool>(valueListenable: expanded,
+      builder: (_, e, _) => ListView(children: [
+        CoExpandableListGroup(title: '当前选择', expanded: e, onExpandedChange: (v) => expanded.value = v, children: const [
+          CoListItem(title: '日期', position: CoCardPosition.middle),
+          CoListItem(title: '时刻', position: CoCardPosition.tail),
+        ]),
+        SizedBox(height: CoTokens.list.cardGapMin),
+        const CoCard(child: Text('下面的卡片')),
+      ]))));
+    await tester.pumpAndSettle();
+    for (final target in [false, true, false]) {
+      expanded.value = target;
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+    }
+    expect(reports, isEmpty);
+  });
 }

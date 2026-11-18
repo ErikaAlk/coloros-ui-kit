@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Flutter 自绘 ChipTab 的选中边缘光改用软件着色器的 CAPSULE_8 参数（暗色 α0.15）：之前把系统渲染器用的 FRAMEWORK_CAPSULE_2（α0.6）直接喂给软件着色器，选中标签一圈白边，比原生亮约 4 倍。按钮的按压光斑与原生、Compose 真机对比一致，未改。
+- Compose 面板入场等窗口真正显示、内容排完再开始，入场前一直停在屏幕外：之前第一次测量只有手柄高度（72px），面板从那里“入场”，一出现就到位、遮罩一帧内全暗。对话框同样等窗口显示后再入场。
+- 展开分组收起时标题行保持 Head，直到子项完全收起才变回独立卡片（两端）。Flutter 卡片间距检查改为按实际露出的区域（与祖先的裁剪求交），收起途中被裁掉的行不再误报红框。
+
 - **卡片间距硬约束**（DESIGN §6.1）：Compose `CoCard`/`CoCardRow`/`CoListItem` 和 Flutter 同名组件在可调试构建里登记位置，布局停稳后检查同一页面的卡片：上下相邻的独立卡片至少隔 12dp（同组 Head/Middle/Tail 除外），并排至少 8dp，对话框和没开 `grouped` 的面板里不能放卡片。违规的卡片画红框；Compose 调用 `CoCardSpacing.onViolation`（`strict = true` 时直接抛异常，示例应用开着），Flutter 走 `FlutterError.reportError`，widget 测试直接失败。新增 token `list.cardGapMin`、`list.cardGapSideMin`。Flutter `showCoBottomSheet` 增加 `grouped`，与 Compose 一致。
 - 重做 `CoStreamingText` 和 `CoThinkingSection`（两端）：思考正文为空时不画竖线；展开收起按 400ms 高度过渡，收起后正文保持挂载、再展开不重播；竖线改为圆头色条，按压只画在箭头上；新增 `title` 参数传入“已深度思考（用时 N 秒）”“思考已停止”等结果文案；Compose 在组合阶段同步换正文，不再迟一帧；系统关闭动画时直接显示；读屏不再随每个片段重复播报整段。示例改为模拟模型输出的独立页面（问题、思考、回答、停止 / 重新生成）。
 - 日期、时间选择器的外框占满宽度、各列整体居中（Compose `CoTimePicker` 之前靠左）；限时选择器去掉横向滚动。

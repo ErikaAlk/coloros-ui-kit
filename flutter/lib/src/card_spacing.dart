@@ -48,7 +48,8 @@ class CoCardSpacing {
     final now = <_RenderCardProbe, Rect>{};
     for (final p in _probes) {
       if (!p.attached || !p.hasSize) continue;
-      now[p] = MatrixUtils.transformRect(p.getTransformTo(null), Offset.zero & p.size);
+      final r = _visibleRect(p);
+      if (r != null) now[p] = r;
     }
     final stable = now.length == _last.length && now.entries.every((e) => _last[e.key] == e.value);
     _last = now;
@@ -70,6 +71,25 @@ class CoCardSpacing {
       p.flagged = flagged.contains(p);
     }
   }
+}
+
+/// 卡片在屏幕上实际露出来的部分：逐级与祖先的绘制裁剪求交（展开分组收起、左滑删除时行被 ClipRect 一点点裁掉，
+/// 布局尺寸不变；只看布局会把还在收起中的行当成贴在一起），在 Offstage 里的不算。
+Rect? _visibleRect(RenderBox p) {
+  var rect = MatrixUtils.transformRect(p.getTransformTo(null), Offset.zero & p.size);
+  RenderObject child = p;
+  var parent = p.parent;
+  while (parent != null) {
+    if (parent is RenderOffstage && parent.offstage) return null;
+    final clip = parent.describeApproximatePaintClip(child);
+    if (clip != null) {
+      rect = rect.intersect(MatrixUtils.transformRect(parent.getTransformTo(null), clip));
+      if (rect.width < 1 || rect.height < 1) return null;
+    }
+    child = parent;
+    parent = parent.parent;
+  }
+  return rect;
 }
 
 /// 纯函数：给出每张卡片的位置和全局坐标（逻辑像素），返回违规的卡片和描述。测试直接调用。
