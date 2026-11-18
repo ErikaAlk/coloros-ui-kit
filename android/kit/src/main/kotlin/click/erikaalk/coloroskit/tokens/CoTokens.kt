@@ -1249,10 +1249,24 @@ object CoTokens {
         val minWidth = (300).dp
         val maxWidth = (724).dp
         val titleSize = (16).sp
+        val pageDuration = 300
+        val pageEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val selectionEnter = 280
+        val selectionExit = 150
+        val selectionScaleFrom = 0.8f
+        val selectionEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val selectionExitEase = CoCurve(0.33f, 0.0f, 0.67f, 1.0f)
     }
     object TimeLimitPicker {
         val columnWidth = (76).dp
         val unitSize = (16).dp
+        val inlineUnitSize = (14).dp
+        val unitGap = (4).dp
+        val unitBottom = (2).dp
+        val numberWidth = (18).dp
+        val labelWidth = (50).dp
+        val labelOverlap = (10).dp
+        val minuteLabelPadding = (56).dp
     }
     object LottieLoading {
         val large = (26).dp

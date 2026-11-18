@@ -31,6 +31,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -59,6 +61,7 @@ private val K = CoTokens.Picker
  * 拖动跟手；抬手速度 ×1.6（限 750–5000px/s）按 Android 样条算滑行距离、时长 ×1.5，终点对齐整行；慢速松手 300ms 吸附；点上 / 下行各走一格。
  * 每换一个值振动 308。[wrap] 为 true 时首尾相接。字号用 dp，不随系统字体缩放（与 COUI 一致）。默认宽 64dp，由 [modifier] 改。
  * [showDivider] 为 false 时不画中心带两条线：日期、时间这类组合选择器关掉各列的线，由外层统一画一条通栏线（COUIDatePicker）。
+ * [unitText] 固定绘制在中心数字旁；[onScrollStopped] 返回停止后的最终数值。[enabled] 为 false 时停止动画并关闭调整操作。
  */
 @Composable
 fun CoNumberPicker(
@@ -69,6 +72,10 @@ fun CoNumberPicker(
     wrap: Boolean = false,
     format: (Int) -> String = { it.toString() },
     showDivider: Boolean = true,
+    enabled: Boolean = true,
+    unitText: String? = null,
+    semanticLabel: String? = null,
+    onScrollStopped: ((Int) -> Unit)? = null,
 ) {
     val count = range.last - range.first + 1
     val density = LocalDensity.current
@@ -76,6 +83,7 @@ fun CoNumberPicker(
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val change by rememberUpdatedState(onValueChange)
+    val stopped by rememberUpdatedState(onScrollStopped)
     var pos by remember { mutableFloatStateOf((value - range.first).toFloat()) } // 连续位置，单位：行
     var reported by remember { mutableIntStateOf(value) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -83,10 +91,14 @@ fun CoNumberPicker(
     fun index(p: Float) = p.roundToInt().let { if (wrap) it.mod(count) else it.coerceIn(0, count - 1) }
     fun clamp(p: Float) = if (wrap) p else p.coerceIn(0f, (count - 1).toFloat())
     fun settle(target: Float, ms: Int, easing: Easing) {
+        if (!enabled) return
         job?.cancel()
         job = scope.launch {
             animate(pos, clamp(target), animationSpec = tween(ms, easing = easing)) { v, _ -> pos = v }
+            val result = range.first + index(pos)
+            if (result != reported) { reported = result; change(result) }
             job = null
+            stopped?.invoke(result)
         }
     }
     // 离 [value] 最近的位置（首尾相接时不绕远路）
@@ -98,10 +110,14 @@ fun CoNumberPicker(
     }
 
     // 位置跨过半行就换值并振动
-    LaunchedEffect(count, wrap) {
+    LaunchedEffect(range.first, count, wrap, enabled) {
+        job?.cancel()
+        job = null
+        reported = value
+        pos = (value - range.first).toFloat()
         snapshotFlow { index(pos) }.collect { i ->
             val v = range.first + i
-            if (v != reported) {
+            if (enabled && v != reported) {
                 reported = v
                 change(v)
                 view.performHapticFeedback(308)
@@ -120,8 +136,9 @@ fun CoNumberPicker(
     val flingEase = CubicBezierEasing(0f, 0.23f, 0.1f, 1f)
     val minFling = with(density) { 50.dp.toPx() } // ViewConfiguration 的最小甩动速度
     val measurer = rememberTextMeasurer(cacheSize = 32)
-    val small = TextStyle(fontSize = with(density) { K.textSize.toSp() }, fontWeight = FontWeight(K.textWeight), color = K.color.current)
-    val big = TextStyle(fontSize = with(density) { K.selectedTextSize.toSp() }, fontWeight = FontWeight(K.textWeight), color = K.selectedColor.current)
+    val small = TextStyle(fontSize = with(density) { K.textSize.toSp() }, fontWeight = FontWeight(K.textWeight), color = if (enabled) K.color.current else CoTokens.Color.label3.current)
+    val big = TextStyle(fontSize = with(density) { K.selectedTextSize.toSp() }, fontWeight = FontWeight(K.textWeight), color = if (enabled) K.selectedColor.current else CoTokens.Color.label3.current)
+    val unitStyle = TextStyle(fontSize = with(density) { CoTokens.TimeLimitPicker.inlineUnitSize.toSp() }, color = big.color)
     val line = K.line.current
 
     // 不用 Canvas：它是 Spacer，只给 widthIn(min) 时自己量出 0 宽，外层只把占位撑到 64dp，实际画布宽 0，
@@ -129,13 +146,16 @@ fun CoNumberPicker(
     Box(
         modifier.widthIn(min = K.minWidth).height(K.rowHeight * K.rows)
             .semantics {
+                if (!enabled) disabled()
+                if (semanticLabel != null) contentDescription = semanticLabel
                 stateDescription = format(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), (count - 2).coerceAtLeast(0))
-                setProgress { t -> settle(nearest(t.roundToInt()), K.snapDuration, snapEase); true }
+                if (enabled) setProgress { t -> settle(nearest(t.roundToInt()), K.snapDuration, snapEase); true }
             }
             .draggable(
                 rememberDraggableState { d -> pos = clamp(pos - d / rowPx) },
                 Orientation.Vertical,
+                enabled = enabled,
                 startDragImmediately = job?.isActive == true, // 滑行中按下即停
                 onDragStarted = { job?.cancel() },
                 onDragStopped = { v ->
@@ -146,7 +166,8 @@ fun CoNumberPicker(
                     }
                 },
             )
-            .pointerInput(count, wrap) { // settle 经 clamp 读 count / wrap，范围变了要重启
+            .pointerInput(range.first, count, wrap, enabled) {
+                if (!enabled) return@pointerInput
                 detectTapGestures { o ->
                     val step = when {
                         o.y < size.height / 2 - K.bandHalf.toPx() -> -1
@@ -171,6 +192,13 @@ fun CoNumberPicker(
                     clipRect(bottom = cy - band) { centered(measurer, text, small, y) }
                     clipRect(top = cy + band) { centered(measurer, text, small, y) }
                     clipRect(top = cy - band, bottom = cy + band) { centered(measurer, text, big, y) }
+                }
+                if (!unitText.isNullOrEmpty()) {
+                    val u = CoTokens.TimeLimitPicker
+                    val normal = measurer.measure("00", small, maxLines = 1)
+                    val unit = measurer.measure(unitText, unitStyle, maxLines = 1)
+                    val baseline = cy - normal.size.height / 2f + normal.firstBaseline
+                    drawText(unit, topLeft = Offset(size.width / 2 + u.numberWidth.toPx() / 2 + u.unitGap.toPx(), baseline - u.unitBottom.toPx() - unit.firstBaseline))
                 }
             },
     )
