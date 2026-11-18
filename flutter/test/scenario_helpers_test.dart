@@ -4,6 +4,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 与 Compose 的 ScenarioHelpersTest 同一组用例：两端的纯计算要一致。
 void main() {
+  testWidgets('删除按钮随行滑出后下一行才上移', (tester) async {
+    final controller = CoSwipeController();
+    var removals = 0;
+    const next = ValueKey('next');
+    await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Column(children: [
+      CoSwipeActions(controller: controller, actions: [CoSwipeAction(label: '删除', destructive: true, onTap: () => removals++)],
+        child: const SizedBox(width: 300, height: 60)),
+      const SizedBox(key: next, height: 60),
+    ])));
+    controller.open();
+    await tester.pumpAndSettle();
+    final top = tester.getTopLeft(find.byKey(next)).dy;
+    await tester.tap(find.text('删除'));
+    await tester.pump();
+    final slide = CoTokens.slideView.deleteSlide, collapse = CoTokens.slideView.deleteCollapse;
+    await tester.pump(slide ~/ 2);
+    expect(tester.getTopLeft(find.byKey(next)).dy, top);
+    await tester.pump(slide);
+    await tester.pump(collapse ~/ 2);
+    expect(tester.getTopRight(find.text('删除')).dx, lessThanOrEqualTo(0));
+    expect(tester.getTopLeft(find.byKey(next)).dy, lessThan(top));
+    expect(removals, 0);
+    await tester.pumpAndSettle();
+    expect(removals, 1);
+  });
+
   test('指示点：页少时全是大点，页多时靠边缩小、最多 6 个', () {
     expect(coIndicatorLevels(6, 0), [3, 3, 3, 3, 3, 3]);
     expect(coIndicatorLevels(10, 0), [3, 3, 3, 3, 2, 1, 0, 0, 0, 0]);

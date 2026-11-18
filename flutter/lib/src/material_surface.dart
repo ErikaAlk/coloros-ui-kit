@@ -224,7 +224,8 @@ class CoMaterialSurface extends StatelessWidget {
           // 统一圆角的圆角矩形把半径传给原生材质（否则原生按胶囊画）；其他形状照旧
           final sh = shape;
           final radius = sh is RoundedRectangleBorder && sh.borderRadius is BorderRadius ? (sh.borderRadius as BorderRadius).topLeft.x : null;
-          return _NativeMaterial(preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius, fraction: fraction, child: child);
+          return _NativeMaterial(key: ValueKey(s.stroke), preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius,
+              fallbackColor: fallbackColor, fraction: fraction, child: child);
         }
         final Widget surface;
         if (!s.materialOff && CoDrawableMaterial.of(context)) {
@@ -250,7 +251,7 @@ class CoMaterialSurface extends StatelessWidget {
               ? child
               : CoShadowEdge(spec: _edgeFor(preset, dark, enabled, fraction), foreground: preset.index >= CoMaterialPreset.primaryButton.index, child: child);
           final r = _recipe(preset, dark, enabled, CoThemeColor.of(context).primary.of(dark), fraction);
-          final sigma = (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
+          final sigma = r.radiusPx == 0 ? 0.0 : (r.radiusPx * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
           // 有 BackdropGroup 祖先时共用一次背景快照（同一张卡片里互不重叠的材质控件），省掉逐个整屏拷贝
           final blurred = ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
@@ -282,9 +283,11 @@ class CoMaterialSurface extends StatelessWidget {
 const double _outset = 40;
 
 class _NativeMaterial extends StatefulWidget {
-  const _NativeMaterial({required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child, this.cornerRadius, this.fraction = 1});
+  const _NativeMaterial({super.key, required this.preset, required this.dark, required this.enabled, required this.spotlight, required this.child,
+    required this.fallbackColor, this.cornerRadius, this.fraction = 1});
 
   final CoMaterialPreset preset;
+  final Color fallbackColor;
   final bool dark;
   final bool enabled;
   final CoSpotlightSpec? spotlight;
@@ -305,7 +308,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
   void didUpdateWidget(_NativeMaterial oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.preset == CoMaterialPreset.chipTab && _id != null) {
-      const MethodChannel('coloros_ui_kit').invokeMethod<void>('chipTabFraction', [_id, widget.fraction]);
+      const MethodChannel('coloros_ui_kit').invokeMethod<void>('chipTabFraction', [_id, widget.fraction, widget.fallbackColor.toARGB32()]);
     }
   }
 
@@ -341,6 +344,7 @@ class _NativeMaterialState extends State<_NativeMaterial> {
       'dark': dark,
       'enabled': widget.enabled,
       'primary': primary.toARGB32(),
+      'fallbackColor': widget.fallbackColor.toARGB32(),
       'outset': _outset,
       'fraction': widget.fraction,
       if (spot != null) 'spot': spot._toNative(dark),
@@ -353,7 +357,8 @@ class _NativeMaterialState extends State<_NativeMaterial> {
         right: -_outset,
         bottom: -_outset,
         child: PlatformViewLink(
-          key: ValueKey('${widget.preset.name}-$dark-${widget.enabled}-${spot != null}-${primary.toARGB32()}-${widget.cornerRadius}'), // 创建参数变了要重建原生视图
+          key: ValueKey((widget.preset, dark, widget.enabled, widget.preset == CoMaterialPreset.chipTab ? spot != null : spot,
+            primary, widget.cornerRadius, widget.preset == CoMaterialPreset.chipTab ? null : widget.fallbackColor)),
           viewType: viewType,
           surfaceFactory: (context, controller) => AndroidViewSurface(
             controller: controller as AndroidViewController,

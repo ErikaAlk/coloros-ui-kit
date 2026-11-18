@@ -63,6 +63,7 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
   double _rowWidth = 0;
   double _raw = 0; // 这次拖动的手指距离（未加越界阻尼）
   bool _deleting = false;
+  double _deleteStart = 0;
 
   double get _menuWidth {
     final n = widget.actions.length;
@@ -97,6 +98,7 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
   }
 
   void _open() {
+    if (_deleting) return;
     if (CoMotion.reduced) {
       _offset.value = _menuWidth;
       return;
@@ -104,17 +106,21 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
     _offset.animateWith(SpringSimulation(_s.snap.description, _offset.value, _menuWidth, _offset.velocity));
   }
 
-  void _close() => _offset.animateTo(0, duration: _s.collapse, curve: _s.collapseEase.curve);
+  void _close() {
+    if (!_deleting) _offset.animateTo(0, duration: _s.collapse, curve: _s.collapseEase.curve);
+  }
 
   Future<void> _delete(VoidCallback? then) async {
     if (_deleting) return;
-    _deleting = true;
-    await _offset.animateTo(_rowWidth, duration: _s.deleteSlide, curve: _s.deleteEase.curve);
+    _deleteStart = _offset.value;
+    setState(() => _deleting = true);
+    await _offset.animateTo(_deleteStart + _rowWidth, duration: _s.deleteSlide, curve: _s.deleteEase.curve);
     await _height.animateTo(0, duration: _s.deleteCollapse, curve: _s.deleteEase.curve);
     then?.call();
   }
 
   void _run(CoSwipeAction a) {
+    if (_deleting) return;
     if (a.destructive) {
       _delete(a.onTap);
     } else {
@@ -175,7 +181,8 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
             child: AnimatedBuilder(
               animation: _offset,
               builder: (context, child) {
-                final revealed = _offset.value, w = _menuWidth;
+                final revealed = _deleting ? _deleteStart : _offset.value, w = _menuWidth;
+                final slide = _offset.value - revealed;
                 final frac = w > 0 ? math.min(1.0, revealed / w) : 0.0;
                 return Stack(children: [
                   if (revealed > 0 && n > 0)
@@ -189,8 +196,8 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
                         return Positioned(
                           top: widget.rounded ? _s.roundGap : 0,
                           bottom: widget.rounded ? _s.roundGap : 0,
-                          right: rtl ? null : right,
-                          left: rtl ? right : null,
+                          right: rtl ? null : right + slide,
+                          left: rtl ? right + slide : null,
                           width: width,
                           child: GestureDetector(
                             onTap: () => _run(a),
@@ -210,7 +217,7 @@ class _CoSwipeActionsState extends State<CoSwipeActions> with TickerProviderStat
                           ),
                         );
                       }(),
-                  Transform.translate(offset: Offset(rtl ? revealed : -revealed, 0), child: child),
+                  Transform.translate(offset: Offset(rtl ? _offset.value : -_offset.value, 0), child: child),
                 ]);
               },
               child: _AbsorbWhenOpen(state: this, child: widget.child),

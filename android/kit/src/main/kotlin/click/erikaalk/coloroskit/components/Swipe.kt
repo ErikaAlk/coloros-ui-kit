@@ -71,16 +71,18 @@ class CoSwipeState internal constructor(internal val scope: CoroutineScope) {
     /** 删除动画的行高比例：1 = 原高，0 = 收完。 */
     internal val height = Animatable(1f)
     internal var deleting by mutableStateOf(false)
+    internal var deleteStart = 0f
 
     val isOpen: Boolean get() = offset.targetValue < 0f && !deleting
 
-    fun open() { scope.launch { offset.animateTo(-menuWidth, S.snap.spec()) } }
-    fun close() { scope.launch { offset.animateTo(0f, S.collapseEase.tween(S.collapse)) } }
+    fun open() { if (!deleting) scope.launch { offset.animateTo(-menuWidth, S.snap.spec()) } }
+    fun close() { if (!deleting) scope.launch { offset.animateTo(0f, S.collapseEase.tween(S.collapse)) } }
 
     internal suspend fun delete(then: () -> Unit) {
         if (deleting) return
+        deleteStart = offset.value
         deleting = true
-        offset.animateTo(-rowWidth, S.deleteEase.tween(S.deleteSlide))
+        offset.animateTo(deleteStart - rowWidth, S.deleteEase.tween(S.deleteSlide))
         height.animateTo(0f, S.deleteEase.tween(S.deleteCollapse))
         then()
     }
@@ -126,18 +128,19 @@ fun CoSwipeActions(
     val error = CoTokens.Color.error.current
 
     fun runAction(a: CoSwipeAction) {
+        if (state.deleting) return
         if (a.destructive) state.scope.launch { state.delete(a.onClick) }
         else { a.onClick(); state.close() }
     }
 
     Box(
         modifier.fillMaxWidth()
+            .clipToBounds()
             .layout { m, c ->
                 val p = m.measure(c)
                 val h = (p.height * state.height.value).roundToInt()
                 layout(p.width, h) { p.place(0, 0) }
             }
-            .clipToBounds()
             .onSizeChanged { state.rowWidth = it.width.toFloat() }
             .semantics {
                 customActions = actions.map { a -> CustomAccessibilityAction(a.label) { runAction(a); true } }
@@ -160,7 +163,9 @@ fun CoSwipeActions(
             },
     ) {
         // 菜单：贴在行尾，随露出比例展开。位置和宽度只在布局阶段读 offset，拖动和删除动画逐帧不重组
-        if (n > 0) Box(Modifier.matchParentSize()) {
+        if (n > 0) Box(Modifier.matchParentSize().offset {
+            IntOffset(if (state.deleting) (state.offset.value - state.deleteStart).roundToInt() else 0, 0)
+        }) {
             actions.forEachIndexed { i, a ->
                 // 从行尾往前数第 k 项；露出不足时按比例收拢，越界时最前面一项吃掉多出的宽度
                 val k = n - 1 - i
@@ -168,13 +173,14 @@ fun CoSwipeActions(
                 val bg = a.background ?: if (a.destructive) error else CoTokens.Color.label3.current
                 val shape = if (rounded) CoSmoothShape(CoTokens.Radius.m, CoTokens.Radius.weightCustom) else RectangleShape
                 Box(
-                    Modifier.align(if (rtl) Alignment.CenterStart else Alignment.CenterEnd)
+                    Modifier.align(Alignment.CenterEnd)
                         .offset {
-                            val frac = if (state.menuWidth > 0f) (-state.offset.value / state.menuWidth).coerceIn(0f, 1f) else 0f
-                            IntOffset((-dir * baseRight * frac).roundToInt(), 0)
+                            val revealed = -(if (state.deleting) state.deleteStart else state.offset.value)
+                            val frac = if (state.menuWidth > 0f) (revealed / state.menuWidth).coerceIn(0f, 1f) else 0f
+                            IntOffset((-baseRight * frac).roundToInt(), 0)
                         }
                         .layout { m, c ->
-                            val revealed = -state.offset.value
+                            val revealed = -(if (state.deleting) state.deleteStart else state.offset.value)
                             val frac = if (state.menuWidth > 0f) (revealed / state.menuWidth).coerceIn(0f, 1f) else 0f
                             val extra = if (i == 0) (revealed - state.menuWidth).coerceAtLeast(0f) else 0f
                             val w = (itemW * frac + extra).roundToInt().coerceAtLeast(0)
@@ -196,7 +202,7 @@ fun CoSwipeActions(
                 }
             }
         }
-        Box(Modifier.offset { IntOffset((dir * state.offset.value).roundToInt(), 0) }) { content() }
+        Box(Modifier.offset { IntOffset(state.offset.value.roundToInt(), 0) }) { content() }
     }
 }
 

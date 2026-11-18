@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -72,19 +73,29 @@ fun CoPageIndicator(
 ) {
     if (pageCount <= 0) return
     // 窗口位置取决于上一次的位置（选中页走出窗口才推），不需要触发重组，用普通数组记住
-    val window = remember { IntArray(1) }
-    window[0] = indicatorWindow(page, window[0], pageCount)
-    val levels = indicatorLevels(pageCount, window[0])
+    val window = remember(pageCount) { intArrayOf(indicatorWindow(page, 0, pageCount)) }
     val target = (page + pageOffset).coerceIn(0f, (pageCount - 1).toFloat())
-    val sel = remember { Animatable(target) }
-    LaunchedEffect(target) { sel.animateTo(target, I.follow.spec()) }
-    // 每个点的直径按档位缓动（COUIEase 300ms），宽度随之变化
-    val sizes = levels.map { lv ->
-        val d = when (lv) { 3 -> I.dot.value; 2 -> I.dotMedium.value; 1 -> I.dotSmall.value; else -> 0f }
-        animateFloatAsState(d, I.ease.tween(I.sizeDuration), label = "dot").value
+    val sel = remember(pageCount) { Animatable(target) }
+    LaunchedEffect(target) {
+        if (pageOffset != 0f) sel.snapTo(target) else sel.animateTo(target, I.follow.spec())
     }
-    val gaps = levels.count { it > 0 } - 1
-    val width = sizes.sum() + I.gap.value * gaps.coerceAtLeast(0)
+    val p = sel.value.coerceIn(0f, (pageCount - 1).toFloat())
+    val a = p.toInt()
+    val b = (a + 1).coerceAtMost(pageCount - 1)
+    val f = p - a
+    val left = indicatorWindow(a, window[0], pageCount)
+    val right = indicatorWindow(b, window[0], pageCount)
+    SideEffect { window[0] = if (f == 0f || left >= window[0]) left else right }
+    val from = indicatorLevels(pageCount, left)
+    val to = indicatorLevels(pageCount, right)
+    fun diameter(level: Int) = when (level) { 3 -> I.dot.value; 2 -> I.dotMedium.value; 1 -> I.dotSmall.value; else -> 0f }
+    val sizes = from.indices.map { diameter(from[it]) * (1 - f) + diameter(to[it]) * f }
+    val gaps = from.indices.map {
+        I.gap.value * ((if (from[it] > 0) 1 - f else 0f) + (if (to[it] > 0) f else 0f))
+    }
+    val width = sizes.sum() + gaps.sum() - I.gap.value
+    val latestSizes by rememberUpdatedState(sizes)
+    val latestGaps by rememberUpdatedState(gaps)
     val color = I.color.current
     val selected = I.selected.current
     val click by rememberUpdatedState(onPageClick)
@@ -99,27 +110,23 @@ fun CoPageIndicator(
                     val c = click ?: return@detectTapGestures
                     var x = 0f
                     for (i in 0 until pageCount) {
-                        val s = Dp(sizes.getOrElse(i) { 0f }).toPx()
+                        val s = Dp(latestSizes[i]).toPx()
                         if (s <= 0f) continue
-                        if (o.x < x + s + I.gap.toPx() / 2) { c(i); return@detectTapGestures }
-                        x += s + I.gap.toPx()
+                        val gap = Dp(latestGaps[i]).toPx()
+                        if (o.x < x + s + gap / 2) { c(i); return@detectTapGestures }
+                        x += s + gap
                     }
                 }
             },
     ) {
-        val gap = I.gap.toPx()
         val centers = FloatArray(pageCount)
         var x = 0f
         for (i in 0 until pageCount) {
             val s = Dp(sizes[i]).toPx()
             centers[i] = x + s / 2
-            if (s > 0f) { drawCircle(color, s / 2, Offset(x + s / 2, size.height / 2)); x += s + gap }
+            if (s > 0f) { drawCircle(color, s / 2, Offset(x + s / 2, size.height / 2)); x += s + Dp(gaps[i]).toPx() }
         }
         // 选中点：在相邻两点中心之间插值
-        val p = sel.value
-        val a = p.toInt().coerceIn(0, pageCount - 1)
-        val b = (a + 1).coerceAtMost(pageCount - 1)
-        val f = p - a
         val cx = centers[a] + (centers[b] - centers[a]) * f
         val r = (Dp(sizes[a]).toPx() * (1 - f) + Dp(sizes[b]).toPx() * f) / 2
         drawCircle(selected, r, Offset(cx, size.height / 2))

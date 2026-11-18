@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RuntimeShader
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
@@ -67,7 +68,7 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
             "materialState" -> result.success(state())
             "chipTabFraction" -> {
                 val values = call.arguments as List<*>
-                materialViews[(values[0] as Number).toInt()]?.updateChipTabFraction((values[1] as Number).toFloat())
+                materialViews[(values[0] as Number).toInt()]?.updateChipTabFraction((values[1] as Number).toFloat(), (values[2] as Number).toInt())
                 result.success(null)
             }
             "spot" -> {
@@ -102,20 +103,23 @@ private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INS
         val p = args as? Map<*, *> ?: emptyMap<String, Any>()
         return MaterialPlatformView(context, viewId, p["preset"] as? String ?: "floatingBar", p["dark"] as? Boolean ?: false,
             (p["primary"] as? Number)?.toInt() ?: 0xFF0080FF.toInt(), p["enabled"] as? Boolean ?: true, (p["outset"] as? Number)?.toFloat() ?: 0f,
-            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat(), (p["fraction"] as? Number)?.toFloat() ?: 1f)
+            p["spot"] as? Map<*, *>, (p["cornerRadius"] as? Number)?.toFloat(), (p["fraction"] as? Number)?.toFloat() ?: 1f, (p["fallbackColor"] as Number).toInt())
     }
 }
 
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
 private class MaterialPlatformView(
     private val context: Context, private val id: Int, private val preset: String, private val dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
-    cornerRadiusDp: Float?, initialFraction: Float,
+    cornerRadiusDp: Float?, initialFraction: Float, fallbackColor: Int,
 ) : PlatformView {
     private var chipTabFraction = initialFraction
-    fun updateChipTabFraction(fraction: Float) {
+    fun updateChipTabFraction(fraction: Float, fallbackColor: Int) {
         require(fraction.isFinite())
         chipTabFraction = fraction.coerceIn(0f, 1f)
-        if (preset == "chipTab") SystemMaterial.apply(view, click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction))
+        if (preset == "chipTab" && !SystemMaterial.apply(view, click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction))) {
+            SystemMaterial.clear(view)
+            view.background = GradientDrawable().apply { setColor(fallbackColor); cornerRadius = Float.MAX_VALUE }
+        }
     }
     private val view = MaterialView(context)
     val spotlight = if (spot != null && Build.VERSION.SDK_INT >= 33)
@@ -142,7 +146,14 @@ private class MaterialPlatformView(
                 else -> SystemMaterial.Presets.floatingBar(context, dark)
             }
             // 固定圆角时用正圆弧（权重 2.0），与 Flutter 的 RoundedRectangleBorder 一致；胶囊的强平滑会让多行输入框看起来仍像胶囊
-            SystemMaterial.apply(view, if (cornerRadiusDp == null) m else m.copy(cornerRadiusPx = cornerRadiusDp * context.resources.displayMetrics.density, cornerWeight = BridgeTokens.Radius.weightCircle))
+            val radius = cornerRadiusDp?.times(context.resources.displayMetrics.density)
+            if (!SystemMaterial.apply(view, if (radius == null) m else m.copy(cornerRadiusPx = radius, cornerWeight = BridgeTokens.Radius.weightCircle))) {
+                SystemMaterial.clear(view)
+                view.background = GradientDrawable().apply {
+                    setColor(fallbackColor)
+                    cornerRadius = radius ?: Float.MAX_VALUE
+                }
+            }
         }
     }
 

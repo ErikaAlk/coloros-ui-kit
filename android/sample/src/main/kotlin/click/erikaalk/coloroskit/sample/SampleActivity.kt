@@ -57,11 +57,11 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
@@ -119,10 +119,10 @@ private fun icon(on: ImageVector, off: ImageVector): @Composable (Boolean, Color
 }
 
 private val navItems = listOf(
-    CoNavItem("首页", icon = icon(Icons.Filled.Home, Icons.Outlined.Home)),
-    CoNavItem("收藏", icon = icon(Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder)),
-    CoNavItem("我的", icon = icon(Icons.Filled.Person, Icons.Outlined.Person)),
-    CoNavItem("设置", icon = icon(Icons.Filled.Settings, Icons.Outlined.Settings)),
+    CoNavItem("首页", icon = icon(Icons.Rounded.Home, Icons.Outlined.Home)),
+    CoNavItem("收藏", icon = icon(Icons.Rounded.Favorite, Icons.Rounded.FavoriteBorder)),
+    CoNavItem("我的", icon = icon(Icons.Rounded.Person, Icons.Outlined.Person)),
+    CoNavItem("设置", icon = icon(Icons.Rounded.Settings, Icons.Outlined.Settings)),
 )
 
 private val swatches = listOf(

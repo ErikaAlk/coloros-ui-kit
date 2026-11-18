@@ -57,7 +57,7 @@ CoTheme {
 
 宿主 Activity 主题要设 `android:forceDarkAllowed="false"`，深色由 `CoTheme` 自己画。
 
-`CoTheme` 还会把窗口设成 adjustResize（键盘高度由页面和弹层逐帧让出，不整窗上推），并在点空白处时清除焦点、收起键盘。对话框、面板、聊天输入栏自己让出键盘；页面里的滚动容器加 `imePadding()`，聚焦的输入框会自动滚进可见区。
+在宿主 Activity 的清单中声明 `android:windowSoftInputMode="adjustResize"`，让系统从创建窗口时就按键盘高度分发 Insets。对话框、面板、聊天输入栏会让出键盘空间。普通表单的滚动容器使用 `imePadding()`，聚焦的输入框会滚进可见区。`CoTheme` 在点按空白处时清除焦点、收起键盘。
 
 页面切换使用 `CoNavHost(rememberNavController(), startDestination)`，按 Navigation Compose 的方式用 `composable` 注册页面。打开页面和点按返回按钮使用 COUI 转场，Android 预测性返回手势直接驱动两页的位置和上一页的亮度。自定义 NavHost 可分别使用 `CoPageTransitions.previewEnter()` 和 `previewExit()` 配置预测性返回，并使用 `Modifier.coPageHost()` 提供转场背景。
 

@@ -193,16 +193,18 @@ object SystemMaterial {
         val strokeOn = MaterialState.strokeEnabled(ctx) && m.stroke != null
 
         m.shadow?.let { applyShadow(view, it, m.cornerRadiusPx) }
-        m.caustic?.let { c ->
+        if (strokeOn) m.caustic?.let { c ->
             call(UTIL, "setOutlineCausticShadowColor", View::class.java to view, I to c.color)
             call(UTIL, "setOutlineCausticShadowLayout", View::class.java to view, I to 0, I to 0, I to 0, I to c.bottomPx)
             val k = BridgeTokens.Caustic
             call(UTIL, "setOutlineCausticShadowParams", View::class.java to view, F to c.sdfPx, F to k.factor0, F to k.factor1, F to k.speed, F to k.lumThreshold, F to k.lumIntensity)
+        } else if (m.caustic != null) {
+            call(UTIL, "setOutlineCausticShadowColor", View::class.java to view, I to Color.TRANSPARENT)
         }
 
         if (blurOn) {
             call("com.oplus.view.OplusView", "setShadowClippingEnabled", View::class.java to view, java.lang.Boolean.TYPE to true)
-            setBackgroundEffect(view, blurEffect(m.blur!!))
+            if (!setBackgroundEffect(view, blurEffect(m.blur!!))) return false
             view.background = ColorDrawable(Color.TRANSPARENT)
         } else {
             setBackgroundEffect(view, null)
@@ -213,6 +215,9 @@ object SystemMaterial {
             call(UTIL, "setEdgeParams", View::class.java to view, cls("com.oplus.view.material.OplusMaterialEdgeParams") to edge)
             val inner = new("com.oplus.view.material.OplusMaterialShadowParams", I to s.strokeType, F to s.fadeScale, F to s.fadeIn, F to s.fadeOut)
             call(UTIL, "setShadowParams", View::class.java to view, cls("com.oplus.view.material.OplusMaterialShadowParams") to inner)
+        } else if (view.getTag(R_TAG) != null) {
+            call(UTIL, "setEdgeParams", View::class.java to view, cls("com.oplus.view.material.OplusMaterialEdgeParams") to null)
+            call(UTIL, "setShadowParams", View::class.java to view, cls("com.oplus.view.material.OplusMaterialShadowParams") to null)
         }
 
         val sizeDependent = { v: View ->
@@ -276,13 +281,11 @@ object SystemMaterial {
         val (r0, r1) = if (fromBottom) t.gradientEnd * f to t.gradientStart * f else t.gradientStart * f to t.gradientEnd * f
         val effect = call("com.oplus.graphics.OplusRenderEffect", "createGradientBlurEffect",
             F to r0, F to r1, java.lang.Boolean.TYPE to true, F to t.gradientSpeed) as? RenderEffect ?: return false
-        setBackgroundEffect(view, effect)
-        return true
+        return setBackgroundEffect(view, effect)
     }
 
-    private fun setBackgroundEffect(view: View, effect: RenderEffect?) {
-        call("com.oplus.view.OplusViewBackgroundRenderEffect", "setBackgroundRenderEffect", RenderEffect::class.java to effect, View::class.java to view)
-    }
+    private fun setBackgroundEffect(view: View, effect: RenderEffect?): Boolean =
+        call("com.oplus.view.OplusViewBackgroundRenderEffect", "setBackgroundRenderEffect", RenderEffect::class.java to effect, View::class.java to view) != null
 
     private fun applyShadow(view: View, s: ShadowSpec, cornerRadiusPx: Float?) {
         // 每次都换：固定圆角与胶囊之间切换时外阴影轮廓要跟着变
@@ -342,7 +345,9 @@ object SystemMaterial {
     }
 
     private fun call(owner: String, name: String, vararg args: Pair<Class<*>, Any?>): Any? = try {
-        cls(owner).getMethod(name, *args.map { it.first }.toTypedArray()).invoke(null, *args.map { it.second }.toTypedArray())
+        val method = cls(owner).getMethod(name, *args.map { it.first }.toTypedArray())
+        val result = method.invoke(null, *args.map { it.second }.toTypedArray())
+        if (method.returnType == Void.TYPE) Unit else result
     } catch (t: Throwable) {
         Log.w(TAG, "$name failed: ${t.cause ?: t}"); null
     }
