@@ -70,16 +70,24 @@ class _DemoScreenState extends State<DemoScreen> {
 
   void _openSearch() => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const SearchDemo()));
 
-  Widget _sheet(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
+  void _openSheet({bool blur = false}) {
+    var duration = _duration, gradual = _s2;
+    showCoBottomSheet(context, blur: blur, builder: (sheet) => StatefulBuilder(builder: (context, update) => Column(mainAxisSize: MainAxisSize.min, children: [
       CoPanelTitleBar(title: '设置闹钟',
-        dismiss: CoBarAction(semanticLabel: '取消', text: '取消', onTap: () => Navigator.of(context).maybePop()),
-        confirm: CoBarAction(semanticLabel: '完成', text: '完成', onTap: () => Navigator.of(context).maybePop())),
-      CoCardGroup(items: [
-        CoListItem(title: '响铃时长', position: CoCardPosition.head, trailing: CoTrailingMenu(_durations[_duration]), onTap: () {}),
-        CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.tail, trailing: CoTrailingSwitch(_s2, (v) => setState(() => _s2 = v))),
-      ]),
-    ]);
+        dismiss: CoBarAction(semanticLabel: '取消', text: '取消', onTap: () => Navigator.of(sheet).pop()),
+        confirm: CoBarAction(semanticLabel: '完成', text: '完成', onTap: () {
+          setState(() { _duration = duration; _s2 = gradual; });
+          Navigator.of(sheet).pop();
+        })),
+      Builder(builder: (row) => CoListItem(title: '响铃时长', position: CoCardPosition.head, trailing: CoTrailingMenu(_durations[duration]), onTap: () {
+        final box = row.findRenderObject()! as RenderBox;
+        showCoMenu(row, anchor: box.localToGlobal(Offset.zero) & box.size, items: [
+          for (var i = 0; i < _durations.length; i++) CoMenuItem(_durations[i], checked: i == duration, onTap: () => update(() => duration = i)),
+        ]);
+      })),
+      CoListItem(title: '铃声渐响', summary: '闹钟响铃时逐渐增大至设定音量', position: CoCardPosition.tail,
+        trailing: CoTrailingSwitch(gradual, (v) => update(() => gradual = v))),
+    ])));
   }
 
   @override
@@ -191,11 +199,11 @@ class _DemoScreenState extends State<DemoScreen> {
                 ),
                 SizedBox(
                   width: double.infinity,
-                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, builder: _sheet)),
+                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: _openSheet),
                 ),
                 SizedBox(
                   width: double.infinity,
-                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => showCoBottomSheet(context, blur: true, builder: _sheet)),
+                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => _openSheet(blur: true)),
                 ),
                 row(
                   '响铃时长',
@@ -332,7 +340,7 @@ class _DemoScreenState extends State<DemoScreen> {
             largeTitle: true,
             navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
             actions: [CoBarAction.menu(semanticLabel: '更多', icon: (t) => Icon(Icons.more_vert, size: CoTokens.topBar.iconSize, color: t),
-              items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: () => showCoBottomSheet(context, builder: _sheet))])],
+              items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: _openSheet)])],
           ),
         ),
         Positioned(
