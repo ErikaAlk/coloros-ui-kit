@@ -43,6 +43,12 @@ void main() {
       date: selected, month: month, min: DateTime(2028, 2, 1), max: DateTime(2028, 3, 31), today: DateTime(2028, 2, 1),
       onChanged: (value) => update(() => selected = value), onMonthChanged: (value) => update(() => month = value)))));
     await tester.tap(find.text('29'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final selectedCell = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '2028年2月29日');
+    final selectionOpacity = tester.widget<Opacity>(find.descendant(of: selectedCell, matching: find.byType(Opacity)));
+    expect(selectionOpacity.opacity, greaterThan(0));
+    expect(selectionOpacity.opacity, lessThan(1));
     await tester.pumpAndSettle();
     expect(selected, DateTime(2028, 2, 29));
     await tester.tap(find.text('上个月'));
@@ -128,6 +134,75 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('页面0：1').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('日历横向翻页遵守范围，年月日滚轮正确收拢闰日', (tester) async {
+    var selected = DateTime(2028, 2, 29), month = DateTime(2028, 2);
+    await tester.pumpWidget(host(StatefulBuilder(builder: (context, update) => CoCalendarPicker(
+      date: selected, month: month, min: DateTime(2028, 2, 1), max: DateTime(2030, 3, 31),
+      onChanged: (value) => update(() => selected = value), onMonthChanged: (value) => update(() => month = value)))));
+    await tester.drag(find.byType(PageView), const Offset(-280, 0));
+    await tester.pump();
+    await tester.pump(CoTokens.calendar.pageDuration);
+    final scroll = tester.state<ScrollableState>(find.descendant(of: find.byType(PageView), matching: find.byType(Scrollable)));
+    expect(scroll.position.isScrollingNotifier.value, isFalse);
+    await tester.pumpAndSettle();
+    expect(month, DateTime(2028, 3));
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(month, DateTime(2028, 2));
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(month, DateTime(2028, 2));
+    await tester.tap(find.text('2028年2月'));
+    await tester.pumpAndSettle();
+    final year = find.byWidgetPredicate((w) => w is CoNumberPicker && (w.format?.call(w.value) ?? '').endsWith('年'));
+    await tester.tapAt(tester.getCenter(year) + Offset(0, CoTokens.picker.rowHeight));
+    await tester.pumpAndSettle();
+    expect(selected, DateTime(2029, 2, 28));
+    expect(month, DateTime(2029, 2));
+    await tester.tap(find.text('2029年2月'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('时刻标签与单位独立显示，停止后播报组合时刻，禁用后停止交互', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var hour = 13, minute = 24;
+    var showLabels = false, showUnits = true, enabled = true;
+    late StateSetter update;
+    await tester.pumpWidget(host(StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return CoTimeLimitPicker(hour: hour, minute: minute, use24Hour: false, enabled: enabled,
+        showLabels: showLabels, showUnits: showUnits,
+        onChanged: (h, m) => setState(() { hour = h; minute = m; }));
+    })));
+    expect(find.text('小时'), findsNothing);
+    expect(tester.widgetList<CoNumberPicker>(find.byType(CoNumberPicker)).map((p) => p.unitText).whereType<String>().toList(), ['时', '分']);
+    update(() { showLabels = true; showUnits = false; });
+    await tester.pumpAndSettle();
+    expect(find.text('小时'), findsOneWidget);
+    expect(find.text('分钟'), findsOneWidget);
+    expect(tester.widgetList<CoNumberPicker>(find.byType(CoNumberPicker)).every((p) => p.unitText == null), isTrue);
+    final wheel = find.byWidgetPredicate((w) => w is CoNumberPicker && w.semanticLabel == '分钟');
+    await tester.ensureVisible(wheel);
+    await tester.tapAt(tester.getCenter(wheel) + Offset(0, CoTokens.picker.rowHeight));
+    await tester.pumpAndSettle();
+    expect(minute, 25);
+    expect(tester.takeAnnouncements().map((a) => a.message), contains('下午，1时，25分'));
+    await tester.tapAt(tester.getCenter(wheel) + Offset(0, CoTokens.picker.rowHeight));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    update(() => enabled = false);
+    await tester.pump();
+    final disabledAt = minute;
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(wheel) + Offset(0, CoTokens.picker.rowHeight));
+    await tester.pumpAndSettle();
+    expect(minute, disabledAt);
+    expect(tester.takeAnnouncements(), isEmpty);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 }
 

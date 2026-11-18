@@ -2073,11 +2073,16 @@
   "calendar": {
     "$comment": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。",
     "dayHeight": "40dp", "weekHeight": "40dp", "textSize": "14sp", "selectionDiameter": "32dp", "todayStroke": "1.8dp",
-    "paddingH": "16dp", "minWidth": "300dp", "maxWidth": "724dp", "titleSize": "16sp"
+    "paddingH": "16dp", "minWidth": "300dp", "maxWidth": "724dp", "titleSize": "16sp",
+    "pageDuration": "300ms", "pageEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "selectionEnter": "280ms", "selectionExit": "150ms", "selectionScaleFrom": 0.8,
+    "selectionEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+    "selectionExitEase": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0}
   },
   "timeLimitPicker": {
-    "$comment": "COUITimeLimitPicker / coui_time_limit_picker：时分数字列76dp；单位16dp；这里采用源码 setUnitVisible 的行内单位形式，不绘制布局里独立 TextView（spec 11）",
-    "columnWidth": "76dp", "unitSize": "16dp"
+    "$comment": "COUITimeLimitPicker：时分数字列76dp；独立标签16dp；滚轮单位14dp、数字宽18dp、间隔4dp、基线上移2dp；独立标签和滚轮单位分别开关（spec 11）",
+    "columnWidth": "76dp", "unitSize": "16dp", "inlineUnitSize": "14dp", "unitGap": "4dp", "unitBottom": "2dp", "numberWidth": "18dp",
+    "labelWidth": "50dp", "labelOverlap": "10dp", "minuteLabelPadding": "56dp"
   },
   "lottieLoading": {
     "$comment": "COUILottieLoadingView：大26dp、小16dp，主题亮暗资产由调用方提供（spec 11）",

@@ -14595,6 +14595,58 @@
         "click.erikaalk.sourceUnit": "sp"
       }
     },
+    "pageDuration": {
+      "$type": "duration",
+      "$value": {
+        "value": 300.0,
+        "unit": "ms"
+      }
+    },
+    "pageEase": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "selectionEnter": {
+      "$type": "duration",
+      "$value": {
+        "value": 280.0,
+        "unit": "ms"
+      }
+    },
+    "selectionExit": {
+      "$type": "duration",
+      "$value": {
+        "value": 150.0,
+        "unit": "ms"
+      }
+    },
+    "selectionScaleFrom": {
+      "$type": "number",
+      "$value": 0.8
+    },
+    "selectionEase": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "selectionExitEase": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.33,
+        0.0,
+        0.67,
+        1.0
+      ]
+    },
     "$description": "COUIDateMonthView：日格40dp、星期栏40dp、日期与星期14sp，current_day_radius资源32dp但绘制除2，当前日期描边1.8dp（spec 11）。标题按钮复用现有按钮规范。"
   },
   "timeLimitPicker": {
@@ -14618,7 +14670,77 @@
         "click.erikaalk.sourceUnit": "dp"
       }
     },
-    "$description": "COUITimeLimitPicker / coui_time_limit_picker：时分数字列76dp；单位16dp；这里采用源码 setUnitVisible 的行内单位形式，不绘制布局里独立 TextView（spec 11）"
+    "inlineUnitSize": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "unitGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "unitBottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "numberWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "labelWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 50.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "labelOverlap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "minuteLabelPadding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 56.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "COUITimeLimitPicker：时分数字列76dp；独立标签16dp；滚轮单位14dp、数字宽18dp、间隔4dp、基线上移2dp；独立标签和滚轮单位分别开关（spec 11）"
   },
   "lottieLoading": {
     "large": {

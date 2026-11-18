@@ -1783,12 +1783,26 @@ final class CoTokensCalendar {
   final minWidth = 300.0;
   final maxWidth = 724.0;
   final titleSize = 16.0;
+  final pageDuration = const Duration(milliseconds: 300);
+  final pageEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final selectionEnter = const Duration(milliseconds: 280);
+  final selectionExit = const Duration(milliseconds: 150);
+  final selectionScaleFrom = 0.8;
+  final selectionEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final selectionExitEase = const CoCurve(0.33, 0.0, 0.67, 1.0);
 }
 
 final class CoTokensTimeLimitPicker {
   const CoTokensTimeLimitPicker._();
   final columnWidth = 76.0;
   final unitSize = 16.0;
+  final inlineUnitSize = 14.0;
+  final unitGap = 4.0;
+  final unitBottom = 2.0;
+  final numberWidth = 18.0;
+  final labelWidth = 50.0;
+  final labelOverlap = 10.0;
+  final minuteLabelPadding = 56.0;
 }
 
 final class CoTokensLottieLoading {

@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -13,6 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
@@ -56,6 +68,7 @@ fun CoDatePicker(
     min: LocalDate = LocalDate.of(T.yearMin, 1, 1),
     max: LocalDate = LocalDate.of(T.yearMax, 12, 31),
     locale: Locale = Locale.getDefault(),
+    enabled: Boolean = true,
 ) {
     val d = date.coerceIn(min, max)
     LaunchedEffect(date, min, max) { if (d != date) onDateChange(d) }
@@ -73,11 +86,11 @@ fun CoDatePicker(
             order.forEach { col ->
                 when (col) {
                     'y' -> CoNumberPicker(d.year, { emit(it, d.monthValue, d.dayOfMonth) }, min.year..max.year, Modifier.width(T.yearWidth),
-                        format = { yearLabel(it, locale) }, showDivider = false)
+                        format = { yearLabel(it, locale) }, showDivider = false, enabled = enabled)
                     'M' -> CoNumberPicker(d.monthValue, { emit(d.year, it, d.dayOfMonth) }, monthRange, Modifier.width(T.monthWidth),
-                        wrap = monthRange == 1..12, format = { monthNames[it - 1] }, showDivider = false)
+                        wrap = monthRange == 1..12, format = { monthNames[it - 1] }, showDivider = false, enabled = enabled)
                     else -> CoNumberPicker(d.dayOfMonth, { emit(d.year, d.monthValue, it) }, dayRange, Modifier.width(T.dayWidth),
-                        wrap = dayRange.first == 1 && dayRange.last == d.lengthOfMonth(), format = { dayLabel(it, locale) }, showDivider = false)
+                        wrap = dayRange.first == 1 && dayRange.last == d.lengthOfMonth(), format = { dayLabel(it, locale) }, showDivider = false, enabled = enabled)
                 }
             }
         }
@@ -169,7 +182,7 @@ internal fun dateOrder(locale: Locale): List<Char> {
 private fun yearLabel(y: Int, locale: Locale) = when (locale.language) { "zh", "ja" -> "${y}年"; "ko" -> "${y}년"; else -> "$y" }
 private fun dayLabel(d: Int, locale: Locale) = when (locale.language) { "zh", "ja" -> "${d}日"; "ko" -> "${d}일"; else -> "$d" }
 
-/** COUITimeLimitPicker 的无单位文字形态：时分列各 76dp，24 小时制补零，数值范围为时刻。 */
+/** COUITimeLimitPicker：时分列各 76dp，独立标签与滚轮单位分别开关；停止后播报组合时刻。 */
 @Composable
 fun CoTimeLimitPicker(
     time: LocalTime,
@@ -177,24 +190,54 @@ fun CoTimeLimitPicker(
     modifier: Modifier = Modifier,
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
     locale: Locale = Locale.getDefault(),
+    showLabels: Boolean = false,
+    showUnits: Boolean = false,
+    enabled: Boolean = true,
+    hourLabel: String = "小时",
+    minuteLabel: String = "分钟",
+    hourUnit: String = "时",
+    minuteUnit: String = "分",
 ) {
-    val width = CoTokens.TimeLimitPicker.columnWidth
+    val t = CoTokens.TimeLimitPicker
+    val width = t.columnWidth
+    val view = LocalView.current
+    val density = LocalDensity.current
+    val labels = remember(locale) { java.text.DateFormatSymbols.getInstance(locale).amPmStrings }
+    fun utterance(value: LocalTime): String = buildString {
+        if (!is24Hour) append(labels[value.hour / 12]).append("，")
+        append(if (is24Hour) "%02d".format(locale, value.hour) else (value.hour + 11) % 12 + 1).append(hourUnit)
+        append("，").append("%02d".format(locale, value.minute)).append(minuteUnit)
+    }
+    fun stopped(value: LocalTime) { view.announceForAccessibility(utterance(value)) }
+    val labelStyle = androidx.compose.ui.text.TextStyle(fontSize = with(density) { t.unitSize.toSp() },
+        color = if (enabled) P.selectedColor.current else CoTokens.Color.label3.current)
     val amPmFirst = remember(locale) { DateFormat.getBestDateTimePattern(locale, "hm").startsWith("a") }
     val amPm: @Composable () -> Unit = {
-        val labels = remember(locale) { java.text.DateFormatSymbols.getInstance(locale).amPmStrings }
         CoNumberPicker(time.hour / 12, { onTimeChange(time.withHour(time.hour % 12 + it * 12)) }, 0..1,
-            Modifier.width(T.ampmWidth), format = { labels[it] }, showDivider = false)
+            Modifier.width(T.ampmWidth), format = { labels[it] }, showDivider = false, enabled = enabled, semanticLabel = "上午或下午",
+            onScrollStopped = { stopped(time.withHour(time.hour % 12 + it * 12)) })
     }
-    PickerFrame(modifier) {
+    PickerFrame(modifier.horizontalScroll(rememberScrollState()).semantics {
+        stateDescription = utterance(time)
+        if (!enabled) disabled()
+    }) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!is24Hour && amPmFirst) amPm()
                 CoNumberPicker(if (is24Hour) time.hour else (time.hour + 11) % 12 + 1,
                     { onTimeChange(time.withHour(if (is24Hour) it else it % 12 + time.hour / 12 * 12)) },
                     if (is24Hour) 0..23 else 1..12, Modifier.width(width), wrap = true,
-                    format = { if (is24Hour) "%02d".format(locale, it) else it.toString() }, showDivider = false)
+                    format = { if (is24Hour) "%02d".format(locale, it) else it.toString() }, showDivider = false, enabled = enabled,
+                    unitText = if (showUnits) hourUnit else null, semanticLabel = hourLabel,
+                    onScrollStopped = { stopped(time.withHour(if (is24Hour) it else it % 12 + time.hour / 12 * 12)) })
+                if (showLabels) Box(Modifier.width(t.labelWidth - t.labelOverlap).clearAndSetSemantics {}) {
+                    BasicText(hourLabel, Modifier.offset(x = -t.labelOverlap), style = labelStyle.copy(fontWeight = FontWeight.Bold))
+                }
                 CoNumberPicker(time.minute, { onTimeChange(time.withMinute(it)) }, 0..59, Modifier.width(width), wrap = true,
-                    format = { "%02d".format(locale, it) }, showDivider = false)
+                    format = { "%02d".format(locale, it) }, showDivider = false, enabled = enabled,
+                    unitText = if (showUnits) minuteUnit else null, semanticLabel = minuteLabel,
+                    onScrollStopped = { stopped(time.withMinute(it)) })
+                if (showLabels) BasicText(minuteLabel, Modifier.padding(start = t.minuteLabelPadding).clearAndSetSemantics {}, style = labelStyle)
                 if (!is24Hour && !amPmFirst) amPm()
             }
         }
