@@ -577,6 +577,8 @@ object CoTokens {
         val buttonTextDanger = Themed(androidx.compose.ui.graphics.Color(0xFFDB382C), androidx.compose.ui.graphics.Color(0xFFFF6C61))
         val enterDuration = 250
         val exitDurationCenter = 150
+        val enterCurve = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val exitCurve = CoCurve(0.3f, 0.0f, 1.0f, 1.0f)
         val exitDurationBottom = 250
         val enterScale = 0.8f
     }
@@ -945,6 +947,9 @@ object CoTokens {
     object PageTransition {
         val duration = 350
         val enterFrom = 1.0f
+        val slideStiffness = 350.0f
+        val slideDampingRatio = 1.0f
+        val slideThreshold = 1.3f
         object Predictive {
             val followStiffness = 5000.0f
             val commitStiffness = 400.0f

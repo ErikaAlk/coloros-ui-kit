@@ -805,6 +805,8 @@ final class CoTokensDialog {
   final buttonTextDanger = const Themed(Color(0xFFDB382C), Color(0xFFFF6C61));
   final enterDuration = const Duration(milliseconds: 250);
   final exitDurationCenter = const Duration(milliseconds: 150);
+  final enterCurve = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final exitCurve = const CoCurve(0.3, 0.0, 1.0, 1.0);
   final exitDurationBottom = const Duration(milliseconds: 250);
   final enterScale = 0.8;
 }
@@ -1224,6 +1226,9 @@ final class CoTokensPageTransition {
   const CoTokensPageTransition._();
   final duration = const Duration(milliseconds: 350);
   final enterFrom = 1.0;
+  final slideStiffness = 350.0;
+  final slideDampingRatio = 1.0;
+  final slideThreshold = 1.3;
   final CoTokensPageTransitionPredictive predictive = const CoTokensPageTransitionPredictive._();
   final exitTo = -0.3;
   final dimAlpha = 0.5;

@@ -5,8 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -101,18 +99,18 @@ fun CoAlertDialog(
     val progress = remember { Animatable(0f) }  // 0 = 未出现，1 = 完全出现
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
-    val enterEase = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
-    val exitEase = CubicBezierEasing(0.3f, 0f, 1f, 1f)
+    var exitScaleProgress by remember { mutableStateOf<Float?>(null) }
     fun close(then: () -> Unit) {
         if (closing) return
         closing = true
+        exitScaleProgress = progress.value
         scope.launch {
             val ms = if (placement == CoDialogPlacement.Center) D.exitDurationCenter else D.exitDurationBottom
-            progress.animateTo(0f, tween(ms, easing = exitEase))
+            progress.animateTo(0f, D.exitCurve.tween(ms))
             then()
         }
     }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(D.enterDuration, easing = enterEase)) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, D.enterCurve.tween(D.enterDuration)) }
 
     Dialog(
         onDismissRequest = { if (dismissEnabled) close(onDismissRequest) },
@@ -152,7 +150,7 @@ fun CoAlertDialog(
                     .graphicsLayer {
                         val p = progress.value
                         if (placement == CoDialogPlacement.Center) {
-                            val s = D.enterScale + (1f - D.enterScale) * p
+                            val s = D.enterScale + (1f - D.enterScale) * (exitScaleProgress ?: p)
                             scaleX = s; scaleY = s; alpha = p
                         } else {
                             translationY = (1f - p) * (size.height + D.insetBottom.toPx())

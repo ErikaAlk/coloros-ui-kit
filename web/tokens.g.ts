@@ -573,6 +573,8 @@ export const CoTokens = {
     buttonTextDanger: { light: '#DB382CFF', dark: '#FF6C61FF' },
     enterDuration: 250,
     exitDurationCenter: 150,
+    enterCurve: [0.3, 0, 0.1, 1],
+    exitCurve: [0.3, 0, 1, 1],
     exitDurationBottom: 250,
     enterScale: 0.8,
   },
@@ -941,6 +943,9 @@ export const CoTokens = {
   pageTransition: {
     duration: 350,
     enterFrom: 1,
+    slideStiffness: 350,
+    slideDampingRatio: 1,
+    slideThreshold: 1.3,
     predictive: {
       followStiffness: 5000,
       commitStiffness: 400,

@@ -1,9 +1,34 @@
+import 'dart:math' as math;
+
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('点按打开采用系统滑动弹簧，中途返回从当前显示位置继续', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(WidgetsApp(
+      color: const Color(0xff000000), navigatorKey: nav,
+      pageRouteBuilder: <T>(settings, builder) => CoPageRoute<T>(settings: settings, builder: builder),
+      home: const SizedBox.expand(),
+    ));
+    const key = ValueKey('新页面');
+    nav.currentState!.push(CoPageRoute<void>(builder: (_) => const SizedBox.expand(key: key)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final page = find.byKey(key);
+    final width = tester.getSize(page).width;
+    final wt = math.sqrt(CoTokens.pageTransition.slideStiffness) * 0.1;
+    final left = tester.getTopLeft(page).dx;
+    expect(left, closeTo(width * (1 + wt) * math.exp(-wt), 1));
+    nav.currentState!.pop();
+    await tester.pump();
+    expect(tester.getTopLeft(page).dx, closeTo(left, 1));
+    await tester.pumpAndSettle();
+    expect(page, findsNothing);
+  });
+
   testWidgets('返回预览跟随进度，取消保留详情页，完成后回到首页', (tester) async {
     final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(WidgetsApp(

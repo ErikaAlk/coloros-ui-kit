@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +12,7 @@ import '../runtime.dart';
 final _p = CoTokens.pageTransition;
 
 /// ColorOS 17 页面转场（Theme.COUI 的 Animation.COUI.Activity，spec 07 §7）：
-/// 新页从右侧整页滑入，旧页向左让出 30%；返回反过来。四段都是 350ms 曲线，不是弹簧。
+/// 点按导航采用系统滑动弹簧。新页从右侧整页滑入，旧页向左让出 30%。
 /// 默认旧页变暗（Theme.COUI 原版，淡到 0.5）：2026-11-17 在 PJZ110 上逐帧看过设置进二级页，系统转场里旧页同样变暗（spec 07 §7.1）。
 ///
 /// ```
@@ -19,7 +20,6 @@ final _p = CoTokens.pageTransition;
 /// ```
 ///
 /// [dim] = false 是 NoAlpha 变体（本页被盖住时不变暗）。透明度与位移用同一条曲线〔推：COUI 写的是 ease〕。
-/// 反向播放时 Flutter 的 CurvedAnimation 直接拿 reverseCurve 算进度，所以返回段用 `flipped` 换算成按时间走的曲线。
 class CoPageRoute<T> extends PageRoute<T> {
   CoPageRoute({required this.builder, this.dim = true, super.settings, this.maintainState = true, super.fullscreenDialog});
 
@@ -36,6 +36,18 @@ class CoPageRoute<T> extends PageRoute<T> {
   Duration get reverseTransitionDuration => _p.duration;
 
   @override
+  Simulation? createSimulation({required bool forward}) {
+    final drive = controller!;
+    final target = forward ? 1.0 : 0.0;
+    if (CoMotion.reduced || drive.value == target) return null;
+    final view = View.of(navigator!.context);
+    final distance = _p.slideThreshold / view.physicalSize.width;
+    final spring = SpringDescription.withDampingRatio(mass: 1, stiffness: _p.slideStiffness, ratio: _p.slideDampingRatio);
+    return SpringSimulation(spring, drive.value, target, drive.velocity,
+        tolerance: Tolerance(distance: distance, velocity: distance * view.display.refreshRate), snapToEnd: true);
+  }
+
+  @override
   Color? get barrierColor => null;
 
   @override
@@ -49,7 +61,7 @@ class CoPageRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
-      _CoBackGesture(route: this, child: coPageTransition(animation, secondaryAnimation, child, dim: dim, navigator: navigator));
+      _CoBackGesture(route: this, child: coPageTransition(animation, secondaryAnimation, child, dim: dim, navigator: navigator, springDriven: true));
 }
 
 class _CoBackGesture extends StatefulWidget {
@@ -152,14 +164,14 @@ class _CoBackGestureState extends State<_CoBackGesture> with WidgetsBindingObser
 }
 
 /// [CoPageRoute] 的转场本身，给自定义路由（go_router 的 CustomTransitionPage 等）复用。
-Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = true, NavigatorState? navigator}) {
+Widget coPageTransition(Animation<double> animation, Animation<double> secondaryAnimation, Widget child, {bool dim = true, NavigatorState? navigator, bool springDriven = false}) {
   return AnimatedBuilder(
     animation: Listenable.merge([animation, secondaryAnimation, navigator?.userGestureInProgressNotifier]),
     child: child,
     builder: (context, child) {
       final dragging = navigator?.userGestureInProgress ?? false;
-      final self = dragging ? animation.value : (animation.status == AnimationStatus.reverse ? _p.popExit.curve.flipped : _p.enter.curve).transform(animation.value);
-      final cover = dragging ? secondaryAnimation.value : (secondaryAnimation.status == AnimationStatus.reverse ? _p.popEnter.curve.flipped : _p.exit.curve).transform(secondaryAnimation.value);
+      final self = dragging || springDriven ? animation.value : (animation.status == AnimationStatus.reverse ? _p.popExit.curve.flipped : _p.enter.curve).transform(animation.value);
+      final cover = dragging || springDriven ? secondaryAnimation.value : (secondaryAnimation.status == AnimationStatus.reverse ? _p.popEnter.curve.flipped : _p.exit.curve).transform(secondaryAnimation.value);
       return FractionalTranslation(
         translation: Offset((1 - self) * _p.enterFrom + cover * (dragging ? -_p.predictive.parallax : _p.exitTo), 0),
         child: DecoratedBox(
