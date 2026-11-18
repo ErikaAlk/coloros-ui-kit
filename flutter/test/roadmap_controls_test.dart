@@ -204,6 +204,44 @@ void main() {
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
+
+  testWidgets('外部数值覆盖运行中的滚轮动画', (tester) async {
+    var value = 4;
+    final stops = <int>[];
+    late StateSetter update;
+    await tester.pumpWidget(host(StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return CoNumberPicker(value: value, min: 0, max: 30,
+        onChanged: (next) => setState(() => value = next), onScrollStopped: stops.add);
+    })));
+    await tester.tapAt(tester.getCenter(find.byType(CoNumberPicker)) + Offset(0, CoTokens.picker.rowHeight));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    update(() => value = 20);
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(value, 20);
+    expect(stops, isEmpty);
+  });
+
+  testWidgets('外部月份动画被触摸中断后通知实际显示月份', (tester) async {
+    var selected = DateTime(2028, 1, 15), month = DateTime(2028, 1);
+    late StateSetter update;
+    await tester.pumpWidget(host(StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return CoCalendarPicker(date: selected, month: month, min: DateTime(2028, 1, 1), max: DateTime(2028, 12, 31),
+        onChanged: (next) => setState(() => selected = next), onMonthChanged: (next) => setState(() => month = next));
+    })));
+    update(() => month = DateTime(2028, 11));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    final pager = tester.widget<PageView>(find.byType(PageView));
+    expect(month.month - 1, pager.controller!.page!.round());
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _CounterPage extends StatefulWidget {

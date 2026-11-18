@@ -124,9 +124,11 @@ fun CoNumberPicker(
             }
         }
     }
-    // 外部改值：静止时直接跳过去
+    // 外部覆盖优先于手势尚未完成的动画；回传的当前值与 reported 相同。
     LaunchedEffect(value) {
-        if (value != reported && job?.isActive != true) {
+        if (value != reported) {
+            job?.cancel()
+            job = null
             reported = value
             pos = nearest(value)
         }

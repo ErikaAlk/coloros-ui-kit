@@ -79,4 +79,20 @@ class CalendarTimeLimitTest {
         assertEquals(LocalTime.of(13, 24), time)
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "下午，1时，24分")).assertExists()
     }
+
+    @Test
+    fun externalValueReplacesRunningWheelAnimation() {
+        var value by mutableStateOf(4)
+        val stops = mutableListOf<Int>()
+        rule.setContent {
+            CoNumberPicker(value, { value = it }, 0..30, Modifier.testTag("wheel"), onScrollStopped = { stops += it })
+        }
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("wheel").performTouchInput { click(Offset(centerX, height - 1f)) }
+        rule.mainClock.advanceTimeBy(80)
+        rule.runOnIdle { value = 20 }
+        rule.mainClock.advanceTimeBy(2000)
+        assertEquals(20, value)
+        assertEquals(emptyList<Int>(), stops)
+    }
 }

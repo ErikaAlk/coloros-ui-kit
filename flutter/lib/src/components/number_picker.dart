@@ -107,8 +107,10 @@ class _CoNumberPickerState extends State<CoNumberPicker> with SingleTickerProvid
       _reported = widget.value;
       _pos = (widget.value - widget.min).toDouble();
     }
-    // 外部改值：静止时直接跳过去
-    if (widget.value != _reported && !_anim.isAnimating) {
+    // 外部覆盖优先于手势尚未完成的动画；回传的当前值与 _reported 相同。
+    if (widget.value != _reported) {
+      _anim.stop();
+      _moving = false;
       _reported = widget.value;
       _pos = _nearest(widget.value);
     }
