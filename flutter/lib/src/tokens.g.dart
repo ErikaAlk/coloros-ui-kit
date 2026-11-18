@@ -1475,6 +1475,15 @@ final class CoTokensAdaptive {
   final railTop = 4.0;
   final railBottom = 16.0;
   final railItemGap = 4.0;
+  final sidePaneWidth = 224.0;
+  final sidePaneMediumHeight = 480.0;
+  final sidePaneExpandedHeight = 900.0;
+  final sidePaneDuration = const Duration(milliseconds: 483);
+  final sidePaneEase = const CoCurve(0.3, 0.0, 0.1, 1.0);
+  final sidePaneButtonSize = 48.0;
+  final sidePaneButtonTop = 45.0;
+  final sidePaneButtonStart = 12.0;
+  final sidePaneContentInset = 72.0;
 }
 
 final class CoTokensFloatingToolbar {
@@ -1493,6 +1502,10 @@ final class CoTokensFloatingToolbar {
   final minHeight = 76.0;
   final show = const CoSpring(0.4, 0.5);
   final hide = const CoSpring(0.0, 0.25);
+  final itemPendingDuration = const Duration(milliseconds: 200);
+  final itemGapExtra = 0.75;
+  final backgroundInset = 6.0;
+  final itemTransition = const CoSpring(0.4, 0.5);
 }
 
 final class CoTokensAppInfo {

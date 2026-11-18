@@ -1173,6 +1173,15 @@ object CoTokens {
         val railTop = (4).dp
         val railBottom = (16).dp
         val railItemGap = (4).dp
+        val sidePaneWidth = (224).dp
+        val sidePaneMediumHeight = (480).dp
+        val sidePaneExpandedHeight = (900).dp
+        val sidePaneDuration = 483
+        val sidePaneEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+        val sidePaneButtonSize = (48).dp
+        val sidePaneButtonTop = (45).dp
+        val sidePaneButtonStart = (12).dp
+        val sidePaneContentInset = (72).dp
     }
     object FloatingToolbar {
         val height = (44).dp
@@ -1189,6 +1198,10 @@ object CoTokens {
         val minHeight = (76).dp
         val show = CoSpring(0.4f, 0.5f)
         val hide = CoSpring(0.0f, 0.25f)
+        val itemPendingDuration = 200
+        val itemGapExtra = 0.75f
+        val backgroundInset = (6).dp
+        val itemTransition = CoSpring(0.4f, 0.5f)
     }
     object AppInfo {
         val iconSize = (60).dp

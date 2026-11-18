@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import 'search_demo.dart';
+import 'chat_demo.dart';
 
 void main() => runApp(const DemoApp());
 
@@ -122,6 +123,8 @@ class _DemoScreenState extends State<DemoScreen> {
                 position: CoCardPosition.full, trailing: const CoTrailingArrow(), onTap: _openSearch,
                 children: [Expanded(child: Text('搜索闹钟', style: CoTokens.list.title.toTextStyle(color: c.label1.of(dark))))],
               ),
+              CoListItem(title: '私信', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ChatDemo()))),
               CoListItem(
                 title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
                 onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(

@@ -1,10 +1,52 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import '../runtime.dart';
 import '../tokens.g.dart';
 import 'floating_navigation_bar.dart' show CoNavItem;
 
 final _a = CoTokens.adaptive;
+
+/// 侧边窗格（spec 03 §9）：中屏覆盖、大屏推开内容。content 接收工具栏起始预留宽度；紧凑窗口只显示内容。
+class CoSidePane extends StatelessWidget {
+  const CoSidePane({super.key, required this.open, required this.onOpenChange, required this.pane, required this.content, this.overlay, this.toggle});
+
+  final bool open;
+  final ValueChanged<bool> onOpenChange;
+  final Widget pane;
+  final Widget Function(BuildContext context, double toolbarStartInset) content;
+  final bool? overlay;
+  final Widget Function(BuildContext context, bool open, VoidCallback onToggle)? toggle;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    if (box.maxWidth < _a.breakpoint || box.maxHeight < _a.sidePaneMediumHeight) return content(context, 0);
+    final covering = overlay ?? box.maxHeight < _a.sidePaneExpandedHeight;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: open ? 1 : 0, end: open ? 1 : 0),
+      duration: CoMotion.reduced ? Duration.zero : _a.sidePaneDuration,
+      curve: _a.sidePaneEase.curve,
+      builder: (context, p, _) {
+        final mask = CoTokens.color.scrim.resolve(context);
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        return ClipRect(child: Stack(fit: StackFit.expand, children: [
+          Padding(padding: EdgeInsetsDirectional.only(start: covering ? 0 : _a.sidePaneWidth * p), child: content(context, toggle == null ? 0 : _a.sidePaneContentInset * (1 - p))),
+          if (covering && p > 0) Semantics(label: '关闭侧边窗格', button: true, child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onOpenChange(false),
+            child: ColoredBox(color: mask.withValues(alpha: mask.a * p)),
+          )),
+          if (p > 0) Align(alignment: AlignmentDirectional.centerStart, child: Transform.translate(
+            offset: Offset((rtl ? 1 : -1) * _a.sidePaneWidth * (1 - p), 0),
+            child: SizedBox(width: _a.sidePaneWidth, height: box.maxHeight, child: pane),
+          )),
+          if (toggle != null) PositionedDirectional(start: _a.sidePaneButtonStart, top: _a.sidePaneButtonTop,
+            width: _a.sidePaneButtonSize, height: _a.sidePaneButtonSize, child: toggle!(context, open, () => onOpenChange(!open))),
+        ]));
+      },
+    );
+  });
+}
 
 /// 窗口宽 ≥ 600dp（COUI 的中 / 大屏，列表-详情开始双栏的宽度）。
 bool coIsExpanded(double width) => width >= _a.breakpoint;
