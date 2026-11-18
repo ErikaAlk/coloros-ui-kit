@@ -983,6 +983,8 @@ object CoTokens {
         val replyResistance = 0.5f
         val replyIconSize = (24).dp
         val replyReturn = CoSpring(0.2f, 0.4f)
+        val replyPreviewDuration = 200
+        val replyPreviewEase = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
         val reactionHeight = (24).dp
         val reactionPaddingH = (6).dp
         val reactionGap = (4).dp

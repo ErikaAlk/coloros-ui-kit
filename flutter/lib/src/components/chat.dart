@@ -541,7 +541,7 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
       fallbackColor: c.bar.of(dark),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_h.composerMinHeight / 2)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (widget.reply case final reply?) _ReplyPreview(reply),
+        _AnimatedReplyPreview(widget.reply),
         ConstrainedBox(
         constraints: BoxConstraints(minHeight: _h.composerMinHeight),
         child: Padding(
@@ -607,8 +607,37 @@ class CoChatReply {
   final VoidCallback onCancel;
 }
 
+class _AnimatedReplyPreview extends StatelessWidget {
+  const _AnimatedReplyPreview(this.reply);
+  final CoChatReply? reply;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = reply;
+    final duration = CoMotion.reduced ? Duration.zero : _h.replyPreviewDuration;
+    final curve = _h.replyPreviewEase.curve;
+    final height = current == null ? 0.0 : 1.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: height, end: height), duration: duration, curve: curve,
+      builder: (context, value, child) => ClipRect(child: Align(
+        alignment: Alignment.topCenter, heightFactor: value, child: child,
+      )),
+      child: AnimatedSwitcher(
+        duration: duration, switchInCurve: curve, switchOutCurve: curve,
+        layoutBuilder: (child, previous) => Stack(clipBehavior: Clip.none, children: [
+          for (final old in previous)
+            ExcludeSemantics(child: IgnorePointer(child: old)),
+          ?child,
+        ]),
+        child: current == null ? const SizedBox(width: double.infinity) :
+            _ReplyPreview(current, key: ValueKey((current.sender, current.summary))),
+      ),
+    );
+  }
+}
+
 class _ReplyPreview extends StatelessWidget {
-  const _ReplyPreview(this.reply);
+  const _ReplyPreview(this.reply, {super.key});
   final CoChatReply reply;
 
   @override

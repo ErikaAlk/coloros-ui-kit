@@ -1807,6 +1807,8 @@
     "replyResistance": 0.5,
     "replyIconSize": "24dp",
     "replyReturn": {"bounce": 0.2, "response": 0.4},
+    "replyPreviewDuration": "200ms",
+    "replyPreviewEase": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
     "reactionHeight": "24dp",
     "reactionPaddingH": "6dp",
     "reactionGap": "4dp",
