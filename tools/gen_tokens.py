@@ -17,6 +17,7 @@ OUT_KIT = ROOT / "android/kit/src/main/kotlin/click/erikaalk/coloroskit/tokens/C
 OUT_BRIDGE = ROOT / "android/bridge/src/main/kotlin/click/erikaalk/coloroskit/bridge/BridgeTokens.kt"
 OUT_DART = ROOT / "flutter/lib/src/tokens.g.dart"
 OUT_TS = ROOT / "web/tokens.g.ts"
+OUT_DTCG = ROOT / "tokens/coloros17.tokens.json"
 BRIDGE_KEYS = ("radius", "shadow", "caustic", "material")  # 材质桥只需要这几棵子树
 HEADER = "由 tools/gen_tokens.py 从 tokens/coloros17.json 生成，不要手改。"
 DART_RESERVED = {"switch", "default", "class", "new", "is", "in", "do", "if", "else", "enum", "var", "void", "with", "case", "const", "final"}
@@ -245,11 +246,40 @@ class TypeScript(Lang):
                 out.append(f"{pad}{key}: {self.leaf(v)},")
 
 
+def dtcg_node(value):
+    if is_curve(value):
+        return {"$type": "cubicBezier", "$value": [value[key] for key in ("x1", "y1", "x2", "y2")]}
+    if isinstance(value, dict):
+        group = {key: dtcg_node(child) for key, child in value.items() if not key.startswith("$")}
+        if "$comment" in value:
+            group["$description"] = value["$comment"]
+        if is_spring(value):
+            group["$extensions"] = {"click.erikaalk.spring": {"parameters": ["bounce", "response"]}}
+        if is_type(value):
+            group["weight"]["$type"] = "fontWeight"
+        return group
+    if isinstance(value, (float, int)) and not isinstance(value, bool):
+        return {"$type": "number", "$value": value}
+    if isinstance(value, str):
+        if value.startswith("#"):
+            argb = bytes.fromhex(color_hex(value)[2:])
+            return {"$type": "color", "$value": {"colorSpace": "srgb", "components": [x / 255 for x in argb[1:]], "alpha": argb[0] / 255}}
+        match = UNIT.fullmatch(value)
+        if match:
+            magnitude, unit = match.groups()
+            amount = float(magnitude)
+            if unit == "ms":
+                return {"$type": "duration", "$value": {"value": amount, "unit": unit}}
+            return {"$type": "dimension", "$value": {"value": amount, "unit": "px"}, "$extensions": {"click.erikaalk.sourceUnit": unit}}
+    # DTCG 没有混合模式或布尔类型；作为扩展元数据保留原值。
+    return {"$extensions": {"click.erikaalk.sourceValue": value}}
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     tree = json.loads(SRC.read_text(encoding="utf-8"))
     outputs = {OUT_KIT: KitKotlin().emit(tree), OUT_BRIDGE: BridgeKotlin().emit(tree), OUT_DART: Dart().emit(tree),
-               OUT_TS: TypeScript().emit(tree)}
+               OUT_TS: TypeScript().emit(tree), OUT_DTCG: json.dumps(dtcg_node(tree), ensure_ascii=False, indent=2) + "\n"}
     check = "--check" in sys.argv
     stale = []
     for path, text in outputs.items():
