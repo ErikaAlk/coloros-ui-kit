@@ -1,6 +1,7 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../lib/main.dart';
 
 Widget host(Widget child) => CoTheme.system(child: Directionality(textDirection: TextDirection.ltr,
   child: MediaQuery(data: const MediaQueryData(), child: child)));
@@ -53,6 +54,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('分享'), findsNothing);
     expect(find.text('收藏'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('示例入口进入会话并发送消息、选择回复和取消回复', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('私信'));
+    await tester.tap(find.ancestor(of: find.text('私信'), matching: find.byType(CoListItem)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CoConversationRow));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '明天见');
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('发送'));
+    await tester.pumpAndSettle();
+    expect(find.text('明天见'), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, isEmpty);
+    await tester.longPress(find.text('明天见'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('回复'));
+    await tester.pumpAndSettle();
+    expect(find.text('回复给 自己'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('取消回复'));
+    await tester.pumpAndSettle();
+    expect(find.text('回复给 自己'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
