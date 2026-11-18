@@ -1945,6 +1945,10 @@
   "chipTab": {
     "$comment": "COUIChipTabDrawable：32dp 胶囊，选中层 (0,0.2)，0.6dp 描边；API 37 未选基底透明并叠 Container4，选中 Elevated 叠 25% 白。采用材质关闭外观（spec 11）",
     "height": "32dp", "strokeWidth": "0.6dp", "textSize": "14sp", "gap": "8dp",
+    "iconSize": "16dp", "iconGap": "4dp", "countGap": "2dp", "countSize": "13sp", "dotGap": "2dp", "dotTop": "6dp", "dotEndPadding": "8dp",
+    "pageDelay": "150ms", "pageIn": {"bounce": 0.0, "response": 0.3}, "pageOut": {"bounce": 0.0, "response": 0.2},
+    "spotlight": {"blend": {"light": "blend:PLUS", "dark": "blend:SRC_OVER"}, "intensity": {"light": 0.2, "dark": 0.3},
+      "radiusStart": "100px", "radiusEnd": "600px", "lightHeight": "200px", "ambient": 0.1, "diffuse": 0.5},
     "uncheckedOverlay": {"light": "#0A000000", "dark": "#0AFFFFFF"},
     "checkedOverlay": "#40FFFFFF", "stroke": {"light": "#0A000000", "dark": "#0AFFFFFF"},
     "selection": {"bounce": 0.0, "response": 0.2}

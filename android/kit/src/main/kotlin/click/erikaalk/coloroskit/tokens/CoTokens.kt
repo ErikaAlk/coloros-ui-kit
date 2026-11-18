@@ -1224,6 +1224,25 @@ object CoTokens {
         val strokeWidth = (0.6).dp
         val textSize = (14).sp
         val gap = (8).dp
+        val iconSize = (16).dp
+        val iconGap = (4).dp
+        val countGap = (2).dp
+        val countSize = (13).sp
+        val dotGap = (2).dp
+        val dotTop = (6).dp
+        val dotEndPadding = (8).dp
+        val pageDelay = 150
+        val pageIn = CoSpring(0.0f, 0.3f)
+        val pageOut = CoSpring(0.0f, 0.2f)
+        object Spotlight {
+            val blend = Themed(androidx.compose.ui.graphics.BlendMode.Plus, androidx.compose.ui.graphics.BlendMode.SrcOver)
+            val intensity = Themed(0.2f, 0.3f)
+            val radiusStart = 100.0f
+            val radiusEnd = 600.0f
+            val lightHeight = 200.0f
+            val ambient = 0.1f
+            val diffuse = 0.5f
+        }
         val uncheckedOverlay = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
         val checkedOverlay = androidx.compose.ui.graphics.Color(0x40FFFFFF)
         val stroke = Themed(androidx.compose.ui.graphics.Color(0x0A000000), androidx.compose.ui.graphics.Color(0x0AFFFFFF))
