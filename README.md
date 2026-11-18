@@ -104,6 +104,10 @@ python tools/gen_tokens.py
 
 ## 演示应用
 
+Flutter 示例使用 Flutter 3.50.0、Dart 3.14。独立卡片使用 `CoCard(child: ...)`，卡片行用 `CoCardRow(position: ..., children: [...])`，自定义区域可放置 `Expanded`、文字或其他组件。给卡片行的 `cardBuilder` 传入包装函数即可给可见卡片添加 Hero，左右外边距仍由列表管理。
+
+Compose 和 Flutter 的十种单色主题各有亮暗截图基线。本地校验命令及测试环境见[接入规范](spec/09-三方应用接入.md)。
+
 ```bash
 cd android && ./gradlew.bat :sample:assembleDebug
 ```

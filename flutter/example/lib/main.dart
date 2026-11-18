@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'search_demo.dart';
 import 'chat_demo.dart';
+import 'controls_demo.dart';
 
 void main() => runApp(const DemoApp());
 
@@ -125,6 +126,8 @@ class _DemoScreenState extends State<DemoScreen> {
               ),
               CoListItem(title: '私信', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
                 onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ChatDemo()))),
+              CoListItem(title: '日期与输入', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
+                onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (_) => const ControlsDemo()))),
               CoListItem(
                 title: '页面转场', position: CoCardPosition.full, trailing: const CoTrailingArrow(),
                 onTap: () => Navigator.of(context).push(CoPageRoute<void>(builder: (page) => ColoredBox(

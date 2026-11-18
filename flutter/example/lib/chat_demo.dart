@@ -1,5 +1,5 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 Widget _avatar(BuildContext context) => DecoratedBox(
