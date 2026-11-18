@@ -980,6 +980,14 @@ object CoTokens {
     }
     object Chat {
         val bubbleMaxWidth = 0.78f
+        object Conversation {
+            val avatar = (48).dp
+            val minHeight = (80).dp
+            val paddingH = (16).dp
+            val paddingV = (10).dp
+            val avatarGap = (16).dp
+            val previewGap = (3).dp
+        }
         val bubbleRadius = (20).dp
         val bubbleTightRadius = (6).dp
         val bubblePaddingH = (14).dp

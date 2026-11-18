@@ -1258,9 +1258,20 @@ final class CoTokensMotion {
   final CoTokensMotionEffects effects = const CoTokensMotionEffects._();
 }
 
+final class CoTokensChatConversation {
+  const CoTokensChatConversation._();
+  final avatar = 48.0;
+  final minHeight = 80.0;
+  final paddingH = 16.0;
+  final paddingV = 10.0;
+  final avatarGap = 16.0;
+  final previewGap = 3.0;
+}
+
 final class CoTokensChat {
   const CoTokensChat._();
   final bubbleMaxWidth = 0.78;
+  final CoTokensChatConversation conversation = const CoTokensChatConversation._();
   final bubbleRadius = 20.0;
   final bubbleTightRadius = 6.0;
   final bubblePaddingH = 14.0;

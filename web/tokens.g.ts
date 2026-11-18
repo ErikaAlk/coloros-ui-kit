@@ -976,6 +976,14 @@ export const CoTokens = {
   },
   chat: {
     bubbleMaxWidth: 0.78,
+    conversation: {
+      avatar: 48,
+      minHeight: 80,
+      paddingH: 16,
+      paddingV: 10,
+      avatarGap: 16,
+      previewGap: 3,
+    },
     bubbleRadius: 20,
     bubbleTightRadius: 6,
     bubblePaddingH: 14,
