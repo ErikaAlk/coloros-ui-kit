@@ -78,15 +78,32 @@ object SystemMaterial {
          * 顶栏按钮（ToolbarMaterialEffectDelegate，默认预设）：TOP_BAR（半径 0，只叠两层色）+ 圆 CIRCLE_1 / 胶囊 CAPSULE_1
          * + 焦散 level2（color_1）+ 外阴影等级 6。
          */
-        /** [shadow] 为 false 时不挂焦散与外阴影：搜索栏里的胶囊和按钮（SearchBarBackgroundView / IconButton / FunctionButton）不走 ToolbarMaterialEffectDelegate，没有 elevation。 */
-        fun topBarButton(ctx: Context, dark: Boolean, circle: Boolean, shadow: Boolean = true) = BridgeTokens.Material.TopBar.let { t ->
+        /** [shadow] 为 false 时不挂焦散与外阴影。 */
+        fun topBarButton(ctx: Context, dark: Boolean, circle: Boolean, shadow: Boolean = true) =
+            if (shadow) topBarButton(ctx, dark, circle, 1f) else topBarButtonBase(ctx, dark, circle, null, null)
+
+        /**
+         * 焦散与外阴影按 [shadowFraction]（0–1）渐显，同 COUISearchBar.updateDropShadow：焦散色 alpha × f，外阴影 elevation × f（颜色不变，
+         * ShadowUtils.setElevationToView）。f = 0 时仍下发零值，把之前挂上的阴影清掉。
+         */
+        fun topBarButton(ctx: Context, dark: Boolean, circle: Boolean, shadowFraction: Float): ViewMaterial {
+            val f = shadowFraction.coerceIn(0f, 1f)
+            val caustic = BridgeTokens.Caustic.let {
+                val c = it.color1.of(dark)
+                CausticSpec((((c ushr 24) * f).toInt() shl 24) or (c and 0xFFFFFF), (BridgeTokens.Caustic.Level2.bottom * d(ctx)).toInt(), BridgeTokens.Caustic.Level2.sdf * d(ctx))
+            }
+            val shadow = causticUpper(ctx).let { it.copy(elevationPx = it.elevationPx * f) }
+            return topBarButtonBase(ctx, dark, circle, caustic, shadow)
+        }
+
+        private fun topBarButtonBase(ctx: Context, dark: Boolean, circle: Boolean, caustic: CausticSpec?, shadow: ShadowSpec?) = BridgeTokens.Material.TopBar.let { t ->
             ViewMaterial(
                 blur = blur(t.radius, t.c1, t.m1, t.c2, t.m2, dark),
                 stroke = if (circle) BridgeTokens.Material.Stroke.Circle1.let { stroke(ctx, dark, 2, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
                 else BridgeTokens.Material.Stroke.Capsule1.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) },
                 cornerWeight = if (circle) BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule,
-                caustic = if (!shadow) null else BridgeTokens.Caustic.let { CausticSpec(it.color1.of(dark), (BridgeTokens.Caustic.Level2.bottom * d(ctx)).toInt(), BridgeTokens.Caustic.Level2.sdf * d(ctx)) },
-                shadow = if (shadow) causticUpper(ctx) else null,
+                caustic = caustic,
+                shadow = shadow,
             )
         }
 

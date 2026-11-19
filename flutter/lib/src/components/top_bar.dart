@@ -317,10 +317,13 @@ class CoPanelTitleBar extends StatelessWidget {
 }
 
 class CoBarButton extends StatelessWidget {
-  const CoBarButton(this.action, {super.key, this.textStyle, this.textPaddingH, this.shadow = true});
+  const CoBarButton(this.action, {super.key, this.textStyle, this.textPaddingH, this.shadow = true, this.shadowFraction = 1});
 
   /// false 时不画焦散与外阴影（搜索栏里的按钮）。
   final bool shadow;
+
+  /// 焦散与外阴影强度（0–1），见 [CoMaterialSurface.shadowFraction]。搜索栏编辑态渐显用。
+  final double shadowFraction;
 
   final CoBarAction action;
 
@@ -364,6 +367,7 @@ class CoBarButton extends StatelessWidget {
             shape: shape,
             spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
             shadow: shadow,
+            shadowFraction: shadowFraction,
             child: inner,
           ),
         ),

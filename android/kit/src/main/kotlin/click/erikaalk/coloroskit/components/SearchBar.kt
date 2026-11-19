@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,11 +66,32 @@ private val S = CoTokens.SearchBar
  *
  * 两个状态：常态是胶囊 + 右侧外部圆钮（[actions]）；点进胶囊进入编辑态，外部钮缩到 0.8 并收起，
  * 右侧“取消”功能键从 0.5 放大进来，弹簧 (0.25, 0.5)。点“取消”清空、收键盘、回常态。
- * [navigation] 是左侧返回键（40dp 圆，距胶囊 12dp），两个状态都在。
+ * [navigation] 是左侧返回键（40dp 圆，距胶囊 10dp），两个状态都在。
+ * [shadow] 控制胶囊与按钮的焦散外阴影，见 [CoSearchBarShadow]；默认同系统设置：常态没有，进入编辑态时渐显。
  *
  * 本库不依赖 androidx.activity，系统返回键退出编辑态由应用处理：[onEditingChange] 告诉你当前状态，
  * 编辑中收到返回时调用 [CoSearchBarState.cancel]（或者自己清焦点）。
  */
+/**
+ * 搜索栏的焦散外阴影（COUISearchBar.updateDropShadow，与顶栏按钮同款：焦散 level2 + 外阴影等级 6）。
+ * COUI 默认 [Always]；系统设置的搜索页都调用 setNoShadowInNormalState(true)，即 [EditOnly]（17.0.1.202 浅色真机截图确认）。
+ */
+enum class CoSearchBarShadow {
+    /** 常态和编辑态都有阴影（COUI 默认）。 */
+    Always,
+    /** 常态没有；进入编辑态时进度过 0.8 后渐显，到 1 时完整（系统设置的做法）。 */
+    EditOnly,
+    /** 不画阴影。 */
+    None,
+}
+
+/** 编辑进度 → 阴影强度。[EditOnly] 同 COUISearchBar.remapShadowProgress：≤ 0.8 为 0，之后线性到 1。 */
+internal fun coSearchShadowFraction(mode: CoSearchBarShadow, progress: Float): Float = when (mode) {
+    CoSearchBarShadow.Always -> 1f
+    CoSearchBarShadow.None -> 0f
+    CoSearchBarShadow.EditOnly -> ((progress.coerceIn(0f, 1f) - 0.8f) / 0.2f).coerceIn(0f, 1f)
+}
+
 @Composable
 fun CoSearchBar(
     query: String,
@@ -83,6 +105,7 @@ fun CoSearchBar(
     actions: List<CoBarAction> = emptyList(),
     enabled: Boolean = true,
     state: CoSearchBarState = remember { CoSearchBarState() },
+    shadow: CoSearchBarShadow = CoSearchBarShadow.EditOnly,
 ) {
     val c = CoTokens.Color
     val dark = LocalCoDark.current
@@ -101,6 +124,11 @@ fun CoSearchBar(
         state.editing = false
     }
     val p = { progress.value }
+    // 阴影强度按 1/20 取整：只在进度最后 20% 里重组十几次，材质跟着重设
+    val shadowF by remember(shadow) { derivedStateOf { (coSearchShadowFraction(shadow, progress.value) * 20f).roundToInt() / 20f } }
+    // 外部圆钮组的自然宽度（含间距），测量时写入。弹簧越过 1 时“取消”的宽度要扣掉圆钮组已经收不掉的那部分，
+    // 让尾部总宽 = 圆钮组 × (1 − p) + 取消 × p 在整个过冲段保持线性，同 COUI 按 max/min 宽度插值胶囊（17.0.1.202 真机对照）
+    val outerWidth = remember { IntArray(1) }
     val fallback = if (dark) c.fillSolid.current else c.bar.current
     val textColor = if (enabled) c.label1.current else c.label3.current
     val hintColor = if (enabled) c.label2.current else c.label3.current
@@ -109,10 +137,9 @@ fun CoSearchBar(
         modifier.fillMaxWidth().height(S.height).padding(horizontal = S.paddingH),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 搜索栏里的胶囊和按钮都没有外阴影（不走 ToolbarMaterialEffectDelegate），与顶栏按钮不同
-        navigation?.let { BarButton(it, shadow = false); Spacer(Modifier.width(S.buttonGap)) }
+        navigation?.let { BarButton(it, shadow = shadowF); Spacer(Modifier.width(S.buttonGap)) }
         CoMaterialSurface(
-            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false, shadow = false) },
+            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false, shadowFraction = shadowF) },
             fallbackColor = fallback,
             shape = CoCapsuleShape,
             modifier = Modifier.weight(1f).height(S.capsuleHeight)
@@ -143,20 +170,21 @@ fun CoSearchBar(
             }
         }
         // 外部圆钮：编辑态缩到 0.8 并淡出，占位宽度一起收掉
+        if (actions.isEmpty()) outerWidth[0] = 0
         if (actions.isNotEmpty()) Row(
-            Modifier.collapse({ 1f - p() }, S.outerScaleEdit),
+            Modifier.collapse({ 1f - p() }, S.outerScaleEdit, onNaturalWidth = { outerWidth[0] = it }),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            actions.forEach { Spacer(Modifier.width(S.buttonGap)); BarButton(it, shadow = false) }
+            actions.forEach { Spacer(Modifier.width(S.buttonGap)); BarButton(it, shadow = shadowF) }
         }
         // “取消”功能键：顶栏材质胶囊（SearchBarFunctionButton），从 0.5 放大进来
-        Box(Modifier.collapse(p, S.functionScaleFrom, S.functionBlurFrom)) {
+        Box(Modifier.collapse(p, S.functionScaleFrom, S.functionBlurFrom, widthFraction = { w -> coTrailingFraction(p(), outerWidth[0], w) })) {
             Box(Modifier.padding(start = S.buttonGap).widthIn(max = S.functionMaxWidth)) {
                 BarButton(
                     CoBarAction(cancelText, onClick = { state.cancel() }, text = cancelText),
                     textStyle = TextStyle(fontSize = S.functionTextSize, fontWeight = FontWeight(S.functionTextWeight)),
                     textPaddingH = S.functionPaddingH,
-                    shadow = false,
+                    shadow = shadowF,
                 )
             }
         }
@@ -178,10 +206,18 @@ class CoSearchBarState {
  * 弹簧回冲时宽度可以略超，透明度截在 [0, 1]。
  */
 /** [blurFromPx] > 0 时入场过程中模糊半径从它降到 0（取消键，COUISearchBar.updateBlurWithAnimationProgress；API 31+）。 */
-private fun Modifier.collapse(f: () -> Float, scaleFrom: Float, blurFromPx: Float = 0f) = this
+/** “取消”槽的宽度比例：p ≤ 1 时就是 p；越过 1 时扣掉外部圆钮组（宽 [outer]）已收到 0 后多出的那份，保持尾部总宽线性。 */
+internal fun coTrailingFraction(p: Float, outer: Int, cancel: Int): Float =
+    if (p <= 1f || outer <= 0 || cancel <= 0) p else (p - (p - 1f) * outer / cancel).coerceAtLeast(0f)
+
+private fun Modifier.collapse(
+    f: () -> Float, scaleFrom: Float, blurFromPx: Float = 0f,
+    onNaturalWidth: (Int) -> Unit = {}, widthFraction: (Int) -> Float = { f() },
+) = this
     .layout { m, c ->
         val pl = m.measure(c.copy(minWidth = 0, maxWidth = Constraints.Infinity))
-        val w = (pl.width * f().coerceAtLeast(0f)).roundToInt().coerceAtMost(c.maxWidth)
+        onNaturalWidth(pl.width)
+        val w = (pl.width * widthFraction(pl.width).coerceAtLeast(0f)).roundToInt().coerceAtMost(c.maxWidth)
         layout(w, pl.height) { pl.placeRelative(0, 0) }
     }
     .graphicsLayer {
