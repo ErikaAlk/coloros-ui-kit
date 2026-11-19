@@ -40,7 +40,8 @@ class _ControlsDemoState extends State<ControlsDemo> {
   Widget _page(BuildContext context, int tab) => ClipRect(child: OverflowBox(alignment: Alignment.topCenter, minHeight: 0, maxHeight: double.infinity, child: switch (tab) {
     0 => CoCard(contentPadding: EdgeInsets.zero, child: CoCalendarPicker(date: _date, month: _month,
       onChanged: (v) => setState(() => _date = v), onMonthChanged: (v) => setState(() => _month = v))),
-    1 => CoCard(contentPadding: EdgeInsets.symmetric(vertical: CoTokens.list.paddingH), child: CoTimeLimitPicker(hour: _hour, minute: _minute,
+    // 选择器左右再留 16dp：分割线距卡片边 32dp，同时钟新建闹钟（PJZ110 17.0.1.202 截图量得）
+    1 => CoCard(contentPadding: EdgeInsets.all(CoTokens.list.paddingH), child: CoTimeLimitPicker(hour: _hour, minute: _minute,
       showUnits: true, use24Hour: true, onChanged: (h, m) => setState(() { _hour = h; _minute = m; }))),
     _ => SizedBox(height: _pageHeight(2), child: _Keypad(digits: _digits, onChanged: (v) => setState(() => _digits = v))),
   }));
