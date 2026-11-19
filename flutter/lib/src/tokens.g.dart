@@ -1352,7 +1352,7 @@ final class CoTokensSearchBar {
   final height = 52.0;
   final capsuleHeight = 40.0;
   final buttonSize = 40.0;
-  final buttonGap = 12.0;
+  final buttonGap = 10.0;
   final iconArea = 36.0;
   final iconSize = 24.0;
   final iconStartGap = 4.0;

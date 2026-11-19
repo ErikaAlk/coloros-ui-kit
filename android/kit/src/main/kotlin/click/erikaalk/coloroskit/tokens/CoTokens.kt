@@ -1036,7 +1036,7 @@ object CoTokens {
         val height = (52).dp
         val capsuleHeight = (40).dp
         val buttonSize = (40).dp
-        val buttonGap = (12).dp
+        val buttonGap = (10).dp
         val iconArea = (36).dp
         val iconSize = (24).dp
         val iconStartGap = (4).dp

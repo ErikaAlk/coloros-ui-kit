@@ -79,6 +79,9 @@ private val Offset0 = androidx.compose.ui.geometry.Offset.Zero
  * [content] 画整张图：按 fit 尺寸以固定约束测量，再缩放、平移到当前的整图矩形，图片用 `ContentScale.FillBounds` 即可。
  * 首次组合时 [expanded] 为 true 会直接播放打开。
  * 收起且动画结束后不再绘制内容，并回调 [onSettled]。
+ *
+ * 转场期间（从打开到 [onSettled] 报告收起）应用要把来源缩略图藏起来（alpha 0），否则放大的照片底下还留着一张；
+ * 相册同样如此（PJZ110 17.0.1.202 录屏）。相册照片网格的缩略图是直角，[sourceCornerRadius] 默认 0。
  */
 @Composable
 fun CoPhotoTransition(

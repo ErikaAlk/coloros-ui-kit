@@ -9,7 +9,9 @@ class _DemoPhoto {
   final List<Color> colors;
 }
 
+// 第一张是浅灰白，真机录屏时可按亮度阈值逐帧跟踪可见区域（其余色块的灰度都低于 230）
 final _photos = List.generate(24, (i) {
+  if (i == 0) return const _DemoPhoto(Size(16, 10), [Color(0xFFFFFFFF), Color(0xFFF0F0F0)]);
   const ratios = [Size(4, 3), Size(3, 4), Size(1, 1), Size(16, 9), Size(9, 16)];
   final hue = (i * 47) % 360.0;
   return _DemoPhoto(ratios[i % ratios.length],
@@ -50,7 +52,7 @@ class _PhotoDemoState extends State<PhotoDemo> {
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
-    final corner = CoTokens.radius.xs;
+    const corner = 0.0; // 相册照片网格的缩略图是直角（PJZ110 17.0.1.202 录屏）
     final opened = _opened;
     return PopScope(
       canPop: !_expanded,
@@ -68,7 +70,9 @@ class _PhotoDemoState extends State<PhotoDemo> {
               _opened = i;
               _expanded = true;
             }),
-            child: ClipRRect(key: _keys[i], borderRadius: BorderRadius.circular(corner), child: _fill(_photos[i])),
+            // 转场期间藏起来源缩略图，否则放大的照片底下还留着一张（相册同样隐藏）
+            child: Opacity(opacity: opened == i ? 0 : 1,
+              child: ClipRRect(key: _keys[i], borderRadius: BorderRadius.circular(corner), child: _fill(_photos[i]))),
           ),
         ),
         Align(alignment: Alignment.topCenter, child: CoTopBar(title: '照片转场', controller: _scroll,
