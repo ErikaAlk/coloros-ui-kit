@@ -1883,6 +1883,17 @@
     "popEnter": {"x1": 0.3, "y1": 0.26, "x2": 0.4, "y2": 1.0},
     "popExit": {"x1": 0.25, "y1": 0.1, "x2": 0.3, "y2": 1.0}
   },
+  "photoTransition": {
+    "$comment": "相册 17.9.24 照片打开与关闭（research/candidates/004，spec 07 §10）：位置与背景两段独立动画，延时均为 0。打开：位置 288ms、背景 300ms；关闭：位置 210ms（取得有效来源矩形时）、背景 300ms。is_product_light 机型打开两段与关闭背景都是 250ms。位置用相册 Polynomial10Interpolator（打开、关闭各一组系数），背景用 COUIMoveEaseInterpolator。圆角按缩放比例换算，屏幕上与来源边界对应",
+    "enterPosition": "288ms",
+    "enterBackground": "300ms",
+    "exitPosition": "210ms",
+    "exitBackground": "300ms",
+    "lightDuration": "250ms",
+    "enterCurve": {"polynomial": [-1.398, 41.388, -237.747, 840.233, -2010.859, 3245.998, -3446.339, 2294.411, -865.54, 140.822]},
+    "exitCurve": {"polynomial": [0.298, 16.093, -38.414, -91.937, 725.368, -1923.402, 2826.048, -2424.209, 1136.005, -224.856]},
+    "backgroundCurve": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0}
+  },
   "motion": {
     "$comment": "动效档位（research/candidates/002）：给 COUI 里找不到原参数的场景用（应用自己的过渡、本库新组件里 COUI 没给的部分）。每一档都取自现有组件的 COUI 原值，不是新造的；COUI 有原参数的地方仍用原参数。spatial 管位置、尺寸、缩放，可以回弹；effects 管颜色、透明度、蒙层，不回弹。跟手（touchMotion.*）不分档",
     "spatial": {

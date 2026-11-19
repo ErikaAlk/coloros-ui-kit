@@ -16,6 +16,20 @@ export function coCurveCss(curve: CoCurve): string {
   return `cubic-bezier(${curve.join(', ')})`;
 }
 
+/** 十次多项式缓动（相册 Polynomial10Interpolator）：y = Σ aᵢ·t^(i+1) / Σaᵢ，结果截到 0–1。 */
+export type CoPolynomialCurve = Readonly<{ polynomial: readonly number[] }>;
+
+export function coPolynomialAt(curve: CoPolynomialCurve, t: number): number {
+  const sum = curve.polynomial.reduce((a, b) => a + b, 0);
+  let p = t;
+  let y = 0;
+  for (const c of curve.polynomial) {
+    y += c * p;
+    p *= t;
+  }
+  return Math.min(1, Math.max(0, y / sum));
+}
+
 export type CoSpring = Readonly<{ bounce: number; response: number }>;
 
 export type CoSpringPhysics = Readonly<{ mass: 1; stiffness: number; damping: number; dampingRatio: number }>;

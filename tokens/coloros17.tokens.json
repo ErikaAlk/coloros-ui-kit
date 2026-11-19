@@ -11452,6 +11452,85 @@
     },
     "$description": "Theme.COUI 的 Activity 转场 Animation.COUI.Activity（spec 07 §7）。偏移是页宽的比例。ColorOS 17 系统实际播放的 oplus_*_slide_* 位移与曲线相同，真机上旧页同样变暗（2026-11-17 逐帧，spec 07 §7.1），组件默认 dim = true；dim = false 为 NoAlpha 变体"
   },
+  "photoTransition": {
+    "enterPosition": {
+      "$type": "duration",
+      "$value": {
+        "value": 288.0,
+        "unit": "ms"
+      }
+    },
+    "enterBackground": {
+      "$type": "duration",
+      "$value": {
+        "value": 300.0,
+        "unit": "ms"
+      }
+    },
+    "exitPosition": {
+      "$type": "duration",
+      "$value": {
+        "value": 210.0,
+        "unit": "ms"
+      }
+    },
+    "exitBackground": {
+      "$type": "duration",
+      "$value": {
+        "value": 300.0,
+        "unit": "ms"
+      }
+    },
+    "lightDuration": {
+      "$type": "duration",
+      "$value": {
+        "value": 250.0,
+        "unit": "ms"
+      }
+    },
+    "enterCurve": {
+      "$extensions": {
+        "click.erikaalk.polynomial10": [
+          -1.398,
+          41.388,
+          -237.747,
+          840.233,
+          -2010.859,
+          3245.998,
+          -3446.339,
+          2294.411,
+          -865.54,
+          140.822
+        ]
+      }
+    },
+    "exitCurve": {
+      "$extensions": {
+        "click.erikaalk.polynomial10": [
+          0.298,
+          16.093,
+          -38.414,
+          -91.937,
+          725.368,
+          -1923.402,
+          2826.048,
+          -2424.209,
+          1136.005,
+          -224.856
+        ]
+      }
+    },
+    "backgroundCurve": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0.0,
+        0.1,
+        1.0
+      ]
+    },
+    "$description": "相册 17.9.24 照片打开与关闭（research/candidates/004，spec 07 §10）：位置与背景两段独立动画，延时均为 0。打开：位置 288ms、背景 300ms；关闭：位置 210ms（取得有效来源矩形时）、背景 300ms。is_product_light 机型打开两段与关闭背景都是 250ms。位置用相册 Polynomial10Interpolator（打开、关闭各一组系数），背景用 COUIMoveEaseInterpolator。圆角按缩放比例换算，屏幕上与来源边界对应"
+  },
   "motion": {
     "spatial": {
       "fast": {

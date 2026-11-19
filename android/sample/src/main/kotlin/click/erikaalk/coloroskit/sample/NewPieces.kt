@@ -73,7 +73,7 @@ import click.erikaalk.coloroskit.tokens.CoTokens
 
 /**
  * 2026-11-16 新增组件的演示：TabLayout、搜索栏、聊天，以及进出这一页用的 COUI 页面转场。
- * adb 直达：am start -n click.erikaalk.coloroskit.sample/.SampleActivity --es page new（或 page chat）
+ * adb 直达：am start -n click.erikaalk.coloroskit.sample/.SampleActivity --es page new（或 page chat / ai / scenes / photo）
  */
 @Composable
 fun SampleRoot(start: String?) {
@@ -82,15 +82,17 @@ fun SampleRoot(start: String?) {
     CoNavHost(nav, "home") {
         composable("home") { SampleScreen(openNew = { nav.navigate("new") }) }
         composable("new") {
-            NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") }, openAi = { nav.navigate("ai") })
+            NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") }, openAi = { nav.navigate("ai") },
+                openPhoto = { nav.navigate("photo") })
         }
+        composable("photo") { PhotoScreen(onBack = back) }
         composable("ai") { AiScreen(onBack = back) }
         composable("chat") { ChatScreen(onBack = back) }
         composable("scenes") { ScenesScreen(onBack = back) }
     }
     var openedStart by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start) {
-        if (!openedStart && start in listOf("new", "chat", "scenes", "ai")) {
+        if (!openedStart && start in listOf("new", "chat", "scenes", "ai", "photo")) {
             nav.navigate("new")
             if (start != "new") nav.navigate(start!!)
         }
@@ -99,7 +101,7 @@ fun SampleRoot(start: String?) {
 }
 
 @Composable
-private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit, openAi: () -> Unit) {
+private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit, openAi: () -> Unit, openPhoto: () -> Unit) {
     val c = CoTokens.Color
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tab2 by rememberSaveable { mutableIntStateOf(0) }
@@ -124,6 +126,10 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
             Card {
                 CoText("流式文本与可折叠的思考过程（模拟模型输出）")
                 click.erikaalk.coloroskit.components.CoButton("打开 AI 回答演示", openAi, Modifier.fillMaxWidth())
+            }
+            Card {
+                CoText("照片从缩略图放大到全屏（相册转场）")
+                click.erikaalk.coloroskit.components.CoButton("打开照片转场演示", openPhoto, Modifier.fillMaxWidth())
             }
             Card {
                 CoText("聊天（布局交互参考 X 私信，视觉用 COUI）")

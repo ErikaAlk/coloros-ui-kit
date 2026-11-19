@@ -1078,6 +1078,16 @@ object CoTokens {
         val popEnter = CoCurve(0.3f, 0.26f, 0.4f, 1.0f)
         val popExit = CoCurve(0.25f, 0.1f, 0.3f, 1.0f)
     }
+    object PhotoTransition {
+        val enterPosition = 288
+        val enterBackground = 300
+        val exitPosition = 210
+        val exitBackground = 300
+        val lightDuration = 250
+        val enterCurve = CoPolynomialCurve(floatArrayOf(-1.398f, 41.388f, -237.747f, 840.233f, -2010.859f, 3245.998f, -3446.339f, 2294.411f, -865.54f, 140.822f))
+        val exitCurve = CoPolynomialCurve(floatArrayOf(0.298f, 16.093f, -38.414f, -91.937f, 725.368f, -1923.402f, 2826.048f, -2424.209f, 1136.005f, -224.856f))
+        val backgroundCurve = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+    }
     object Motion {
         object Spatial {
             val fast = CoSpring(0.2f, 0.28f)

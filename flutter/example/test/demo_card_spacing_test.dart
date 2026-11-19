@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
     expect(reports, isEmpty, reason: '首页');
-    for (final page in ['私信', '日期与输入', '流式文本与思考过程']) {
+    for (final page in ['私信', '日期与输入', '流式文本与思考过程', '照片转场']) {
       await tester.tap(find.text(page).first);
       // 私信有一直在动的输入提示、AI 页在流式输出：不等 settle，按时间推进
       for (var i = 0; i < 30; i++) {
