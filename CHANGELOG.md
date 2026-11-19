@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- 搜索栏“取消”改为顶栏材质胶囊（两端，COUISearchBar 默认即时搜索类型的 SearchBarFunctionButton）：高 40dp、左右 16dp、14sp medium；入场在平移、缩放、淡入之外加模糊半径 30px → 0（`searchBar.functionBlurFrom`，Compose 需 API 31+）。`searchBar.functionTextSize` 16sp → 14sp，新增 `functionTextWeight`。
+- 搜索栏里的胶囊、返回键和右侧按钮不再画焦散与外阴影（系统搜索栏不走 ToolbarMaterialEffectDelegate）。`SystemMaterial.Presets.topBarButton`、Flutter `CoMaterialSurface`、`CoBarButton` 新增 `shadow` 参数，默认 true。
+- Flutter `CoBarButton` 文字胶囊不再随父级行高拉伸（之前在 52dp 的搜索栏行里被拉成 52dp 高）。
+- Flutter 着色器统一经 `coLoadShader` 载入，本包自己跑 `flutter test` 时也能找到（之前 3 个测试因资源键带 `packages/` 前缀而失败）；加载动画的测试移到示例工程。
+
+- Flutter 顶栏渐变模糊改为 6 条等半径横条（每条一个 `ImageFilter.blur`，同一 `BackdropGroup` 共用快照），删除 `shaders/gradient_blur.frag`：原着色器 25 个采样间距约 4px，文字被采成一格一格的小方格（PJZ110 实测）。`CoBarBackdrop` 改为无状态组件，参数不变。
+- Flutter 顶栏按钮材质（半径 0，只叠两层色）不再进 `BackdropGroup`、也不挂模糊：Impeller 下共用快照时，二级页转场结束后按钮和搜索胶囊整颗变亮（暗色 30 → 89），点一下恢复、随后又变亮。
+- Compose `CoListItem` / `CoCardRow` 的按压蒙层铺满整张卡片：之前蒙层在首尾 2dp 内边距里面，独立卡片按下时上下各露出一条。
+
+- Flutter 自绘 ChipTab 的选中边缘光改用软件着色器的 CAPSULE_8 参数（暗色 α0.15）：之前把系统渲染器用的 FRAMEWORK_CAPSULE_2（α0.6）直接喂给软件着色器，选中标签一圈白边，比原生亮约 4 倍。按钮的按压光斑与原生、Compose 真机对比一致，未改。
+- Compose 面板入场等窗口真正显示、内容排完再开始，入场前一直停在屏幕外：之前第一次测量只有手柄高度（72px），面板从那里“入场”，一出现就到位、遮罩一帧内全暗。对话框同样等窗口显示后再入场。
+- 展开分组收起时标题行保持 Head，直到子项完全收起才变回独立卡片（两端）。Flutter 卡片间距检查改为按实际露出的区域（与祖先的裁剪求交），收起途中被裁掉的行不再误报红框。
+
+- **卡片间距硬约束**（DESIGN §6.1）：Compose `CoCard`/`CoCardRow`/`CoListItem` 和 Flutter 同名组件在可调试构建里登记位置，布局停稳后检查同一页面的卡片：上下相邻的独立卡片至少隔 12dp（同组 Head/Middle/Tail 除外），并排至少 8dp，对话框和没开 `grouped` 的面板里不能放卡片。违规的卡片画红框；Compose 调用 `CoCardSpacing.onViolation`（`strict = true` 时直接抛异常，示例应用开着），Flutter 走 `FlutterError.reportError`，widget 测试直接失败。新增 token `list.cardGapMin`、`list.cardGapSideMin`。Flutter `showCoBottomSheet` 增加 `grouped`，与 Compose 一致。
+- 重做 `CoStreamingText` 和 `CoThinkingSection`（两端）：思考正文为空时不画竖线；展开收起按 400ms 高度过渡，收起后正文保持挂载、再展开不重播；竖线改为圆头色条，按压只画在箭头上；新增 `title` 参数传入“已深度思考（用时 N 秒）”“思考已停止”等结果文案；Compose 在组合阶段同步换正文，不再迟一帧；系统关闭动画时直接显示；读屏不再随每个片段重复播报整段。示例改为模拟模型输出的独立页面（问题、思考、回答、停止 / 重新生成）。
+- 日期、时间选择器的外框占满宽度、各列整体居中（Compose `CoTimePicker` 之前靠左）；限时选择器去掉横向滚动。
+- 月历标题栏按 `coui_calendar_picker_header_material` 重做：上 / 下个月是 24dp chevron 图标键，标题 16sp medium 加 16dp 实心三角，上下各留 16dp。新增 `calendar.header*`、`nav*`、`titleIconSize`、`marginV`。
+- Chip 标签栏左右留 16dp，不裁剪选中标签的阴影；Flutter 数字键盘的侧边操作支持读屏名称。
+- Flutter 示例重做：首页入口拼成一张卡片；私信改为会话列表 + 会话页，消息从输入栏和导航栏下面滚过，不再垫实色；日期与输入改为可滚动页面，标签切换时容器高度过渡，数字键盘放在深色壁纸上演示锁屏光效；搜索结果与标签栏之间留出间距。Compose 聊天页去掉导航栏处的实色底。
+
 - Compose 和 Flutter 新增 `CoStreamingText` 和 `CoThinkingSection`，支持累计正文分段追加、按字素淡入、思考过程展开收起和完成状态。
 
 - Flutter 新增 `CoCard`、`CoCardRow`、面板标题、顶栏菜单和浮动编辑工具栏。示例首页提供私信和日期输入入口。

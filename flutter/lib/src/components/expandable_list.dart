@@ -14,17 +14,18 @@ class CoExpandableListGroup extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Semantics(button: true, expanded: expanded, enabled: enabled,
-        child: CoListItem(title: title, position: expanded ? CoCardPosition.head : CoCardPosition.full, enabled: enabled,
-          onTap: () => onExpandedChange(!expanded), trailing: CoTrailingCustom(CoExpandArrow(expanded: expanded)))),
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: expanded ? 1 : 0, end: expanded ? 1 : 0),
-        duration: CoMotion.reduced ? Duration.zero : CoTokens.expandableList.duration, curve: CoTokens.expandableList.ease.curve,
-        builder: (context, height, child) => height == 0 ? const SizedBox.shrink() : ClipRect(child: Align(
-          alignment: Alignment.topCenter, heightFactor: height,
+    // 标题行在子项完全收起之后才变回独立卡片（full）：收起途中还是 head，和下面正在收起的行连成一张卡，不会先露出下圆角
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: expanded ? 1 : 0),
+      duration: CoMotion.reduced ? Duration.zero : CoTokens.expandableList.duration, curve: CoTokens.expandableList.ease.curve,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      builder: (context, height, child) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Semantics(button: true, expanded: expanded, enabled: enabled,
+          child: CoListItem(title: title, position: height > 0 ? CoCardPosition.head : CoCardPosition.full, enabled: enabled,
+            onTap: () => onExpandedChange(!expanded), trailing: CoTrailingCustom(CoExpandArrow(expanded: expanded)))),
+        if (height > 0) ClipRect(child: Align(alignment: Alignment.topCenter, heightFactor: height,
           child: IgnorePointer(ignoring: !expanded, child: ExcludeSemantics(excluding: !expanded, child: child)))),
-        child: Column(mainAxisSize: MainAxisSize.min, children: children)),
-    ]);
+      ]),
+    );
   }
 }

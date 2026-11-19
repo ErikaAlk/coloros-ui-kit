@@ -39,13 +39,13 @@ class CalendarTimeLimitTest {
             CoCalendarPicker(date, { date = it }, month, { month = it }, min = LocalDate.of(2028, 2, 1),
                 max = LocalDate.of(2030, 3, 31), locale = Locale.CHINA)
         }
-        rule.onNodeWithText("2028年2月").performClick()
+        rule.onNodeWithContentDescription("2028年2月").performClick()
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "2028年"))
             .performTouchInput { click(Offset(centerX, height - 1f)) }
         rule.waitForIdle()
         assertEquals(LocalDate.of(2029, 2, 28), date)
         assertEquals(YearMonth.of(2029, 2), month)
-        rule.onNodeWithText("2029年2月").performClick()
+        rule.onNodeWithContentDescription("2029年2月").performClick()
         rule.onNodeWithContentDescription("2029年2月28日").assertExists()
     }
 

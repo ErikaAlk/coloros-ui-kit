@@ -9,6 +9,7 @@ final _t = CoTokens.dateTimePicker;
 final _p = CoTokens.picker;
 
 /// 组合选择器的外框：各列关掉自己的线，由这里画中心 ±24dp 两条通栏线，左右缩进 16dp（[inset] 为 false 时不缩进，12 小时制时间选择器）。
+/// 外框占满可用宽度（COUI 的选择器都是 match_parent），各列作为一组水平居中；宽度不够时整组等比缩小。
 class _PickerFrame extends StatelessWidget {
   const _PickerFrame({required this.children, this.inset = true});
 
@@ -19,7 +20,11 @@ class _PickerFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _LinesPainter(_p.line.resolve(context), inset, MediaQuery.devicePixelRatioOf(context)),
-      child: SizedBox(height: _p.rowHeight * _p.rows, child: Row(mainAxisSize: MainAxisSize.min, children: children)),
+      child: LayoutBuilder(builder: (context, box) {
+        final row = SizedBox(height: _p.rowHeight * _p.rows, child: Row(mainAxisSize: MainAxisSize.min, children: children));
+        if (!box.hasBoundedWidth) return row;
+        return SizedBox(width: box.maxWidth, height: _p.rowHeight * _p.rows, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: row)));
+      }),
     );
   }
 }
@@ -153,7 +158,7 @@ class CoTimeLimitPicker extends StatelessWidget {
       onChanged: (v) => onChanged(hour % 12 + v * 12, minute), format: (v) => amPm[v], showDivider: false,
       enabled: enabled, semanticLabel: '上午或下午', onScrollStopped: (v) => stopped(hour % 12 + v * 12, minute)));
     return Semantics(enabled: enabled, value: utterance(hour, minute), child: Directionality(textDirection: TextDirection.ltr,
-      child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _PickerFrame(children: [
+      child: _PickerFrame(children: [
       if (!h24 && amPmFirst) period,
       SizedBox(width: t.columnWidth, child: CoNumberPicker(value: h24 ? hour : (hour + 11) % 12 + 1, min: h24 ? 0 : 1, max: h24 ? 23 : 12,
         onChanged: (v) => onChanged(h24 ? v : v % 12 + hour ~/ 12 * 12, minute), wrap: true,
@@ -166,7 +171,7 @@ class CoTimeLimitPicker extends StatelessWidget {
         semanticLabel: minuteLabel, onScrollStopped: (v) => stopped(hour, v))),
       if (showLabels) Padding(padding: EdgeInsets.only(left: t.minuteLabelPadding), child: label(minuteLabel)),
       if (!h24 && !amPmFirst) period,
-    ]))));
+    ])));
   }
 }
 

@@ -82,32 +82,29 @@ fun SampleRoot(start: String?) {
     CoNavHost(nav, "home") {
         composable("home") { SampleScreen(openNew = { nav.navigate("new") }) }
         composable("new") {
-            NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") })
+            NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") }, openAi = { nav.navigate("ai") })
         }
+        composable("ai") { AiScreen(onBack = back) }
         composable("chat") { ChatScreen(onBack = back) }
         composable("scenes") { ScenesScreen(onBack = back) }
     }
     var openedStart by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start) {
-        if (!openedStart && start in listOf("new", "chat", "scenes")) {
+        if (!openedStart && start in listOf("new", "chat", "scenes", "ai")) {
             nav.navigate("new")
-            if (start == "chat" || start == "scenes") nav.navigate(start)
+            if (start != "new") nav.navigate(start!!)
         }
         openedStart = true
     }
 }
 
 @Composable
-private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit) {
+private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit, openAi: () -> Unit) {
     val c = CoTokens.Color
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tab2 by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     val search = remember { CoSearchBarState() }
-    var aiStep by rememberSaveable { mutableIntStateOf(0) }
-    var thinkingExpanded by rememberSaveable { mutableStateOf(true) }
-    val notes = listOf("读取起点和终点。", "比较两条路线的步行时间。")
-    val answer = listOf("建议步行前往东门。", "沿湖边小路行走约十分钟。")
     BackHandler(search.editing) { search.cancel() }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
@@ -124,12 +121,9 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
                 listOf("推荐", "关注", "科技", "设计", "摄影", "旅行", "美食", "音乐", "电影", "读书"), tab2, { tab2 = it }, middle = true,
             )
             Spacer(Modifier.height(8.dp))
-            click.erikaalk.coloroskit.components.CoThinkingSection(notes.take(aiStep).joinToString(""), thinkingExpanded,
-                { thinkingExpanded = it }, thinking = aiStep < notes.size)
             Card {
-                click.erikaalk.coloroskit.components.CoStreamingText(answer.take(aiStep).joinToString(""))
-                click.erikaalk.coloroskit.components.CoButton(if (aiStep < notes.size) "追加片段" else "重新演示",
-                    { aiStep = if (aiStep < notes.size) aiStep + 1 else 0 })
+                CoText("流式文本与可折叠的思考过程（模拟模型输出）")
+                click.erikaalk.coloroskit.components.CoButton("打开 AI 回答演示", openAi, Modifier.fillMaxWidth())
             }
             Card {
                 CoText("聊天（布局交互参考 X 私信，视觉用 COUI）")
@@ -178,7 +172,8 @@ private fun ChatScreen(onBack: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height + CoTokens.Chat.headerNameHeight
     Box(Modifier.fillMaxSize().background(c.bg.current)) {
-        Box(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
+        // 列表铺到屏幕底边、从输入栏和导航栏下面滚过；输入栏自己让出导航栏和键盘（不托底、不加实色遮罩，同 X 私信）
+        Box(Modifier.fillMaxSize()) {
             LazyColumn(
                 Modifier.fillMaxSize(), state = listState,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = bottomPadding),

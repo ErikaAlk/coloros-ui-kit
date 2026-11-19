@@ -194,6 +194,7 @@ private fun CardRowFrame(
     Box(modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)) {
         Box(
             cardModifier.fillMaxWidth()
+                .coCardProbe(position)
                 .clip(cardShape(position))
                 .background(c.card.current)
                 .then(action)
@@ -204,11 +205,15 @@ private fun CardRowFrame(
                     drawLine(divider, Offset(dividerStart(), y), Offset(size.width - L.paddingH.toPx(), y), strokeWidth = 1f)
                 },
         ) {
+            // 蒙层铺满整张卡片（含首尾 2dp 内边距），内边距只加给内容
             if (interaction != null) CoPressMask(interaction, RectangleShape, L.pressMask, L.pressMaskMinProgress, Modifier.matchParentSize())
-            Box(Modifier.padding(
-                top = if (position == CoCardPosition.Head || position == CoCardPosition.Full) L.edgePadding else 0.dp,
-                bottom = if (position == CoCardPosition.Tail || position == CoCardPosition.Full) L.edgePadding else 0.dp,
-            ), content = content)
+            Box(
+                Modifier.padding(
+                    top = if (position == CoCardPosition.Head || position == CoCardPosition.Full) L.edgePadding else 0.dp,
+                    bottom = if (position == CoCardPosition.Tail || position == CoCardPosition.Full) L.edgePadding else 0.dp,
+                ),
+                content = content,
+            )
         }
     }
 }
@@ -225,6 +230,7 @@ fun CoCard(
 ) {
     Column(
         modifier.fillMaxWidth().padding(horizontal = L.cardMarginH)
+            .coCardProbe(CoCardPosition.Full)
             .clip(cardShape(CoCardPosition.Full))
             .background(CoTokens.Color.card.current)
             .padding(contentPadding),

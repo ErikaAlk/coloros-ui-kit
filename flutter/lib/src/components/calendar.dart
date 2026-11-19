@@ -3,9 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../runtime.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
-import 'button.dart';
+import 'button.dart' show CoPressMask;
 import 'date_time_picker.dart';
-import 'indicator.dart';
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 int _monthIndex(DateTime value) => value.year * 12 + value.month - 1;
@@ -97,25 +96,28 @@ class _CalendarState extends State<CoCalendarPicker> {
     if (a.isAfter(b) || value.isBefore(a) || value.isAfter(b) || widget.firstDayOfWeek < 1 || widget.firstDayOfWeek > 7 || month < first || month > last) {
       throw ArgumentError('日历日期范围无效');
     }
-    Widget navigation(String text, bool active, VoidCallback action) => ExcludeSemantics(excluding: _choosingYear,
+    // 上 / 下个月：24dp chevron 图标键（coui_ic_chevron_start/end），选年月时淡出
+    Widget navigation(String label, bool next, bool active, VoidCallback action) => ExcludeSemantics(excluding: _choosingYear,
       child: AnimatedOpacity(opacity: _choosingYear ? 0 : 1, duration: _choosingYear ? t.selectionExit : t.selectionEnter,
         curve: _choosingYear ? t.selectionExitEase.curve : t.selectionEase.curve,
-        child: CoButton(text: text, size: CoButtonSize.small, type: CoButtonType.secondary,
-          onPressed: widget.enabled && !_choosingYear && active ? action : null)));
+        child: _NavButton(label: label, next: next, onTap: widget.enabled && !_choosingYear && active ? action : null)));
+    final titleColor = (widget.enabled ? c.label1 : c.label3).resolve(context);
     return LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(scrollDirection: Axis.horizontal,
-      child: SizedBox(width: constraints.maxWidth.clamp(t.minWidth, t.maxWidth), child: Padding(padding: EdgeInsets.symmetric(horizontal: t.paddingH),
+      child: SizedBox(width: constraints.maxWidth.clamp(t.minWidth, t.maxWidth), child: Padding(padding: EdgeInsets.symmetric(horizontal: t.paddingH, vertical: t.marginV),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            navigation('上个月', month > first, () => widget.onMonthChanged(_monthAt(month - 1))),
-            Expanded(child: Semantics(button: true, enabled: widget.enabled, value: _choosingYear ? '选择年份' : '选择月份',
+          SizedBox(height: t.headerHeight, child: Padding(padding: EdgeInsets.symmetric(horizontal: t.headerInsetH), child: Row(children: [
+            navigation('上个月', false, month > first, () => widget.onMonthChanged(_monthAt(month - 1))),
+            Expanded(child: Semantics(button: true, enabled: widget.enabled, label: '${widget.month.year}年${widget.month.month}月',
+              hint: _choosingYear ? '返回月历' : '选择年月', excludeSemantics: true,
               child: GestureDetector(onTap: widget.enabled ? _toggleYear : null, behavior: HitTestBehavior.opaque,
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Flexible(child: Text('${widget.month.year}年${widget.month.month}月', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: t.titleSize, color: (widget.enabled ? c.label1 : c.label3).resolve(context)))),
-                  ExcludeSemantics(child: CoExpandArrow(expanded: _choosingYear)),
+                    style: TextStyle(fontSize: t.titleSize, fontWeight: FontWeight.w500, color: titleColor))),
+                  AnimatedRotation(turns: _choosingYear ? 0.5 : 0, duration: CoTokens.expandArrow.duration, curve: CoTokens.expandArrow.ease.curve,
+                    child: CustomPaint(size: Size.square(t.titleIconSize), painter: _TrianglePainter(c.label2.resolve(context)))),
                 ])))),
-            navigation('下个月', month < last, () => widget.onMonthChanged(_monthAt(month + 1))),
-          ]),
+            navigation('下个月', true, month < last, () => widget.onMonthChanged(_monthAt(month + 1))),
+          ]))),
           SizedBox(height: t.weekHeight + t.dayHeight * 6, child: _choosingYear
             ? Center(child: CoDatePicker(date: widget.date, min: a, max: b, enabled: widget.enabled, onChanged: (date) {
                 widget.onChanged(date);
@@ -223,4 +225,77 @@ class _CalendarPageSimulation extends Simulation {
   }
   @override
   bool isDone(double time) => time >= duration;
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({required this.label, required this.next, required this.onTap});
+  final String label;
+  final bool next;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CoTokens.calendar, c = CoTokens.color;
+    final color = (onTap == null ? c.label3 : c.label1).resolve(context);
+    return Semantics(button: true, enabled: onTap != null, label: label, excludeSemantics: true, child: GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque,
+      child: SizedBox.square(dimension: t.navSize, child: OverflowBox(maxWidth: t.navPressRadius * 2, maxHeight: t.navPressRadius * 2,
+        child: CoPressMask(shape: const CircleBorder(), child: SizedBox.square(dimension: t.navPressRadius * 2, child: Center(
+          child: CustomPaint(size: Size.square(t.navIcon), painter: _ChevronPainter(color, next, Directionality.of(context))))))))));
+  }
+}
+
+/// coui_ic_chevron_start（24 视口，描边 1.4dp、圆头），end 为水平镜像；RTL 自动镜像。
+class _ChevronPainter extends CustomPainter {
+  _ChevronPainter(this.color, this.next, this.dir);
+  final Color color;
+  final bool next;
+  final TextDirection dir;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final flip = next != (dir == TextDirection.rtl);
+    if (flip) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    canvas.drawPath(Path()
+      ..moveTo(13.84 * k, 5.636 * k)
+      ..lineTo(7.976 * k, 11.5 * k)
+      ..quadraticBezierTo(7.634 * k, 12 * k, 7.976 * k, 12.5 * k)
+      ..lineTo(13.84 * k, 18.364 * k), Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = CoTokens.calendar.navStroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter o) => o.color != color || o.next != next || o.dir != dir;
+}
+
+/// coui_calendar_arrow_collapsed：16dp 视口里的圆角实心三角，couiColorSecondNeutral。
+class _TrianglePainter extends CustomPainter {
+  _TrianglePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 16;
+    canvas.drawPath(Path()
+      ..moveTo(4.1 * k, 5.5 * k)
+      ..lineTo(11.9 * k, 5.5 * k)
+      ..quadraticBezierTo(12.5 * k, 5.5 * k, 12.5 * k, 6.1 * k)
+      ..quadraticBezierTo(12.5 * k, 6.35 * k, 12.37 * k, 6.48 * k)
+      ..lineTo(8.58 * k, 11.22 * k)
+      ..quadraticBezierTo(8.0 * k, 11.7 * k, 7.47 * k, 11.22 * k)
+      ..lineTo(3.63 * k, 6.48 * k)
+      ..quadraticBezierTo(3.4 * k, 5.9 * k, 3.72 * k, 5.63 * k)
+      ..quadraticBezierTo(3.9 * k, 5.5 * k, 4.1 * k, 5.5 * k)
+      ..close(), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_TrianglePainter o) => o.color != color;
 }

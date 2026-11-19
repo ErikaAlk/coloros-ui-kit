@@ -58,26 +58,32 @@ void main() {
   });
 
   testWidgets('示例入口进入会话并发送消息、选择回复和取消回复', (tester) async {
+    // 会话页底部有一直在动的输入提示，不能 pumpAndSettle：按时间推进
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('私信'));
     await tester.tap(find.ancestor(of: find.text('私信'), matching: find.byType(CoListItem)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(CoConversationRow));
-    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CoConversationRow).first);
+    await settle();
     await tester.enterText(find.byType(EditableText), '明天见');
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.bySemanticsLabel('发送'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('明天见'), findsOneWidget);
     expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, isEmpty);
     await tester.longPress(find.text('明天见'));
-    await tester.pumpAndSettle();
+    await settle();
     await tester.tap(find.text('回复'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('回复给 自己'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('取消回复'));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('回复给 自己'), findsNothing);
     expect(tester.takeException(), isNull);
   });

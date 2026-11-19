@@ -110,7 +110,6 @@ fun CoAlertDialog(
             then()
         }
     }
-    LaunchedEffect(Unit) { progress.animateTo(1f, D.enterCurve.tween(D.enterDuration)) }
 
     Dialog(
         onDismissRequest = { if (dismissEnabled) close(onDismissRequest) },
@@ -119,6 +118,26 @@ fun CoAlertDialog(
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         val focus = LocalFocusManager.current
+        // 入场等对话框窗口显示到屏幕上再开始（窗口从创建到显示要几帧，先开始的话一出现就快播完了），同 CoBottomSheet
+        val dialogView = LocalView.current
+        var windowShown by remember { mutableStateOf(false) }
+        androidx.compose.runtime.DisposableEffect(dialogView) {
+            val vto = dialogView.viewTreeObserver
+            // 窗口拿到焦点 = 已经显示在屏幕上（画完第一帧后 WMS 还要一段时间才把它显示出来，只等画完不够）；
+            // 拿不到焦点的情况（比如不可聚焦的窗口）画完第一帧 200ms 后也开始
+            if (dialogView.hasWindowFocus()) windowShown = true
+            val focus = android.view.ViewTreeObserver.OnWindowFocusChangeListener { if (it) windowShown = true }
+            val draw = android.view.ViewTreeObserver.OnDrawListener { if (!windowShown) dialogView.postDelayed({ windowShown = true }, 200) }
+            vto.addOnWindowFocusChangeListener(focus)
+            vto.addOnDrawListener(draw)
+            onDispose { if (vto.isAlive) { vto.removeOnWindowFocusChangeListener(focus); vto.removeOnDrawListener(draw) } }
+        }
+        LaunchedEffect(windowShown) {
+            if (windowShown && !closing) {
+                androidx.compose.runtime.withFrameNanos { }
+                progress.animateTo(1f, D.enterCurve.tween(D.enterDuration))
+            }
+        }
         SideEffect {
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -190,7 +209,7 @@ fun CoAlertDialog(
                                 color = CoTokens.Color.label2.current, textAlign = TextAlign.Center),
                         )
                     }
-                    content?.let { body -> Box(Modifier.weight(1f, fill = false)) { body() } }
+                    content?.let { body -> Box(Modifier.weight(1f, fill = false)) { CoNoCardZone("对话框") { body() } } }
                     if (buttons.isNotEmpty()) ButtonBar(buttons) { b ->
                         if (!closing && b.enabled && !b.loading) {
                             if (b.dismissOnClick) close { b.onClick(); onDismissRequest() }

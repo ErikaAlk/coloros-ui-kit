@@ -209,68 +209,56 @@ class _CriticalSpring extends Curve {
 }
 
 /// 顶栏同款渐变模糊背景（系统应用 AppBarBlurHelper 的做法）：模糊半径和页面底色从一端向另一端淡出到 0，没有硬边。
-/// 默认自上而下（顶栏，[barHeight] 为顶栏含状态栏的高度，组件高度另含 extraHeight）；[fromBottom] 为自下而上（聊天输入栏托底，铺满自身大小）。
-class CoBarBackdrop extends StatefulWidget {
+/// 默认自上而下（顶栏，[barHeight] 为顶栏含状态栏的高度，组件高度另含 extraHeight）；[fromBottom] 为自下而上（铺满自身大小）。
+///
+/// 按行变半径的模糊用 [_bands] 条等半径横条近似：每条一个 `ImageFilter.blur`，放在同一个 [BackdropGroup] 里共用一次背景快照。
+/// Impeller 的高斯模糊先减采样、只处理裁剪区域，比整屏跑两遍自写着色器省得多；自写着色器 25 个采样间距 σ/4（约 4px），
+/// 文字这类锐利内容会被采成一格一格的小方格（2026-11-18 PJZ110 实测），已删除。
+class CoBarBackdrop extends StatelessWidget {
   const CoBarBackdrop(this.fraction, this.barHeight, {super.key, this.fromBottom = false});
 
   final double fraction;
   final double barHeight;
   final bool fromBottom;
 
-  @override
-  State<CoBarBackdrop> createState() => _CoBarBackdropState();
-}
+  /// 半径 30px 分 6 档，相邻两条差 5px（σ 差约 2.9px），真机上看不出台阶；每多一条约多 0.25ms 光栅（10 条时滚动掉帧 8.6%，6 条 3.5%）。
+  static const _bands = 6;
 
-class _CoBarBackdropState extends State<CoBarBackdrop> {
-  static Future<ui.FragmentProgram>? _program;
-  ui.FragmentShader? _h, _v;
-  bool _warmUp = false;
-  final _box = GlobalKey();
-  double _top = 0, _height = 0; // 自下而上时覆盖层在屏幕上的顶边与高度（逻辑像素），布局后回填
-
-  void _measure() {
-    if (!widget.fromBottom || !mounted) return;
-    final r = _box.currentContext?.findRenderObject() as RenderBox?;
-    if (r == null || !r.hasSize) return;
-    final top = r.localToGlobal(Offset.zero).dy;
-    if ((top - _top).abs() > 0.5 || (r.size.height - _height).abs() > 0.5) {
-      setState(() {
-        _top = top;
-        _height = r.size.height;
-      });
+  /// 半径 r(t) = start·(1 − t^speed) 的等半径分条：第 k 条覆盖半径从 start·(1 − k/n) 降到 start·(1 − (k+1)/n) 的那段，取中间半径。
+  Widget _blur(BuildContext context, double height) {
+    final b = CoTokens.material.topBarBlur;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    double edge(int k) {
+      final t = math.pow(k / _bands, 1 / b.gradientSpeed).toDouble();
+      return (t * height * dpr).roundToDouble() / dpr; // 条边对齐物理像素，免得抗锯齿边透出一条线
     }
-  }
 
-  @override
-  void initState() {
-    super.initState();
-    if (!ui.ImageFilter.isShaderFilterSupported) return;
-    _program ??= ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/gradient_blur.frag');
-    _program!.then((p) {
-      if (!mounted) return;
-      setState(() {
-        _h = p.fragmentShader();
-        _v = p.fragmentShader();
-        _warmUp = true;
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _warmUp = false);
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _h?.dispose();
-    _v?.dispose();
-    super.dispose();
+    return BackdropGroup(
+      child: Stack(fit: StackFit.expand, children: [
+        for (var k = 0; k < _bands; k++)
+          if (edge(k + 1) > edge(k))
+            Positioned(
+              left: 0,
+              right: 0,
+              top: fromBottom ? height - edge(k + 1) : edge(k),
+              height: edge(k + 1) - edge(k),
+              child: ClipRect(
+                child: BackdropFilter.grouped(
+                  filter: () {
+                    final sigma = (b.gradientStart * (1 - (k + 0.5) / _bands) * fraction * 0.57735 + 0.5) / dpr;
+                    return ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp);
+                  }(),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+      ]),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final fraction = widget.fraction;
-    // 未滚动时不画；但着色器加载后的第一帧用半径 0 跑一次，让 Impeller 提前编译管线，免得第一次滚动时卡顿
-    if (fraction <= 0 && !_warmUp) return const SizedBox.shrink();
+    if (fraction <= 0) return const SizedBox.shrink();
     final dark = CoTheme.darkOf(context);
     final page = CoTokens.color.bgGrouped.of(dark);
     final b = CoTokens.material.topBarBlur;
@@ -279,13 +267,13 @@ class _CoBarBackdropState extends State<CoBarBackdrop> {
       builder: (context, s, _) {
         // 模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
         if (s.materialOff) {
-          return widget.fromBottom
+          return fromBottom
               ? Padding(padding: EdgeInsets.only(top: b.extraHeight), child: ColoredBox(color: page.withValues(alpha: fraction)))
-              : Align(alignment: Alignment.topCenter, child: SizedBox(height: widget.barHeight, child: ColoredBox(color: page.withValues(alpha: fraction))));
+              : Align(alignment: Alignment.topCenter, child: SizedBox(height: barHeight, child: ColoredBox(color: page.withValues(alpha: fraction))));
         }
         Color c(double a) => page.withValues(alpha: page.a * a * fraction);
         // 页面底色自下而上：浅 α 0/0.7/1 于 0/0.4/1，深 α 0/0.4
-        final from = widget.fromBottom ? Alignment.topCenter : Alignment.bottomCenter, to = widget.fromBottom ? Alignment.bottomCenter : Alignment.topCenter;
+        final from = fromBottom ? Alignment.topCenter : Alignment.bottomCenter, to = fromBottom ? Alignment.bottomCenter : Alignment.topCenter;
         final gradient = dark
             ? LinearGradient(begin: from, end: to, colors: [c(0), c(b.gradientTopAlpha.of(true))])
             : LinearGradient(
@@ -294,35 +282,14 @@ class _CoBarBackdropState extends State<CoBarBackdrop> {
                 colors: [c(0), c(b.gradientMidAlpha), c(b.gradientTopAlpha.of(false))],
                 stops: [0, b.gradientMidPos, 1],
               );
-        final h = _h, v = _v;
-        Widget? blur;
-        if (h != null && v != null) {
-          // 按行变半径的模糊（shaders/gradient_blur.frag），横竖两遍；半径单位 px，与系统一致。
-          // 输入纹理是整屏背景，覆盖层按顶在 Flutter 视图顶部计（CoTopBar 就放在那里）
-          final dpr = MediaQuery.devicePixelRatioOf(context);
-          final regionH = widget.fromBottom ? _height * dpr : (widget.barHeight + b.extraHeight) * dpr;
-          if (widget.fromBottom) WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-          void set(ui.FragmentShader sh, double dx, double dy) => sh
-            ..setFloat(2, dx)
-            ..setFloat(3, dy)
-            ..setFloat(4, b.gradientStart * fraction)
-            ..setFloat(5, b.gradientSpeed)
-            ..setFloat(6, widget.fromBottom ? _top * dpr : 0)
-            ..setFloat(7, regionH)
-            ..setFloat(8, widget.fromBottom ? 1 : 0);
-          set(h, 1, 0);
-          set(v, 0, 1);
-          blur = ClipRect(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.compose(outer: ui.ImageFilter.shader(v), inner: ui.ImageFilter.shader(h)),
-              child: const SizedBox.expand(),
-            ),
-          );
-        }
-        return Stack(key: _box, fit: StackFit.expand, children: [
-          ?blur,
-          DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
-        ]);
+        return LayoutBuilder(builder: (context, box) {
+          // 自上而下时模糊覆盖 顶栏 + extraHeight（组件就是这么高）；自下而上铺满自身
+          final height = fromBottom ? box.maxHeight : math.min(box.maxHeight, barHeight + b.extraHeight);
+          return Stack(fit: StackFit.expand, children: [
+            Align(alignment: fromBottom ? Alignment.bottomCenter : Alignment.topCenter, child: SizedBox(height: height, child: _blur(context, height))),
+            DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
+          ]);
+        });
       },
     );
   }
@@ -350,9 +317,16 @@ class CoPanelTitleBar extends StatelessWidget {
 }
 
 class CoBarButton extends StatelessWidget {
-  const CoBarButton(this.action, {super.key});
+  const CoBarButton(this.action, {super.key, this.textStyle, this.textPaddingH, this.shadow = true});
+
+  /// false 时不画焦散与外阴影（搜索栏里的按钮）。
+  final bool shadow;
 
   final CoBarAction action;
+
+  /// 胶囊文字键的字样与左右内边距，默认 bodyL、`topBar.textButtonPaddingH`；搜索栏“取消”用 14sp medium、16dp（SearchBarFunctionButton）。
+  final TextStyle? textStyle;
+  final double? textPaddingH;
 
   @override
   Widget build(BuildContext context) {
@@ -367,9 +341,10 @@ class CoBarButton extends StatelessWidget {
             constraints: BoxConstraints(minHeight: _t.buttonSize, minWidth: _t.textButtonMinWidth),
             child: Center(
               widthFactor: 1,
+              heightFactor: 1, // 不随父级行高拉伸（搜索栏行高 52dp，胶囊应为 40dp）
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: _t.textButtonPaddingH),
-                child: Text(action.text!, maxLines: 1, style: CoTokens.type.bodyL.toTextStyle(color: tint)),
+                padding: EdgeInsets.symmetric(horizontal: textPaddingH ?? _t.textButtonPaddingH),
+                child: Text(action.text!, maxLines: 1, style: (textStyle ?? CoTokens.type.bodyL.toTextStyle()).copyWith(color: tint)),
               ),
             ),
           );
@@ -388,6 +363,7 @@ class CoBarButton extends StatelessWidget {
             fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
             shape: shape,
             spotlight: action.enabled ? CoSpotlightSpec.opaqueMedium2 : null,
+            shadow: shadow,
             child: inner,
           ),
         ),

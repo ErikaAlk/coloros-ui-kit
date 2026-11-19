@@ -73,8 +73,10 @@ class _CoChipTabState extends State<CoChipTab> with SingleTickerProviderStateMix
 /// 单选 Chip 标签栏。选中项变化时自动滚入可见区域。
 class CoChipTabBar extends StatefulWidget {
   const CoChipTabBar({super.key, required this.tabs, required this.selectedIndex, required this.onSelected, this.enabled = true,
-    this.icons, this.counts, this.redDots = const {}});
+    this.icons, this.counts, this.redDots = const {}, this.padding});
   final List<String> tabs;
+  /// 滚动内容的内边距，默认左右 16dp（与卡片外边距对齐，首尾标签不贴屏边）。
+  final EdgeInsetsGeometry? padding;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final bool enabled;
@@ -104,7 +106,9 @@ class _CoChipTabBarState extends State<CoChipTabBar> {
     if (widget.icons != null && widget.icons!.length != widget.tabs.length || widget.counts != null && widget.counts!.length != widget.tabs.length ||
         widget.redDots.any((index) => index < 0 || index >= widget.tabs.length)) { throw ArgumentError('标签附件数量或位置无效'); }
     if (_keys.length != widget.tabs.length) _keys = List.generate(widget.tabs.length, (_) => GlobalKey());
-    return SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(mainAxisSize: MainAxisSize.min, children: [
+    // 不裁剪：选中标签的阴影和焦散会伸出标签栏
+    return SingleChildScrollView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none,
+      padding: widget.padding ?? EdgeInsets.symmetric(horizontal: CoTokens.list.cardMarginH), child: Row(mainAxisSize: MainAxisSize.min, children: [
       for (var i = 0; i < widget.tabs.length; i++) ...[
         if (i > 0) SizedBox(width: CoTokens.chipTab.gap),
         CoChipTab(key: _keys[i], text: widget.tabs[i], selected: i == widget.selectedIndex, enabled: widget.enabled, onTap: () => widget.onSelected(i),

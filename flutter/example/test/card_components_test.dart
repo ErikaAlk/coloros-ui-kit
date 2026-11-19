@@ -7,6 +7,7 @@ void main() {
     const body = ValueKey('内容'), surface = ValueKey('卡片边界');
     await tester.pumpWidget(WidgetsApp(color: const Color(0xff000000), builder: (_, _) => Column(children: [
       const CoCard(child: SizedBox(key: body, height: 20)),
+      SizedBox(height: CoTokens.list.cardGapMin),
       CoCardRow(position: CoCardPosition.full, cardBuilder: (_, card) => SizedBox(key: surface, child: card),
         children: const [Text('卡片行')]),
     ])));

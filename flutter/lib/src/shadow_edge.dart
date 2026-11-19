@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import 'tokens.g.dart';
+import 'shader_asset.dart';
 
 // 着色器样式常量来自 token（material.shadowEdge）；生成的每个预设是独立类型，这里转成统一结构。
 class _Edge {
@@ -123,7 +124,7 @@ class _CoShadowEdgeState extends State<CoShadowEdge> {
   @override
   void initState() {
     super.initState();
-    _program ??= ui.FragmentProgram.fromAsset('packages/coloros_ui_kit/shaders/shadow_edge.frag');
+    _program ??= coLoadShader('shadow_edge.frag');
     _program!.then((p) {
       if (mounted) setState(() => _shader = p.fragmentShader());
     });

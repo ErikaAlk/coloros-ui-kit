@@ -15,11 +15,13 @@ final _n = CoTokens.numericKeyboard;
 /// 三列四行数字键盘。lightEffect 启用 COUI 径向光和内阴影；animateEntry 在进入组件或 false→true 时逐键显示。
 class CoNumericKeyboard extends StatefulWidget {
   const CoNumericKeyboard({super.key, required this.onDigit, this.enabled = true, this.leftAction, this.onLeftAction, this.rightAction, this.onRightAction,
-    this.lightEffect = false, this.animateEntry = false});
+    this.lightEffect = false, this.animateEntry = false, this.leftActionLabel, this.rightActionLabel});
   final ValueChanged<int> onDigit;
   final bool enabled, lightEffect, animateEntry;
   final Widget? leftAction, rightAction;
   final VoidCallback? onLeftAction, onRightAction;
+  /// 侧边操作给读屏的名称（侧边内容是图标时必须传，例如"删除"）。
+  final String? leftActionLabel, rightActionLabel;
   @override
   State<CoNumericKeyboard> createState() => _CoNumericKeyboardState();
 }
@@ -136,7 +138,7 @@ class _CoNumericKeyboardState extends State<CoNumericKeyboard> with TickerProvid
         }, child: Transform.scale(scale: widget.enabled ? _scale[index].value : 1, child: key));
     } else { key = CoTouchMotion(enabled: active, child: key); }
     return Transform.translate(offset: Offset(0, _n.entryOffset * (1 - translation)), child: Opacity(opacity: alpha,
-      child: Semantics(button: action != null, enabled: active, child: key)));
+      child: Semantics(button: action != null, enabled: active, label: digit == null ? (col == 0 ? widget.leftActionLabel : widget.rightActionLabel) : null, child: key)));
   }
 }
 

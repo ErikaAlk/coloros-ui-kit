@@ -108,6 +108,8 @@ class SampleActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // 示例应用对卡片间距用严格模式：框贴在一起直接崩（DESIGN §6.1）
+        click.erikaalk.coloroskit.components.CoCardSpacing.strict = true
         // A/B 调试：--ez bg true 时用 adb push 到 files/bg.png 的系统应用截图当背景，和原生组件放在同样内容上比
         val bg = if (intent.getBooleanExtra("bg", false)) BitmapFactory.decodeFile(java.io.File(getExternalFilesDir(null), "bg.png").path)?.asImageBitmap() else null
         setContent { CoTheme { if (bg != null) AbBackdrop(bg) else SampleRoot(intent.getStringExtra("page")) } }
@@ -305,7 +307,7 @@ internal fun SampleScreen(openNew: () -> Unit) {
                 ),
             )
         }
-        if (sheet != 0) CoBottomSheet(onDismissRequest = { sheet = 0 }, blur = sheet == 2) {
+        if (sheet != 0) CoBottomSheet(onDismissRequest = { sheet = 0 }, blur = sheet == 2, grouped = true) {
             CoText("设置闹钟", Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp), style = CoTokens.Type.headlineS)
             CoCardGroup {
                 item("响铃时长", trailing = CoTrailing.Menu(durations[duration])) {}
@@ -356,8 +358,7 @@ private fun AbBackdrop(bg: ImageBitmap) {
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    Column(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CoTokens.Color.card.current).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) { content() }
+    click.erikaalk.coloroskit.components.CoCard {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+    }
 }

@@ -4,11 +4,10 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +38,15 @@ import java.util.Locale
 private val T = CoTokens.DateTimePicker
 private val P = CoTokens.Picker
 
-/** 组合选择器的外框：各列关掉自己的线，由这里画中心 ±24dp 两条通栏线，左右缩进 16dp（[inset] 为 false 时不缩进，12 小时制时间选择器）。 */
+/**
+ * 组合选择器的外框：各列关掉自己的线，由这里画中心 ±24dp 两条通栏线，左右缩进 16dp（[inset] 为 false 时不缩进，12 小时制时间选择器）。
+ * 外框占满可用宽度（COUIDatePicker / COUITimePicker 都是 match_parent），各列作为一组水平居中；调用方可以用 modifier 给定宽度。
+ */
 @Composable
 private fun PickerFrame(modifier: Modifier, inset: Boolean = true, content: @Composable () -> Unit) {
     val line = P.line.current
     Box(
-        modifier.height(P.rowHeight * P.rows).drawBehind {
+        modifier.fillMaxWidth().height(P.rowHeight * P.rows).drawBehind {
             val cy = size.height / 2
             val band = P.bandHalf.toPx()
             val i = if (inset) P.lineInset.toPx() else 0f
@@ -217,7 +219,7 @@ fun CoTimeLimitPicker(
             Modifier.width(T.ampmWidth), format = { labels[it] }, showDivider = false, enabled = enabled, semanticLabel = "上午或下午",
             onScrollStopped = { stopped(time.withHour(time.hour % 12 + it * 12)) })
     }
-    PickerFrame(modifier.horizontalScroll(rememberScrollState()).semantics {
+    PickerFrame(modifier.semantics {
         stateDescription = utterance(time)
         if (!enabled) disabled()
     }) {

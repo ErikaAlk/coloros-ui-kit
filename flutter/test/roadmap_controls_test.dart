@@ -51,13 +51,13 @@ void main() {
     expect(selectionOpacity.opacity, lessThan(1));
     await tester.pumpAndSettle();
     expect(selected, DateTime(2028, 2, 29));
-    await tester.tap(find.text('上个月'));
+    await tester.tap(find.bySemanticsLabel('上个月'));
     await tester.pumpAndSettle();
     expect(month, DateTime(2028, 2));
-    await tester.tap(find.text('下个月'));
+    await tester.tap(find.bySemanticsLabel('下个月'));
     await tester.pumpAndSettle();
     expect(month, DateTime(2028, 3));
-    await tester.tap(find.text('下个月'));
+    await tester.tap(find.bySemanticsLabel('下个月'));
     await tester.pumpAndSettle();
     expect(month, DateTime(2028, 3));
     expect(tester.takeException(), isNull);

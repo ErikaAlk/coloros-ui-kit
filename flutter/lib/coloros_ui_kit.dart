@@ -41,6 +41,7 @@ export 'src/components/tab_layout.dart';
 export 'src/components/text_field.dart';
 export 'src/components/tool_tip.dart';
 export 'src/components/top_bar.dart';
+export 'src/card_spacing.dart' show CoCardSpacing, CoNoCardZone, coCardSpacingViolations;
 export 'src/focus.dart';
 export 'src/material_surface.dart';
 export 'src/native.dart';

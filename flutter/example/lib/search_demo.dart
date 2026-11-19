@@ -56,7 +56,7 @@ class _SearchDemoState extends State<SearchDemo> {
                   _search.currentState!.cancel();
                   setState(() => _tab = 0);
                 })
-              : ListView(padding: EdgeInsets.zero, children: [
+              : ListView(padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: CoTokens.list.listBottomPadding), children: [
                   CoCardGroup(items: [
                     for (final alarm in _descending ? matches.reversed : matches)
                       CoListItem(title: alarm.name, summary: alarm.days, position: CoCardPosition.full,

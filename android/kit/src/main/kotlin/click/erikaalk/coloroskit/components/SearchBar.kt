@@ -1,5 +1,6 @@
 package click.erikaalk.coloroskit.components
 
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -31,9 +32,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -43,6 +46,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -105,9 +109,10 @@ fun CoSearchBar(
         modifier.fillMaxWidth().height(S.height).padding(horizontal = S.paddingH),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        navigation?.let { CoBarButton(it); Spacer(Modifier.width(S.buttonGap)) }
+        // 搜索栏里的胶囊和按钮都没有外阴影（不走 ToolbarMaterialEffectDelegate），与顶栏按钮不同
+        navigation?.let { BarButton(it, shadow = false); Spacer(Modifier.width(S.buttonGap)) }
         CoMaterialSurface(
-            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false) },
+            material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, false, shadow = false) },
             fallbackColor = fallback,
             shape = CoCapsuleShape,
             modifier = Modifier.weight(1f).height(S.capsuleHeight)
@@ -142,17 +147,17 @@ fun CoSearchBar(
             Modifier.collapse({ 1f - p() }, S.outerScaleEdit),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            actions.forEach { Spacer(Modifier.width(S.buttonGap)); CoBarButton(it) }
+            actions.forEach { Spacer(Modifier.width(S.buttonGap)); BarButton(it, shadow = false) }
         }
-        // “取消”功能键：从 0.5 放大进来
-        Box(Modifier.collapse(p, S.functionScaleFrom)) {
-            Box(
-                Modifier.padding(start = S.buttonGap).heightIn(min = S.buttonSize).widthIn(max = S.functionMaxWidth)
-                    .clickable(remember { MutableInteractionSource() }, indication = null, enabled = state.editing) { state.cancel() }
-                    .semantics { role = Role.Button },
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(cancelText, maxLines = 1, style = TextStyle(fontSize = S.functionTextSize, color = c.label1.current))
+        // “取消”功能键：顶栏材质胶囊（SearchBarFunctionButton），从 0.5 放大进来
+        Box(Modifier.collapse(p, S.functionScaleFrom, S.functionBlurFrom)) {
+            Box(Modifier.padding(start = S.buttonGap).widthIn(max = S.functionMaxWidth)) {
+                BarButton(
+                    CoBarAction(cancelText, onClick = { state.cancel() }, text = cancelText),
+                    textStyle = TextStyle(fontSize = S.functionTextSize, fontWeight = FontWeight(S.functionTextWeight)),
+                    textPaddingH = S.functionPaddingH,
+                    shadow = false,
+                )
             }
         }
     }
@@ -172,7 +177,8 @@ class CoSearchBarState {
  * 按进度 [f]（0 收起、1 展开）缩放、淡入，并把占位宽度按同一进度收放；只在布局与绘制阶段读进度，不重组。
  * 弹簧回冲时宽度可以略超，透明度截在 [0, 1]。
  */
-private fun Modifier.collapse(f: () -> Float, scaleFrom: Float) = this
+/** [blurFromPx] > 0 时入场过程中模糊半径从它降到 0（取消键，COUISearchBar.updateBlurWithAnimationProgress；API 31+）。 */
+private fun Modifier.collapse(f: () -> Float, scaleFrom: Float, blurFromPx: Float = 0f) = this
     .layout { m, c ->
         val pl = m.measure(c.copy(minWidth = 0, maxWidth = Constraints.Infinity))
         val w = (pl.width * f().coerceAtLeast(0f)).roundToInt().coerceAtMost(c.maxWidth)
@@ -184,6 +190,8 @@ private fun Modifier.collapse(f: () -> Float, scaleFrom: Float) = this
         scaleX = s; scaleY = s
         alpha = v.coerceIn(0f, 1f)
         clip = false
+        val r = blurFromPx * (1f - v.coerceIn(0f, 1f))
+        renderEffect = if (r > 0.5f && Build.VERSION.SDK_INT >= 31) BlurEffect(r, r, TileMode.Decal) else null
     }
 
 /** 搜索图标（24dp 放大镜，线宽 1.8dp）：按常见形状自绘，不含 OPPO 图标资源。 */
