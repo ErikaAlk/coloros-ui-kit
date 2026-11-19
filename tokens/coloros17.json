@@ -1910,20 +1910,20 @@
     }
   },
   "chat": {
-    "$comment": "聊天（spec 10）。布局与交互参考 X 私信（2026-11-16 在 PJZ110 上看过 X 的私信页，尺寸以本库 40dp 圆钮为尺子量得〔推〕），视觉全部用本库 token：自己的气泡主题色、对方的 color.fill8、正文 type.bodyXL、容器与按钮用 COUI 材质和面板",
-    "bubbleMaxWidth": 0.78,
+    "$comment": "聊天（spec 10）。布局与交互参考 X 私信（2026-11-16 在 PJZ110 上看过 X 的私信页，尺寸以本库 40dp 圆钮为尺子量得〔推〕），视觉全部用本库 token：自己的气泡主题色、对方的 color.fill8、正文 type.bodyXL、容器与按钮用 COUI 材质和面板。2026-11-18 在 X 私信真机上量了气泡：单行高 38dp（左右 14、上下 8dp，胶囊）、多行圆角 20dp、最宽为行宽 0.82（360dp 屏上 270dp）、同一人连续消息间隔 5dp 且不收角（bubbleTightRadius 与 bubbleRadius 相同）",
+    "bubbleMaxWidth": 0.82,
     "conversation": {
-      "$comment": "spec 10 §8、§10：头像用库内 48dp 规格，行高与文字间距参考短信会话列表。",
-      "avatar": "48dp", "minHeight": "80dp", "paddingH": "16dp", "paddingV": "10dp", "avatarGap": "16dp", "previewGap": "3dp"
+      "$comment": "spec 10 §8：X 私信会话列表真机量得（2026-11-18，PJZ110）：头像 56dp、距屏幕左 16dp，文字距头像 16dp，行距 80dp，时间距右 16dp；名字行中心到预览行中心约 21.7dp，按 bodyXL 22sp / bodyL 20sp 行高取预览间隔 1dp",
+      "avatar": "56dp", "minHeight": "80dp", "paddingH": "16dp", "paddingV": "12dp", "avatarGap": "16dp", "previewGap": "1dp"
     },
     "bubbleRadius": "20dp",
-    "bubbleTightRadius": "6dp",
+    "bubbleTightRadius": "20dp",
     "bubblePaddingH": "14dp",
-    "bubblePaddingV": "9dp",
+    "bubblePaddingV": "8dp",
     "mediaRadius": "20dp",
     "jumboEmojiSize": "36sp",
     "jumboEmojiMax": 3,
-    "groupGap": "2dp",
+    "groupGap": "5dp",
     "senderGap": "12dp",
     "metaTop": "4dp",
     "avatarSize": "32dp",

@@ -1101,23 +1101,23 @@ object CoTokens {
         }
     }
     object Chat {
-        val bubbleMaxWidth = 0.78f
+        val bubbleMaxWidth = 0.82f
         object Conversation {
-            val avatar = (48).dp
+            val avatar = (56).dp
             val minHeight = (80).dp
             val paddingH = (16).dp
-            val paddingV = (10).dp
+            val paddingV = (12).dp
             val avatarGap = (16).dp
-            val previewGap = (3).dp
+            val previewGap = (1).dp
         }
         val bubbleRadius = (20).dp
-        val bubbleTightRadius = (6).dp
+        val bubbleTightRadius = (20).dp
         val bubblePaddingH = (14).dp
-        val bubblePaddingV = (9).dp
+        val bubblePaddingV = (8).dp
         val mediaRadius = (20).dp
         val jumboEmojiSize = (36).sp
         val jumboEmojiMax = 3
-        val groupGap = (2).dp
+        val groupGap = (5).dp
         val senderGap = (12).dp
         val metaTop = (4).dp
         val avatarSize = (32).dp
