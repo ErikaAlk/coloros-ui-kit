@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 聊天按 X 私信真机量得（2026-11-18）调整：气泡上下内边距 9 → 8dp（单行 38dp）、最宽 0.78 → 0.82 行宽、同一人连续消息间隔 2 → 5dp 且不再收角（`bubbleTightRadius` 改为与 `bubbleRadius` 同为 20dp）；会话列表头像 48 → 56dp、上下 10 → 12dp、预览间隔 3 → 1dp。
+
 - 真机对照（17.0.1.202，120fps）：标签切换两端与设置一致（200ms COUIEase）；“移除动画”下系统只停页面转场、COUI 组件弹簧照常，本库两端全部瞬切，差异记在 spec 07 §7.5 待定；Flutter 示例的时刻选择器卡片补左右 16dp，与时钟新建闹钟一致。
 
 - 搜索栏外阴影按 COUI 恢复：两端 `CoSearchBar` 新增 `shadow: CoSearchBarShadow`（Always / EditOnly / None），默认 EditOnly，同系统设置——常态没有阴影，进入编辑态时进度过 0.8 后焦散与外阴影渐显。`SystemMaterial.Presets.topBarButton` 新增按强度渐显的重载，Flutter `CoMaterialSurface` / `CoBarButton` 新增 `shadowFraction`。之前“搜索栏不走 ToolbarMaterialEffectDelegate、没有阴影”的判断只对常态成立。
