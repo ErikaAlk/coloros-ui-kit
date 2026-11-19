@@ -41,6 +41,7 @@ abstract final class CoTokens {
   static final CoTokensTabLayout tabLayout = const CoTokensTabLayout._();
   static final CoTokensSearchBar searchBar = const CoTokensSearchBar._();
   static final CoTokensPageTransition pageTransition = const CoTokensPageTransition._();
+  static final CoTokensPhotoTransition photoTransition = const CoTokensPhotoTransition._();
   static final CoTokensMotion motion = const CoTokensMotion._();
   static final CoTokensChat chat = const CoTokensChat._();
   static final CoTokensChoice choice = const CoTokensChoice._();
@@ -1397,6 +1398,18 @@ final class CoTokensPageTransition {
   final exit = const CoCurve(0.3, 0.15, 0.3, 1.0);
   final popEnter = const CoCurve(0.3, 0.26, 0.4, 1.0);
   final popExit = const CoCurve(0.25, 0.1, 0.3, 1.0);
+}
+
+final class CoTokensPhotoTransition {
+  const CoTokensPhotoTransition._();
+  final enterPosition = const Duration(milliseconds: 288);
+  final enterBackground = const Duration(milliseconds: 300);
+  final exitPosition = const Duration(milliseconds: 210);
+  final exitBackground = const Duration(milliseconds: 300);
+  final lightDuration = const Duration(milliseconds: 250);
+  final enterCurve = const CoPolynomialCurve([-1.398, 41.388, -237.747, 840.233, -2010.859, 3245.998, -3446.339, 2294.411, -865.54, 140.822]);
+  final exitCurve = const CoPolynomialCurve([0.298, 16.093, -38.414, -91.937, 725.368, -1923.402, 2826.048, -2424.209, 1136.005, -224.856]);
+  final backgroundCurve = const CoCurve(0.3, 0.0, 0.1, 1.0);
 }
 
 final class CoTokensMotionSpatial {

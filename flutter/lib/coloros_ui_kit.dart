@@ -33,6 +33,7 @@ export 'src/components/floating_navigation_bar.dart';
 export 'src/components/list.dart';
 export 'src/components/number_picker.dart';
 export 'src/components/page_route.dart';
+export 'src/components/photo_transition.dart';
 export 'src/components/scroll_bar.dart';
 export 'src/components/search_bar.dart';
 export 'src/components/swipe.dart';

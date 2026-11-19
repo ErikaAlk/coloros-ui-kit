@@ -58,8 +58,12 @@ def is_curve(v):
     return isinstance(v, dict) and set(v) == {"x1", "y1", "x2", "y2"}
 
 
+def is_polynomial(v):
+    return isinstance(v, dict) and set(v) == {"polynomial"} and isinstance(v["polynomial"], list) and len(v["polynomial"]) == 10
+
+
 def is_leaf_dict(v):
-    return is_themed(v) or is_spring(v) or is_type(v) or is_curve(v)
+    return is_themed(v) or is_spring(v) or is_type(v) or is_curve(v) or is_polynomial(v)
 
 
 def num(s):
@@ -105,6 +109,8 @@ class Lang:
             return self.type_(v)
         if is_curve(v):
             return self.curve(v["x1"], v["y1"], v["x2"], v["y2"])
+        if is_polynomial(v):
+            return self.polynomial(v["polynomial"])
         raise ValueError(f"无法识别的值：{v!r}")
 
 
@@ -122,6 +128,7 @@ class KitKotlin(Lang):
     def spring(self, b, r): return f"CoSpring({fnum(b)}, {fnum(r)})"
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({fnum(a)}, {fnum(b)}, {fnum(c)}, {fnum(d)})"
+    def polynomial(self, a): return "CoPolynomialCurve(floatArrayOf(" + ", ".join(fnum(x) for x in a) + "))"
 
     def emit(self, tree):
         out = [f"// {HEADER}", "package click.erikaalk.coloroskit.tokens", "",
@@ -174,6 +181,7 @@ class Dart(Lang):
     def spring(self, b, r): return f"CoSpring({float(b)!r}, {float(r)!r})"
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
+    def polynomial(self, a): return "CoPolynomialCurve([" + ", ".join(repr(float(x)) for x in a) + "])"
 
     def emit(self, tree):
         self.classes = []
@@ -223,6 +231,7 @@ class TypeScript(Lang):
     def spring(self, b, r): return f"{{ bounce: {num(b)}, response: {num(r)} }}"
     def type_(self, v): return f"{{ size: {self.leaf(v['size'])}, lineHeight: {self.leaf(v['lineHeight'])}, weight: {v['weight']} }}"
     def curve(self, a, b, c, d): return f"[{num(a)}, {num(b)}, {num(c)}, {num(d)}]"
+    def polynomial(self, a): return "{ polynomial: [" + ", ".join(num(x) for x in a) + "] }"
 
     def emit(self, tree):
         out = [f"// {HEADER}",
@@ -249,6 +258,9 @@ class TypeScript(Lang):
 def dtcg_node(value):
     if is_curve(value):
         return {"$type": "cubicBezier", "$value": [value[key] for key in ("x1", "y1", "x2", "y2")]}
+    if is_polynomial(value):
+        # DTCG 没有多项式缓动；系数按 y = Σ aᵢ·t^(i+1) / Σaᵢ（截到 0–1）保存为扩展。
+        return {"$extensions": {"click.erikaalk.polynomial10": value["polynomial"]}}
     if isinstance(value, dict):
         group = {key: dtcg_node(child) for key, child in value.items() if not key.startswith("$")}
         if "$comment" in value:

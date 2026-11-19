@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **照片转场**（相册 17.9.24，spec 07 §10）：Compose、Flutter 新增 `CoPhotoTransition` 与几何函数 `coPhotoTransitionFrame`，照片从 centerCrop 缩略图放大到 fit 全屏、再缩回；位置与背景两段独立动画，打开 288 / 300ms、关闭 210 / 300ms，`light` 对应 250ms 机型。新增 token `photoTransition`；生成器支持十次多项式曲线（`{"polynomial": [...]}` → `CoPolynomialCurve`，DTCG 作为扩展导出）。两端示例新增“照片转场”页（渐变色块，不含真实图片）。
+
 - 搜索栏“取消”改为顶栏材质胶囊（两端，COUISearchBar 默认即时搜索类型的 SearchBarFunctionButton）：高 40dp、左右 16dp、14sp medium；入场在平移、缩放、淡入之外加模糊半径 30px → 0（`searchBar.functionBlurFrom`，Compose 需 API 31+）。`searchBar.functionTextSize` 16sp → 14sp，新增 `functionTextWeight`。
 - 搜索栏里的胶囊、返回键和右侧按钮不再画焦散与外阴影（系统搜索栏不走 ToolbarMaterialEffectDelegate）。`SystemMaterial.Presets.topBarButton`、Flutter `CoMaterialSurface`、`CoBarButton` 新增 `shadow` 参数，默认 true。
 - Flutter `CoBarButton` 文字胶囊不再随父级行高拉伸（之前在 52dp 的搜索栏行里被拉成 52dp 高）。

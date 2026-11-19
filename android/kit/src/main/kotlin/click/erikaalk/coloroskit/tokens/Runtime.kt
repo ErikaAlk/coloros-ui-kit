@@ -44,6 +44,33 @@ data class CoCurve(val x1: Float, val y1: Float, val x2: Float, val y2: Float) {
     fun <T> tween(durationMillis: Int, delayMillis: Int = 0): TweenSpec<T> = androidx.compose.animation.core.tween(durationMillis, delayMillis, easing)
 }
 
+/**
+ * 十次多项式缓动（相册 `Polynomial10Interpolator`）：y = Σ aᵢ·t^(i+1) / Σaᵢ，结果截到 0–1。
+ * 系数和必须大于 0、个数必须为 10，与原实现的检查相同。
+ */
+class CoPolynomialCurve(factors: FloatArray) {
+    private val a = factors.copyOf()
+    private val scale: Float
+
+    init {
+        require(a.size == 10) { "多项式缓动需要 10 个系数，实际 ${a.size}" }
+        val sum = a.sum()
+        require(sum > 0f) { "多项式缓动的系数和必须大于 0，实际 $sum" }
+        scale = 1f / sum
+    }
+
+    fun transform(t: Float): Float {
+        var p = t
+        var y = 0f
+        for (c in a) { y += c * p; p *= t }
+        return (y * scale).coerceIn(0f, 1f)
+    }
+
+    val easing: Easing get() = Easing(::transform)
+
+    fun <T> tween(durationMillis: Int, delayMillis: Int = 0): TweenSpec<T> = androidx.compose.animation.core.tween(durationMillis, delayMillis, easing)
+}
+
 /** 完整行盒：不裁首行上方和末行下方的行距（Compose 默认会裁）。组件里手写 TextStyle 带行高时都要带上它。 */
 val CoFullLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 

@@ -1074,6 +1074,16 @@ export const CoTokens = {
     popEnter: [0.3, 0.26, 0.4, 1],
     popExit: [0.25, 0.1, 0.3, 1],
   },
+  photoTransition: {
+    enterPosition: 288,
+    enterBackground: 300,
+    exitPosition: 210,
+    exitBackground: 300,
+    lightDuration: 250,
+    enterCurve: { polynomial: [-1.398, 41.388, -237.747, 840.233, -2010.859, 3245.998, -3446.339, 2294.411, -865.54, 140.822] },
+    exitCurve: { polynomial: [0.298, 16.093, -38.414, -91.937, 725.368, -1923.402, 2826.048, -2424.209, 1136.005, -224.856] },
+    backgroundCurve: [0.3, 0, 0.1, 1],
+  },
   motion: {
     spatial: {
       fast: { bounce: 0.2, response: 0.28 },

@@ -25,6 +25,36 @@ final class CoCurve {
   Curve get curve => Cubic(x1, y1, x2, y2);
 }
 
+/// 十次多项式缓动（相册 `Polynomial10Interpolator`）：y = Σ aᵢ·t^(i+1) / Σaᵢ，结果截到 0–1。
+final class CoPolynomialCurve {
+  const CoPolynomialCurve(this.factors);
+
+  final List<double> factors;
+
+  Curve get curve => _PolynomialCurve(factors);
+}
+
+final class _PolynomialCurve extends Curve {
+  _PolynomialCurve(this.factors)
+      : assert(factors.length == 10),
+        _scale = 1 / factors.fold<double>(0, (a, b) => a + b) {
+    assert(_scale > 0, '多项式缓动的系数和必须大于 0');
+  }
+
+  final List<double> factors;
+  final double _scale;
+
+  @override
+  double transformInternal(double t) {
+    var p = t, y = 0.0;
+    for (final c in factors) {
+      y += c * p;
+      p *= t;
+    }
+    return (y * _scale).clamp(0.0, 1.0);
+  }
+}
+
 /// COUI 弹簧：阻尼比 = 1 − bounce，刚度 = (2π / response)²，质量 1。
 final class CoSpring {
   const CoSpring(this.bounce, this.response);
