@@ -17,4 +17,22 @@ void main() {
     expect(tester.getSize(cancel).height, CoTokens.searchBar.capsuleHeight);
     expect(tester.getSize(find.byWidgetPredicate((w) => w is CoBarButton && w.action.text == null)), const Size.square(40));
   });
+
+  // 17.0.1.202 真机：COUI 按 max/min 宽度插值胶囊，弹簧过冲时尾部总宽仍随进度线性变化
+  test('编辑态过冲时外部圆钮组与“取消”的总宽随进度线性变化', () {
+    const outer = 100.0, cancel = 140.0;
+    for (final p in [0.0, 0.4, 1.0, 1.028, 1.1]) {
+      final total = outer * (1 - p).clamp(0.0, 1.0) + cancel * coTrailingFraction(p, outer, cancel);
+      expect(total, closeTo(outer + (cancel - outer) * p, 1e-9));
+    }
+    expect(coTrailingFraction(1.028, 0, cancel), 1.028);
+  });
+
+  test('搜索栏阴影：editOnly 在进度 0.8 之后渐显', () {
+    expect(coSearchShadowFraction(CoSearchBarShadow.editOnly, 0), 0);
+    expect(coSearchShadowFraction(CoSearchBarShadow.editOnly, 0.9), closeTo(0.5, 1e-9));
+    expect(coSearchShadowFraction(CoSearchBarShadow.editOnly, 1.03), closeTo(1, 1e-9));
+    expect(coSearchShadowFraction(CoSearchBarShadow.always, 0), 1);
+    expect(coSearchShadowFraction(CoSearchBarShadow.none, 1), 0);
+  });
 }

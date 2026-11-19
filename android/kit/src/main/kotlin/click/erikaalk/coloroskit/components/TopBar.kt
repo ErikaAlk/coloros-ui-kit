@@ -241,7 +241,7 @@ fun CoBarButton(action: CoBarAction) = BarButton(action)
 
 /** [textStyle] / [textPaddingH] 给搜索栏“取消”这类字号不同的胶囊文字键用（SearchBarFunctionButton：14sp medium，左右 16dp）。 */
 @Composable
-internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type.bodyL.toTextStyle(), textPaddingH: Dp = T.textButtonPaddingH, shadow: Boolean = true) {
+internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type.bodyL.toTextStyle(), textPaddingH: Dp = T.textButtonPaddingH, shadow: Float = 1f) {
     val c = CoTokens.Color
     val circle = action.text == null
     val shape = if (circle) CoCircleShape else CoCapsuleShape
@@ -278,7 +278,7 @@ internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type
             )
         } else {
             CoMaterialSurface(
-                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle, shadow) },
+                material = { ctx, d -> SystemMaterial.Presets.topBarButton(ctx, d, circle, shadowFraction = shadow) },
                 fallbackColor = fallback,
                 shape = shape,
                 modifier = touch,

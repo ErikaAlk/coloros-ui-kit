@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,11 +15,32 @@ import 'top_bar.dart';
 
 final _s = CoTokens.searchBar;
 
+/// 搜索栏的焦散外阴影（COUISearchBar.updateDropShadow，与顶栏按钮同款：焦散 level2 + 外阴影等级 6）。
+/// COUI 默认 [always]；系统设置的搜索页都调用 setNoShadowInNormalState(true)，即 [editOnly]（17.0.1.202 浅色真机截图确认）。
+enum CoSearchBarShadow {
+  /// 常态和编辑态都有阴影（COUI 默认）。
+  always,
+
+  /// 常态没有；进入编辑态时进度过 0.8 后渐显，到 1 时完整（系统设置的做法）。
+  editOnly,
+
+  /// 不画阴影。
+  none,
+}
+
+/// 编辑进度 → 阴影强度。[CoSearchBarShadow.editOnly] 同 COUISearchBar.remapShadowProgress：≤ 0.8 为 0，之后线性到 1。
+double coSearchShadowFraction(CoSearchBarShadow mode, double progress) => switch (mode) {
+      CoSearchBarShadow.always => 1,
+      CoSearchBarShadow.none => 0,
+      CoSearchBarShadow.editOnly => ((progress.clamp(0.0, 1.0) - 0.8) / 0.2).clamp(0.0, 1.0),
+    };
+
 /// ColorOS 17 搜索栏（COUISearchBar，spec 03 §7）。整高 52dp，40dp 材质胶囊（与顶栏按钮同一套 TOP_BAR 预设、CAPSULE_1 描边）。
 ///
 /// 两个状态：常态是胶囊 + 右侧外部圆钮（[actions]）；点进胶囊进入编辑态，外部钮缩到 0.8 并收起，
 /// 右侧“取消”功能键从 0.5 放大进来，弹簧 (0.25, 0.5)。点“取消”清空、收键盘、回常态。
-/// [navigation] 是左侧返回键（40dp 圆，距胶囊 12dp），两个状态都在。
+/// [navigation] 是左侧返回键（40dp 圆，距胶囊 10dp），两个状态都在。
+/// [shadow] 控制胶囊与按钮的焦散外阴影，默认同系统设置：常态没有，进入编辑态时渐显。
 ///
 /// 编辑中按系统返回要退出编辑：用 `GlobalKey<CoSearchBarState>` 调 [CoSearchBarState.cancel]，
 /// 或者在 PopScope 里判断 [onEditingChange] 报告的状态。
@@ -33,7 +56,10 @@ class CoSearchBar extends StatefulWidget {
     this.navigation,
     this.actions = const [],
     this.enabled = true,
+    this.shadow = CoSearchBarShadow.editOnly,
   });
+
+  final CoSearchBarShadow shadow;
 
   final TextEditingController controller;
   final String hint;
@@ -105,14 +131,14 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
 
   /// 按进度 [f]（0 收起、1 展开）缩放、淡入，占位宽度按同一进度收放；弹簧回冲时宽度可以略超，透明度截在 [0, 1]。
   /// [blurFromPx] > 0 时入场过程中模糊半径（物理像素）从它降到 0（取消键，COUISearchBar.updateBlurWithAnimationProgress）。
-  Widget _collapse(double f, double scaleFrom, Widget child, {double blurFromPx = 0}) {
+  Widget _collapse(double f, double scaleFrom, Widget child, {double blurFromPx = 0, double outerWidth = 0}) {
     final r = blurFromPx * (1 - f.clamp(0.0, 1.0));
     Widget c = Transform.scale(scale: scaleFrom + (1 - scaleFrom) * f.clamp(0.0, 1.2), child: child);
     if (r > 0.5 && f > 0) {
       final sigma = (r * 0.57735 + 0.5) / MediaQuery.devicePixelRatioOf(context);
       c = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal), child: c);
     }
-    return Align(alignment: Alignment.centerLeft, widthFactor: f < 0 ? 0 : f, child: Opacity(opacity: f.clamp(0.0, 1.0), child: c));
+    return _CollapseWidth(fraction: f, outerWidth: outerWidth, child: Opacity(opacity: f.clamp(0.0, 1.0), child: c));
   }
 
   @override
@@ -123,12 +149,12 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
     final textColor = (e ? c.label1 : c.label3).of(dark), hintColor = (e ? c.label2 : c.label3).of(dark);
     final accent = CoThemeColor.of(context).primary.of(dark);
     final text = widget.controller.text;
-    final capsule = GestureDetector(
+    Widget capsuleWith(double sf) => GestureDetector(
       onTap: e ? _focus.requestFocus : null,
       behavior: HitTestBehavior.opaque,
       child: CoMaterialSurface(
         preset: CoMaterialPreset.topBarCapsule,
-        shadow: false,
+        shadowFraction: sf,
         fallbackColor: (dark ? c.fillSolid : c.bar).of(dark),
         shape: coCapsuleShape,
         child: Container(
@@ -186,13 +212,13 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
             animation: _springs,
             builder: (context, _) {
               final p = _p.value;
+              final sf = coSearchShadowFraction(widget.shadow, p);
               return Row(children: [
-                // 搜索栏里的胶囊和按钮都没有外阴影（不走 ToolbarMaterialEffectDelegate），与顶栏按钮不同
-                if (widget.navigation != null) ...[CoBarButton(widget.navigation!, shadow: false), SizedBox(width: _s.buttonGap)],
-                Expanded(child: TextFieldTapRegion(groupId: _focus, child: capsule)),
+                if (widget.navigation != null) ...[CoBarButton(widget.navigation!, shadowFraction: sf), SizedBox(width: _s.buttonGap)],
+                Expanded(child: TextFieldTapRegion(groupId: _focus, child: capsuleWith(sf))),
                 if (widget.actions.isNotEmpty)
                   _collapse(1 - p, _s.outerScaleEdit, Row(mainAxisSize: MainAxisSize.min, children: [
-                    for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a, shadow: false)],
+                    for (final a in widget.actions) ...[SizedBox(width: _s.buttonGap), CoBarButton(a, shadowFraction: sf)],
                   ])),
                 // “取消”功能键：顶栏材质胶囊（SearchBarFunctionButton），从 0.5 放大进来
                 _collapse(
@@ -208,11 +234,13 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
                         textStyle: TextStyle(fontSize: _s.functionTextSize, fontWeight: FontWeight.w500,
                             fontVariations: [FontVariation('wght', _s.functionTextWeight.toDouble())]),
                         textPaddingH: _s.functionPaddingH,
-                        shadow: false,
+                        shadowFraction: sf,
                       ),
                     ),
                   ),
                   blurFromPx: _s.functionBlurFrom,
+                  // 外部圆钮组的自然宽度：越过 1 时“取消”扣掉这部分，尾部总宽保持线性（同 COUI 按 max/min 宽度插值胶囊）
+                  outerWidth: widget.actions.length * (_s.buttonGap + _s.buttonSize),
                 ),
               ]);
             },
@@ -220,6 +248,57 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
         ),
       ),
     );
+  }
+}
+
+/// “取消”槽的宽度比例：p ≤ 1 时就是 p；越过 1 时扣掉外部圆钮组（宽 [outer]）已收到 0 后多出的那份，保持尾部总宽线性。
+@visibleForTesting
+double coTrailingFraction(double p, double outer, double cancel) =>
+    p <= 1 || outer <= 0 || cancel <= 0 ? p : math.max(0, p - (p - 1) * outer / cancel);
+
+/// 按子组件自然宽度的比例占位（左对齐、不裁剪）。宽度比例由 [coTrailingFraction] 给出。
+class _CollapseWidth extends SingleChildRenderObjectWidget {
+  const _CollapseWidth({required this.fraction, required this.outerWidth, super.child});
+
+  final double fraction;
+  final double outerWidth;
+
+  @override
+  _RenderCollapseWidth createRenderObject(BuildContext context) => _RenderCollapseWidth(fraction, outerWidth);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderCollapseWidth r) => r
+    ..fraction = fraction
+    ..outerWidth = outerWidth;
+}
+
+class _RenderCollapseWidth extends RenderShiftedBox {
+  _RenderCollapseWidth(this._fraction, this._outerWidth) : super(null);
+
+  double _fraction, _outerWidth;
+  set fraction(double v) {
+    if (v == _fraction) return;
+    _fraction = v;
+    markNeedsLayout();
+  }
+
+  set outerWidth(double v) {
+    if (v == _outerWidth) return;
+    _outerWidth = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final c = child;
+    if (c == null) {
+      size = constraints.smallest;
+      return;
+    }
+    c.layout(BoxConstraints(maxHeight: constraints.maxHeight), parentUsesSize: true);
+    final f = coTrailingFraction(_fraction, _outerWidth, c.size.width);
+    size = constraints.constrain(Size(c.size.width * math.max(0, f), c.size.height));
+    (c.parentData! as BoxParentData).offset = Offset(0, (size.height - c.size.height) / 2);
   }
 }
 

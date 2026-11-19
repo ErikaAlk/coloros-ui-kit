@@ -204,10 +204,15 @@ class CoMaterialSurface extends StatelessWidget {
     this.enabled = true,
     this.fraction = 1,
     this.shadow = true,
+    this.shadowFraction = 1,
   });
 
-  /// false 时不画焦散与外阴影（搜索栏里的胶囊和按钮，COUISearchBar 不挂 elevation）。
+  /// false 时不画焦散与外阴影。
   final bool shadow;
+
+  /// 焦散与外阴影的强度（0–1），同 COUISearchBar.updateDropShadow：焦散色 alpha × f，外阴影高度 × f。
+  /// 原生材质模式（[CoNative.systemMaterial]）下只按 0.5 切换有无，避免每帧重建平台视图。
+  final double shadowFraction;
 
   final CoMaterialPreset preset;
   final Color fallbackColor;
@@ -224,6 +229,7 @@ class CoMaterialSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     CoNative.ensureStarted();
     final dark = CoTheme.darkOf(context);
+    final sf = shadowFraction.clamp(0.0, 1.0);
     return ValueListenableBuilder(
       valueListenable: CoNative.materialState,
       builder: (context, s, _) {
@@ -232,7 +238,7 @@ class CoMaterialSurface extends StatelessWidget {
           final sh = shape;
           final radius = sh is RoundedRectangleBorder && sh.borderRadius is BorderRadius ? (sh.borderRadius as BorderRadius).topLeft.x : null;
           return _NativeMaterial(key: ValueKey(s.stroke), preset: preset, dark: dark, enabled: enabled, spotlight: spotlight, cornerRadius: radius,
-              fallbackColor: fallbackColor, fraction: fraction, shadow: shadow, child: child);
+              fallbackColor: fallbackColor, fraction: fraction, shadow: shadow && shadowFraction >= 0.5, child: child);
         }
         final Widget surface;
         if (!s.materialOff && CoDrawableMaterial.of(context)) {
@@ -270,13 +276,14 @@ class CoMaterialSurface extends StatelessWidget {
                 : BackdropFilter.grouped(filter: ui.ImageFilter.compose(outer: colors, inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)), child: edged),
           );
           // 焦散跟描边开关走（isCausticShadowEffectEnable：描边开且 OS ≥ 40.12）
-          final caustic = !shadow || s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
+          final cs = !shadow || sf <= 0 || s.viewMaterial && !s.stroke ? null : _causticFor(preset, dark, fraction, !s.viewMaterial || s.chipTabCaustic);
+          final caustic = cs == null || sf >= 1 ? cs : (color: cs.color.withValues(alpha: cs.color.a * sf), bottom: cs.bottom, sdf: cs.sdf);
           surface = caustic == null ? blurred : _CausticGlow(spec: caustic, child: blurred);
         }
         final independentCaustic = preset == CoMaterialPreset.chipTab && s.chipTabCaustic && (s.materialOff || !approximate || CoDrawableMaterial.of(context));
         final layered = independentCaustic ? _CausticGlow(spec: _causticFor(preset, dark, fraction, true)!, child: surface) : surface;
-        final outer = shadow ? _shadowFor(preset, s.materialOff, fraction, s.chipTabCaustic) : null;
-        final shadowed = outer == null ? layered : CustomPaint(painter: _ShadowPainter(shape, outer.$1, outer.$2), child: layered);
+        final outer = shadow && sf > 0 ? _shadowFor(preset, s.materialOff, fraction, s.chipTabCaustic) : null;
+        final shadowed = outer == null ? layered : CustomPaint(painter: _ShadowPainter(shape, outer.$1, outer.$2 * sf), child: layered);
         final spot = spotlight;
         if (spot == null || s.materialOff) return shadowed;
         return CoSpotlight(spec: spot, shape: shape, child: shadowed);
