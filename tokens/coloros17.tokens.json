@@ -11168,7 +11168,7 @@
     "buttonGap": {
       "$type": "dimension",
       "$value": {
-        "value": 12.0,
+        "value": 10.0,
         "unit": "px"
       },
       "$extensions": {
@@ -11343,7 +11343,7 @@
         1.0
       ]
     },
-    "$description": "COUISearchBar（spec 03 §7）。胶囊与外部圆钮用顶栏同一套材质预设（CAPSULE_1 / CIRCLE_1）；输入色 color.label1，提示色 color.label2，禁用 color.label3；弹簧取高端档；功能键（取消）在默认的即时搜索类型下是顶栏材质胶囊 SearchBarFunctionButton：高 40dp（normal_background_height），左右 16dp（functional_button_text_padding_horizontal），couiTextAppearanceButton 14sp medium，色 couiColorPrimaryText（2026-11-18 真机设置搜索量得 60×40dp）；入场时平移 + 缩放 + 淡入，同时模糊半径从 functionBlurFrom 降到 0（COUISearchBar.BLUR_RADIUS_MAX，updateBlurWithAnimationProgress），融球省略；iconStartGap / endGap 是胶囊内图标区左侧与右端的留白（coui_search_bar_inner_search_icon_start_gap / edittext_end_gap，2026-11-17 真机 A/B 对照设置首页确认）"
+    "$description": "COUISearchBar（spec 03 §7）。胶囊与外部圆钮用顶栏同一套材质预设（CAPSULE_1 / CIRCLE_1）；输入色 color.label1，提示色 color.label2，禁用 color.label3；弹簧取高端档；功能键（取消）在默认的即时搜索类型下是顶栏材质胶囊 SearchBarFunctionButton：高 40dp（normal_background_height），左右 16dp（functional_button_text_padding_horizontal），couiTextAppearanceButton 14sp medium，色 couiColorPrimaryText（2026-11-18 真机设置搜索量得 60×40dp）；入场时平移 + 缩放 + 淡入，同时模糊半径从 functionBlurFrom 降到 0（COUISearchBar.BLUR_RADIUS_MAX，updateBlurWithAnimationProgress），融球省略；buttonGap 是胶囊与返回键、外部圆钮、“取消”胶囊之间的间距（coui_search_bar_outer_button_gap_between_background / functional_button_start_gap，ColorOS 17.0.1.202 由 12dp 改为 10dp，相册 17.24.76 与设置一致）；iconStartGap / endGap 是胶囊内图标区左侧与右端的留白（coui_search_bar_inner_search_icon_start_gap / edittext_end_gap，2026-11-17 真机 A/B 对照设置首页确认）"
   },
   "pageTransition": {
     "duration": {

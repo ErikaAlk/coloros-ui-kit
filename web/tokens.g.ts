@@ -1032,7 +1032,7 @@ export const CoTokens = {
     height: 52,
     capsuleHeight: 40,
     buttonSize: 40,
-    buttonGap: 12,
+    buttonGap: 10,
     iconArea: 36,
     iconSize: 24,
     iconStartGap: 4,

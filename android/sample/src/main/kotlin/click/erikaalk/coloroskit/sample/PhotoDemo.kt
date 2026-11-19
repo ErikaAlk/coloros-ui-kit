@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -39,7 +40,9 @@ import click.erikaalk.coloroskit.tokens.CoTokens
 /** 演示用照片：只用渐变色块，不放任何真实图片。宽高比各不相同，好看出缩略图裁剪到整图的变化。 */
 private class DemoPhoto(val size: Size, val colors: List<Color>)
 
+// 第一张是浅灰白，真机录屏时可按亮度阈值逐帧跟踪可见区域（其余色块的灰度都低于 230）
 private val photos = List(24) { i ->
+    if (i == 0) return@List DemoPhoto(Size(16f, 10f), listOf(Color(0xFFFFFFFF), Color(0xFFF0F0F0)))
     val ratios = listOf(Size(4f, 3f), Size(3f, 4f), Size(1f, 1f), Size(16f, 9f), Size(9f, 16f))
     val hue = (i * 47) % 360f
     DemoPhoto(ratios[i % ratios.size], listOf(Color.hsv(hue, 0.55f, 0.95f), Color.hsv((hue + 60) % 360f, 0.7f, 0.6f)))
@@ -58,7 +61,7 @@ internal fun PhotoScreen(onBack: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     BackHandler(expanded) { expanded = false }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
-    val corner = CoTokens.Radius.xs
+    val corner = 0.dp // 相册照片网格的缩略图是直角（PJZ110 17.0.1.202 录屏）
     Box(Modifier.fillMaxSize().background(CoTokens.Color.bgGrouped.current)) {
         LazyVerticalGrid(
             GridCells.Fixed(4), Modifier.fillMaxSize(), grid, PaddingValues(top = top, start = 2.dp, end = 2.dp, bottom = 32.dp),
@@ -69,6 +72,8 @@ internal fun PhotoScreen(onBack: () -> Unit) {
                     photos[i],
                     Modifier
                         .aspectRatio(1f)
+                        // 转场期间藏起来源缩略图，否则放大的照片底下还留着一张（相册同样隐藏）
+                        .alpha(if (opened == i) 0f else 1f)
                         .clip(RoundedCornerShape(corner))
                         .onGloballyPositioned { bounds[i] = it.boundsInRoot() }
                         .clickable { opened = i; expanded = true },

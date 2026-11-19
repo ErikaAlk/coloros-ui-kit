@@ -19,10 +19,10 @@ void main() {
     await tester.pump();
     expect(find.byType(CoPhotoTransition), findsOneWidget);
     await tester.pumpAndSettle();
-    // 第一张是 4:3 横图：铺满 360dp 宽
+    // 第一张是 16:10 浅色图：铺满 360dp 宽
     final photo = find.descendant(of: find.byType(CoPhotoTransition), matching: find.byType(DecoratedBox));
     expect(tester.getRect(photo).width, closeTo(360, 0.5));
-    expect(tester.getRect(photo).height, closeTo(270, 0.5));
+    expect(tester.getRect(photo).height, closeTo(225, 0.5));
     await tester.tap(photo);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(CoPhotoTransition), findsOneWidget);

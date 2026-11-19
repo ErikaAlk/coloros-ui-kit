@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **跟进 ColorOS 17.0.1.202**（相册 17.24.76、设置 17.0.0）：搜索栏胶囊与返回键、外部圆钮、“取消”胶囊的间距 12dp → 10dp（`searchBar.buttonGap`）。其余 COUI 常量、资源和 oplus-framework 材质接口无变化，照片转场参数不变。见 research/ColorOS-17.0.1.202-跟进.md。
+- 真机 120fps 录屏对照：照片转场（两端）与相册一致，页面打开 / 返回位移（两端）与设置一致，结果写进 spec 07 §7.1、§10。照片转场示例改为直角缩略图，转场期间隐藏来源缩略图；`CoPhotoTransition` 文档说明调用方要隐藏来源缩略图。
+
 - **照片转场**（相册 17.9.24，spec 07 §10）：Compose、Flutter 新增 `CoPhotoTransition` 与几何函数 `coPhotoTransitionFrame`，照片从 centerCrop 缩略图放大到 fit 全屏、再缩回；位置与背景两段独立动画，打开 288 / 300ms、关闭 210 / 300ms，`light` 对应 250ms 机型。新增 token `photoTransition`；生成器支持十次多项式曲线（`{"polynomial": [...]}` → `CoPolynomialCurve`，DTCG 作为扩展导出）。两端示例新增“照片转场”页（渐变色块，不含真实图片）。
 
 - 搜索栏“取消”改为顶栏材质胶囊（两端，COUISearchBar 默认即时搜索类型的 SearchBarFunctionButton）：高 40dp、左右 16dp、14sp medium；入场在平移、缩放、淡入之外加模糊半径 30px → 0（`searchBar.functionBlurFrom`，Compose 需 API 31+）。`searchBar.functionTextSize` 16sp → 14sp，新增 `functionTextWeight`。
