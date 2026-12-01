@@ -21,7 +21,7 @@ K = CoTokens.desktop
 
 
 def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.BOTTOM, align: rules.Align = rules.Align.CENTER) -> rules.Placement:
-    """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §6）。"""
+    """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §2）。"""
     top_left = anchor.mapToGlobal(QPoint(0, 0))
     a = rules.Rect(top_left.x(), top_left.y(), top_left.x() + anchor.width(), top_left.y() + anchor.height())
     screen = (anchor.screen() or QGuiApplication.primaryScreen()).availableGeometry()
@@ -129,7 +129,7 @@ class _ToastCard(QWidget):
 
 
 class ToastHost(QWidget):
-    """轻提示容器（spec 12 §5）：覆盖在窗口上、只占底部，距底 24；悬停时暂停计时并展开堆叠；Esc 不关闭，Tab 可以进入。"""
+    """轻提示容器（spec 12 §3）：覆盖在窗口上、只占底部，距底 24；悬停时暂停计时并展开堆叠；Esc 不关闭，Tab 可以进入。"""
 
     def __init__(self, window: QWidget):
         super().__init__(window)
@@ -230,7 +230,7 @@ class ToastHost(QWidget):
 
 
 class SortableList(QListWidget):
-    """拖拽排序列表（spec 12 §7）：鼠标移动 5 起拖，靠近上下边缘 56 以内自动滚动；
+    """拖拽排序列表（spec 12 §4）：鼠标移动 5 起拖，靠近上下边缘 56 以内自动滚动；
     Alt+↑ / Alt+↓ 用键盘移动当前项；右键菜单有上移、下移、移到最前、移到最后。顺序变化时发出 reordered。"""
 
     reordered = Signal(list)

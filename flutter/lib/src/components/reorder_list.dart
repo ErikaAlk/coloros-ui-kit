@@ -60,7 +60,7 @@ class CoReorderItem {
   final Widget Function(Widget child) handle;
 }
 
-/// 可拖拽排序的列表（spec 12 §7）。整行触控长按起拖（鼠标移动起拖），手柄按下即拖；靠近上下边缘自动滚动；
+/// 可拖拽排序的列表（spec 12 §4）。整行触控长按起拖（鼠标移动起拖），手柄按下即拖；靠近上下边缘自动滚动；
 /// 每一行带“上移、下移、移到最前、移到最后”的无障碍操作。松手才调用 [onReorder]。行数到几十行为止，更长的列表先分组。
 class CoReorderableList<T> extends StatefulWidget {
   const CoReorderableList({

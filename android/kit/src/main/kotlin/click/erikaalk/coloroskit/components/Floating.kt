@@ -27,7 +27,7 @@ enum class CoFloatingAlign { Start, Center, End }
 data class CoFloatingPlacement(val x: Float, val y: Float, val side: CoFloatingSide, val maxHeight: Float, val arrow: Float)
 
 /**
- * 锚定浮层的定位（spec 12 §6，四端同一规则）：间距 → 翻转 → 平移 → 限高 → 箭头。
+ * 锚定浮层的定位（spec 12 §2，四端同一规则）：间距 → 翻转 → 平移 → 限高 → 箭头。
  * [bounds] 是可用区域（窗口扣掉边缘留白，折叠屏再扣掉铰链另一侧，见 [coFloatingBounds]）。所有长度同一单位。
  */
 fun coFloatingPlacement(

@@ -40,7 +40,7 @@ export function coCurveTransition(curve: CoCurve, ms: number): Transition {
 /** 减少动态效果时直接到位（spec 07 §7.5）。 */
 export const coInstant: Transition = { duration: 0 };
 
-/** 各场景的进出场参数（spec 12 §2）。数值全部来自 token。 */
+/** 各场景的进出场参数（spec 12 §1.4）。数值全部来自 token。 */
 export const coMotion = {
   pressIn: CoTokens.touchMotion.candyPress,
   pressOut: CoTokens.touchMotion.candyRelease,

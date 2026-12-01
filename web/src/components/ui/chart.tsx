@@ -42,7 +42,7 @@ export type ChartProps = {
   className?: string;
 };
 
-/** 图表：默认一条主题色系列；柱状图整体用中性色，只把 highlight 那一根上主题色。坐标轴、气泡、空与加载状态见 spec 12 §8。 */
+/** 图表：默认一条主题色系列；柱状图整体用中性色，只把 highlight 那一根上主题色。坐标轴、气泡、空与加载状态见 spec 12 §5。 */
 export function Chart({ title, summary, data, xKey, xLabel = '类别', highlight, series, format = (value) => value.toLocaleString('zh-CN'), state = 'ready', emptyTitle = '无数据', onRetry, action, className }: ChartProps) {
   const id = useId();
   const reduced = useCoReducedMotion();

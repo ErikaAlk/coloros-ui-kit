@@ -85,7 +85,7 @@
   | focus / focusOutline | #1FFF7700 / #66EB6E00 | #33F08222 / #66F08222 |
 
   来源 `Theme.COUI.Orange`（笔记 NoteBook 的 `HomeAppTheme` 继承它），相册、设置、文档的 COUI 资源里同名颜色一致。
-  onPrimary 不在替换范围内，各主题都是白。组件里几项等于主题色的 token（`dialog.buttonTextColor`、
+  COUI 的 onPrimary 不在替换范围内，各主题都是白；本库的取值见 §1.5。组件里几项等于主题色的 token（`dialog.buttonTextColor`、
   `progress.ringTrack`、`toolTip.bg`）是蓝主题下的值，Compose 组件改从 `CoThemeColor` 取。
 - **未确认**：代码里的"壁纸"分支只选到固定色相。真正的壁纸取色值是否由系统主题引擎直接替换资源，反编译里看不到。
 
@@ -106,9 +106,22 @@
 | Ninth | #C35570 |
 | Tenth | #63E5A7 |
 
-其余角色取对应 `couiSingle*` 原始资源：`primaryContainer` 亮色 alpha 为 0x26、暗色为 **0x4D**；`primaryDisabled` 两种模式均为 0x4D；`focus` 亮色 0x1F、暗色 0x33；`focusOutline` 两种模式均为 0x66。暗色只覆盖 LightNormal 和 ColorFocusNormal，其余继承默认资源。onPrimary 为白色。
+其余角色取对应 `couiSingle*` 原始资源：`primaryContainer` 亮色 alpha 为 0x26、暗色为 **0x4D**；`primaryDisabled` 两种模式均为 0x4D；`focus` 亮色 0x1F、暗色 0x33；`focusOutline` 两种模式均为 0x66。暗色只覆盖 LightNormal 和 ColorFocusNormal，其余继承默认资源。onPrimary 为白色。本库对 primaryText 与 onPrimary 的修正见 §1.5。
 
 来源〔确〕：Gallery 17.9.24 的 `values/arrays.xml`、`values/styles.xml`、`values/colors.xml` 与 `values-night/colors.xml`，2026-11-17 逐项核实。此组对应原始 Single overlay；Patch.P、Repatch.P 为独立配方，本库未将其混入此组。
+
+### 1.5 可读性修正（本库有意与 COUI 不同）
+
+2026-12-01 用户允许修改不合理的规范。下面几处的 COUI 原值低于可读性下限，本库改用右列的值；对比度按 WCAG 2.2 相对亮度计算，半透明色先与底色合成。
+
+| 项 | COUI 原值 | 问题 | 本库 |
+|---|---|---|---|
+| 主色底上的文字、图标（`themeColor.*.onPrimary`） | 各主题都是白 | 橙 2.66、First 2.95、Second 1.52、Third 1.77、Fourth 2.46、Tenth 1.58，低于大字下限 3:1 | 这 6 个主题取 90% 黑（6.55～12.05）；其余仍为白（3.34～5.34，默认蓝 3.80 / 3.37） |
+| 主题色文字（`themeColor.*.primaryText`） | 单色主题与 primary 相同；橙亮色 #EB6E00 | 亮色分组底上橙 2.75、First 2.61、Second 1.34、Third 1.57、Fourth 2.17、Fifth 2.96、Tenth 1.40；暗色浮层上 Sixth 2.36、Ninth 2.92 | 亮：橙 #DF6800、First #EB5C32、Second #A88612、Third #289997、Fourth #569B25、Fifth #4594B2、Tenth #429970；暗：Sixth #D64B5A、Ninth #C45873，均 ≥ 3:1。做法与 COUI 给橙单独配深一档文字色相同 |
+| 输入框浮起的提示、错误文字（`input.hintFloatSize`、`errorTextSize`） | 10sp | 浮起后是字段唯一可见的名称，错误文字是必须读到的内容，比界面最小正文 12 还小 | 12sp |
+| 键盘焦点环 | 主色 40% 描边 | 对白底 1.69、对暗色卡片 2.08，低于非文字元素下限 3:1 | 2dp `label1` 实线（spec 13 §5） |
+
+`Themed` 的取值入口不变：Compose 与 Flutter 的 `CoThemeColor` 多一个带默认值（白）的 `onPrimary`，自定主题色的应用按“白字不足 3:1 就取 90% 黑”自己传。
 
 ## 2. 字体排版
 

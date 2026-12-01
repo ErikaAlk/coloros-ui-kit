@@ -58,7 +58,7 @@ export function useCoCollisionPadding(anchor: RefObject<Element | null>, open: b
   return padding;
 }
 
-/** 统一的定位顺序：间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏（spec 12 §6）。 */
+/** 统一的定位顺序：间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏（spec 12 §2）。 */
 export function coFloatingMiddleware(options: { padding: Padding; gap?: number; arrow?: RefObject<Element | null>; matchWidth?: boolean }): Middleware[] {
   const { padding, gap = F.gap, matchWidth = false } = options;
   return [

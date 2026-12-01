@@ -5,7 +5,7 @@ import 'tokens.g.dart';
 
 final _m = CoTokens.motion;
 
-/// 各场景的进出场参数（spec 12 §2），名称与 Web 的 coMotion、Compose 的 CoMotionSpecs、桌面的 motion.SPECS 相同。
+/// 各场景的进出场参数（spec 12 §1.4），名称与 Web 的 coMotion、Compose 的 CoMotionSpecs、桌面的 motion.SPECS 相同。
 abstract final class CoMotionSpecs {
   static CoSpring get pressIn => CoTokens.touchMotion.candyPress;
   static CoSpring get pressOut => CoTokens.touchMotion.candyRelease;

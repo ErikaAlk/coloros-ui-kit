@@ -95,7 +95,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
     val dark = LocalCoDark.current
     var below by remember { mutableStateOf(true) }
     var maxHeight by remember { mutableStateOf(Dp.Infinity) }
-    // 统一定位规则（spec 12 §6）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；四周透明边按阴影留
+    // 统一定位规则（spec 12 §2）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；四周透明边按阴影留
     val provider = remember(density) {
         CoFloatingPositionProvider(density, CoFloatingSide.Bottom, CoFloatingAlign.End, P.anchorGap, outset = P.fallbackElevation) {
             below = it.side == CoFloatingSide.Bottom

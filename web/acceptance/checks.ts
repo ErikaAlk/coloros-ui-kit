@@ -112,7 +112,7 @@ export function targets(page: Page): Promise<Finding[]> {
   });
 }
 
-/** 版式与内容规则：来自美学检查清单里可由页面直接判定的条目，编号与 spec/14 一致。 */
+/** 版式与内容规则：来自美学检查清单里可由页面直接判定的条目，规则名与 skill app-aesthetics-design 的 references/quality-checklist.md 一致。 */
 export function craft(page: Page): Promise<Finding[]> {
   return page.evaluate(() => {
     const found: { rule: string; where: string; detail: string }[] = [];

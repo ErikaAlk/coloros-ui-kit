@@ -9,7 +9,7 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sign
 
-/** 各场景的进出场参数（spec 12 §2），名称与 Web 的 coMotion、Dart 的 CoMotionSpecs、桌面的 motion.SPECS 相同。 */
+/** 各场景的进出场参数（spec 12 §1.4），名称与 Web 的 coMotion、Dart 的 CoMotionSpecs、桌面的 motion.SPECS 相同。 */
 object CoMotionSpecs {
     val pressIn: CoSpring = CoTokens.TouchMotion.candyPress
     val pressOut: CoSpring = CoTokens.TouchMotion.candyRelease

@@ -118,7 +118,7 @@ private class TipPosition(private val d: Density, private val onPlace: (Boolean,
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val arrowH = with(d) { T.arrowHeight.toPx() }
         val anchor = Rect(anchorBounds.left.toFloat(), anchorBounds.top.toFloat(), anchorBounds.right.toFloat(), anchorBounds.bottom.toFloat())
-        // 统一定位规则（spec 12 §6）。箭尖贴锚点，间距就是箭头高；弹窗上下各留了一份箭头高
+        // 统一定位规则（spec 12 §2）。箭尖贴锚点，间距就是箭头高；弹窗上下各留了一份箭头高
         val placement = with(d) {
             val bounds = coFloatingBounds(
                 Rect(0f, 0f, windowSize.width.toFloat(), windowSize.height.toFloat()), anchor,

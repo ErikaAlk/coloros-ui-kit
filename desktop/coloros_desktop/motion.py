@@ -5,7 +5,7 @@ from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, QVariantAn
 from .runtime import Spring
 from .tokens_g import CoTokens
 
-# 各场景的进出场参数（spec 12 §2），名称与网页 coMotion、Compose CoMotionSpecs、Dart CoMotionSpecs 相同
+# 各场景的进出场参数（spec 12 §1.4），名称与网页 coMotion、Compose CoMotionSpecs、Dart CoMotionSpecs 相同
 SPECS = {
     "pressIn": CoTokens.touchMotion.candyPress,
     "pressOut": CoTokens.touchMotion.candyRelease,

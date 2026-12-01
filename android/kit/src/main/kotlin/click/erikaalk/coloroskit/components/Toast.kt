@@ -97,7 +97,7 @@ class CoToast internal constructor(val id: Long, text: String, description: Stri
     internal var height by mutableIntStateOf(0)
 }
 
-/** 轻提示队列（spec 12 §5）：新的在最前，同屏最多 [CoTokens.Toast.visible] 条，悬停、按住或展开时暂停计时。 */
+/** 轻提示队列（spec 12 §3）：新的在最前，同屏最多 [CoTokens.Toast.visible] 条，悬停、按住或展开时暂停计时。 */
 @Stable
 class CoToastState {
     internal val items = mutableStateListOf<CoToast>()
