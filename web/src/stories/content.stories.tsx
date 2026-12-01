@@ -43,7 +43,7 @@ export const 默认: Story = {
 };
 export const 悬停: Story = { render: () => <List />, parameters: { pseudo: { hover: true } } };
 export const 按压: Story = { render: () => <List />, parameters: { pseudo: { active: true } } };
-export const 聚焦: Story = { render: () => <List />, parameters: { pseudo: { focusVisible: true } } };
+export const 聚焦: Story = { render: () => <List />, parameters: { pseudo: { focusVisible: ['button', 'a'] } } };
 export const 选中: Story = { render: () => <List selected="b" /> };
 export const 禁用: Story = { render: () => <List disabled /> };
 export const 空: Story = {

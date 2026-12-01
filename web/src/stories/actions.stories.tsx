@@ -46,7 +46,7 @@ const All = (props: { disabled?: boolean }) => (
 export const 默认: Story = { render: () => <All /> };
 export const 悬停: Story = { render: () => <All />, parameters: { pseudo: { hover: true } } };
 export const 按压: Story = { render: () => <All />, parameters: { pseudo: { active: true } } };
-export const 聚焦: Story = { render: () => <All />, parameters: { pseudo: { focusVisible: true } } };
+export const 聚焦: Story = { render: () => <All />, parameters: { pseudo: { focusVisible: ['button'] } } };
 export const 禁用: Story = { render: () => <All disabled /> };
 export const 加载: Story = {
   render: () => (

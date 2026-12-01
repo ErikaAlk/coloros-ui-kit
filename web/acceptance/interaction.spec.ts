@@ -194,9 +194,14 @@ test.describe('轻提示', () => {
   test('同屏最多三条，展开后间距 12', async ({ page }, info) => {
     await open(page, story('反馈-轻提示与进度--堆叠'), 'light');
     await expect(page.locator('[data-sonner-toast][data-visible=true]')).toHaveCount(CoTokens.toast.visible);
+    await settle(page);
+    const size = page.viewportSize() ?? { width: 0, height: 0 };
+    const front = await box(page, '[data-sonner-toast][data-front=true]');
+    expect(Math.abs(front.x + front.width / 2 - size.width / 2)).toBeLessThan(1.5);
+    expect(front.x).toBeGreaterThanOrEqual(CoTokens.toast.marginH - 1);
+    expect(front.width).toBeLessThanOrEqual(CoTokens.toast.maxWidth + 1);
     test.skip(touch(info.project.name));
-    const front = page.locator('[data-sonner-toast][data-front=true]');
-    await front.hover();
+    await page.locator('[data-sonner-toast][data-front=true]').hover();
     await page.waitForTimeout(900);
     const ys = await page.locator('[data-sonner-toast][data-visible=true]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).sort((a, b) => a.top - b.top).map((b) => [b.top, b.bottom]));
     const gap = (ys[1]?.[0] ?? 0) - (ys[0]?.[1] ?? 0);

@@ -21,7 +21,7 @@ export type ChartPoint = Record<string, string | number | null>;
 
 const color = (role: ChartSeries['role'] = 'accent') => (role === 'accent' ? 'var(--co-color-primary)' : role === 'muted' ? 'var(--co-chart-muted)' : `var(--co-chart-category${role})`);
 /** 分类色之外再用线型区分，不只靠颜色。 */
-const dash = (index: number) => [undefined, '6 4', '2 3', '10 4 2 4', '1 4'][index % 5];
+const dash = (index: number) => [undefined, '6 4', '2 3', '10 4 2 4', '1 8'][index % 5];
 
 export type ChartProps = {
   /** 图表标题，同时是读屏名称。 */

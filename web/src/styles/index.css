@@ -331,6 +331,18 @@
   font-family: inherit !important;
 }
 
+/* 窄屏同样按内容宽度居中，最宽 360，两侧留边 */
+@media (max-width: 600px) {
+  [data-sonner-toaster] {
+    width: calc(100% - 2 * var(--co-toast-margin-h)) !important;
+  }
+
+  [data-sonner-toaster] [data-sonner-toast] {
+    width: fit-content !important;
+    max-width: min(var(--co-toast-max-width), 100%) !important;
+  }
+}
+
 [data-sonner-toast] {
   transition:
     transform var(--co-toast-stack-duration) var(--co-toast-stack-ease),

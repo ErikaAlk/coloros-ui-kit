@@ -156,7 +156,7 @@ function Row<T extends SortableItem>({
         type="button"
         disabled={disabled}
         aria-label={`拖动排序：${item.label}`}
-        className="grid size-(--co-d-handle) shrink-0 cursor-grab touch-none place-items-center rounded-full text-label2 active:cursor-grabbing disabled:text-label3"
+        className="grid size-(--co-d-handle) shrink-0 cursor-grab touch-none place-items-center rounded-full text-label2 -outline-offset-2 active:cursor-grabbing disabled:text-label3"
       >
         <Icon as={GripVertical} size="menu" />
       </button>

@@ -49,7 +49,7 @@ export const 展示卡片: Story = { render: () => <Cards /> };
 export const 边框流光: Story = { render: () => <Cards beam /> };
 export const 悬停: Story = { render: () => <Cards />, parameters: { pseudo: { hover: true } } };
 export const 按压: Story = { render: () => <Hero />, parameters: { pseudo: { active: true } } };
-export const 聚焦: Story = { render: () => <Hero />, parameters: { pseudo: { focusVisible: true } } };
+export const 聚焦: Story = { render: () => <Hero />, parameters: { pseudo: { focusVisible: ['button'] } } };
 export const 选中: Story = {
   name: '选中（数值变化）',
   render: function Render() {

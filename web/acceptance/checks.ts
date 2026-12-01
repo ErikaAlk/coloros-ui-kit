@@ -17,11 +17,11 @@ export async function open(page: Page, target: Target, theme: Theme, reducedMoti
 /** 等页面上的动画全部结束。 */
 export async function settle(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity), undefined, { timeout: 4000 });
-  // 由脚本逐帧驱动的弹簧不在 getAnimations 里，等主要元素的位置连续 120ms 不变
+  // 由脚本逐帧驱动的弹簧不在 getAnimations 里，等主要元素的位置与文字连续 120ms 不变
   await page.evaluate(
     () =>
       new Promise<void>((done) => {
-        const read = () => JSON.stringify([...document.querySelectorAll('[data-slot], [data-sonner-toast]')].map((el) => el.getBoundingClientRect()));
+        const read = () => JSON.stringify([...document.querySelectorAll('[data-slot], [data-sonner-toast]')].map((el) => [el.getBoundingClientRect(), el.textContent]));
         const start = performance.now();
         let last = read();
         let since = start;

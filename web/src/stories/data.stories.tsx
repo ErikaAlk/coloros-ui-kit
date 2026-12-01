@@ -76,6 +76,6 @@ export const 长列表排序: Story = {
   ),
 };
 export const 按压: Story = { render: () => <Sort />, parameters: { pseudo: { active: true } } };
-export const 聚焦: Story = { render: () => <Sort />, parameters: { pseudo: { focusVisible: true } } };
+export const 聚焦: Story = { render: () => <Sort />, parameters: { pseudo: { focusVisible: ['button'] } } };
 export const 选中: Story = { name: '选中（行悬停）', render: () => <Sort />, parameters: { pseudo: { hover: true } } };
 export const 禁用: Story = { render: () => <Sort disabled /> };

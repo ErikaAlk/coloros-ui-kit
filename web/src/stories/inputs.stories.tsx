@@ -55,7 +55,7 @@ function Form({ disabled = false, error }: { disabled?: boolean; error?: string 
 
 export const 默认: Story = { render: () => <Form /> };
 export const 按压: Story = { render: () => <Form />, parameters: { pseudo: { active: true } } };
-export const 聚焦: Story = { render: () => <Form />, parameters: { pseudo: { focusVisible: true } } };
+export const 聚焦: Story = { render: () => <Form />, parameters: { pseudo: { focusVisible: ['button', 'input', 'textarea', '[role=slider]'] } } };
 export const 禁用: Story = { render: () => <Form disabled /> };
 export const 报错: Story = { render: () => <Form error="名称不能为空" /> };
 export const 选中: Story = {
