@@ -31,10 +31,10 @@ export const 默认: Story = {
       <div className="grid gap-3 medium:grid-cols-2">
         <Card>
           <h2 className="text-d-title">本周阅读</h2>
-          <p className="mt-1 text-d-meta text-label2">4 小时 20 分钟</p>
+          <p className="mt-1 text-d-meta text-label2">6 小时 19 分钟</p>
         </Card>
         <Card>
-          <h2 className="text-d-title">连续天数</h2>
+          <h2 className="text-d-title">连续阅读</h2>
           <p className="mt-1 text-d-meta text-label2">12 天</p>
         </Card>
       </div>

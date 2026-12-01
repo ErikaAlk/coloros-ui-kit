@@ -123,7 +123,7 @@ function Notes({ state = 'ready' }: { state?: 'ready' | 'loading' | 'empty' | 'e
         danger
         onAction={() => {
           setAsk(false);
-          toast.show('笔记已移到最近删除');
+          toast.show('笔记已移至“最近删除”');
         }}
       />
     </>
@@ -154,7 +154,7 @@ function Preferences() {
         <ListGroup>
           <ListRow title="自动同步" trailing={<Switch aria-label="自动同步" defaultChecked />} />
         </ListGroup>
-        <ListGroup title="阅读" footer="笔记会上传到你的云端账号，其他设备登录后可见。">
+        <ListGroup title="阅读" footer="笔记会上传到你的云端账号，其他设备登录后可见">
           <ListRow title="字号" value="标准" onSelect={() => undefined} />
           <ListRow title="行距" value="适中" onSelect={() => undefined} />
           <ListRow title="护眼" trailing={<Switch aria-label="护眼" />} />

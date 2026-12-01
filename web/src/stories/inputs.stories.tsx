@@ -63,10 +63,12 @@ export const 选中: Story = {
     const [value, setValue] = useState('wifi');
     return (
       <RadioGroup aria-label="下载方式" value={value} onValueChange={setValue} className="max-w-md">
-        <RadioRow value="wifi" description="移动网络下暂停">
+        <RadioRow value="wifi">
           仅 Wi-Fi
         </RadioRow>
-        <RadioRow value="all">Wi-Fi 与移动网络</RadioRow>
+        <RadioRow value="all" description="可能消耗移动数据流量">
+          Wi-Fi 与移动网络
+        </RadioRow>
         <RadioRow value="ask" disabled>
           每次询问
         </RadioRow>
@@ -100,7 +102,7 @@ export const 设置页: Story = {
         <ListGroup>
           <ListRow title="自动同步" trailing={<Switch aria-label="自动同步" checked={sync} onCheckedChange={setSync} />} />
         </ListGroup>
-        <ListGroup title="同步范围" footer="笔记会上传到你的云端账号，其他设备登录后可见。">
+        <ListGroup title="同步范围" footer="笔记会上传到你的云端账号，其他设备登录后可见">
           <ListRow title="笔记" trailing={<Switch aria-label="同步笔记" defaultChecked disabled={!sync} />} disabled={!sync} />
           <ListRow title="附件" value="仅 Wi-Fi" onSelect={() => undefined} disabled={!sync} />
         </ListGroup>

@@ -99,7 +99,7 @@ export const 默认: Story = {
             </IconButton>
           }
         >
-          <p className="max-w-60 text-pc-body">此处的笔记保留 30 天，之后永久删除。</p>
+          <p className="max-w-60 text-pc-body">此处的笔记保留 30 天，之后永久删除</p>
         </Popover>
       </div>
     );
@@ -146,7 +146,7 @@ export const 定位: Story = {
       ].map(([name, place]) => (
         <div key={name} className={`absolute ${place}`}>
           <Popover label={`${name}气泡`} trigger={<Button>{name}</Button>}>
-            <p className="w-60 text-pc-body">气泡留在可视区内，箭头指向按钮。</p>
+            <p className="w-60 text-pc-body">仅在连接 Wi-Fi 时同步附件</p>
           </Popover>
         </div>
       ))}

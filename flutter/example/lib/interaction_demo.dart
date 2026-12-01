@@ -33,7 +33,7 @@ class _InteractionDemoState extends State<InteractionDemo> {
             for (final (text, run) in <(String, VoidCallback)>[
               ('普通', () => _toasts.show('笔记已恢复至原笔记本')),
               ('带操作', () => _toasts.show('已归档 3 篇笔记', action: CoToastAction('撤销', () => _toasts.show('已撤销')))),
-              ('失败', () => _toasts.show('无法连接服务器', description: '请检查你的网络设置', kind: CoToastKind.error)),
+              ('失败', () => _toasts.show('无法连接服务器', description: '请检查网络或稍后重试', kind: CoToastKind.error)),
               ('进行中到成功', () => _toasts.track(Future<void>.delayed(const Duration(milliseconds: 1200)), loading: '正在同步…', success: (_) => '已同步', error: (_) => '同步失败，请稍后重试')),
               ('堆叠四条', () => [for (final n in ['一', '二', '三', '四']) _toasts.show('第$n条通知', duration: const Duration(seconds: 8))]),
             ])

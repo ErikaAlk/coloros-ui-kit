@@ -17,17 +17,26 @@ const week = [
   { day: '周六', minutes: 88, last: 64 },
   { day: '周日', minutes: 74, last: 70 },
 ];
+const byKind = [
+  { video: 15, book: 10, excerpt: 5 },
+  { video: 22, book: 12, excerpt: 8 },
+  { video: 18, book: 20, excerpt: 6 },
+  { video: 25, book: 16, excerpt: 10 },
+  { video: 30, book: 22, excerpt: 9 },
+  { video: 40, book: 28, excerpt: 14 },
+  { video: 35, book: 24, excerpt: 12 },
+].flatMap((rest, i) => week.slice(i, i + 1).map((day) => ({ ...day, ...rest })));
 const minutes = (n: number) => `${n} 分钟`;
 const compare: ChartSeries[] = [
   { key: 'minutes', label: '本周', role: 'accent' },
   { key: 'last', label: '上周', role: 'muted' },
 ];
 
-function Reading({ series, state = 'ready', data = week }: { series: ChartSeries[]; state?: 'ready' | 'loading' | 'empty' | 'error'; data?: typeof week }) {
+function Reading({ series, state = 'ready', data = week, summary = '本周共 379 分钟，比上周多 81 分钟' }: { series: ChartSeries[]; state?: 'ready' | 'loading' | 'empty' | 'error'; data?: typeof week; summary?: string }) {
   const [current, setCurrent] = useState(state);
   return (
     <Card>
-      <Chart title="阅读时长" summary="本周共 379 分钟，比上周多 81 分钟" xKey="day" xLabel="日期" highlight="周日" data={data} series={series} format={minutes} state={current} emptyTitle="无阅读记录" onRetry={() => setCurrent('ready')} />
+      <Chart title="阅读时长" summary={summary} xKey="day" xLabel="日期" highlight="周日" data={data} series={series} format={minutes} state={current} emptyTitle="无阅读记录" onRetry={() => setCurrent('ready')} />
     </Card>
   );
 }
@@ -43,9 +52,14 @@ export const 面积: Story = { render: () => <Reading series={[{ key: 'minutes',
 export const 多分类: Story = {
   render: () => (
     <Reading
+      data={byKind}
+      summary="文章 379 分钟，播客 298 分钟，视频 185 分钟，书籍 132 分钟，摘抄 64 分钟"
       series={[
         { key: 'minutes', label: '文章', role: 1 },
         { key: 'last', label: '播客', role: 2 },
+        { key: 'video', label: '视频', role: 3 },
+        { key: 'book', label: '书籍', role: 4 },
+        { key: 'excerpt', label: '摘抄', role: 5 },
       ]}
     />
   ),

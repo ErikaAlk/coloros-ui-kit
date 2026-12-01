@@ -22,7 +22,7 @@ function Toasts({ floatingBar = false }: { floatingBar?: boolean }) {
         <Button onClick={() => toast.show('笔记已恢复至原笔记本')}>普通</Button>
         <Button onClick={() => toast.show('已归档 3 篇笔记', { action: { label: '撤销', onClick: () => toast.show('已撤销') } })}>带操作</Button>
         <Button onClick={() => toast.success('已保存')}>成功</Button>
-        <Button onClick={() => toast.error('无法连接服务器', { description: '请检查你的网络设置' })}>失败</Button>
+        <Button onClick={() => toast.error('无法连接服务器', { description: '请检查网络或稍后重试' })}>失败</Button>
         <Button onClick={() => toast.promise(wait(1200), text)}>同步成功</Button>
         <Button onClick={() => toast.promise(fail(1200), text)}>同步失败</Button>
         <Button
@@ -49,7 +49,7 @@ function Opened({ run }: { run: () => void }) {
 
 const forever = { duration: Number.POSITIVE_INFINITY };
 const showAction = () => void toast.show('已归档 3 篇笔记', { ...forever, action: { label: '撤销', onClick: () => undefined } });
-const showError = () => void toast.error('无法连接服务器', { ...forever, description: '请检查你的网络设置' });
+const showError = () => void toast.error('无法连接服务器', { ...forever, description: '请检查网络或稍后重试' });
 const showLoading = () => void toast.loading('正在同步…');
 const showStack = () => {
   for (const name of ['一', '二', '三', '四']) toast.show(`第${name}条通知`, forever);

@@ -77,7 +77,7 @@ internal fun InteractionScreen(onBack: () -> Unit) {
             fun ColumnScope.act(block: () -> Unit) = { sheet = false; block() }
             CoButton("普通", act { toasts.show("笔记已恢复至原笔记本") }, Modifier.fillMaxWidth())
             CoButton("带操作", act { toasts.show("已归档 3 篇笔记", action = CoToastAction("撤销") { toasts.show("已撤销") }) }, Modifier.fillMaxWidth())
-            CoButton("失败", act { toasts.show("无法连接服务器", "请检查你的网络设置", CoToastKind.Error) }, Modifier.fillMaxWidth())
+            CoButton("失败", act { toasts.show("无法连接服务器", "请检查网络或稍后重试", CoToastKind.Error) }, Modifier.fillMaxWidth())
             CoButton("进行中到成功", act { scope.launch { toasts.track("正在同步…", { _: Unit -> "已同步" }, { "同步失败，请稍后重试" }) { delay(1200) } } }, Modifier.fillMaxWidth())
             CoButton("堆叠四条", act { listOf("一", "二", "三", "四").forEach { toasts.show("第${it}条通知", durationMillis = 8000) } }, Modifier.fillMaxWidth())
         }
