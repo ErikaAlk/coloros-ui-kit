@@ -388,7 +388,7 @@
   --co-seek-bar-fling-damping: 15;
   --co-input-text-size: 0.9375rem;
   --co-input-padding-v: 15px;
-  --co-input-hint-float-size: 0.625rem;
+  --co-input-hint-float-size: 0.75rem;
   --co-input-hint-top: 12px;
   --co-input-line: #0000001f;
   --co-input-line-disabled: #00000019;
@@ -396,7 +396,7 @@
   --co-input-focus-duration: 250ms;
   --co-input-hint-duration: 200ms;
   --co-input-text-disabled: #00000042;
-  --co-input-error-text-size: 0.625rem;
+  --co-input-error-text-size: 0.75rem;
   --co-input-error-gap: 4px;
   --co-input-error-color-duration: 217ms;
   --co-input-shake-amplitude: 5.33px;
@@ -782,12 +782,12 @@
   --co-chart-legend-mark: 8px;
   --co-chart-change: 330ms;
   --co-chart-skeleton-bars: 7;
-  --co-chart-muted: #00000042;
+  --co-chart-muted: #0000006e;
   --co-chart-category1: #0080ffff;
-  --co-chart-category2: #ff7700ff;
-  --co-chart-category3: #00bd13ff;
-  --co-chart-category4: #5a47ffff;
-  --co-chart-category5: #1dbaccff;
+  --co-chart-category2: #d96000ff;
+  --co-chart-category3: #5a47ffff;
+  --co-chart-category4: #007a0cff;
+  --co-chart-category5: #0e95a5ff;
   --co-icon-stroke: 1.4px;
   --co-icon-toolbar: 24px;
   --co-icon-desktop: 20px;
@@ -878,16 +878,17 @@
   --co-tab-layout-indicator: #ffffffe6;
   --co-floating-surface-alpha: 0.78;
   --co-floating-shadow-alpha: 0.4;
-  --co-chart-muted: #ffffff4d;
+  --co-chart-muted: #ffffff66;
   --co-chart-category1: #1a8cffff;
   --co-chart-category2: #f08222ff;
-  --co-chart-category3: #24b232ff;
-  --co-chart-category4: #7161ffff;
-  --co-chart-category5: #25a9b8ff;
+  --co-chart-category3: #8476ffff;
+  --co-chart-category4: #24b232ff;
+  --co-chart-category5: #46d3e2ff;
 }
 [data-theme-color="single-first"] {
   --co-color-primary: #ff6436ff;
-  --co-color-primary-text: #ff6436ff;
+  --co-color-primary-text: #eb5c32ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #ff643626;
   --co-color-primary-disabled: #ff64364d;
   --co-color-focus: #ff64361f;
@@ -896,6 +897,7 @@
 .dark[data-theme-color="single-first"], .dark [data-theme-color="single-first"] {
   --co-color-primary: #ff6436ff;
   --co-color-primary-text: #ff6436ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #ff64364d;
   --co-color-primary-disabled: #ff64364d;
   --co-color-focus: #ff643633;
@@ -903,7 +905,8 @@
 }
 [data-theme-color="single-second"] {
   --co-color-primary: #ffcb1bff;
-  --co-color-primary-text: #ffcb1bff;
+  --co-color-primary-text: #a88612ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #ffcb1b26;
   --co-color-primary-disabled: #ffcb1b4d;
   --co-color-focus: #ffcb1b1f;
@@ -912,6 +915,7 @@
 .dark[data-theme-color="single-second"], .dark [data-theme-color="single-second"] {
   --co-color-primary: #ffcb1bff;
   --co-color-primary-text: #ffcb1bff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #ffcb1b4d;
   --co-color-primary-disabled: #ffcb1b4d;
   --co-color-focus: #ffcb1b33;
@@ -919,7 +923,8 @@
 }
 [data-theme-color="single-third"] {
   --co-color-primary: #38d7d5ff;
-  --co-color-primary-text: #38d7d5ff;
+  --co-color-primary-text: #289997ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #38d7d526;
   --co-color-primary-disabled: #38d7d54d;
   --co-color-focus: #38d7d51f;
@@ -928,6 +933,7 @@
 .dark[data-theme-color="single-third"], .dark [data-theme-color="single-third"] {
   --co-color-primary: #38d7d5ff;
   --co-color-primary-text: #38d7d5ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #38d7d54d;
   --co-color-primary-disabled: #38d7d54d;
   --co-color-focus: #38d7d533;
@@ -935,7 +941,8 @@
 }
 [data-theme-color="single-fourth"] {
   --co-color-primary: #66b92cff;
-  --co-color-primary-text: #66b92cff;
+  --co-color-primary-text: #569b25ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #66b92c26;
   --co-color-primary-disabled: #66b92c4d;
   --co-color-focus: #66b92c1f;
@@ -944,6 +951,7 @@
 .dark[data-theme-color="single-fourth"], .dark [data-theme-color="single-fourth"] {
   --co-color-primary: #66b92cff;
   --co-color-primary-text: #66b92cff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #66b92c4d;
   --co-color-primary-disabled: #66b92c4d;
   --co-color-focus: #66b92c33;
@@ -951,7 +959,8 @@
 }
 [data-theme-color="single-fifth"] {
   --co-color-primary: #4696b4ff;
-  --co-color-primary-text: #4696b4ff;
+  --co-color-primary-text: #4594b2ff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #4696b426;
   --co-color-primary-disabled: #4696b44d;
   --co-color-focus: #4696b41f;
@@ -960,6 +969,7 @@
 .dark[data-theme-color="single-fifth"], .dark [data-theme-color="single-fifth"] {
   --co-color-primary: #4696b4ff;
   --co-color-primary-text: #4696b4ff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #4696b44d;
   --co-color-primary-disabled: #4696b44d;
   --co-color-focus: #4696b433;
@@ -968,6 +978,7 @@
 [data-theme-color="single-sixth"] {
   --co-color-primary: #cd2638ff;
   --co-color-primary-text: #cd2638ff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #cd263826;
   --co-color-primary-disabled: #cd26384d;
   --co-color-focus: #cd26381f;
@@ -975,7 +986,8 @@
 }
 .dark[data-theme-color="single-sixth"], .dark [data-theme-color="single-sixth"] {
   --co-color-primary: #cd2638ff;
-  --co-color-primary-text: #cd2638ff;
+  --co-color-primary-text: #d64b5aff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #cd26384d;
   --co-color-primary-disabled: #cd26384d;
   --co-color-focus: #cd263833;
@@ -984,6 +996,7 @@
 [data-theme-color="single-seventh"] {
   --co-color-primary: #007affff;
   --co-color-primary-text: #007affff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #007aff26;
   --co-color-primary-disabled: #007aff4d;
   --co-color-focus: #007aff1f;
@@ -992,6 +1005,7 @@
 .dark[data-theme-color="single-seventh"], .dark [data-theme-color="single-seventh"] {
   --co-color-primary: #007affff;
   --co-color-primary-text: #007affff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #007aff4d;
   --co-color-primary-disabled: #007aff4d;
   --co-color-focus: #007aff33;
@@ -1000,6 +1014,7 @@
 [data-theme-color="single-eighth"] {
   --co-color-primary: #7e70ffff;
   --co-color-primary-text: #7e70ffff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #7e70ff26;
   --co-color-primary-disabled: #7e70ff4d;
   --co-color-focus: #7e70ff1f;
@@ -1008,6 +1023,7 @@
 .dark[data-theme-color="single-eighth"], .dark [data-theme-color="single-eighth"] {
   --co-color-primary: #7e70ffff;
   --co-color-primary-text: #7e70ffff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #7e70ff4d;
   --co-color-primary-disabled: #7e70ff4d;
   --co-color-focus: #7e70ff33;
@@ -1016,6 +1032,7 @@
 [data-theme-color="single-ninth"] {
   --co-color-primary: #c35570ff;
   --co-color-primary-text: #c35570ff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #c3557026;
   --co-color-primary-disabled: #c355704d;
   --co-color-focus: #c355701f;
@@ -1023,7 +1040,8 @@
 }
 .dark[data-theme-color="single-ninth"], .dark [data-theme-color="single-ninth"] {
   --co-color-primary: #c35570ff;
-  --co-color-primary-text: #c35570ff;
+  --co-color-primary-text: #c45873ff;
+  --co-color-on-primary: #ffffffff;
   --co-color-primary-container: #c355704d;
   --co-color-primary-disabled: #c355704d;
   --co-color-focus: #c3557033;
@@ -1031,7 +1049,8 @@
 }
 [data-theme-color="single-tenth"] {
   --co-color-primary: #63e5a7ff;
-  --co-color-primary-text: #63e5a7ff;
+  --co-color-primary-text: #429970ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #63e5a726;
   --co-color-primary-disabled: #63e5a74d;
   --co-color-focus: #63e5a71f;
@@ -1040,6 +1059,7 @@
 .dark[data-theme-color="single-tenth"], .dark [data-theme-color="single-tenth"] {
   --co-color-primary: #63e5a7ff;
   --co-color-primary-text: #63e5a7ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #63e5a74d;
   --co-color-primary-disabled: #63e5a74d;
   --co-color-focus: #63e5a733;
@@ -1047,7 +1067,8 @@
 }
 [data-theme-color="orange"] {
   --co-color-primary: #ff7700ff;
-  --co-color-primary-text: #eb6e00ff;
+  --co-color-primary-text: #df6800ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #ff770026;
   --co-color-primary-disabled: #ff77004d;
   --co-color-focus: #ff77001f;
@@ -1056,6 +1077,7 @@
 .dark[data-theme-color="orange"], .dark [data-theme-color="orange"] {
   --co-color-primary: #f08222ff;
   --co-color-primary-text: #f08222ff;
+  --co-color-on-primary: #000000e6;
   --co-color-primary-container: #f0822240;
   --co-color-primary-disabled: #f0822266;
   --co-color-focus: #f0822233;

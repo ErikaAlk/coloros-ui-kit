@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -100,13 +101,14 @@ fun CoListItem(
 ) {
     val c = CoTokens.Color
     val interaction = remember { MutableInteractionSource() }
+    val ring = coFocusIndication(RoundedCornerShape(L.cardRadiusNoSmooth))
     var leadW by remember { mutableFloatStateOf(0f) }
     val sw = trailing as? CoTrailing.Switch
     val cb = trailing as? CoTrailing.CheckBox
     val action = when {
-        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
-        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
-        onClick != null -> Modifier.clickable(interaction, indication = null, enabled = enabled, onClick = onClick)
+        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = ring,enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
+        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = ring,enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
+        onClick != null -> Modifier.clickable(interaction, indication = ring,enabled = enabled, onClick = onClick)
         else -> Modifier
     }
 
@@ -157,12 +159,13 @@ fun CoCardRow(
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val ring = coFocusIndication(RoundedCornerShape(L.cardRadiusNoSmooth))
     val sw = trailing as? CoTrailing.Switch
     val cb = trailing as? CoTrailing.CheckBox
     val action = when {
-        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = null, enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
-        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
-        onClick != null || onLongClick != null -> Modifier.combinedClickable(interaction, indication = null, enabled = enabled, role = Role.Button,
+        sw != null -> Modifier.toggleable(sw.checked, interaction, indication = ring,enabled = enabled, role = Role.Switch, onValueChange = sw.onCheckedChange)
+        cb != null -> Modifier.toggleable(cb.checked, interaction, indication = ring,enabled = enabled, role = Role.Checkbox, onValueChange = cb.onCheckedChange)
+        onClick != null || onLongClick != null -> Modifier.combinedClickable(interaction, indication = ring,enabled = enabled, role = Role.Button,
             onLongClick = onLongClick, onClick = onClick ?: {})
         else -> Modifier
     }

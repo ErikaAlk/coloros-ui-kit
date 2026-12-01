@@ -4,6 +4,8 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
@@ -250,6 +252,7 @@ fun <T> CoReorderableList(
                     index == order.lastIndex -> CoCardPosition.Tail
                     else -> CoCardPosition.Middle
                 }
+                val handleInteraction = remember { MutableInteractionSource() }
                 val handle = if (!enabled) Modifier else Modifier
                     .pointerInput(k) { reorderGesture(k, immediate = true) }
                     .onPreviewKeyEvent { event ->
@@ -263,7 +266,8 @@ fun <T> CoReorderableList(
                             else -> false
                         }
                     }
-                    .focusable()
+                    .indication(handleInteraction, coFocusIndication())
+                    .focusable(interactionSource = handleInteraction)
                     .semantics {
                         contentDescription = "拖动排序：${label(item)}"
                         stateDescription = place(index)

@@ -6,7 +6,7 @@ import 'tokens.g.dart';
 
 /// 应用主题色（spec 01 §1.3）：COUI 会被主题替换的那一族颜色。每个应用自己定，默认 COUI 蓝。
 /// 可以用现成的 COUI 主题（[blue]、[orange]），也可以自己构造，按 COUI 的比例派生：容器 15%（暗 25%）、禁用 30%、焦点 12%（暗 20%）、焦点描边取 primaryText 的 40%。
-/// 组件的主题色一律从 [CoThemeColor.of] 取，不直接读 `CoTokens.color.primary*`，那是蓝主题的值。onPrimary 各主题都是白，仍取 `CoTokens.color.onPrimary`。
+/// 组件的主题色一律从 [CoThemeColor.of] 取，不直接读 `CoTokens.color.primary*`，那是蓝主题的值。[onPrimary] 是主色底上的文字和图标，默认白；主色底白字低于 3:1 的主题取 90% 黑（spec 01 §1.5），自定主题按同一条选。
 /// 怎么用（每屏只点一处）见全局 DESIGN.md 第 4 章。
 @immutable
 class CoThemeColor {
@@ -17,9 +17,10 @@ class CoThemeColor {
     required this.primaryDisabled,
     required this.focus,
     required this.focusOutline,
+    this.onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF)),
   });
 
-  final Themed<Color> primary, primaryText, primaryContainer, primaryDisabled, focus, focusOutline;
+  final Themed<Color> primary, primaryText, primaryContainer, primaryDisabled, focus, focusOutline, onPrimary;
 
   static final blue = CoThemeColor(
     primary: CoTokens.color.primary,
@@ -38,29 +39,30 @@ class CoThemeColor {
     primaryDisabled: CoTokens.themeColor.orange.primaryDisabled,
     focus: CoTokens.themeColor.orange.focus,
     focusOutline: CoTokens.themeColor.orange.focusOutline,
+    onPrimary: CoTokens.themeColor.orange.onPrimary,
   );
 
   /// COUIOverlay.Theme.Single，顺序与 coui_theme_arrays_single 一致。
   static final singleFirst = (() { final c = CoTokens.themeColor.singleFirst; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleSecond = (() { final c = CoTokens.themeColor.singleSecond; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleThird = (() { final c = CoTokens.themeColor.singleThird; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleFourth = (() { final c = CoTokens.themeColor.singleFourth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleFifth = (() { final c = CoTokens.themeColor.singleFifth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleSixth = (() { final c = CoTokens.themeColor.singleSixth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleSeventh = (() { final c = CoTokens.themeColor.singleSeventh; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleEighth = (() { final c = CoTokens.themeColor.singleEighth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleNinth = (() { final c = CoTokens.themeColor.singleNinth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
   static final singleTenth = (() { final c = CoTokens.themeColor.singleTenth; return CoThemeColor(primary: c.primary, primaryText: c.primaryText,
-    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline); })();
+    primaryContainer: c.primaryContainer, primaryDisabled: c.primaryDisabled, focus: c.focus, focusOutline: c.focusOutline, onPrimary: c.onPrimary); })();
 
   static final List<CoThemeColor> singles = List.unmodifiable([
     singleFirst, singleSecond, singleThird, singleFourth, singleFifth, singleSixth, singleSeventh, singleEighth, singleNinth, singleTenth,

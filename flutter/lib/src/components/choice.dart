@@ -27,7 +27,7 @@ class CoRadio extends StatelessWidget {
       tween: Tween(end: selected ? 1 : 0),
       duration: Duration(milliseconds: (_q.radioSpring.response * 1000).round()),
       curve: Curves.easeOut,
-      builder: (context, t, _) => CustomPaint(size: Size.square(_q.radioSize), painter: _RadioPainter(t, on, off)),
+      builder: (context, t, _) => CustomPaint(size: Size.square(_q.radioSize), painter: _RadioPainter(t, on, off, tc.onPrimary.resolve(context))),
     );
     if (onTap == null) return dot;
     return Semantics(
@@ -40,10 +40,10 @@ class CoRadio extends StatelessWidget {
 }
 
 class _RadioPainter extends CustomPainter {
-  _RadioPainter(this.t, this.on, this.off);
+  _RadioPainter(this.t, this.on, this.off, this.dot);
 
   final double t;
-  final Color on, off;
+  final Color on, off, dot;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -56,8 +56,8 @@ class _RadioPainter extends CustomPainter {
     }
     if (t > 0) {
       canvas.drawCircle(c, _q.radioOuter, Paint()..color = on.withValues(alpha: on.a * t));
-      // 白心从满圆收到 r6：选中时像实心圆"挖"出中心
-      canvas.drawCircle(c, _q.radioDot + (_q.radioOuter - _q.radioDot) * (1 - t), Paint()..color = _q.radioDotColor.withValues(alpha: t));
+      // 圆心从满圆收到 r6：选中时像实心圆"挖"出中心
+      canvas.drawCircle(c, _q.radioDot + (_q.radioOuter - _q.radioDot) * (1 - t), Paint()..color = dot.withValues(alpha: dot.a * t));
     }
   }
 

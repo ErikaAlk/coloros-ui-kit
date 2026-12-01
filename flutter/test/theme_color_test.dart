@@ -4,12 +4,16 @@ import 'package:coloros_ui_kit/coloros_ui_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+double _contrast(Color fg, Color bg) {
+  final a = Color.alphaBlend(fg, bg).computeLuminance(), b = bg.computeLuminance();
+  return (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+}
+
 void main() {
   test('十种 Single overlay 保留原始亮暗角色', () {
     expect(CoThemeColor.singles, hasLength(10));
     for (final theme in CoThemeColor.singles) {
       expect(theme.primary.dark, theme.primary.light);
-      expect(theme.primaryText.dark, theme.primary.dark);
       expect(theme.primaryContainer.light.a, closeTo(0x26 / 255, 1e-8));
       expect(theme.primaryContainer.dark.a, closeTo(0x4D / 255, 1e-8));
       expect(theme.primaryDisabled.light.a, closeTo(0x4D / 255, 1e-8));
@@ -17,6 +21,14 @@ void main() {
       expect(theme.focus.light.a, closeTo(0x1F / 255, 1e-8));
       expect(theme.focus.dark.a, closeTo(0x33 / 255, 1e-8));
       expect(theme.focusOutline.dark.a, closeTo(0x66 / 255, 1e-8));
+    }
+  });
+  test('主色底上的文字、亮色分组底和暗色浮层上的主题色文字都不低于 3:1（spec 01 §1.5）', () {
+    for (final theme in [CoThemeColor.blue, CoThemeColor.orange, ...CoThemeColor.singles]) {
+      for (final dark in [false, true]) {
+        expect(_contrast(theme.onPrimary.of(dark), theme.primary.of(dark)), greaterThanOrEqualTo(3));
+        expect(_contrast(theme.primaryText.of(dark), dark ? CoTokens.color.surfaceTop.dark : CoTokens.color.bgGrouped.light), greaterThanOrEqualTo(3));
+      }
     }
   });
   // 主题色只有一个入口 CoThemeColor.of。组件直接读 CoTokens.color.primary* 不会报错，只会在别的主题色的应用里悄悄画出一块蓝，所以按源码扫一遍。

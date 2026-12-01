@@ -88,7 +88,7 @@ fun CoButton(
         CoButtonType.Transparent -> B.transparentBg
     }
     val fg = textColor?.takeIf { enabled } ?: when (type) {
-        CoButtonType.Primary -> if (enabled) c.onPrimary.current else B.onPrimaryDisabled.current
+        CoButtonType.Primary -> if (enabled) coThemeColor.onPrimary.current else B.onPrimaryDisabled.current
         CoButtonType.Secondary -> if (enabled) c.label1.current else B.secondaryTextDisabled.current
         CoButtonType.Transparent -> if (enabled) Color.White else B.transparentTextDisabled
     }
@@ -107,7 +107,7 @@ fun CoButton(
         .widthIn(min = if (large) B.largeMinWidth else B.smallMinWidth)
         .coTouchMotion(enabled = enabled)
         .coSpotlight(spot, shape, enabled = enabled)
-        .clickable(interaction, indication = null, enabled = enabled && !loading, onClick = onClick)
+        .clickable(interaction, indication = coFocusIndication(shape), enabled = enabled && !loading, onClick = onClick)
         .semantics { role = Role.Button; if (loading) stateDescription = "正在加载" }
     val content: @Composable BoxScope.() -> Unit = {
         // 材质开启时 COUI 关闭按压遮罩（spec 05）；关闭时遮罩弹簧 (0,0.3)，松手前至少涨到 70%

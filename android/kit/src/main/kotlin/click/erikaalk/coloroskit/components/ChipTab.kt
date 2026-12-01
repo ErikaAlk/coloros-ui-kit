@@ -100,7 +100,7 @@ fun CoChipTab(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
         modifier = modifier.heightIn(min = t.height).widthIn(min = if (iconOnly) t.height else CoTokens.Chip.minWidth, max = if (iconOnly) t.height else CoTokens.Chip.maxWidth)
         .coTouchMotion(enabled = enabled).coSpotlight(spot, CoCapsuleShape, enabled)
         .then(if (nativeStroke) Modifier else Modifier.border(t.strokeWidth, stroke, CoCapsuleShape))
-        .selectable(selected, remember { MutableInteractionSource() }, indication = null, enabled = enabled, role = Role.Tab, onClick = onClick)
+        .selectable(selected, remember { MutableInteractionSource() }, indication = coFocusIndication(CoCapsuleShape), enabled = enabled, role = Role.Tab, onClick = onClick)
         .semantics { contentDescription = listOfNotNull(text, count?.takeUnless { iconOnly }, if (showRedDot && !iconOnly) "有新通知" else null).joinToString("，") }
         ) {
         Row(Modifier.align(Alignment.Center).padding(start = if (iconOnly) t.dotEndPadding else CoTokens.Chip.paddingH,

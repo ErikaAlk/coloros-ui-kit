@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -145,7 +146,7 @@ private fun MenuRow(item: CoMenuItem, onClick: () -> Unit) {
     val color = if (item.enabled) c.label1.current else c.label3.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = P.itemMinHeight)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = item.enabled, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(RoundedCornerShape(P.cornerRadius)), enabled = item.enabled, onClick = onClick)
             .semantics { role = Role.Button; selected = item.checked }
             .padding(horizontal = P.itemPaddingH, vertical = P.itemPaddingV),
         verticalAlignment = Alignment.CenterVertically,

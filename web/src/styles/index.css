@@ -88,6 +88,18 @@
   --co-secondary-bg: var(--co-button-secondary-bg);
 }
 
+/* 高对比度：次要文字与弱化色各升一级，分割线换成实线色 */
+@media (prefers-contrast: more) {
+  :root,
+  .dark {
+    --co-color-label2: var(--co-color-label1-variant);
+    --co-color-label2-variant: var(--co-color-label1-variant);
+    --co-color-label3: color-mix(in srgb, var(--co-color-label1) 60%, transparent);
+    --co-color-divider: color-mix(in srgb, var(--co-color-label1) 60%, transparent);
+    --co-color-control-track: color-mix(in srgb, var(--co-color-label1) 60%, transparent);
+  }
+}
+
 /* 页边距随窗口分级变化 */
 :root {
   --co-page-margin: var(--co-layout-margin-compact);

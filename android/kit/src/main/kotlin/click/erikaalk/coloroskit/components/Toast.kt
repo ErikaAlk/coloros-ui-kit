@@ -310,7 +310,7 @@ private fun ToastCard(toast: CoToast, slot: CoToastSlot, paused: Boolean, front:
             BasicText(
                 action.text,
                 Modifier.padding(start = T.actionGap).widthIn(max = S.actionMaxWidth)
-                    .clickable(remember { MutableInteractionSource() }, indication = null, enabled = !toast.leaving, role = Role.Button) { leave(); action.onClick() },
+                    .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(), enabled = !toast.leaving, role = Role.Button) { leave(); action.onClick() },
                 style = TextStyle(fontSize = S.textSize, fontWeight = FontWeight(S.textWeight), color = coThemeColor.primaryText.current),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )

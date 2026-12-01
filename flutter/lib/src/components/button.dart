@@ -46,7 +46,7 @@ class CoButton extends StatelessWidget {
     final fg =
         (enabled ? textColor : null) ??
         switch (type) {
-          CoButtonType.primary => enabled ? c.onPrimary.of(dark) : _b.onPrimaryDisabled.of(dark),
+          CoButtonType.primary => enabled ? CoThemeColor.of(context).onPrimary.of(dark) : _b.onPrimaryDisabled.of(dark),
           CoButtonType.secondary => enabled ? c.label1.of(dark) : _b.secondaryTextDisabled.of(dark),
           CoButtonType.transparent => enabled ? const Color(0xFFFFFFFF) : _b.transparentTextDisabled,
         };

@@ -176,7 +176,7 @@ private fun RailItem(item: CoNavItem, selected: Boolean, onClick: () -> Unit) {
     Column(
         Modifier.size(A.railItem)
             .background(c.fill8.current.copy(alpha = c.fill8.current.alpha * sel.value), shape)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = item.enabled, role = Role.Tab, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(shape), enabled = item.enabled, role = Role.Tab, onClick = onClick)
             .semantics { this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

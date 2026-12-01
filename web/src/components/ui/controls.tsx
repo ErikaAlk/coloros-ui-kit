@@ -33,7 +33,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Checkbox
       )}
       {...props}
     >
-      <span className="grid size-[18px] place-items-center rounded-xs border-[1.3px] border-[var(--co-checkbox-unchecked-color)] text-[var(--co-checkbox-mark)] transition-colors duration-(--co-motion-effects-medium-duration) group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary group-data-[state=indeterminate]:border-primary group-data-[state=indeterminate]:bg-primary">
+      <span className="grid size-[18px] place-items-center rounded-xs border-[1.3px] border-[var(--co-checkbox-unchecked-color)] text-on-primary transition-colors duration-(--co-motion-effects-medium-duration) group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary group-data-[state=indeterminate]:border-primary group-data-[state=indeterminate]:bg-primary">
         <CheckboxPrimitive.Indicator>
           <Icon as={Check} size="mini" strokeWidth={2} className="hidden group-data-[state=checked]:block" />
           <Icon as={Minus} size="mini" strokeWidth={2} className="hidden group-data-[state=indeterminate]:block" />

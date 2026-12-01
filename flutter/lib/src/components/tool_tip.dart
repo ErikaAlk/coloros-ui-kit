@@ -63,7 +63,7 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
     final dark = CoTheme.darkOf(context);
     final screen = MediaQuery.sizeOf(context);
     final pad = _t.padding, arrowH = _t.arrowHeight, margin = _t.screenMargin;
-    final style = CoTokens.type.bodyS.toTextStyle(color: _t.text);
+    final style = CoTokens.type.bodyS.toTextStyle(color: CoThemeColor.of(context).onPrimary.resolve(context));
     final tp = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))
       ..layout(maxWidth: screen.width - 2 * margin - 2 * pad);
     final w = tp.width.ceilToDouble() + 2 * pad, bubbleH = tp.height.ceilToDouble() + 2 * pad;

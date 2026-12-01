@@ -1577,7 +1577,7 @@
       },
       "hintFloatSize": {
         "$type": "fontSizes",
-        "$value": "10px"
+        "$value": "12px"
       },
       "hintTop": {
         "$type": "dimension",
@@ -1589,7 +1589,7 @@
       },
       "errorTextSize": {
         "$type": "fontSizes",
-        "$value": "10px"
+        "$value": "12px"
       },
       "errorGap": {
         "$type": "dimension",
@@ -3860,7 +3860,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#ff6436ff"
+          "$value": "#eb5c32ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -3886,7 +3890,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#ffcb1bff"
+          "$value": "#a88612ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -3912,7 +3920,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#38d7d5ff"
+          "$value": "#289997ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -3938,7 +3950,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#66b92cff"
+          "$value": "#569b25ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -3964,7 +3980,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#4696b4ff"
+          "$value": "#4594b2ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
         },
         "primaryContainer": {
           "$type": "color",
@@ -3992,6 +4012,10 @@
           "$type": "color",
           "$value": "#cd2638ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#cd263826"
@@ -4017,6 +4041,10 @@
         "primaryText": {
           "$type": "color",
           "$value": "#007affff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
         },
         "primaryContainer": {
           "$type": "color",
@@ -4044,6 +4072,10 @@
           "$type": "color",
           "$value": "#7e70ffff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#7e70ff26"
@@ -4070,6 +4102,10 @@
           "$type": "color",
           "$value": "#c35570ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#c3557026"
@@ -4094,7 +4130,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#63e5a7ff"
+          "$value": "#429970ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -4120,7 +4160,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#eb6e00ff"
+          "$value": "#df6800ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -4945,7 +4989,7 @@
     "chart": {
       "muted": {
         "$type": "color",
-        "$value": "#00000042"
+        "$value": "#0000006e"
       },
       "category1": {
         "$type": "color",
@@ -4953,19 +4997,19 @@
       },
       "category2": {
         "$type": "color",
-        "$value": "#ff7700ff"
+        "$value": "#d96000ff"
       },
       "category3": {
         "$type": "color",
-        "$value": "#00bd13ff"
+        "$value": "#5a47ffff"
       },
       "category4": {
         "$type": "color",
-        "$value": "#5a47ffff"
+        "$value": "#007a0cff"
       },
       "category5": {
         "$type": "color",
-        "$value": "#1dbaccff"
+        "$value": "#0e95a5ff"
       }
     },
     "elevation": {
@@ -5129,6 +5173,10 @@
           "$type": "color",
           "$value": "#ff6436ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#ff64364d"
@@ -5154,6 +5202,10 @@
         "primaryText": {
           "$type": "color",
           "$value": "#ffcb1bff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -5181,6 +5233,10 @@
           "$type": "color",
           "$value": "#38d7d5ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#38d7d54d"
@@ -5206,6 +5262,10 @@
         "primaryText": {
           "$type": "color",
           "$value": "#66b92cff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -5233,6 +5293,10 @@
           "$type": "color",
           "$value": "#4696b4ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#4696b44d"
@@ -5257,7 +5321,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#cd2638ff"
+          "$value": "#d64b5aff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
         },
         "primaryContainer": {
           "$type": "color",
@@ -5285,6 +5353,10 @@
           "$type": "color",
           "$value": "#007affff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#007aff4d"
@@ -5311,6 +5383,10 @@
           "$type": "color",
           "$value": "#7e70ffff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#7e70ff4d"
@@ -5335,7 +5411,11 @@
         },
         "primaryText": {
           "$type": "color",
-          "$value": "#c35570ff"
+          "$value": "#c45873ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#ffffffff"
         },
         "primaryContainer": {
           "$type": "color",
@@ -5363,6 +5443,10 @@
           "$type": "color",
           "$value": "#63e5a7ff"
         },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
+        },
         "primaryContainer": {
           "$type": "color",
           "$value": "#63e5a74d"
@@ -5388,6 +5472,10 @@
         "primaryText": {
           "$type": "color",
           "$value": "#f08222ff"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "#000000e6"
         },
         "primaryContainer": {
           "$type": "color",
@@ -6212,7 +6300,7 @@
     "chart": {
       "muted": {
         "$type": "color",
-        "$value": "#ffffff4d"
+        "$value": "#ffffff66"
       },
       "category1": {
         "$type": "color",
@@ -6224,15 +6312,15 @@
       },
       "category3": {
         "$type": "color",
-        "$value": "#24b232ff"
+        "$value": "#8476ffff"
       },
       "category4": {
         "$type": "color",
-        "$value": "#7161ffff"
+        "$value": "#24b232ff"
       },
       "category5": {
         "$type": "color",
-        "$value": "#25a9b8ff"
+        "$value": "#46d3e2ff"
       }
     },
     "elevation": {

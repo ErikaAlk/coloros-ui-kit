@@ -363,6 +363,60 @@ test('强制颜色模式下浮层有边界', async ({ page }) => {
   expect(width).toBe('1px');
 });
 
+test('每个主题色的主按钮文字与文字按钮不低于 3:1', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await open(page, story('操作-按钮--默认'), theme);
+    const low = await page.evaluate((names) => {
+      const parse = (value: string) => {
+        const n = (value.match(/[\d.]+/g) ?? []).map(Number);
+        return [n[0] ?? 0, n[1] ?? 0, n[2] ?? 0, n[3] ?? 1] as const;
+      };
+      const mix = (top: readonly number[], base: readonly number[]) => [0, 1, 2].map((i) => (top[i] ?? 0) * (top[3] ?? 1) + (base[i] ?? 0) * (1 - (top[3] ?? 1)));
+      const luminance = (c: readonly number[]) => {
+        const [r = 0, g = 0, b = 0] = c.slice(0, 3).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (a: readonly number[], b: readonly number[]) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+      const page = parse(getComputedStyle(document.body).backgroundColor);
+      const probe = document.createElement('span');
+      probe.style.transition = 'none';
+      document.body.append(probe);
+      const read = (name: string) => {
+        probe.style.color = `var(--co-color-${name})`;
+        return parse(getComputedStyle(probe).color);
+      };
+      const found: string[] = [];
+      for (const name of names) {
+        document.documentElement.dataset.themeColor = name;
+        const primary = read('primary');
+        const on = ratio(mix(read('on-primary'), primary), primary);
+        const text = ratio(read('primary-text'), page);
+        if (on < 3 || text < 3) found.push(`${name || 'blue'} ${on.toFixed(2)} ${text.toFixed(2)}`);
+      }
+      return found;
+    }, ['', ...Object.keys(CoTokens.themeColor).map((name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))]);
+    expect(low, theme).toEqual([]);
+  }
+});
+
+test('高对比度下次要文字升一级', async ({ page }) => {
+  await open(page, story('布局-应用骨架--设置'), 'light');
+  const read = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--co-color-label2').trim());
+  const normal = await read();
+  await page.emulateMedia({ contrast: 'more' });
+  expect(await read()).not.toBe(normal);
+});
+
+test('宽 320 不出现横向滚动', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const id of ['布局-应用骨架--设置', '布局-应用骨架--默认', '输入-表单控件--默认']) {
+    await open(page, story(id), 'light');
+    await settle(page);
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(size[0], id).toBeLessThanOrEqual((size[1] ?? 0) + 1);
+  }
+});
+
 test('放大到 200% 不出现横向滚动', async ({ page }) => {
   await open(page, story('布局-应用骨架--设置'), 'light');
   await page.evaluate(() => (document.documentElement.style.fontSize = '32px'));

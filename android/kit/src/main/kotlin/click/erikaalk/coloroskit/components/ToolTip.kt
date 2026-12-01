@@ -108,7 +108,7 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
                 .clickable(remember { MutableInteractionSource() }, indication = null, enabled = visible, onClick = onDismissRequest)
                 .padding(vertical = T.arrowHeight) // 上下都留出箭头位置，箭头画在其中一侧
                 .padding(T.padding),
-            style = CoTokens.Type.bodyS.toTextStyle().copy(color = T.text),
+            style = CoTokens.Type.bodyS.toTextStyle().copy(color = coThemeColor.onPrimary.current),
         )
     }
 }

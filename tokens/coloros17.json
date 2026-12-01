@@ -141,7 +141,8 @@
   "themeColor": {
     "singleFirst": {
       "primary": {"light": "#FFFF6436", "dark": "#FFFF6436"},
-      "primaryText": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "primaryText": {"light": "#FFEB5C32", "dark": "#FFFF6436"},
+      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
       "primaryContainer": {"light": "#26FF6436", "dark": "#4DFF6436"},
       "primaryDisabled": {"light": "#4DFF6436", "dark": "#4DFF6436"},
       "focus": {"light": "#1FFF6436", "dark": "#33FF6436"},
@@ -149,7 +150,8 @@
     },
     "singleSecond": {
       "primary": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
-      "primaryText": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "primaryText": {"light": "#FFA88612", "dark": "#FFFFCB1B"},
+      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
       "primaryContainer": {"light": "#26FFCB1B", "dark": "#4DFFCB1B"},
       "primaryDisabled": {"light": "#4DFFCB1B", "dark": "#4DFFCB1B"},
       "focus": {"light": "#1FFFCB1B", "dark": "#33FFCB1B"},
@@ -157,7 +159,8 @@
     },
     "singleThird": {
       "primary": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
-      "primaryText": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "primaryText": {"light": "#FF289997", "dark": "#FF38D7D5"},
+      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
       "primaryContainer": {"light": "#2638D7D5", "dark": "#4D38D7D5"},
       "primaryDisabled": {"light": "#4D38D7D5", "dark": "#4D38D7D5"},
       "focus": {"light": "#1F38D7D5", "dark": "#3338D7D5"},
@@ -165,7 +168,8 @@
     },
     "singleFourth": {
       "primary": {"light": "#FF66B92C", "dark": "#FF66B92C"},
-      "primaryText": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "primaryText": {"light": "#FF569B25", "dark": "#FF66B92C"},
+      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
       "primaryContainer": {"light": "#2666B92C", "dark": "#4D66B92C"},
       "primaryDisabled": {"light": "#4D66B92C", "dark": "#4D66B92C"},
       "focus": {"light": "#1F66B92C", "dark": "#3366B92C"},
@@ -173,7 +177,8 @@
     },
     "singleFifth": {
       "primary": {"light": "#FF4696B4", "dark": "#FF4696B4"},
-      "primaryText": {"light": "#FF4696B4", "dark": "#FF4696B4"},
+      "primaryText": {"light": "#FF4594B2", "dark": "#FF4696B4"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#264696B4", "dark": "#4D4696B4"},
       "primaryDisabled": {"light": "#4D4696B4", "dark": "#4D4696B4"},
       "focus": {"light": "#1F4696B4", "dark": "#334696B4"},
@@ -181,7 +186,8 @@
     },
     "singleSixth": {
       "primary": {"light": "#FFCD2638", "dark": "#FFCD2638"},
-      "primaryText": {"light": "#FFCD2638", "dark": "#FFCD2638"},
+      "primaryText": {"light": "#FFCD2638", "dark": "#FFD64B5A"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26CD2638", "dark": "#4DCD2638"},
       "primaryDisabled": {"light": "#4DCD2638", "dark": "#4DCD2638"},
       "focus": {"light": "#1FCD2638", "dark": "#33CD2638"},
@@ -190,6 +196,7 @@
     "singleSeventh": {
       "primary": {"light": "#FF007AFF", "dark": "#FF007AFF"},
       "primaryText": {"light": "#FF007AFF", "dark": "#FF007AFF"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26007AFF", "dark": "#4D007AFF"},
       "primaryDisabled": {"light": "#4D007AFF", "dark": "#4D007AFF"},
       "focus": {"light": "#1F007AFF", "dark": "#33007AFF"},
@@ -198,6 +205,7 @@
     "singleEighth": {
       "primary": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
       "primaryText": {"light": "#FF7E70FF", "dark": "#FF7E70FF"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#267E70FF", "dark": "#4D7E70FF"},
       "primaryDisabled": {"light": "#4D7E70FF", "dark": "#4D7E70FF"},
       "focus": {"light": "#1F7E70FF", "dark": "#337E70FF"},
@@ -205,7 +213,8 @@
     },
     "singleNinth": {
       "primary": {"light": "#FFC35570", "dark": "#FFC35570"},
-      "primaryText": {"light": "#FFC35570", "dark": "#FFC35570"},
+      "primaryText": {"light": "#FFC35570", "dark": "#FFC45873"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26C35570", "dark": "#4DC35570"},
       "primaryDisabled": {"light": "#4DC35570", "dark": "#4DC35570"},
       "focus": {"light": "#1FC35570", "dark": "#33C35570"},
@@ -213,21 +222,26 @@
     },
     "singleTenth": {
       "primary": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
-      "primaryText": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "primaryText": {"light": "#FF429970", "dark": "#FF63E5A7"},
+      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
       "primaryContainer": {"light": "#2663E5A7", "dark": "#4D63E5A7"},
       "primaryDisabled": {"light": "#4D63E5A7", "dark": "#4D63E5A7"},
       "focus": {"light": "#1F63E5A7", "dark": "#3363E5A7"},
       "focusOutline": {"light": "#6663E5A7", "dark": "#6663E5A7"}
     },
-    "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应，onPrimary 各主题都是白。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
+    "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应。可读性修正（spec 01 §1.5）：主色底白字低于 3:1 的主题 onPrimary 取 90% 黑；primaryText 在亮色 bgGrouped、暗色 surfaceTop 上低于 3:1 的向黑或白调到 3:1。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
     "orange": {
       "primary": {
         "light": "#FFFF7700",
         "dark": "#FFF08222"
       },
       "primaryText": {
-        "light": "#FFEB6E00",
+        "light": "#FFDF6800",
         "dark": "#FFF08222"
+      },
+      "onPrimary": {
+        "light": "#E6000000",
+        "dark": "#E6000000"
       },
       "primaryContainer": {
         "light": "#26FF7700",
@@ -1630,10 +1644,10 @@
     "flingDamping": 15.0
   },
   "input": {
-    "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error",
+    "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error；浮起的提示和错误文字取 12sp（COUI 为 10sp，可读性修正见 spec 01 §1.5）",
     "textSize": "15sp",
     "paddingV": "15dp",
-    "hintFloatSize": "10sp",
+    "hintFloatSize": "12sp",
     "hintTop": "12dp",
     "line": {
       "light": "#1F000000",
@@ -1650,7 +1664,7 @@
       "light": "#42000000",
       "dark": "#4DFFFFFF"
     },
-    "errorTextSize": "10sp",
+    "errorTextSize": "12sp",
     "errorGap": "4dp",
     "errorColorDuration": "217ms",
     "shakeAmplitude": "5.33dp",
@@ -2194,18 +2208,18 @@
     "edge": "56dp", "scrollMax": 960
   },
   "chart": {
-    "$comment": "图表（spec 12 §8，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取 COUI 功能色板（spec 01 §1.2），最多 5 个且同时用标签或图例区分。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop",
+    "$comment": "图表（spec 12 §8，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取，最多 5 个且同时用线型和图例区分。category 以 COUI 功能色板（spec 01 §1.2）为色相，明度调到在卡片上不低于 3:1，顺序按红绿色弱下相邻色差排；muted 同样不低于 3:1。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop",
     "heightCompact": "200dp", "heightMedium": "240dp", "heightExpanded": "280dp",
     "axisText": {"size": "12sp", "lineHeight": "16sp", "weight": 400}, "axisGap": "8dp", "ticks": 4, "grid": "0.33dp",
     "line": "2dp", "dot": "4dp", "dotRing": "2dp", "barRadius": "4dp", "barMax": "24dp", "barGap": "4dp", "areaAlpha": 0.12,
     "tooltipMax": "240dp", "tooltipGap": "12dp", "tooltipRadius": "12dp", "legendGap": "16dp", "legendMark": "8dp",
     "change": "330ms", "skeletonBars": 7,
-    "muted": {"light": "#42000000", "dark": "#4DFFFFFF"},
+    "muted": {"light": "#6E000000", "dark": "#66FFFFFF"},
     "category1": {"light": "#FF0080FF", "dark": "#FF1A8CFF"},
-    "category2": {"light": "#FFFF7700", "dark": "#FFF08222"},
-    "category3": {"light": "#FF00BD13", "dark": "#FF24B232"},
-    "category4": {"light": "#FF5A47FF", "dark": "#FF7161FF"},
-    "category5": {"light": "#FF1DBACC", "dark": "#FF25A9B8"}
+    "category2": {"light": "#FFD96000", "dark": "#FFF08222"},
+    "category3": {"light": "#FF5A47FF", "dark": "#FF8476FF"},
+    "category4": {"light": "#FF007A0C", "dark": "#FF24B232"},
+    "category5": {"light": "#FF0E95A5", "dark": "#FF46D3E2"}
   },
   "icon": {
     "$comment": "功能图标（spec 12 §9）：Web 与桌面用 Lucide 1.85，24 画布、非缩放线宽 stroke，各尺寸视觉线宽一致；选中态换实心",

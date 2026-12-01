@@ -119,7 +119,8 @@ final class CoTokensColor {
 final class CoTokensThemeColorSingleFirst {
   const CoTokensThemeColorSingleFirst._();
   final primary = const Themed(Color(0xFFFF6436), Color(0xFFFF6436));
-  final primaryText = const Themed(Color(0xFFFF6436), Color(0xFFFF6436));
+  final primaryText = const Themed(Color(0xFFEB5C32), Color(0xFFFF6436));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x26FF6436), Color(0x4DFF6436));
   final primaryDisabled = const Themed(Color(0x4DFF6436), Color(0x4DFF6436));
   final focus = const Themed(Color(0x1FFF6436), Color(0x33FF6436));
@@ -129,7 +130,8 @@ final class CoTokensThemeColorSingleFirst {
 final class CoTokensThemeColorSingleSecond {
   const CoTokensThemeColorSingleSecond._();
   final primary = const Themed(Color(0xFFFFCB1B), Color(0xFFFFCB1B));
-  final primaryText = const Themed(Color(0xFFFFCB1B), Color(0xFFFFCB1B));
+  final primaryText = const Themed(Color(0xFFA88612), Color(0xFFFFCB1B));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x26FFCB1B), Color(0x4DFFCB1B));
   final primaryDisabled = const Themed(Color(0x4DFFCB1B), Color(0x4DFFCB1B));
   final focus = const Themed(Color(0x1FFFCB1B), Color(0x33FFCB1B));
@@ -139,7 +141,8 @@ final class CoTokensThemeColorSingleSecond {
 final class CoTokensThemeColorSingleThird {
   const CoTokensThemeColorSingleThird._();
   final primary = const Themed(Color(0xFF38D7D5), Color(0xFF38D7D5));
-  final primaryText = const Themed(Color(0xFF38D7D5), Color(0xFF38D7D5));
+  final primaryText = const Themed(Color(0xFF289997), Color(0xFF38D7D5));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x2638D7D5), Color(0x4D38D7D5));
   final primaryDisabled = const Themed(Color(0x4D38D7D5), Color(0x4D38D7D5));
   final focus = const Themed(Color(0x1F38D7D5), Color(0x3338D7D5));
@@ -149,7 +152,8 @@ final class CoTokensThemeColorSingleThird {
 final class CoTokensThemeColorSingleFourth {
   const CoTokensThemeColorSingleFourth._();
   final primary = const Themed(Color(0xFF66B92C), Color(0xFF66B92C));
-  final primaryText = const Themed(Color(0xFF66B92C), Color(0xFF66B92C));
+  final primaryText = const Themed(Color(0xFF569B25), Color(0xFF66B92C));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x2666B92C), Color(0x4D66B92C));
   final primaryDisabled = const Themed(Color(0x4D66B92C), Color(0x4D66B92C));
   final focus = const Themed(Color(0x1F66B92C), Color(0x3366B92C));
@@ -159,7 +163,8 @@ final class CoTokensThemeColorSingleFourth {
 final class CoTokensThemeColorSingleFifth {
   const CoTokensThemeColorSingleFifth._();
   final primary = const Themed(Color(0xFF4696B4), Color(0xFF4696B4));
-  final primaryText = const Themed(Color(0xFF4696B4), Color(0xFF4696B4));
+  final primaryText = const Themed(Color(0xFF4594B2), Color(0xFF4696B4));
+  final onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF));
   final primaryContainer = const Themed(Color(0x264696B4), Color(0x4D4696B4));
   final primaryDisabled = const Themed(Color(0x4D4696B4), Color(0x4D4696B4));
   final focus = const Themed(Color(0x1F4696B4), Color(0x334696B4));
@@ -169,7 +174,8 @@ final class CoTokensThemeColorSingleFifth {
 final class CoTokensThemeColorSingleSixth {
   const CoTokensThemeColorSingleSixth._();
   final primary = const Themed(Color(0xFFCD2638), Color(0xFFCD2638));
-  final primaryText = const Themed(Color(0xFFCD2638), Color(0xFFCD2638));
+  final primaryText = const Themed(Color(0xFFCD2638), Color(0xFFD64B5A));
+  final onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF));
   final primaryContainer = const Themed(Color(0x26CD2638), Color(0x4DCD2638));
   final primaryDisabled = const Themed(Color(0x4DCD2638), Color(0x4DCD2638));
   final focus = const Themed(Color(0x1FCD2638), Color(0x33CD2638));
@@ -180,6 +186,7 @@ final class CoTokensThemeColorSingleSeventh {
   const CoTokensThemeColorSingleSeventh._();
   final primary = const Themed(Color(0xFF007AFF), Color(0xFF007AFF));
   final primaryText = const Themed(Color(0xFF007AFF), Color(0xFF007AFF));
+  final onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF));
   final primaryContainer = const Themed(Color(0x26007AFF), Color(0x4D007AFF));
   final primaryDisabled = const Themed(Color(0x4D007AFF), Color(0x4D007AFF));
   final focus = const Themed(Color(0x1F007AFF), Color(0x33007AFF));
@@ -190,6 +197,7 @@ final class CoTokensThemeColorSingleEighth {
   const CoTokensThemeColorSingleEighth._();
   final primary = const Themed(Color(0xFF7E70FF), Color(0xFF7E70FF));
   final primaryText = const Themed(Color(0xFF7E70FF), Color(0xFF7E70FF));
+  final onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF));
   final primaryContainer = const Themed(Color(0x267E70FF), Color(0x4D7E70FF));
   final primaryDisabled = const Themed(Color(0x4D7E70FF), Color(0x4D7E70FF));
   final focus = const Themed(Color(0x1F7E70FF), Color(0x337E70FF));
@@ -199,7 +207,8 @@ final class CoTokensThemeColorSingleEighth {
 final class CoTokensThemeColorSingleNinth {
   const CoTokensThemeColorSingleNinth._();
   final primary = const Themed(Color(0xFFC35570), Color(0xFFC35570));
-  final primaryText = const Themed(Color(0xFFC35570), Color(0xFFC35570));
+  final primaryText = const Themed(Color(0xFFC35570), Color(0xFFC45873));
+  final onPrimary = const Themed(Color(0xFFFFFFFF), Color(0xFFFFFFFF));
   final primaryContainer = const Themed(Color(0x26C35570), Color(0x4DC35570));
   final primaryDisabled = const Themed(Color(0x4DC35570), Color(0x4DC35570));
   final focus = const Themed(Color(0x1FC35570), Color(0x33C35570));
@@ -209,7 +218,8 @@ final class CoTokensThemeColorSingleNinth {
 final class CoTokensThemeColorSingleTenth {
   const CoTokensThemeColorSingleTenth._();
   final primary = const Themed(Color(0xFF63E5A7), Color(0xFF63E5A7));
-  final primaryText = const Themed(Color(0xFF63E5A7), Color(0xFF63E5A7));
+  final primaryText = const Themed(Color(0xFF429970), Color(0xFF63E5A7));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x2663E5A7), Color(0x4D63E5A7));
   final primaryDisabled = const Themed(Color(0x4D63E5A7), Color(0x4D63E5A7));
   final focus = const Themed(Color(0x1F63E5A7), Color(0x3363E5A7));
@@ -219,7 +229,8 @@ final class CoTokensThemeColorSingleTenth {
 final class CoTokensThemeColorOrange {
   const CoTokensThemeColorOrange._();
   final primary = const Themed(Color(0xFFFF7700), Color(0xFFF08222));
-  final primaryText = const Themed(Color(0xFFEB6E00), Color(0xFFF08222));
+  final primaryText = const Themed(Color(0xFFDF6800), Color(0xFFF08222));
+  final onPrimary = const Themed(Color(0xE6000000), Color(0xE6000000));
   final primaryContainer = const Themed(Color(0x26FF7700), Color(0x40F08222));
   final primaryDisabled = const Themed(Color(0x4DFF7700), Color(0x66F08222));
   final focus = const Themed(Color(0x1FFF7700), Color(0x33F08222));
@@ -1194,7 +1205,7 @@ final class CoTokensInput {
   const CoTokensInput._();
   final textSize = 15.0;
   final paddingV = 15.0;
-  final hintFloatSize = 10.0;
+  final hintFloatSize = 12.0;
   final hintTop = 12.0;
   final line = const Themed(Color(0x1F000000), Color(0x33FFFFFF));
   final lineDisabled = const Themed(Color(0x19000000), Color(0x19FFFFFF));
@@ -1202,7 +1213,7 @@ final class CoTokensInput {
   final focusDuration = const Duration(milliseconds: 250);
   final hintDuration = const Duration(milliseconds: 200);
   final textDisabled = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
-  final errorTextSize = 10.0;
+  final errorTextSize = 12.0;
   final errorGap = 4.0;
   final errorColorDuration = const Duration(milliseconds: 217);
   final shakeAmplitude = 5.33;
@@ -2073,12 +2084,12 @@ final class CoTokensChart {
   final legendMark = 8.0;
   final change = const Duration(milliseconds: 330);
   final skeletonBars = 7;
-  final muted = const Themed(Color(0x42000000), Color(0x4DFFFFFF));
+  final muted = const Themed(Color(0x6E000000), Color(0x66FFFFFF));
   final category1 = const Themed(Color(0xFF0080FF), Color(0xFF1A8CFF));
-  final category2 = const Themed(Color(0xFFFF7700), Color(0xFFF08222));
-  final category3 = const Themed(Color(0xFF00BD13), Color(0xFF24B232));
-  final category4 = const Themed(Color(0xFF5A47FF), Color(0xFF7161FF));
-  final category5 = const Themed(Color(0xFF1DBACC), Color(0xFF25A9B8));
+  final category2 = const Themed(Color(0xFFD96000), Color(0xFFF08222));
+  final category3 = const Themed(Color(0xFF5A47FF), Color(0xFF8476FF));
+  final category4 = const Themed(Color(0xFF007A0C), Color(0xFF24B232));
+  final category5 = const Themed(Color(0xFF0E95A5), Color(0xFF46D3E2));
 }
 
 final class CoTokensIcon {

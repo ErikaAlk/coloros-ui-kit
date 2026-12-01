@@ -43,42 +43,48 @@ class CoTokens:
     class themeColor:
         class singleFirst:
             primary = Themed('#FFFF6436', '#FFFF6436')
-            primaryText = Themed('#FFFF6436', '#FFFF6436')
+            primaryText = Themed('#FFEB5C32', '#FFFF6436')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#26FF6436', '#4DFF6436')
             primaryDisabled = Themed('#4DFF6436', '#4DFF6436')
             focus = Themed('#1FFF6436', '#33FF6436')
             focusOutline = Themed('#66FF6436', '#66FF6436')
         class singleSecond:
             primary = Themed('#FFFFCB1B', '#FFFFCB1B')
-            primaryText = Themed('#FFFFCB1B', '#FFFFCB1B')
+            primaryText = Themed('#FFA88612', '#FFFFCB1B')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#26FFCB1B', '#4DFFCB1B')
             primaryDisabled = Themed('#4DFFCB1B', '#4DFFCB1B')
             focus = Themed('#1FFFCB1B', '#33FFCB1B')
             focusOutline = Themed('#66FFCB1B', '#66FFCB1B')
         class singleThird:
             primary = Themed('#FF38D7D5', '#FF38D7D5')
-            primaryText = Themed('#FF38D7D5', '#FF38D7D5')
+            primaryText = Themed('#FF289997', '#FF38D7D5')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#2638D7D5', '#4D38D7D5')
             primaryDisabled = Themed('#4D38D7D5', '#4D38D7D5')
             focus = Themed('#1F38D7D5', '#3338D7D5')
             focusOutline = Themed('#6638D7D5', '#6638D7D5')
         class singleFourth:
             primary = Themed('#FF66B92C', '#FF66B92C')
-            primaryText = Themed('#FF66B92C', '#FF66B92C')
+            primaryText = Themed('#FF569B25', '#FF66B92C')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#2666B92C', '#4D66B92C')
             primaryDisabled = Themed('#4D66B92C', '#4D66B92C')
             focus = Themed('#1F66B92C', '#3366B92C')
             focusOutline = Themed('#6666B92C', '#6666B92C')
         class singleFifth:
             primary = Themed('#FF4696B4', '#FF4696B4')
-            primaryText = Themed('#FF4696B4', '#FF4696B4')
+            primaryText = Themed('#FF4594B2', '#FF4696B4')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#264696B4', '#4D4696B4')
             primaryDisabled = Themed('#4D4696B4', '#4D4696B4')
             focus = Themed('#1F4696B4', '#334696B4')
             focusOutline = Themed('#664696B4', '#664696B4')
         class singleSixth:
             primary = Themed('#FFCD2638', '#FFCD2638')
-            primaryText = Themed('#FFCD2638', '#FFCD2638')
+            primaryText = Themed('#FFCD2638', '#FFD64B5A')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26CD2638', '#4DCD2638')
             primaryDisabled = Themed('#4DCD2638', '#4DCD2638')
             focus = Themed('#1FCD2638', '#33CD2638')
@@ -86,6 +92,7 @@ class CoTokens:
         class singleSeventh:
             primary = Themed('#FF007AFF', '#FF007AFF')
             primaryText = Themed('#FF007AFF', '#FF007AFF')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26007AFF', '#4D007AFF')
             primaryDisabled = Themed('#4D007AFF', '#4D007AFF')
             focus = Themed('#1F007AFF', '#33007AFF')
@@ -93,27 +100,31 @@ class CoTokens:
         class singleEighth:
             primary = Themed('#FF7E70FF', '#FF7E70FF')
             primaryText = Themed('#FF7E70FF', '#FF7E70FF')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#267E70FF', '#4D7E70FF')
             primaryDisabled = Themed('#4D7E70FF', '#4D7E70FF')
             focus = Themed('#1F7E70FF', '#337E70FF')
             focusOutline = Themed('#667E70FF', '#667E70FF')
         class singleNinth:
             primary = Themed('#FFC35570', '#FFC35570')
-            primaryText = Themed('#FFC35570', '#FFC35570')
+            primaryText = Themed('#FFC35570', '#FFC45873')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26C35570', '#4DC35570')
             primaryDisabled = Themed('#4DC35570', '#4DC35570')
             focus = Themed('#1FC35570', '#33C35570')
             focusOutline = Themed('#66C35570', '#66C35570')
         class singleTenth:
             primary = Themed('#FF63E5A7', '#FF63E5A7')
-            primaryText = Themed('#FF63E5A7', '#FF63E5A7')
+            primaryText = Themed('#FF429970', '#FF63E5A7')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#2663E5A7', '#4D63E5A7')
             primaryDisabled = Themed('#4D63E5A7', '#4D63E5A7')
             focus = Themed('#1F63E5A7', '#3363E5A7')
             focusOutline = Themed('#6663E5A7', '#6663E5A7')
         class orange:
             primary = Themed('#FFFF7700', '#FFF08222')
-            primaryText = Themed('#FFEB6E00', '#FFF08222')
+            primaryText = Themed('#FFDF6800', '#FFF08222')
+            onPrimary = Themed('#E6000000', '#E6000000')
             primaryContainer = Themed('#26FF7700', '#40F08222')
             primaryDisabled = Themed('#4DFF7700', '#66F08222')
             focus = Themed('#1FFF7700', '#33F08222')
@@ -798,7 +809,7 @@ class CoTokens:
     class input:
         textSize = 15
         paddingV = 15
-        hintFloatSize = 10
+        hintFloatSize = 12
         hintTop = 12
         line = Themed('#1F000000', '#33FFFFFF')
         lineDisabled = Themed('#19000000', '#19FFFFFF')
@@ -806,7 +817,7 @@ class CoTokens:
         focusDuration = 250
         hintDuration = 200
         textDisabled = Themed('#42000000', '#4DFFFFFF')
-        errorTextSize = 10
+        errorTextSize = 12
         errorGap = 4
         errorColorDuration = 217
         shakeAmplitude = 5.33
@@ -1523,12 +1534,12 @@ class CoTokens:
         legendMark = 8
         change = 330
         skeletonBars = 7
-        muted = Themed('#42000000', '#4DFFFFFF')
+        muted = Themed('#6E000000', '#66FFFFFF')
         category1 = Themed('#FF0080FF', '#FF1A8CFF')
-        category2 = Themed('#FFFF7700', '#FFF08222')
-        category3 = Themed('#FF00BD13', '#FF24B232')
-        category4 = Themed('#FF5A47FF', '#FF7161FF')
-        category5 = Themed('#FF1DBACC', '#FF25A9B8')
+        category2 = Themed('#FFD96000', '#FFF08222')
+        category3 = Themed('#FF5A47FF', '#FF8476FF')
+        category4 = Themed('#FF007A0C', '#FF24B232')
+        category5 = Themed('#FF0E95A5', '#FF46D3E2')
     class icon:
         stroke = 1.4
         toolbar = 24

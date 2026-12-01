@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../runtime.dart';
+import '../theme.dart';
 import '../tokens.g.dart';
 import 'list.dart';
 
@@ -276,7 +277,17 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
                   }),
               ),
             },
-            child: child,
+            child: Builder(builder: (context) {
+              // 键盘焦点环（spec 13 §5）：触控聚焦时不画
+              final ring = Focus.of(context).hasPrimaryFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+              return DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: ShapeDecoration(
+                  shape: CircleBorder(side: ring ? BorderSide(width: CoTokens.desktop.focusWidth, color: CoTokens.color.label1.resolve(context)) : BorderSide.none),
+                ),
+                child: child,
+              );
+            }),
           ),
         ),
       );

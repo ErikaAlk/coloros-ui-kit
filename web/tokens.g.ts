@@ -44,7 +44,8 @@ export const CoTokens = {
   themeColor: {
     singleFirst: {
       primary: { light: '#FF6436FF', dark: '#FF6436FF' },
-      primaryText: { light: '#FF6436FF', dark: '#FF6436FF' },
+      primaryText: { light: '#EB5C32FF', dark: '#FF6436FF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#FF643626', dark: '#FF64364D' },
       primaryDisabled: { light: '#FF64364D', dark: '#FF64364D' },
       focus: { light: '#FF64361F', dark: '#FF643633' },
@@ -52,7 +53,8 @@ export const CoTokens = {
     },
     singleSecond: {
       primary: { light: '#FFCB1BFF', dark: '#FFCB1BFF' },
-      primaryText: { light: '#FFCB1BFF', dark: '#FFCB1BFF' },
+      primaryText: { light: '#A88612FF', dark: '#FFCB1BFF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#FFCB1B26', dark: '#FFCB1B4D' },
       primaryDisabled: { light: '#FFCB1B4D', dark: '#FFCB1B4D' },
       focus: { light: '#FFCB1B1F', dark: '#FFCB1B33' },
@@ -60,7 +62,8 @@ export const CoTokens = {
     },
     singleThird: {
       primary: { light: '#38D7D5FF', dark: '#38D7D5FF' },
-      primaryText: { light: '#38D7D5FF', dark: '#38D7D5FF' },
+      primaryText: { light: '#289997FF', dark: '#38D7D5FF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#38D7D526', dark: '#38D7D54D' },
       primaryDisabled: { light: '#38D7D54D', dark: '#38D7D54D' },
       focus: { light: '#38D7D51F', dark: '#38D7D533' },
@@ -68,7 +71,8 @@ export const CoTokens = {
     },
     singleFourth: {
       primary: { light: '#66B92CFF', dark: '#66B92CFF' },
-      primaryText: { light: '#66B92CFF', dark: '#66B92CFF' },
+      primaryText: { light: '#569B25FF', dark: '#66B92CFF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#66B92C26', dark: '#66B92C4D' },
       primaryDisabled: { light: '#66B92C4D', dark: '#66B92C4D' },
       focus: { light: '#66B92C1F', dark: '#66B92C33' },
@@ -76,7 +80,8 @@ export const CoTokens = {
     },
     singleFifth: {
       primary: { light: '#4696B4FF', dark: '#4696B4FF' },
-      primaryText: { light: '#4696B4FF', dark: '#4696B4FF' },
+      primaryText: { light: '#4594B2FF', dark: '#4696B4FF' },
+      onPrimary: { light: '#FFFFFFFF', dark: '#FFFFFFFF' },
       primaryContainer: { light: '#4696B426', dark: '#4696B44D' },
       primaryDisabled: { light: '#4696B44D', dark: '#4696B44D' },
       focus: { light: '#4696B41F', dark: '#4696B433' },
@@ -84,7 +89,8 @@ export const CoTokens = {
     },
     singleSixth: {
       primary: { light: '#CD2638FF', dark: '#CD2638FF' },
-      primaryText: { light: '#CD2638FF', dark: '#CD2638FF' },
+      primaryText: { light: '#CD2638FF', dark: '#D64B5AFF' },
+      onPrimary: { light: '#FFFFFFFF', dark: '#FFFFFFFF' },
       primaryContainer: { light: '#CD263826', dark: '#CD26384D' },
       primaryDisabled: { light: '#CD26384D', dark: '#CD26384D' },
       focus: { light: '#CD26381F', dark: '#CD263833' },
@@ -93,6 +99,7 @@ export const CoTokens = {
     singleSeventh: {
       primary: { light: '#007AFFFF', dark: '#007AFFFF' },
       primaryText: { light: '#007AFFFF', dark: '#007AFFFF' },
+      onPrimary: { light: '#FFFFFFFF', dark: '#FFFFFFFF' },
       primaryContainer: { light: '#007AFF26', dark: '#007AFF4D' },
       primaryDisabled: { light: '#007AFF4D', dark: '#007AFF4D' },
       focus: { light: '#007AFF1F', dark: '#007AFF33' },
@@ -101,6 +108,7 @@ export const CoTokens = {
     singleEighth: {
       primary: { light: '#7E70FFFF', dark: '#7E70FFFF' },
       primaryText: { light: '#7E70FFFF', dark: '#7E70FFFF' },
+      onPrimary: { light: '#FFFFFFFF', dark: '#FFFFFFFF' },
       primaryContainer: { light: '#7E70FF26', dark: '#7E70FF4D' },
       primaryDisabled: { light: '#7E70FF4D', dark: '#7E70FF4D' },
       focus: { light: '#7E70FF1F', dark: '#7E70FF33' },
@@ -108,7 +116,8 @@ export const CoTokens = {
     },
     singleNinth: {
       primary: { light: '#C35570FF', dark: '#C35570FF' },
-      primaryText: { light: '#C35570FF', dark: '#C35570FF' },
+      primaryText: { light: '#C35570FF', dark: '#C45873FF' },
+      onPrimary: { light: '#FFFFFFFF', dark: '#FFFFFFFF' },
       primaryContainer: { light: '#C3557026', dark: '#C355704D' },
       primaryDisabled: { light: '#C355704D', dark: '#C355704D' },
       focus: { light: '#C355701F', dark: '#C3557033' },
@@ -116,7 +125,8 @@ export const CoTokens = {
     },
     singleTenth: {
       primary: { light: '#63E5A7FF', dark: '#63E5A7FF' },
-      primaryText: { light: '#63E5A7FF', dark: '#63E5A7FF' },
+      primaryText: { light: '#429970FF', dark: '#63E5A7FF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#63E5A726', dark: '#63E5A74D' },
       primaryDisabled: { light: '#63E5A74D', dark: '#63E5A74D' },
       focus: { light: '#63E5A71F', dark: '#63E5A733' },
@@ -124,7 +134,8 @@ export const CoTokens = {
     },
     orange: {
       primary: { light: '#FF7700FF', dark: '#F08222FF' },
-      primaryText: { light: '#EB6E00FF', dark: '#F08222FF' },
+      primaryText: { light: '#DF6800FF', dark: '#F08222FF' },
+      onPrimary: { light: '#000000E6', dark: '#000000E6' },
       primaryContainer: { light: '#FF770026', dark: '#F0822240' },
       primaryDisabled: { light: '#FF77004D', dark: '#F0822266' },
       focus: { light: '#FF77001F', dark: '#F0822233' },
@@ -884,7 +895,7 @@ export const CoTokens = {
   input: {
     textSize: 15,
     paddingV: 15,
-    hintFloatSize: 10,
+    hintFloatSize: 12,
     hintTop: 12,
     line: { light: '#0000001F', dark: '#FFFFFF33' },
     lineDisabled: { light: '#00000019', dark: '#FFFFFF19' },
@@ -892,7 +903,7 @@ export const CoTokens = {
     focusDuration: 250,
     hintDuration: 200,
     textDisabled: { light: '#00000042', dark: '#FFFFFF4D' },
-    errorTextSize: 10,
+    errorTextSize: 12,
     errorGap: 4,
     errorColorDuration: 217,
     shakeAmplitude: 5.33,
@@ -1657,12 +1668,12 @@ export const CoTokens = {
     legendMark: 8,
     change: 330,
     skeletonBars: 7,
-    muted: { light: '#00000042', dark: '#FFFFFF4D' },
+    muted: { light: '#0000006E', dark: '#FFFFFF66' },
     category1: { light: '#0080FFFF', dark: '#1A8CFFFF' },
-    category2: { light: '#FF7700FF', dark: '#F08222FF' },
-    category3: { light: '#00BD13FF', dark: '#24B232FF' },
-    category4: { light: '#5A47FFFF', dark: '#7161FFFF' },
-    category5: { light: '#1DBACCFF', dark: '#25A9B8FF' },
+    category2: { light: '#D96000FF', dark: '#F08222FF' },
+    category3: { light: '#5A47FFFF', dark: '#8476FFFF' },
+    category4: { light: '#007A0CFF', dark: '#24B232FF' },
+    category5: { light: '#0E95A5FF', dark: '#46D3E2FF' },
   },
   icon: {
     stroke: 1.4,
