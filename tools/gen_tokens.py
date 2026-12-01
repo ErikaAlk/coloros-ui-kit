@@ -329,7 +329,7 @@ class Css:
     """网页：CSS 自定义属性（--co-*）加 Tailwind v4 主题。dp/sp 为 CSS 像素，字号写成 rem。"""
     KEYS = ("color", "type", "radius", "switch", "button", "dialog", "popupMenu", "list", "emptyState", "topBar", "panel", "checkbox", "chip",
             "segment", "seekBar", "input", "progress", "snackBar", "toolTip", "tabLayout", "floatingNavBar", "searchBar", "choice", "adaptive",
-            "motion", "touchMotion", "layout", "desktop", "toast", "floating", "drag", "chart", "icon", "showcase")
+            "picker", "dateTimePicker", "motion", "touchMotion", "layout", "desktop", "toast", "floating", "drag", "chart", "icon", "showcase")
     # shadcn 语义名 -> 本库颜色；Tailwind 工具类（bg-card、text-muted-foreground）由此得到 ColorOS 外观
     SHADCN = {"background": "bg", "foreground": "label1", "card": "card", "card-foreground": "label1", "popover": "surface-top",
               "popover-foreground": "label1", "primary": "primary", "primary-foreground": "on-primary", "secondary": "fill-solid",

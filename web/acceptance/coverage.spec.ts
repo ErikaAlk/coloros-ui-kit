@@ -23,7 +23,7 @@ test('每个导出的组件都有故事', ({}, info) => {
   const root = resolve(import.meta.dirname, '../src');
   const stories = readdirSync(`${root}/stories`).map((file) => readFileSync(`${root}/stories/${file}`, 'utf8')).join('\n');
   const components = readdirSync(`${root}/components/ui`).flatMap((file) => [...readFileSync(`${root}/components/ui/${file}`, 'utf8').matchAll(/^export function ([A-Z]\w+)/gm)].map((match) => match[1] ?? ''));
-  const indirect = ['TooltipGroup', 'BorderBeam'];
+  const indirect = ['TooltipGroup', 'BorderBeam', 'FieldFrame'];
   expect(components.filter((name) => !indirect.includes(name) && !new RegExp(`<${name}\\b`).test(stories))).toEqual([]);
 });
 

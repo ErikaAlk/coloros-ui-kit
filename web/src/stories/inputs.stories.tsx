@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Checkbox, Chip, RadioGroup, RadioRow, Segmented, Slider, Switch } from '@/components/ui/controls';
 import { SearchField, TextArea, TextField } from '@/components/ui/field';
 import { ListGroup, ListRow } from '@/components/ui/list';
 import { Select } from '@/components/ui/menu';
 import { Skeleton } from '@/components/ui/progress';
+import { TimeField } from '@/components/ui/time-field';
 
 const meta: Meta = { title: '输入/表单控件' };
 export default meta;
@@ -17,18 +19,26 @@ const sorts = [
   { value: 'size', label: '文件大小', disabled: true },
 ];
 
+const folders = [
+  { value: 'read', label: '读书' },
+  { value: 'walk', label: '步行' },
+];
+
 function Form({ disabled = false, error }: { disabled?: boolean; error?: string }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('updated');
   const [range, setRange] = useState('week');
+  const [time, setTime] = useState({ hour: 21, minute: 30 });
   return (
     <div className="flex max-w-md flex-col gap-4">
       <TextField label="名称" defaultValue={error ? '' : '周末书单'} error={error} disabled={disabled} />
       <TextArea label="备注" placeholder="选填" disabled={disabled} />
       <SearchField label="搜索笔记" value={query} onValueChange={setQuery} disabled={disabled} />
       <div>
-        <Select label="排序方式" value={sort} onValueChange={setSort} options={sorts} disabled={disabled} invalid={Boolean(error)} />
+        <Select label="排序方式" value={sort} onValueChange={setSort} options={sorts} disabled={disabled} />
       </div>
+      <TimeField label="提醒时间" value={time} onValueChange={setTime} disabled={disabled} error={error ? '早于当前时间，请重新选择' : undefined} />
+      {error ? <Select label="文件夹" value={undefined} onValueChange={() => undefined} options={folders} placeholder="选择文件夹" error="未选择文件夹" /> : null}
       <Segmented
         label="统计范围"
         value={range}
@@ -93,6 +103,34 @@ export const 空: Story = {
       <SearchField label="搜索笔记" value="" onValueChange={() => undefined} />
     </div>
   ),
+};
+export const 时间选择: Story = {
+  render: function Render() {
+    const [time, setTime] = useState({ hour: 21, minute: 30 });
+    return (
+      <div className="max-w-md pb-48">
+        <TimeField label="提醒时间" value={time} onValueChange={setTime} defaultOpen />
+      </div>
+    );
+  },
+};
+export const 提交校验: Story = {
+  render: function Render() {
+    const [name, setName] = useState('');
+    const [error, setError] = useState<string>();
+    return (
+      <form
+        className="flex max-w-md flex-col items-start gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setError(name.length > 8 ? '名称最多 8 个字' : undefined);
+        }}
+      >
+        <TextField label="名称" onChange={(event) => setName(event.target.value)} error={error} />
+        <Button type="submit">保存</Button>
+      </form>
+    );
+  },
 };
 export const 设置页: Story = {
   render: function Render() {

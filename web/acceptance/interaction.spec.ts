@@ -360,6 +360,105 @@ test.describe('减少动态效果', () => {
   });
 });
 
+test('数字滚动停在终值', async ({ page }) => {
+  await open(page, story('展示-首屏与展示卡片--展示卡片'), 'light');
+  const shown = page.locator('[data-slot=number-ticker] [aria-hidden]');
+  await expect(shown).toHaveText(['1,284', '96']);
+  await page.waitForTimeout(400);
+  await expect(shown).toHaveText(['1,284', '96']);
+});
+
+test.describe('时间输入', () => {
+  const part = (page: Page, name: string) => page.getByRole('spinbutton', { name });
+
+  test('24 小时制显示，数字输入自动进位到分钟', async ({ page }) => {
+    await open(page, story('输入-表单控件--默认'), 'light');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('21');
+    await expect(part(page, '提醒时间，分钟')).toHaveValue('30');
+    await part(page, '提醒时间，小时').focus();
+    await page.keyboard.type('0745');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('07');
+    await expect(part(page, '提醒时间，分钟')).toHaveValue('45');
+    await part(page, '提醒时间，小时').focus();
+    await page.keyboard.type('9');
+    await expect(part(page, '提醒时间，分钟')).toBeFocused();
+    await expect(part(page, '提醒时间，小时')).toHaveValue('09');
+    await page.keyboard.type('6');
+    await expect(part(page, '提醒时间，分钟')).toHaveValue('06');
+    await part(page, '提醒时间，小时').focus();
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('Tab');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('09');
+  });
+
+  test('方向键增减、循环与换段', async ({ page }) => {
+    await open(page, story('输入-表单控件--默认'), 'light');
+    await part(page, '提醒时间，小时').focus();
+    await page.keyboard.press('End');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('23');
+    await page.keyboard.press('ArrowUp');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('00');
+    await page.keyboard.press('ArrowRight');
+    await expect(part(page, '提醒时间，分钟')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(part(page, '提醒时间，分钟')).toHaveValue('29');
+    await expect(part(page, '提醒时间，小时')).toHaveValue('00');
+  });
+
+  test('面板里打开滚轮：键盘、点按、滚动都能选，Esc 只关滚轮', async ({ page }) => {
+    await open(page, story('浮层-弹层--面板'), 'light');
+    await settle(page);
+    await page.getByRole('button', { name: '选择时间' }).click();
+    const hours = page.getByRole('listbox', { name: '小时' });
+    await expect(hours).toBeFocused();
+    await settle(page);
+    const size = page.viewportSize() ?? { width: 0, height: 0 };
+    const picker = await box(page, '[data-slot=time-picker]');
+    expect(picker.x).toBeGreaterThanOrEqual(0);
+    expect(picker.x + picker.width).toBeLessThanOrEqual(size.width);
+    expect(picker.y).toBeGreaterThanOrEqual(0);
+    expect(picker.y + picker.height).toBeLessThanOrEqual(size.height);
+    await page.keyboard.press('ArrowDown');
+    await expect(hours.getByRole('option', { name: '22' })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowRight');
+    const minutes = page.getByRole('listbox', { name: '分钟' });
+    await expect(minutes).toBeFocused();
+    await minutes.getByRole('option', { name: '31' }).click();
+    await expect(minutes.getByRole('option', { name: '31' })).toHaveAttribute('aria-selected', 'true');
+    const b = await hours.boundingBox();
+    if (!b) throw new Error('滚轮不可见');
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.wheel(0, -CoTokens.picker.rowHeight * 4);
+    await expect(hours.locator('[aria-selected=true]')).not.toHaveText('22');
+    await expect(minutes.locator('[aria-selected=true]')).toHaveText('31');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot=time-picker]')).toHaveCount(0);
+    await expect(page.locator('[data-slot=panel]')).toBeVisible();
+    await expect(page.getByRole('button', { name: '选择时间' })).toBeFocused();
+    await expect(part(page, '时间，分钟')).toHaveValue('31');
+  });
+});
+
+test('校验失败保留已填内容并写明原因', async ({ page }) => {
+  await open(page, story('输入-表单控件--提交校验'), 'light');
+  const name = page.getByRole('textbox', { name: '名称' });
+  await name.fill('周末书单与城市步行路线');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByRole('alert')).toHaveText('名称最多 8 个字');
+  await expect(name).toHaveValue('周末书单与城市步行路线');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('报错外观都写明原因', async ({ page }) => {
+  await open(page, story('输入-表单控件--报错'), 'dark');
+  const missing = await page.locator('[aria-invalid=true]').evaluateAll((els) =>
+    els.filter((el) => !(el.getAttribute('aria-describedby') ?? '').split(' ').some((id) => document.getElementById(id)?.textContent?.trim())).map((el) => el.getAttribute('aria-label') ?? el.id),
+  );
+  expect(missing).toEqual([]);
+  await expect(page.getByRole('combobox', { name: '排序方式' })).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('alert')).toHaveText(['名称不能为空', '早于当前时间，请重新选择', '未选择文件夹']);
+});
+
 test('强制颜色模式下浮层有边界', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await open(page, story('浮层-弹层--普通确认'), 'light');

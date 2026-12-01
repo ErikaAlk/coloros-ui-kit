@@ -17,6 +17,8 @@ export async function open(page: Page, target: Target, theme: Theme, reducedMoti
 /** 等页面上的动画全部结束。 */
 export async function settle(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity), undefined, { timeout: 4000 });
+  // 数字滚动走到终值：画面上的数与读屏读到的一致
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-slot=number-ticker]')].every((el) => el.firstElementChild?.textContent === el.lastElementChild?.textContent), undefined, { timeout: 4000 });
   // 由脚本逐帧驱动的弹簧不在 getAnimations 里，等主要元素的位置与文字连续 120ms 不变
   await page.evaluate(
     () =>

@@ -5,7 +5,7 @@
 - **网页、平板与电脑**（SOMB-28，research/candidates/009）：融入 17 个外部设计资源，原有公开接口保持兼容，AGP、Kotlin 版本不变。
   - token 新增 `motion.duration / easing / stagger / gesture / reduced`、`layout`、`desktop`、`toast`、`floating`、`drag`、`chart`、`icon`、`showcase`；`layout.wide` 为 1600。生成器新增三种输出：网页 CSS 与 Tailwind 主题（弹簧烘成 `linear()` 曲线）、PySide6 `tokens_g.py`、Penpot 多集合导入文件 `tokens/coloros17.penpot.json`。
   - 新增 spec 12（动效、浮层定位、轻提示、拖拽排序、图表、功能图标、展示效果）与 spec 13（平板、电脑与网页布局），四端共用行为样例 `spec/fixtures/cross-platform.json`。
-  - 网页组件 `web/`：按 shadcn/ui 方式组织并带注册表，交互用 Radix UI 与 Floating UI，动效用 Motion，另有 Sonner 轻提示、dnd kit 排序、Recharts 图表、Lucide 图标、展示效果；每个组件有 Storybook 故事；Playwright 验收脚本覆盖五个视口与浅色深色；`npm run penpot:verify` 用 Penpot 官方库导入核对。
+  - 网页组件 `web/`：按 shadcn/ui 方式组织并带注册表，含 24 小时制时间输入 `TimeField`（数字输入加滚轮，参数取 `picker`），交互用 Radix UI 与 Floating UI，动效用 Motion，另有 Sonner 轻提示、dnd kit 排序、Recharts 图表、Lucide 图标、展示效果；每个组件有 Storybook 故事；Playwright 验收脚本覆盖五个视口与浅色深色；`npm run penpot:verify` 用 Penpot 官方库导入核对。
   - Compose 新增 `CoToastHost` / `CoToastState`、`CoReorderableList`、`coFloatingPlacement` / `CoFloatingPositionProvider`、`coWindowClass` 等布局函数、`CoMotionSpecs`；`CoPopupMenu` 与 `CoToolTip` 改用统一定位规则（菜单放不下时限高滚动）。示例新增“轻提示与排序”页。
   - Flutter 新增同名的 `CoToastHost` / `CoToastController`、`CoReorderableList`、`coFloatingPlacement`、布局函数与 `CoMotionSpecs`，示例新增“轻提示与排序”页。
   - 可读性修正（spec 01 §1.5，外观有变化）：`CoThemeColor` 新增带默认值的 `onPrimary`，橙与 5 个单色主题的主色底文字由白改为 90% 黑；7 个亮色、2 个暗色主题的 `primaryText` 调到 3:1；输入框浮起提示与错误文字 10 → 12sp。新增 `coFocusIndication`，主要 Compose 控件在键盘聚焦时显示 2dp 焦点环。

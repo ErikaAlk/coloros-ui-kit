@@ -1,6 +1,8 @@
 import { Search, X } from 'lucide-react';
 import { Label as LabelPrimitive } from 'radix-ui';
-import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { CoTokens } from '@/lib/coloros/tokens.g';
+import { useCoReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { IconButton } from './button';
 import { Icon } from './icon';
@@ -8,22 +10,28 @@ import { Icon } from './icon';
 const box =
   'w-full bg-fill8 text-d-body text-label1 outline-offset-0 transition-colors duration-(--co-motion-effects-medium-duration) placeholder:text-label2 disabled:text-[var(--co-input-text-disabled)] aria-invalid:bg-[color-mix(in_srgb,var(--co-color-error)_12%,transparent)]';
 
-type FieldProps = { label: string; error?: string; hint?: ReactNode; className?: string };
+export type FieldProps = { label: string; error?: string; hint?: ReactNode; className?: string };
 
-function useField({ error, hint }: Pick<FieldProps, 'error' | 'hint'>) {
+export function useField({ error, hint }: Pick<FieldProps, 'error' | 'hint'>) {
   const id = useId();
   return { id, errorId: `${id}-error`, hintId: `${id}-hint`, describedBy: [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined };
 }
 
-function FieldFrame({ ids, label, error, hint, children, className }: FieldProps & { ids: ReturnType<typeof useField>; children: ReactNode }) {
+/** 字段外框：标签、控件、错误与提示。出现或换了错误时控件横向抖动，内容与焦点保留。 */
+export function FieldFrame({ ids, label, error, hint, children, className }: FieldProps & { ids: ReturnType<typeof useField>; children: ReactNode }) {
+  const control = useRef<HTMLDivElement>(null);
+  const reduced = useCoReducedMotion();
+  useEffect(() => {
+    if (!error || reduced) return;
+    const { shakeAmplitude, shakeDuration } = CoTokens.input;
+    control.current?.animate({ translate: [0, -shakeAmplitude, shakeAmplitude, -shakeAmplitude, shakeAmplitude, 0].map((x) => `${x}px`) }, { duration: shakeDuration, easing: 'ease-in-out' });
+  }, [error, reduced]);
   return (
     <div data-slot="field" className={cn('flex w-full flex-col gap-1', className)}>
       <LabelPrimitive.Root htmlFor={ids.id} className="px-1 text-pc-label text-label2">
         {label}
       </LabelPrimitive.Root>
-      <div key={error} className={cn(error && 'animate-[co-shake_var(--co-input-shake-duration)_ease-in-out]')}>
-        {children}
-      </div>
+      <div ref={control}>{children}</div>
       {error ? (
         <p id={ids.errorId} role="alert" className="px-1 text-d-meta text-error">
           {error}

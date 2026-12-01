@@ -10,6 +10,7 @@ import { ListGroup, ListRow } from '@/components/ui/list';
 import { ContextMenu, Menu, Select } from '@/components/ui/menu';
 import { Panel } from '@/components/ui/panel';
 import { Popover, Tooltip } from '@/components/ui/popover';
+import { TimeField } from '@/components/ui/time-field';
 
 const meta: Meta = { title: '浮层/弹层' };
 export default meta;
@@ -27,7 +28,7 @@ function Confirm({ loading = false, danger = true, startOpen = false }: { loadin
   const [open, setOpen] = useState(startOpen);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>删除笔记</Button>
+      <Button onClick={() => setOpen(true)}>{danger ? '删除笔记' : '恢复笔记'}</Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -45,6 +46,7 @@ function Confirm({ loading = false, danger = true, startOpen = false }: { loadin
 function Edit({ dirty = false, error, startOpen = false }: { dirty?: boolean; error?: string; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [repeat, setRepeat] = useState('day');
+  const [time, setTime] = useState({ hour: 21, minute: 30 });
   return (
     <>
       <Button onClick={() => setOpen(true)}>新建提醒</Button>
@@ -61,7 +63,7 @@ function Edit({ dirty = false, error, startOpen = false }: { dirty?: boolean; er
             ]}
           />
           <TextField label="名称" defaultValue={error ? '' : '阅读半小时'} error={error} />
-          <TextField label="时间" type="time" defaultValue="21:30" />
+          <TimeField label="时间" value={time} onValueChange={setTime} />
         </div>
       </Panel>
     </>

@@ -12,6 +12,7 @@ export * from './components/ui/progress';
 export * from './components/ui/shell';
 export * from './components/ui/showcase';
 export * from './components/ui/sortable-list';
+export * from './components/ui/time-field';
 export * from './components/ui/toaster';
 export * from './hooks/use-window-class';
 export * from './lib/floating';

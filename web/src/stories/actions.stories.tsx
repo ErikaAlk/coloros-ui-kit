@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bell, Bookmark, Heart, Plus, Search, Share2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
-import { Chip, Segmented, Switch } from '@/components/ui/controls';
+import { Checkbox, Chip, Segmented, Switch } from '@/components/ui/controls';
 import { Icon } from '@/components/ui/icon';
 
 const meta: Meta = { title: '操作/按钮' };
@@ -84,6 +84,38 @@ export const 图标尺寸: Story = {
   ),
 };
 
+const themes = [
+  ['', '蓝'],
+  ['orange', '橙'],
+  ['single-first', '单色一'],
+  ['single-second', '单色二'],
+  ['single-third', '单色三'],
+  ['single-fourth', '单色四'],
+  ['single-fifth', '单色五'],
+  ['single-sixth', '单色六'],
+  ['single-seventh', '单色七'],
+  ['single-eighth', '单色八'],
+  ['single-ninth', '单色九'],
+  ['single-tenth', '单色十'],
+] as const;
+
+/** 每个主题色的主按钮、勾选框与主题色文字。 */
+export const 主题色: Story = {
+  render: () => (
+    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      {themes.map(([id, name]) => (
+        <li key={id} data-theme-color={id} className="flex items-center gap-3">
+          <span className="w-12 shrink-0 text-d-meta text-label2">{name}</span>
+          <Button variant="primary">保存</Button>
+          <Checkbox aria-label={`${name}，全选`} defaultChecked />
+          <Button variant="text" size="small">
+            去设置
+          </Button>
+        </li>
+      ))}
+    </ul>
+  ),
+};
 export const 开关与标签: Story = {
   render: function Render() {
     const [tab, setTab] = useState('week');

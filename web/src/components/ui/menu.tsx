@@ -1,7 +1,7 @@
 import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
 import { ContextMenu as ContextPrimitive, DropdownMenu, Select as SelectPrimitive } from 'radix-ui';
 import { AnimatePresence, motion, type TargetAndTransition } from 'motion/react';
-import { useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { CoTokens } from '@/lib/coloros/tokens.g';
 import { useCoCollisionPadding } from '@/lib/floating';
 import { coMotion, useCoTransition, useMediaQuery } from '@/lib/motion';
@@ -21,8 +21,8 @@ export type MenuItem = {
   onSelect: () => void;
 };
 
-// 菜单在锚点上方时从下往上滑出
-const surface =
+/** 锚定浮层的外观；在锚点上方时从下往上滑出。 */
+export const menuSurface =
   '[--co-menu-from:-1] data-[side=top]:[--co-menu-from:1] [translate:0_calc(var(--co-menu-t,0)*var(--co-menu-from)*6px)] co-float co-smooth z-50 max-h-[max(var(--co-floating-min-height),var(--radix-popper-available-height))] min-w-(--co-d-menu-min) max-w-(--co-d-menu-max) overflow-y-auto overscroll-contain rounded-[var(--co-d-menu-radius)] py-(--co-popup-menu-list-padding-v)';
 const row =
   'flex min-h-(--co-d-menu-item) cursor-default items-center gap-3 px-(--co-d-menu-pad) py-1 text-[length:var(--co-d-menu-text)] text-label1 outline-none select-none data-[disabled]:text-label3 data-[highlighted]:bg-hover active:bg-press';
@@ -43,10 +43,10 @@ function Row({ item }: { item: MenuItem }) {
 }
 
 /** 触控：照 COUI 从锚点一侧由 0 缩放展开（spec 04 §3）；键鼠：淡入并从控件一侧滑出几像素（DESIGN 第 16.4 节）。 */
-function useMenuMotion() {
+export function useMenuMotion() {
   const { spring } = useCoTransition();
   const coarse = useMediaQuery('(pointer: coarse)');
-  // --co-menu-t 从 1 到 0：位移方向由 Radix 写在元素上的 data-side 决定（见 surface 的 translate）
+  // --co-menu-t 从 1 到 0：位移方向由 Radix 写在元素上的 data-side 决定（见 menuSurface 的 translate）
   const hidden: TargetAndTransition = coarse ? { opacity: 0, scale: 0, '--co-menu-t': 0 } : { opacity: 0, scale: 1, '--co-menu-t': 1 };
   return {
     initial: hidden,
@@ -73,7 +73,7 @@ export function Menu({ trigger, items, align = 'end', label }: MenuProps) {
         {open ? (
           <DropdownMenu.Portal forceMount>
             <DropdownMenu.Content asChild forceMount align={align} sideOffset={F.gap} collisionPadding={padding} hideWhenDetached aria-label={label}>
-              <motion.div data-slot="menu" className={surface} {...animation}>
+              <motion.div data-slot="menu" className={menuSurface} {...animation}>
                 {items.map((item) => (
                   <DropdownMenu.Item key={item.label} disabled={item.disabled} onSelect={item.onSelect} className={cn(row, item.danger && 'text-error')}>
                     <Row item={item} />
@@ -99,7 +99,7 @@ export function ContextMenu({ children, items, label }: { children: ReactElement
         {open ? (
           <ContextPrimitive.Portal forceMount>
             <ContextPrimitive.Content asChild forceMount collisionPadding={F.marginDesktop} aria-label={label}>
-              <motion.div data-slot="context-menu" className={surface} {...animation}>
+              <motion.div data-slot="context-menu" className={menuSurface} {...animation}>
                 {items.map((item) => (
                   <ContextPrimitive.Item key={item.label} disabled={item.disabled} onSelect={item.onSelect} className={cn(row, item.danger && 'text-error')}>
                     <Row item={item} />
@@ -123,7 +123,8 @@ export type SelectProps = {
   options: readonly SelectOption[];
   placeholder?: string;
   disabled?: boolean;
-  invalid?: boolean;
+  /** 错误原因：写在下拉框下方并与它关联，没有原因就不显示报错外观。 */
+  error?: string;
   /** 表单里整行宽；默认宽度跟着当前值。 */
   block?: boolean;
   className?: string;
@@ -131,20 +132,22 @@ export type SelectProps = {
 };
 
 /** 下拉框：宽度跟着当前值，列表照菜单画。 */
-export function Select({ label, value, onValueChange, options, placeholder = '未选择', disabled, invalid, block, className }: SelectProps) {
+export function Select({ label, value, onValueChange, options, placeholder = '未选择', disabled, error, block, className }: SelectProps) {
   const [open, setOpen] = useState(false);
+  const errorId = useId();
   const anchor = useRef<HTMLButtonElement>(null);
   const padding = useCoCollisionPadding(anchor, open);
-  return (
+  const control = (
     <SelectPrimitive.Root value={value} onValueChange={onValueChange} disabled={disabled} open={open} onOpenChange={setOpen}>
       <SelectPrimitive.Trigger
         ref={anchor}
         data-slot="select"
         aria-label={label}
-        aria-invalid={invalid || undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         className={cn(
           'co-state inline-flex h-(--co-d-input) max-w-full cursor-default items-center justify-between gap-1 rounded-full bg-fill8 px-4 text-d-body text-label1 disabled:text-label3 data-[placeholder]:text-label2',
-          invalid && 'bg-[color-mix(in_srgb,var(--co-color-error)_12%,transparent)]',
+          error && 'bg-[color-mix(in_srgb,var(--co-color-error)_12%,transparent)]',
           block && 'w-full',
           className,
         )}
@@ -157,7 +160,7 @@ export function Select({ label, value, onValueChange, options, placeholder = '�
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} className={cn(surface, block && 'w-(--radix-select-trigger-width) max-w-none', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
+        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} className={cn(menuSurface, block && 'w-(--radix-select-trigger-width) max-w-none', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item key={option.value} value={option.value} disabled={option.disabled} className={cn(row, 'data-[state=checked]:text-primary-text')}>
@@ -173,5 +176,15 @@ export function Select({ label, value, onValueChange, options, placeholder = '�
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
+  );
+  return (
+    <div className={cn('inline-flex max-w-full flex-col gap-1', block ? 'w-full' : 'items-start')}>
+      {control}
+      {error ? (
+        <p id={errorId} role="alert" className="px-1 text-d-meta text-error">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

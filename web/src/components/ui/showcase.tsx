@@ -37,7 +37,7 @@ export function NumberTicker({ value, from = 0, format = (n) => Math.round(n).to
   }, [seen, reduced, spring, target, value]);
   useEffect(() => spring.on('change', (n) => ref.current && (ref.current.textContent = format(n))), [spring, format]);
   return (
-    <span className={cn('inline-block tabular-nums', className)}>
+    <span data-slot="number-ticker" className={cn('inline-block tabular-nums', className)}>
       <span ref={ref} aria-hidden>
         {format(reduced ? value : from)}
       </span>

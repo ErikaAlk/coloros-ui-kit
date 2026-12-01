@@ -33,6 +33,7 @@ npx shadcn add <注册表地址>/coloros-base.json <注册表地址>/button.json
 | 按钮、图标按钮 | `button.tsx` |
 | 开关、复选框、单选行、分段按钮、标签、滑块 | `controls.tsx` |
 | 输入框、多行输入、搜索 | `field.tsx` |
+| 时间输入（24 小时制，数字输入加滚轮） | `time-field.tsx` |
 | 分组卡片、列表行、卡片、空状态 | `list.tsx` |
 | 确认对话框 | `dialog.tsx` |
 | 面板 | `panel.tsx` |

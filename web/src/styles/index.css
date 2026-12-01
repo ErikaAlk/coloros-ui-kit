@@ -314,17 +314,6 @@
   }
 }
 
-@keyframes co-shake {
-  20%,
-  60% {
-    translate: calc(-1 * var(--co-input-shake-amplitude)) 0;
-  }
-  40%,
-  80% {
-    translate: var(--co-input-shake-amplitude) 0;
-  }
-}
-
 /* Sonner：外观换成 COUI Snackbar，堆叠与滑动沿用库行为 */
 [data-sonner-toaster] {
   --width: min(var(--co-toast-max-width), calc(100vw - 2 * var(--co-toast-margin-h))) !important;
