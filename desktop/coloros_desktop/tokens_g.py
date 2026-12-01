@@ -1534,7 +1534,7 @@ class CoTokens:
         legendMark = 8
         change = 330
         skeletonBars = 7
-        muted = Themed('#6E000000', '#66FFFFFF')
+        muted = Themed('#FF919191', '#FF858585')
         category1 = Themed('#FF0080FF', '#FF1A8CFF')
         category2 = Themed('#FFD96000', '#FFF08222')
         category3 = Themed('#FF5A47FF', '#FF8476FF')

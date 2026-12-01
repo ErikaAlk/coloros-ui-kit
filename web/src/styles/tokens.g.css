@@ -782,7 +782,7 @@
   --co-chart-legend-mark: 8px;
   --co-chart-change: 330ms;
   --co-chart-skeleton-bars: 7;
-  --co-chart-muted: #0000006e;
+  --co-chart-muted: #919191ff;
   --co-chart-category1: #0080ffff;
   --co-chart-category2: #d96000ff;
   --co-chart-category3: #5a47ffff;
@@ -878,7 +878,7 @@
   --co-tab-layout-indicator: #ffffffe6;
   --co-floating-surface-alpha: 0.78;
   --co-floating-shadow-alpha: 0.4;
-  --co-chart-muted: #ffffff66;
+  --co-chart-muted: #858585ff;
   --co-chart-category1: #1a8cffff;
   --co-chart-category2: #f08222ff;
   --co-chart-category3: #8476ffff;

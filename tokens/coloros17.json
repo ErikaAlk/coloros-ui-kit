@@ -2208,13 +2208,13 @@
     "edge": "56dp", "scrollMax": 960
   },
   "chart": {
-    "$comment": "图表（spec 12 §5，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取，最多 5 个且同时用线型和图例区分。category 以 COUI 功能色板（spec 01 §1.2）为色相，明度调到在卡片上不低于 3:1，顺序按红绿色弱下相邻色差排；muted 同样不低于 3:1。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop",
+    "$comment": "图表（spec 12 §5，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取，最多 5 个且同时用线型和图例区分。category 以 COUI 功能色板（spec 01 §1.2）为色相，明度调到在卡片上不低于 3:1，顺序按红绿色弱下相邻色差排；muted 同样不低于 3:1，用不透明灰，网格线不从柱子里透出来。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop",
     "heightCompact": "200dp", "heightMedium": "240dp", "heightExpanded": "280dp",
     "axisText": {"size": "12sp", "lineHeight": "16sp", "weight": 400}, "axisGap": "8dp", "ticks": 4, "grid": "0.33dp",
     "line": "2dp", "dot": "4dp", "dotRing": "2dp", "barRadius": "4dp", "barMax": "24dp", "barGap": "4dp", "areaAlpha": 0.12,
     "tooltipMax": "240dp", "tooltipGap": "12dp", "tooltipRadius": "12dp", "legendGap": "16dp", "legendMark": "8dp",
     "change": "330ms", "skeletonBars": 7,
-    "muted": {"light": "#6E000000", "dark": "#66FFFFFF"},
+    "muted": {"light": "#FF919191", "dark": "#FF858585"},
     "category1": {"light": "#FF0080FF", "dark": "#FF1A8CFF"},
     "category2": {"light": "#FFD96000", "dark": "#FFF08222"},
     "category3": {"light": "#FF5A47FF", "dark": "#FF8476FF"},

@@ -1672,7 +1672,7 @@ object CoTokens {
         val legendMark = (8).dp
         val change = 330
         val skeletonBars = 7
-        val muted = Themed(androidx.compose.ui.graphics.Color(0x6E000000), androidx.compose.ui.graphics.Color(0x66FFFFFF))
+        val muted = Themed(androidx.compose.ui.graphics.Color(0xFF919191), androidx.compose.ui.graphics.Color(0xFF858585))
         val category1 = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF1A8CFF))
         val category2 = Themed(androidx.compose.ui.graphics.Color(0xFFD96000), androidx.compose.ui.graphics.Color(0xFFF08222))
         val category3 = Themed(androidx.compose.ui.graphics.Color(0xFF5A47FF), androidx.compose.ui.graphics.Color(0xFF8476FF))

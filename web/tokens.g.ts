@@ -1668,7 +1668,7 @@ export const CoTokens = {
     legendMark: 8,
     change: 330,
     skeletonBars: 7,
-    muted: { light: '#0000006E', dark: '#FFFFFF66' },
+    muted: { light: '#919191FF', dark: '#858585FF' },
     category1: { light: '#0080FFFF', dark: '#1A8CFFFF' },
     category2: { light: '#D96000FF', dark: '#F08222FF' },
     category3: { light: '#5A47FFFF', dark: '#8476FFFF' },

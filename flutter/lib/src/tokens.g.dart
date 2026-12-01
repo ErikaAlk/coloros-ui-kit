@@ -2084,7 +2084,7 @@ final class CoTokensChart {
   final legendMark = 8.0;
   final change = const Duration(milliseconds: 330);
   final skeletonBars = 7;
-  final muted = const Themed(Color(0x6E000000), Color(0x66FFFFFF));
+  final muted = const Themed(Color(0xFF919191), Color(0xFF858585));
   final category1 = const Themed(Color(0xFF0080FF), Color(0xFF1A8CFF));
   final category2 = const Themed(Color(0xFFD96000), Color(0xFFF08222));
   final category3 = const Themed(Color(0xFF5A47FF), Color(0xFF8476FF));
