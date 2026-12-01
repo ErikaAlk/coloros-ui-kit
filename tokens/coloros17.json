@@ -1907,6 +1907,29 @@
       "fast": {"bounce": 0.0, "response": 0.2},
       "medium": {"bounce": 0.0, "response": 0.3},
       "slow": {"bounce": 0.0, "response": 0.5}
+    },
+    "duration": {
+      "$comment": "固定时长档（COUI values/integers.xml 的设计侧 token，spec 07 §2.3）：只给弹簧表达不了的场合用，例如循环、按帧推进的进度",
+      "flash": "66ms", "moment": "100ms", "veryFast": "200ms", "fast": "240ms", "normal": "330ms", "slow": "420ms", "verySlow": "540ms", "loop": "1350ms"
+    },
+    "easing": {
+      "$comment": "COUI 四条标准曲线（spec 07 §2.3）：standard 管颜色与透明度，move 管位移与缩放，enter 管强减速进场，exit 只给窗口级离场",
+      "standard": {"x1": 0.33, "y1": 0.0, "x2": 0.67, "y2": 1.0},
+      "move": {"x1": 0.3, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+      "enter": {"x1": 0.0, "y1": 0.0, "x2": 0.1, "y2": 1.0},
+      "exit": {"x1": 0.3, "y1": 0.0, "x2": 1.0, "y2": 1.0}
+    },
+    "stagger": {
+      "$comment": "成组进场（spec 12 §3）：相邻间隔取 fab.itemStagger，只让前 limit 项错开，其余与最后一项同时出现；总时长因此不超过 50 × 5 = 250ms。高频列表、菜单、键盘触发的界面不错开",
+      "step": "50ms", "limit": 6, "offset": "8dp"
+    },
+    "gesture": {
+      "$comment": "手势衔接（spec 12 §4）：flingMin 取 seekBar.flingMin、flingMax 取 seekBar.flingMax、dismissVelocity 取 panel.dismissVelocity，单位 dp/s；projection 是滚动式减速系数，按 v/1000·d/(1−d) 推算落点后再选吸附目标；rubber 沿用 panel 的上拉阻尼",
+      "flingMin": 100, "flingMax": 8000, "dismissVelocity": 500, "projection": 0.998, "rubber": 0.2, "rubberMax": "28dp", "slop": "5dp"
+    },
+    "reduced": {
+      "$comment": "系统要求减少动态效果时所有动画直接到位（用户 2026-11-18 决定，spec 07 §7.5）；手指按住时的跟手位移保留，松手后直接到位",
+      "duration": "0ms"
     }
   },
   "chat": {
@@ -2122,5 +2145,76 @@
     "$comment": "下拉刷新：COUI 没有（spec 06 §13），本库自有规范。跟手阻力用 list.overscrollGain 的同一公式，指示用 CoLoading large；触发距离、停留高度为自定（spec 06 §13.1）",
     "trigger": "72dp", "hold": "64dp",
     "settle": {"bounce": 0.0, "response": 0.4336}
+  },
+  "layout": {
+    "$comment": "窗口分级与栅格（spec 01 §3、06 §1.3、13）：紧凑 < medium ≤ 中等 < expanded ≤ 展开；wide 为本库自定的宽屏分级：侧栏 224 + 列表 412 + 详情 480 + 属性区 320 与边距都放得下，才常驻属性区。按窗口或容器宽度判断，不按设备名",
+    "medium": "600dp", "expanded": "840dp", "wide": "1600dp", "heightMedium": "480dp", "heightExpanded": "900dp",
+    "marginCompact": "16dp", "marginMedium": "24dp", "marginExpanded": "40dp",
+    "columnsCompact": 4, "columnsMedium": 8, "columnsExpanded": 12,
+    "gutter": "8dp", "gutterExpanded": "12dp",
+    "contentMax": "720dp", "readingMax": "640dp", "workspaceMax": "1440dp",
+    "inspector": "320dp", "mainMin": "480dp", "drawer": "300dp",
+    "panelMax": "540dp", "panelMaxHeight": "800dp", "buttonMedium": "245dp", "buttonExpanded": "320dp"
+  },
+  "desktop": {
+    "$comment": "键鼠密度（全局 DESIGN 第 16 章，本库自定，等第一个桌面项目和第一个网页项目验收后定值）：pointer: fine 时使用；触控仍用 COUI 原尺寸",
+    "buttonHeight": "32dp", "buttonSmallHeight": "28dp", "buttonPaddingH": "16dp", "iconButton": "32dp", "icon": "20dp",
+    "inputHeight": "32dp", "textareaRadius": "12dp", "row": "40dp", "rowSummary": "58dp", "tableRow": "36dp", "tableRowCompact": "32dp",
+    "menuItem": "32dp", "menuMin": "160dp", "menuMax": "280dp", "navItem": "40dp", "navItemRadius": "12dp", "toolbarHeight": "44dp",
+    "cardRadius": "16dp", "thumbRadius": "8dp", "menuRadius": "12dp", "dialogRadius": "24dp",
+    "cardGap": "12dp", "groupGap": "32dp", "focusWidth": "2dp", "focusOffset": "2dp", "toastBottom": "24dp",
+    "tooltipDelay": "500ms", "tooltipSkip": "300ms", "hitMin": "24dp",
+    "pageTitle": {"size": "24sp", "lineHeight": "34sp", "weight": 600},
+    "sectionTitle": {"size": "18sp", "lineHeight": "24sp", "weight": 550},
+    "rowTitle": {"size": "14sp", "lineHeight": "20sp", "weight": 500},
+    "body": {"size": "14sp", "lineHeight": "20sp", "weight": 400},
+    "meta": {"size": "12sp", "lineHeight": "16sp", "weight": 400},
+    "label": {"size": "12sp", "lineHeight": "16sp", "weight": 500},
+    "reading": {"size": "16sp", "lineHeight": "27sp", "weight": 400}
+  },
+  "toast": {
+    "$comment": "轻提示（spec 12 §5，行为参照 Sonner 2.0.8）：外观沿用 snackBar（底色、文字、圆角、阴影、进出场弹簧、停留时长），这里只有堆叠、滑动关闭和状态切换。堆叠时每往后一条缩小 scaleStep、上移 peek，展开时间距 gap；swipeDistance 或 swipeVelocity（dp/s）任一达到就关闭",
+    "visible": 3, "maxWidth": "360dp", "gap": "12dp", "peek": "12dp", "scaleStep": 0.05,
+    "swipeDistance": "45dp", "swipeVelocity": 110, "swipeFade": "200dp",
+    "durationAction": "4000ms", "durationError": "6000ms", "loadingMin": "400ms",
+    "icon": "20dp", "iconGap": "8dp", "iconStroke": "1.6dp", "descriptionGap": "2dp", "actionGap": "16dp", "keyboardGap": "16dp", "marginH": "16dp",
+    "stack": {"bounce": 0.0, "response": 0.4}, "settle": {"bounce": 0.2, "response": 0.4}, "swap": {"bounce": 0.0, "response": 0.2}
+  },
+  "floating": {
+    "$comment": "锚定浮层定位（spec 12 §6，规则参照 Floating UI 1.8）：间距取 popupMenu.anchorGap，边缘留白取 popupMenu.screenMargin* 与 toolTip.screenMargin；顺序固定为 间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏。minHeight 以下不再压缩，改为翻到空间较大的一侧并滚动。surfaceAlpha、blur、shadow* 是没有系统材质的平台（网页、Windows）对浮层材质的近似，底色仍取 surfaceTop / surface，减少透明效果时不透明度取 1",
+    "surfaceAlpha": {"light": 0.82, "dark": 0.78}, "blur": "40dp", "shadowY": "4dp", "shadowBlur": "26dp", "shadowAlpha": {"light": 0.12, "dark": 0.4},
+    "gap": "8dp", "marginTop": "16dp", "marginBottom": "32dp", "marginSide": "16dp", "marginDesktop": "8dp",
+    "keepOverlap": "16dp", "arrowPadding": "17dp", "minHeight": "120dp", "hingeGap": "16dp", "hoverBridge": "8dp"
+  },
+  "drag": {
+    "$comment": "拖拽排序（spec 12 §7，行为参照 dnd kit 0.5.3）：鼠标移动 startDistance 起拖，触控长按 longPress 且移动不超过 longPressSlop；从手柄起拖不等长按。跟手与吸附弹簧取 COUISpringDragHelper（spec 07 §4），edge 内按距离线性加速自动滚动，到边缘为 scrollMax（dp/s）",
+    "startDistance": "5dp", "longPress": "250ms", "longPressSlop": "5dp", "handle": "24dp", "handleHit": "48dp", "handleHitDesktop": "32dp",
+    "liftScale": 1.03, "lift": {"bounce": 0.2, "response": 0.28}, "follow": {"bounce": 0.15, "response": 0.15}, "settle": {"bounce": 0.2, "response": 0.4},
+    "shift": {"bounce": 0.0, "response": 0.3}, "elevation": "26dp", "shadowColor": "#EE000000",
+    "edge": "56dp", "scrollMax": 960
+  },
+  "chart": {
+    "$comment": "图表（spec 12 §8，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取 COUI 功能色板（spec 01 §1.2），最多 5 个且同时用标签或图例区分。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop",
+    "heightCompact": "200dp", "heightMedium": "240dp", "heightExpanded": "280dp",
+    "axisText": {"size": "12sp", "lineHeight": "16sp", "weight": 400}, "axisGap": "8dp", "ticks": 4, "grid": "0.33dp",
+    "line": "2dp", "dot": "4dp", "dotRing": "2dp", "barRadius": "4dp", "barMax": "24dp", "barGap": "4dp", "areaAlpha": 0.12,
+    "tooltipMax": "240dp", "tooltipGap": "12dp", "tooltipRadius": "12dp", "legendGap": "16dp", "legendMark": "8dp",
+    "change": "330ms", "skeletonBars": 7,
+    "muted": {"light": "#42000000", "dark": "#4DFFFFFF"},
+    "category1": {"light": "#FF0080FF", "dark": "#FF1A8CFF"},
+    "category2": {"light": "#FFFF7700", "dark": "#FFF08222"},
+    "category3": {"light": "#FF00BD13", "dark": "#FF24B232"},
+    "category4": {"light": "#FF5A47FF", "dark": "#FF7161FF"},
+    "category5": {"light": "#FF1DBACC", "dark": "#FF25A9B8"}
+  },
+  "icon": {
+    "$comment": "功能图标（spec 12 §9）：Web 与桌面用 Lucide 1.85，24 画布、非缩放线宽 stroke，各尺寸视觉线宽一致；选中态换实心",
+    "stroke": "1.4dp", "toolbar": "24dp", "desktop": "20dp", "menu": "20dp", "inline": "16dp", "mini": "14dp"
+  },
+  "showcase": {
+    "$comment": "首屏与展示卡片效果（spec 12 §10，参照 Magic UI）：只播一次，不循环；主题色光斑不透明度上限 glowAlpha，边框流光一圈后停住",
+    "enterOffset": "8dp", "enterBlur": "6dp", "enter": "540ms", "stagger": "50ms",
+    "beam": "1350ms", "beamLength": "96dp", "beamWidth": "1.5dp",
+    "glowRadius": "240dp", "glowAlpha": 0.08, "number": {"bounce": 0.0, "response": 0.8}
   }
 }

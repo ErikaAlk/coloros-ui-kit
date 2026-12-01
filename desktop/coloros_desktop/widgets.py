@@ -1,0 +1,289 @@
+from dataclasses import dataclass, field
+from itertools import count
+
+from PySide6.QtCore import QElapsedTimer, QEvent, QObject, QPoint, QPointF, Qt, QTimer, Signal
+from PySide6.QtGui import QAccessible, QAccessibleEvent, QGuiApplication
+from PySide6.QtWidgets import (
+    QAbstractItemView, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPushButton, QVBoxLayout,
+    QWidget,
+)
+
+from . import icons, rules
+from .motion import SPECS, animate
+from .theme import color, is_dark
+from .tokens_g import CoTokens
+
+T = CoTokens.toast
+N = CoTokens.snackBar
+F = CoTokens.floating
+D = CoTokens.drag
+K = CoTokens.desktop
+
+
+def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.BOTTOM, align: rules.Align = rules.Align.CENTER) -> rules.Placement:
+    """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §6）。"""
+    top_left = anchor.mapToGlobal(QPoint(0, 0))
+    a = rules.Rect(top_left.x(), top_left.y(), top_left.x() + anchor.width(), top_left.y() + anchor.height())
+    screen = (anchor.screen() or QGuiApplication.primaryScreen()).availableGeometry()
+    m = F.marginDesktop
+    area = rules.bounds(rules.Rect(screen.left(), screen.top(), screen.right() + 1, screen.bottom() + 1), a, (m, m, m, m))
+    # 没有布局的控件 sizeHint 无效，取最小尺寸
+    hint = popup.sizeHint().expandedTo(popup.minimumSize())
+    p = rules.place(a, hint.width(), hint.height(), area, side, align)
+    popup.setMaximumHeight(int(p.max_height))
+    popup.move(round(p.x), round(p.y))
+    return p
+
+
+@dataclass
+class Toast:
+    text: str
+    description: str | None = None
+    kind: str = "message"  # message / success / error / loading
+    action: tuple[str, object] | None = None
+    duration: int | None = None
+    id: int = field(default_factory=count().__next__)
+    left: int = 0
+
+
+class _ToastCard(QWidget):
+    closed = Signal()
+
+    def __init__(self, toast: Toast, host: "ToastHost"):
+        super().__init__(host)
+        self.toast = toast
+        self.setObjectName("coToast")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setAccessibleName(toast.text)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(N.paddingH, N.paddingV, N.paddingH, N.paddingV)
+        row.setSpacing(T.iconGap)
+        self.glyph = QLabel()
+        self.glyph.setFixedSize(T.icon, T.icon)
+        row.addWidget(self.glyph, 0, Qt.AlignmentFlag.AlignTop)
+        texts = QVBoxLayout()
+        texts.setSpacing(T.descriptionGap)
+        self.title = QLabel(toast.text)
+        self.title.setWordWrap(True)
+        texts.addWidget(self.title)
+        self.desc = QLabel(toast.description or "")
+        self.desc.setObjectName("coToastDescription")
+        self.desc.setVisible(bool(toast.description))
+        texts.addWidget(self.desc)
+        row.addLayout(texts, 1)
+        self.button = QPushButton()
+        self.button.setVisible(False)
+        row.addWidget(self.button)
+        self.refresh()
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(F.shadowBlur)
+        shadow.setOffset(0, F.shadowY)
+        c = color("label1")
+        c.setAlphaF(F.shadowAlpha.of(is_dark()))
+        shadow.setColor(c)
+        self.setGraphicsEffect(shadow)
+        self._press: QPointF | None = None
+        self._dx = 0.0
+        self._time = 0
+
+    def refresh(self) -> None:
+        t = self.toast
+        glyph = {"loading": ("loader-circle", "label2"), "success": ("check", "success"), "error": ("circle-alert", "error")}.get(t.kind)
+        self.glyph.setVisible(glyph is not None)
+        if glyph:
+            self.glyph.setPixmap(icons.pixmap(glyph[0], T.icon, color(glyph[1])))
+        self.title.setText(t.text)
+        self.desc.setText(t.description or "")
+        self.desc.setVisible(bool(t.description))
+        self.button.setVisible(bool(t.action))
+        if t.action:
+            self.button.setText(t.action[0])
+            self.button.clicked.connect(self._act)
+        self.setAccessibleName(t.text)
+        self.setMaximumWidth(T.maxWidth)
+        self.adjustSize()
+
+    def _act(self) -> None:
+        self.button.clicked.disconnect(self._act)
+        self.closed.emit()
+        self.toast.action[1]()
+
+    # 左右拖动关闭：松手时滑过距离或速度达到阈值
+    def mousePressEvent(self, e):
+        self._press, self._time, self._dx = e.position(), e.timestamp(), 0.0
+
+    def mouseMoveEvent(self, e):
+        if self._press is not None:
+            self._dx = e.position().x() - self._press.x()
+            self.move(self.property("restX") + round(self._dx), self.y())
+
+    def mouseReleaseEvent(self, e):
+        if self._press is None:
+            return
+        dt = max(1, e.timestamp() - self._time) / 1000
+        self._press = None
+        if self.toast.kind != "loading" and rules.toast_dismisses(self._dx, self._dx / dt):
+            self.closed.emit()
+        else:
+            self.parent().layout_cards()
+
+
+class ToastHost(QWidget):
+    """轻提示容器（spec 12 §5）：覆盖在窗口上、只占底部，距底 24；悬停时暂停计时并展开堆叠；Esc 不关闭，Tab 可以进入。"""
+
+    def __init__(self, window: QWidget):
+        super().__init__(window)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, False)
+        self.cards: list[_ToastCard] = []
+        self.hovered = False
+        self.timer = QTimer(self)
+        self.timer.setInterval(50)
+        self.timer.timeout.connect(self._tick)
+        self.clock = QElapsedTimer()
+        window.installEventFilter(self)
+        self._fit()
+
+    def eventFilter(self, obj: QObject, e: QEvent) -> bool:
+        if e.type() == QEvent.Type.Resize:
+            self._fit()
+        return False
+
+    def _fit(self) -> None:
+        w = self.parentWidget()
+        height = 3 * 120
+        self.setGeometry(0, w.height() - height, w.width(), height)
+        self.layout_cards()
+        self.raise_()
+
+    def show_toast(self, text: str, description: str | None = None, kind: str = "message", action=None, sticky: bool = False) -> Toast:
+        default = None if kind == "loading" else T.durationAction if action else T.durationError if kind == "error" else N.duration
+        toast = Toast(text, description, kind, action, None if sticky else default)
+        toast.left = toast.duration or 0
+        card = _ToastCard(toast, self)
+        card.closed.connect(lambda: self.dismiss(toast))
+        card.show()
+        self.cards.insert(0, card)
+        if not self.timer.isActive():
+            self.clock.start()
+            self.timer.start()
+        self.layout_cards()
+        QAccessible.updateAccessibility(QAccessibleEvent(card, QAccessible.Event.Alert))
+        return toast
+
+    def update_toast(self, toast: Toast, text: str, kind: str = "message", description: str | None = None) -> None:
+        """原位换内容：进行中到成功或失败。"""
+        card = next(c for c in self.cards if c.toast is toast)
+        toast.text, toast.kind, toast.description = text, kind, description
+        toast.duration = T.durationError if kind == "error" else N.duration
+        toast.left = toast.duration
+        card.refresh()
+        self.layout_cards()
+
+    def dismiss(self, toast: Toast) -> None:
+        card = next((c for c in self.cards if c.toast is toast), None)
+        if card is None:
+            return
+        self.cards.remove(card)
+        card.deleteLater()
+        self.layout_cards()
+        if not self.cards:
+            self.timer.stop()
+
+    def enterEvent(self, e):
+        self.hovered = True
+        self.layout_cards()
+
+    def leaveEvent(self, e):
+        self.hovered = False
+        self.layout_cards()
+
+    def _tick(self) -> None:
+        # 按实际流逝时间扣减，Windows 计时器粒度约 15.6ms，不能假定每次正好 50ms
+        elapsed = self.clock.restart()
+        if self.hovered:
+            return
+        for card in list(self.cards):
+            t = card.toast
+            if t.duration is None:
+                continue
+            t.left -= elapsed
+            if t.left <= 0:
+                self.dismiss(t)
+
+    def layout_cards(self) -> None:
+        heights = [c.sizeHint().height() for c in self.cards]
+        slots = rules.toast_slots(heights, expanded=self.hovered and len(self.cards) > 1)
+        base = self.height() - K.toastBottom
+        # 后面的先排，最前一条最后 raise，压在上面
+        for card, slot, h in zip(reversed(self.cards), reversed(slots), reversed(heights)):
+            card.adjustSize()
+            x = (self.width() - card.width()) // 2
+            card.setProperty("restX", x)
+            card.setVisible(slot.alpha > 0)
+            target = QPoint(x, round(base - h + slot.offset))
+            if card.property("placed") is None:
+                card.setProperty("placed", True)
+                card.move(target)
+            else:
+                animate(card, b"pos", target, SPECS["layout"])
+            card.raise_()
+
+
+class SortableList(QListWidget):
+    """拖拽排序列表（spec 12 §7）：鼠标移动 5 起拖，靠近上下边缘 56 以内自动滚动；
+    Alt+↑ / Alt+↓ 用键盘移动当前项；右键菜单有上移、下移、移到最前、移到最后。顺序变化时发出 reordered。"""
+
+    reordered = Signal(list)
+
+    def __init__(self, items: list[str], parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setObjectName("coSortable")
+        self.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.setAutoScroll(True)
+        self.setAutoScrollMargin(D.edge)
+        self.setDropIndicatorShown(True)
+        self.setAccessibleName("可排序列表")
+        QGuiApplication.styleHints().setStartDragDistance(D.startDistance)
+        for text in items:
+            QListWidgetItem(text, self)
+        self.model().rowsMoved.connect(self._emit)
+
+    def keyPressEvent(self, e):
+        if e.modifiers() == Qt.KeyboardModifier.AltModifier and e.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down):
+            self.move_current(-1 if e.key() == Qt.Key.Key_Up else 1)
+            return
+        super().keyPressEvent(e)
+
+    def items(self) -> list[str]:
+        return [self.item(i).text() for i in range(self.count())]
+
+    def _emit(self, *_):
+        self.reordered.emit(self.items())
+
+    def move_to(self, row: int, target: int) -> None:
+        target = max(0, min(self.count() - 1, target))
+        if row == target:
+            return
+        item = self.takeItem(row)
+        self.insertItem(target, item)
+        self.setCurrentRow(target)
+        self.setAccessibleDescription(f"{item.text()}已移到第 {target + 1} 项，共 {self.count()} 项")
+        QAccessible.updateAccessibility(QAccessibleEvent(self, QAccessible.Event.DescriptionChanged))
+        self._emit()
+
+    def move_current(self, by: int) -> None:
+        if self.currentRow() >= 0:
+            self.move_to(self.currentRow(), self.currentRow() + by)
+
+    def contextMenuEvent(self, e):
+        row = self.indexAt(e.pos()).row()
+        if row < 0:
+            return
+        menu = QMenu(self)
+        last = self.count() - 1
+        for text, target in (("上移", row - 1), ("下移", row + 1), ("移到最前", 0), ("移到最后", last)):
+            action = menu.addAction(text)
+            action.setEnabled(0 <= target <= last and target != row)
+            action.triggered.connect(lambda _=False, t=target: self.move_to(row, t))
+        menu.exec(e.globalPos())

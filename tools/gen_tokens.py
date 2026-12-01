@@ -1,4 +1,4 @@
-"""由 tokens/coloros17.json 生成 Kotlin（Compose / 材质桥）、Dart 与 TypeScript 的 token 代码。
+"""由 tokens/coloros17.json 生成各端 token：Kotlin（Compose / 材质桥）、Dart、TypeScript、CSS 与 Tailwind 主题、Python（桌面）、DTCG 与 Penpot。
 
 用法：python tools/gen_tokens.py          生成
       python tools/gen_tokens.py --check  只校验生成物与 JSON 一致（不一致退出码 1）
@@ -7,6 +7,8 @@
 {size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）。以 $ 开头的键是注释，跳过。
 """
 import json
+import keyword
+import math
 import re
 import sys
 from pathlib import Path
@@ -18,6 +20,9 @@ OUT_BRIDGE = ROOT / "android/bridge/src/main/kotlin/click/erikaalk/coloroskit/br
 OUT_DART = ROOT / "flutter/lib/src/tokens.g.dart"
 OUT_TS = ROOT / "web/tokens.g.ts"
 OUT_DTCG = ROOT / "tokens/coloros17.tokens.json"
+OUT_CSS = ROOT / "web/src/styles/tokens.g.css"
+OUT_PY = ROOT / "desktop/coloros_desktop/tokens_g.py"
+OUT_PENPOT = ROOT / "tokens/coloros17.penpot.json"
 BRIDGE_KEYS = ("radius", "shadow", "caustic", "material")  # 材质桥只需要这几棵子树
 HEADER = "由 tools/gen_tokens.py 从 tokens/coloros17.json 生成，不要手改。"
 DART_RESERVED = {"switch", "default", "class", "new", "is", "in", "do", "if", "else", "enum", "var", "void", "with", "case", "const", "final"}
@@ -287,11 +292,258 @@ def dtcg_node(value):
     return {"$extensions": {"click.erikaalk.sourceValue": value}}
 
 
+def kebab(k):
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "-", k).lower()
+
+
+def css_color(s):
+    h = color_hex(s)
+    return f"#{h[4:]}{h[2:4]}".lower()
+
+
+def spring_step(bounce, response, t):
+    """弹簧从 0 到 1、初速度为 0 的解析解。"""
+    w, z = 2 * math.pi / (response or 1), 1 - bounce
+    if abs(z - 1) < 1e-6:
+        return 1 - math.exp(-w * t) * (1 + w * t)
+    if z < 1:
+        wd = w * math.sqrt(1 - z * z)
+        return 1 - math.exp(-z * w * t) * (math.cos(wd * t) + z * w / wd * math.sin(wd * t))
+    a, b = -w * (z - math.sqrt(z * z - 1)), -w * (z + math.sqrt(z * z - 1))
+    return 1 + (b * math.exp(a * t) - a * math.exp(b * t)) / (a - b)
+
+
+def spring_css(v):
+    """把弹簧烘成 CSS linear() 曲线；时长取最后一次偏离终点 0.2% 的时刻，按 10ms 取整。"""
+    step, last = 0.001, 0.0
+    for i in range(1, 4001):
+        if abs(spring_step(v["bounce"], v["response"], i * step) - 1) > 0.002:
+            last = i * step
+    ms = max(10, math.ceil(last * 100) * 10)
+    points = [round(spring_step(v["bounce"], v["response"], ms / 1000 * i / 32), 4) for i in range(33)]
+    points[0], points[-1] = 0, 1
+    return f"linear({', '.join(num(p) for p in points)})", f"{ms}ms"
+
+
+class Css:
+    """网页：CSS 自定义属性（--co-*）加 Tailwind v4 主题。dp/sp 为 CSS 像素，字号写成 rem。"""
+    KEYS = ("color", "type", "radius", "switch", "button", "dialog", "popupMenu", "list", "emptyState", "topBar", "panel", "checkbox", "chip",
+            "segment", "seekBar", "input", "progress", "snackBar", "toolTip", "tabLayout", "floatingNavBar", "searchBar", "choice", "adaptive",
+            "motion", "touchMotion", "layout", "desktop", "toast", "floating", "drag", "chart", "icon", "showcase")
+    # shadcn 语义名 -> 本库颜色；Tailwind 工具类（bg-card、text-muted-foreground）由此得到 ColorOS 外观
+    SHADCN = {"background": "bg", "foreground": "label1", "card": "card", "card-foreground": "label1", "popover": "surface-top",
+              "popover-foreground": "label1", "primary": "primary", "primary-foreground": "on-primary", "secondary": "fill-solid",
+              "secondary-foreground": "label1", "muted": "fill8", "muted-foreground": "label2", "accent": "hover", "accent-foreground": "label1",
+              "destructive": "error", "border": "divider", "input": "fill8", "ring": "primary"}
+
+    def __init__(self):
+        self.light, self.dark, self.theme = [], [], []
+
+    def value(self, v, font=False):
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, (int, float)):
+            return num(v)
+        if v.startswith("#"):
+            return css_color(v)
+        if v.startswith("blend:"):
+            return CSS_BLEND[v[6:]]
+        m = UNIT.match(v)
+        if not m:
+            return None
+        n, unit = float(m.group(1)), m.group(2)
+        if unit == "ms":
+            return f"{num(n)}ms"
+        if unit == "sp" or font:
+            return f"{num(n / 16)}rem"
+        return f"{num(n)}px"
+
+    def walk(self, path, v):
+        name = "--co-" + "-".join(kebab(p) for p in path)
+        if is_spring(v):
+            ease, ms = spring_css(v)
+            self.light += [f"{name}-ease: {ease};", f"{name}-duration: {ms};"]
+        elif is_curve(v):
+            self.light.append(f"{name}: cubic-bezier({num(v['x1'])}, {num(v['y1'])}, {num(v['x2'])}, {num(v['y2'])});")
+        elif is_type(v):
+            self.light += [f"{name}: {self.value(v['size'])};", f"{name}-line: {self.value(v['lineHeight'])};", f"{name}-weight: {v['weight']};"]
+        elif is_themed(v):
+            a, b = self.value(v["light"]), self.value(v["dark"])
+            if a is not None:
+                self.light.append(f"{name}: {a};")
+                self.dark.append(f"{name}: {b};")
+        elif is_polynomial(v):
+            return
+        elif isinstance(v, dict):
+            for k, child in v.items():
+                if not k.startswith("$"):
+                    self.walk(path + [k], child)
+        else:
+            x = self.value(v, font=path[-1].endswith("Size") and "text" in path[-1].lower())
+            if x is not None:
+                self.light.append(f"{name}: {x};")
+
+    def emit(self, tree):
+        for k in self.KEYS:
+            self.walk([k], tree[k])
+        for k in tree["color"]:
+            n = kebab(k)
+            self.theme.append(f"--color-{n}: var(--co-color-{n});")
+        for k, target in self.SHADCN.items():
+            self.theme.append(f"--color-{k}: var(--co-color-{target});")
+        for i in range(1, 6):
+            self.theme.append(f"--color-chart-{i}: var(--co-chart-category{i});")
+        for group in ("type", "desktop"):
+            for k, v in tree[group].items():
+                if is_type(v):
+                    n = kebab(k) if group == "type" else "pc-" + kebab(k)
+                    base = f"--co-{group}-{kebab(k)}"
+                    self.theme += [f"--text-{n}: var({base});", f"--text-{n}--line-height: var({base}-line);", f"--text-{n}--font-weight: var({base}-weight);"]
+        for k, v in tree["radius"].items():
+            if isinstance(v, str):
+                self.theme.append(f"--radius-{kebab(k)}: var(--co-radius-{kebab(k)});")
+        for k in ("medium", "expanded", "wide"):
+            self.theme += [f"--breakpoint-{k}: {num(float(UNIT.match(tree['layout'][k]).group(1)) / 16)}rem;", f"--container-{k}: {num(float(UNIT.match(tree['layout'][k]).group(1)) / 16)}rem;"]
+        for k in ("contentMax", "readingMax", "workspaceMax"):
+            self.theme.append(f"--container-{kebab(k[:-3])}: var(--co-layout-{kebab(k)});")
+        for group in ("spatial", "effects"):
+            for k in tree["motion"][group]:
+                if not k.startswith("$"):
+                    self.theme.append(f"--ease-{group}-{k}: var(--co-motion-{group}-{k}-ease);")
+        for k in tree["motion"]["easing"]:
+            if not k.startswith("$"):
+                self.theme.append(f"--ease-{k}: var(--co-motion-easing-{k});")
+        self.theme.append("--shadow-floating: 0 var(--co-floating-shadow-y) var(--co-floating-shadow-blur) rgb(0 0 0 / var(--co-floating-shadow-alpha));")
+        pad = "\n  "
+        themes = []
+        for name, roles in tree["themeColor"].items():
+            if name.startswith("$"):
+                continue
+            for mode, selector in (("light", f'[data-theme-color="{kebab(name)}"]'), ("dark", f'.dark[data-theme-color="{kebab(name)}"], .dark [data-theme-color="{kebab(name)}"]')):
+                rows = pad.join(f"--co-color-{kebab(r)}: {css_color(v[mode])};" for r, v in roles.items())
+                themes.append(f"{selector} {{{pad}{rows}\n}}")
+        return "\n".join([
+            f"/* {HEADER} */",
+            "/* 弹簧烘成 linear() 曲线（-ease）与时长（-duration）；亮色在 :root，暗色在 .dark；主题色用 data-theme-color 切换。 */",
+            f":root {{{pad}color-scheme: light;{pad}{pad.join(self.light)}\n}}",
+            f".dark {{{pad}color-scheme: dark;{pad}{pad.join(self.dark)}\n}}",
+            *themes,
+            f"@theme inline {{{pad}{pad.join(self.theme)}\n}}", ""])
+
+
+class Python(Lang):
+    """桌面（PySide6）：dp/sp 为 Qt 逻辑像素，颜色为 #AARRGGBB（QColor 可直接解析）。"""
+    def int_(self, v): return str(v)
+    def float_(self, v): return repr(float(v))
+    def string(self, v): return json.dumps(v, ensure_ascii=False)
+    def color(self, h): return f"'#{h[2:]}'"
+    def blend(self, n): return f"'{n}'"
+    def dp(self, n): return num(n)
+    def sp(self, n): return num(n)
+    def px(self, n): return num(n)
+    def ms(self, n): return str(int(float(n)))
+    def themed(self, a, b): return f"Themed({a}, {b})"
+    def spring(self, b, r): return f"Spring({float(b)!r}, {float(r)!r})"
+    def type_(self, v): return f"TypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
+    def curve(self, a, b, c, d): return f"Curve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
+    def polynomial(self, a): return "(" + ", ".join(repr(float(x)) for x in a) + ")"
+
+    def leaf(self, v):
+        return repr(v) if isinstance(v, bool) else super().leaf(v)
+
+    def emit(self, tree):
+        out = [f"# {HEADER}", "from .runtime import Curve, Spring, Themed, TypeStyle", "", "", "class CoTokens:"]
+        self._obj(tree, out, 1)
+        return "\n".join(out) + "\n"
+
+    def _obj(self, node, out, depth):
+        pad = "    " * depth
+        for k, v in node.items():
+            if k.startswith("$"):
+                continue
+            key = k + "_" if keyword.iskeyword(k) else k
+            if isinstance(v, dict) and not is_leaf_dict(v):
+                out.append(f"{pad}class {key}:")
+                self._obj(v, out, depth + 1)
+            else:
+                out.append(f"{pad}{key} = {self.leaf(v)}")
+
+
+class Penpot:
+    """Penpot 可导入的多集合 DTCG 文件：core 放不分亮暗的值，mode/light 与 mode/dark 由主题切换。
+    Penpot 没有时长、弹簧、缓动、混合模式和物理像素类型，这些值不导出。"""
+
+    def __init__(self):
+        self.sets = {"core": {}, "mode/light": {}, "mode/dark": {}}
+
+    @staticmethod
+    def color(s):
+        return css_color(s)
+
+    def token(self, path, v):
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, (int, float)):
+            return {"$type": "number", "$value": num(v)}
+        if v.startswith("#"):
+            return {"$type": "color", "$value": self.color(v)}
+        m = UNIT.fullmatch(v)
+        if not m or m.group(2) not in ("dp", "sp"):
+            return None
+        key = path[-1].lower()
+        kind = "borderRadius" if path[0] == "radius" or "radius" in key else "fontSizes" if m.group(2) == "sp" else "dimension"
+        return {"$type": kind, "$value": f"{num(m.group(1))}px"}
+
+    def put(self, name, path, token):
+        if token is None:
+            return
+        node = self.sets[name]
+        for part in path[:-1]:
+            node = node.setdefault(part, {})
+        node[path[-1]] = token
+
+    def walk(self, path, v):
+        if is_spring(v) or is_curve(v) or is_polynomial(v):
+            return
+        if is_type(v):
+            size, line = (float(UNIT.match(v[k]).group(1)) for k in ("size", "lineHeight"))
+            value = {"fontSize": f"{num(size)}px", "fontWeight": str(v["weight"]), "lineHeight": num(round(line / size, 4))}
+            self.put("core", path, {"$type": "typography", "$value": value})
+        elif is_themed(v):
+            self.put("mode/light", path, self.token(path, v["light"]))
+            self.put("mode/dark", path, self.token(path, v["dark"]))
+        elif isinstance(v, dict):
+            for k, child in v.items():
+                if not k.startswith("$"):
+                    self.walk(path + [k], child)
+        else:
+            self.put("core", path, self.token(path, v))
+
+    def emit(self, tree):
+        for k, v in tree.items():
+            if k.startswith("$") or k in ("meta", "motion", "spotlight", "touchMotion"):
+                continue
+            self.walk([k], v)
+        f = tree["floating"]
+        for mode in ("light", "dark"):
+            alpha = round(f["shadowAlpha"][mode] * 255)
+            self.put(f"mode/{mode}", ["elevation", "floating"], {"$type": "shadow", "$value": [{
+                "offsetX": "0px", "offsetY": f"{num(UNIT.match(f['shadowY']).group(1))}px", "blur": f"{num(UNIT.match(f['shadowBlur']).group(1))}px",
+                "spread": "0px", "color": f"#000000{alpha:02x}", "inset": False}]})
+        themes = [{"id": f"6f0c1f5e-17c0-4a17-9c17-0000000000{i:02d}", "name": label, "group": "外观", "description": "", "isSource": False,
+                   "selectedTokenSets": {"core": "enabled", f"mode/{mode}": "enabled"}}
+                  for i, (mode, label) in enumerate((("light", "浅色"), ("dark", "深色")), 1)]
+        out = {**self.sets, "$themes": themes,
+               "$metadata": {"tokenSetOrder": list(self.sets), "activeThemes": ["外观/浅色"], "activeSets": ["core", "mode/light"]}}
+        return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     tree = json.loads(SRC.read_text(encoding="utf-8"))
     outputs = {OUT_KIT: KitKotlin().emit(tree), OUT_BRIDGE: BridgeKotlin().emit(tree), OUT_DART: Dart().emit(tree),
-               OUT_TS: TypeScript().emit(tree), OUT_DTCG: json.dumps(dtcg_node(tree), ensure_ascii=False, indent=2) + "\n"}
+               OUT_TS: TypeScript().emit(tree), OUT_DTCG: json.dumps(dtcg_node(tree), ensure_ascii=False, indent=2) + "\n",
+               OUT_CSS: Css().emit(tree), OUT_PY: Python().emit(tree), OUT_PENPOT: Penpot().emit(tree)}
     check = "--check" in sys.argv
     stale = []
     for path, text in outputs.items():

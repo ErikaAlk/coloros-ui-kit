@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,15 +41,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.ShadowEdge
@@ -96,7 +93,14 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
     val density = LocalDensity.current
     val dark = LocalCoDark.current
     var below by remember { mutableStateOf(true) }
-    val provider = remember(density) { MenuPosition(density) { below = it } }
+    var maxHeight by remember { mutableStateOf(Dp.Infinity) }
+    // 统一定位规则（spec 12 §6）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；四周透明边按阴影留
+    val provider = remember(density) {
+        CoFloatingPositionProvider(density, CoFloatingSide.Bottom, CoFloatingAlign.End, P.anchorGap, outset = P.fallbackElevation) {
+            below = it.side == CoFloatingSide.Bottom
+            maxHeight = with(density) { it.maxHeight.toDp() }
+        }
+    }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
         val shape = CoSmoothShape(P.cornerRadius, P.cornerWeight)
         var blurred by remember { mutableStateOf(false) }
@@ -111,6 +115,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
                     translationY = (1f - path.value) * gapPx * (if (below) -1f else 1f)
                 }
                 .widthIn(min = P.minWidth, max = P.maxWidth)
+                .heightIn(max = maxHeight)
                 .width(IntrinsicSize.Max),
         ) {
             AndroidView(
@@ -124,6 +129,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
             Column(
                 Modifier.fillMaxWidth()
                     .coShadowEdge(ShadowEdge.WINDOW, ShadowEdge.popupStroke(dark), P.cornerWeight, P.cornerRadius, enabled = blurred && stroke)
+                    .verticalScroll(rememberScrollState())
                     .padding(vertical = P.listPaddingV),
             ) {
                 items.forEach { item -> MenuRow(item) { item.onClick(); onDismissRequest() } }
@@ -161,22 +167,3 @@ private fun Check(color: Color, modifier: Modifier) = Canvas(modifier) {
     drawLine(color, Offset(10f * u, 17.5f * u), Offset(19.5f * u, 7f * u), stroke, StrokeCap.Round)
 }
 
-/**
- * 在锚点下方 8dp、右对齐；下方放不下就翻到上方（避开状态栏 16dp、导航栏 32dp）。
- * 弹窗四周多了一圈给阴影用的透明边（[P.fallbackElevation]），定位按里面那张卡算。
- */
-private class MenuPosition(private val d: Density, private val onSide: (Boolean) -> Unit) : PopupPositionProvider {
-    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val gap = with(d) { P.anchorGap.roundToPx() }
-        val top = with(d) { P.screenMarginTop.roundToPx() }
-        val bottom = with(d) { P.screenMarginBottom.roundToPx() }
-        val room = with(d) { P.fallbackElevation.roundToPx() }
-        val w = popupContentSize.width - room * 2
-        val h = popupContentSize.height - room * 2
-        val x = (anchorBounds.right - w).coerceIn(0, (windowSize.width - w).coerceAtLeast(0))
-        val fitsBelow = anchorBounds.bottom + gap + h <= windowSize.height - bottom
-        onSide(fitsBelow)
-        val y = if (fitsBelow) anchorBounds.bottom + gap else (anchorBounds.top - gap - h).coerceAtLeast(top)
-        return IntOffset(x - room, y - room)
-    }
-}

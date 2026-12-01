@@ -1,0 +1,6292 @@
+{
+  "core": {
+    "type": {
+      "displayL": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "72px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "displayM": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "36px",
+          "fontWeight": "600",
+          "lineHeight": "1.3889"
+        }
+      },
+      "displayS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "1.4375"
+        }
+      },
+      "displayXS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "24px",
+          "fontWeight": "600",
+          "lineHeight": "1.4167"
+        }
+      },
+      "headlineL": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "28px",
+          "fontWeight": "500",
+          "lineHeight": "1.4286"
+        }
+      },
+      "headlineM": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "20px",
+          "fontWeight": "500",
+          "lineHeight": "1.4"
+        }
+      },
+      "headlineS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "18px",
+          "fontWeight": "550",
+          "lineHeight": "1.3333"
+        }
+      },
+      "headlineXS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.375"
+        }
+      },
+      "bodyXL": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "1.375"
+        }
+      },
+      "bodyL": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "15px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "bodyM": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "1.4286"
+        }
+      },
+      "bodyS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "1.3846"
+        }
+      },
+      "bodyXS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "buttonL": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "1.375"
+        }
+      },
+      "buttonM": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "1.4286"
+        }
+      },
+      "buttonS": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "lineHeight": "1.3333"
+        }
+      },
+      "caption": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "10px",
+          "fontWeight": "400",
+          "lineHeight": "1.4"
+        }
+      },
+      "tag": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "10px",
+          "fontWeight": "500",
+          "lineHeight": "1.4"
+        }
+      }
+    },
+    "radius": {
+      "xs": {
+        "$type": "borderRadius",
+        "$value": "4px"
+      },
+      "s": {
+        "$type": "borderRadius",
+        "$value": "8px"
+      },
+      "m": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "l": {
+        "$type": "borderRadius",
+        "$value": "16px"
+      },
+      "xl": {
+        "$type": "borderRadius",
+        "$value": "20px"
+      },
+      "xxl": {
+        "$type": "borderRadius",
+        "$value": "24px"
+      },
+      "xxxl": {
+        "$type": "borderRadius",
+        "$value": "28px"
+      },
+      "xxxxl": {
+        "$type": "borderRadius",
+        "$value": "32px"
+      },
+      "full": {
+        "$type": "borderRadius",
+        "$value": "72px"
+      },
+      "weightCapsule": {
+        "$type": "number",
+        "$value": "1"
+      },
+      "weightCircle": {
+        "$type": "number",
+        "$value": "2"
+      },
+      "weightCustom": {
+        "$type": "number",
+        "$value": "3"
+      }
+    },
+    "shadow": {
+      "causticDown": {
+        "elevation": {
+          "$type": "dimension",
+          "$value": "24px"
+        },
+        "alpha": {
+          "$type": "number",
+          "$value": "45"
+        },
+        "lightY": {
+          "$type": "dimension",
+          "$value": "-320px"
+        },
+        "lightZ": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "lightR": {
+          "$type": "dimension",
+          "$value": "1600px"
+        }
+      },
+      "causticUpper": {
+        "elevation": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "alpha": {
+          "$type": "number",
+          "$value": "30"
+        },
+        "lightY": {
+          "$type": "dimension",
+          "$value": "-160px"
+        },
+        "lightZ": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "lightR": {
+          "$type": "dimension",
+          "$value": "800px"
+        }
+      },
+      "fallbackLevel2": {
+        "elevation": {
+          "$type": "dimension",
+          "$value": "12px"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "#0000008a"
+        }
+      }
+    },
+    "caustic": {
+      "level1": {
+        "bottom": {
+          "$type": "dimension",
+          "$value": "4.3px"
+        },
+        "sdf": {
+          "$type": "dimension",
+          "$value": "9.23px"
+        }
+      },
+      "factor0": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "factor1": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "speed": {
+        "$type": "number",
+        "$value": "18"
+      },
+      "lumThreshold": {
+        "$type": "number",
+        "$value": "0.45"
+      },
+      "lumIntensity": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "level2": {
+        "bottom": {
+          "$type": "dimension",
+          "$value": "4.9px"
+        },
+        "sdf": {
+          "$type": "dimension",
+          "$value": "9.23px"
+        }
+      },
+      "level3": {
+        "bottom": {
+          "$type": "dimension",
+          "$value": "4.9px"
+        },
+        "sdf": {
+          "$type": "dimension",
+          "$value": "10.4px"
+        }
+      },
+      "level4": {
+        "bottom": {
+          "$type": "dimension",
+          "$value": "4.9px"
+        },
+        "sdf": {
+          "$type": "dimension",
+          "$value": "10.4px"
+        }
+      },
+      "level5": {
+        "bottom": {
+          "$type": "dimension",
+          "$value": "11.2px"
+        },
+        "sdf": {
+          "$type": "dimension",
+          "$value": "20px"
+        }
+      },
+      "softPeak": {
+        "$type": "number",
+        "$value": "0.42"
+      }
+    },
+    "material": {
+      "topBarBlur": {
+        "gradientSpeed": {
+          "$type": "number",
+          "$value": "3"
+        },
+        "gradientMidPos": {
+          "$type": "number",
+          "$value": "0.4"
+        },
+        "gradientMidAlpha": {
+          "$type": "number",
+          "$value": "0.7"
+        },
+        "extraHeight": {
+          "$type": "dimension",
+          "$value": "24px"
+        }
+      },
+      "chipTab": {
+        "shadow": {
+          "elevation": {
+            "$type": "dimension",
+            "$value": "100px"
+          },
+          "alpha": {
+            "$type": "number",
+            "$value": "34"
+          },
+          "lightY": {
+            "$type": "dimension",
+            "$value": "-200px"
+          },
+          "lightZ": {
+            "$type": "dimension",
+            "$value": "10000px"
+          },
+          "lightR": {
+            "$type": "dimension",
+            "$value": "2000px"
+          }
+        }
+      },
+      "fab": {
+        "disabledAlpha1": {
+          "$type": "number",
+          "$value": "77"
+        },
+        "disabledC2": {
+          "$type": "color",
+          "$value": "#ffffff19"
+        }
+      },
+      "primaryButton": {
+        "disabledAlpha1": {
+          "$type": "number",
+          "$value": "77"
+        },
+        "disabledC2": {
+          "$type": "color",
+          "$value": "#ffffff19"
+        }
+      },
+      "dialogWindow": {
+        "blurType": {
+          "$type": "number",
+          "$value": "2"
+        },
+        "cornerWeight": {
+          "$type": "number",
+          "$value": "3"
+        }
+      },
+      "popupWindow": {
+        "blurType": {
+          "$type": "number",
+          "$value": "2"
+        },
+        "cornerWeight": {
+          "$type": "number",
+          "$value": "2.5"
+        }
+      },
+      "panelWindow": {
+        "blurType": {
+          "$type": "number",
+          "$value": "2"
+        },
+        "cornerWeight": {
+          "$type": "number",
+          "$value": "3"
+        }
+      },
+      "shadowEdge": {
+        "edge0": {
+          "refW": {
+            "$type": "number",
+            "$value": "400"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "100"
+          },
+          "nearSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "nearFade": {
+            "$type": "number",
+            "$value": "6"
+          },
+          "farSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "farFade": {
+            "$type": "number",
+            "$value": "3"
+          },
+          "alphaNear": {
+            "$type": "number",
+            "$value": "0.7"
+          },
+          "alphaFar": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "nearFull": {
+            "$type": "number",
+            "$value": "0.2"
+          },
+          "nearTail": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "farFull": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "farTail": {
+            "$type": "number",
+            "$value": "0.35"
+          }
+        },
+        "edge1": {
+          "refW": {
+            "$type": "number",
+            "$value": "160"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "160"
+          },
+          "nearSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "nearFade": {
+            "$type": "number",
+            "$value": "6"
+          },
+          "farSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "farFade": {
+            "$type": "number",
+            "$value": "3"
+          },
+          "alphaNear": {
+            "$type": "number",
+            "$value": "0.7"
+          },
+          "alphaFar": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "nearFull": {
+            "$type": "number",
+            "$value": "0.06"
+          },
+          "nearTail": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "farFull": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "farTail": {
+            "$type": "number",
+            "$value": "0.28"
+          }
+        },
+        "edge2": {
+          "refW": {
+            "$type": "number",
+            "$value": "600"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "200"
+          },
+          "nearSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "nearFade": {
+            "$type": "number",
+            "$value": "8"
+          },
+          "farSolid": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "farFade": {
+            "$type": "number",
+            "$value": "2"
+          },
+          "alphaNear": {
+            "$type": "number",
+            "$value": "0.7"
+          },
+          "alphaFar": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "nearFull": {
+            "$type": "number",
+            "$value": "0.18"
+          },
+          "nearTail": {
+            "$type": "number",
+            "$value": "0.35"
+          },
+          "farFull": {
+            "$type": "number",
+            "$value": "0.25"
+          },
+          "farTail": {
+            "$type": "number",
+            "$value": "0.25"
+          }
+        },
+        "glow0": {
+          "refW": {
+            "$type": "number",
+            "$value": "400"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "100"
+          },
+          "alpha": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "offsetY": {
+            "$type": "number",
+            "$value": "20"
+          },
+          "scaleX": {
+            "$type": "number",
+            "$value": "1.3"
+          },
+          "scaleY": {
+            "$type": "number",
+            "$value": "1.15"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "120"
+          },
+          "curveMix": {
+            "$type": "number",
+            "$value": "0.9"
+          }
+        },
+        "glow1": {
+          "refW": {
+            "$type": "number",
+            "$value": "160"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "160"
+          },
+          "alpha": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "offsetY": {
+            "$type": "number",
+            "$value": "20"
+          },
+          "scaleX": {
+            "$type": "number",
+            "$value": "1.4"
+          },
+          "scaleY": {
+            "$type": "number",
+            "$value": "1.35"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "140"
+          },
+          "curveMix": {
+            "$type": "number",
+            "$value": "0.9"
+          }
+        },
+        "glow2": {
+          "refW": {
+            "$type": "number",
+            "$value": "600"
+          },
+          "refH": {
+            "$type": "number",
+            "$value": "600"
+          },
+          "alpha": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "offsetY": {
+            "$type": "number",
+            "$value": "10"
+          },
+          "scaleX": {
+            "$type": "number",
+            "$value": "1.1"
+          },
+          "scaleY": {
+            "$type": "number",
+            "$value": "1.07"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "86"
+          },
+          "curveMix": {
+            "$type": "number",
+            "$value": "0.7"
+          }
+        }
+      }
+    },
+    "floatingNavBar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "itemSpacing": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "itemMaxWidth": {
+        "$type": "dimension",
+        "$value": "70px"
+      },
+      "itemHeight": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "iconTop": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "titleGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "titleSize": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "titleWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "barPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "barPaddingTop": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "toNavBar": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "accessorySize": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "accessoryGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "hiddenScale": {
+        "$type": "number",
+        "$value": "0.8"
+      },
+      "editSingleItemMaxWidth": {
+        "$type": "dimension",
+        "$value": "148px"
+      }
+    },
+    "switch": {
+      "width": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "thumbSize": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "thumbPadding": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "thumbShadowRadius": {
+        "$type": "borderRadius",
+        "$value": "2px"
+      },
+      "thumbShadowDy": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "thumbShadowColor": {
+        "$type": "color",
+        "$value": "#00000019"
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "stretchMax": {
+        "$type": "number",
+        "$value": "1.3"
+      },
+      "stretchPeak": {
+        "$type": "number",
+        "$value": "0.3473"
+      },
+      "flingVelocity": {
+        "$type": "dimension",
+        "$value": "250px"
+      },
+      "flingMinDistance": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "disabledOnAlpha": {
+        "$type": "number",
+        "$value": "77"
+      }
+    },
+    "button": {
+      "largeHeight": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "largeMinWidth": {
+        "$type": "dimension",
+        "$value": "132px"
+      },
+      "largePaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "largePaddingV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "smallHeight": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "smallMinWidth": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "smallPaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "smallPaddingV": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "largeText": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.2"
+        }
+      },
+      "smallText": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "1.1"
+        }
+      },
+      "fontScaleMax": {
+        "$type": "number",
+        "$value": "1.35"
+      },
+      "disabledAlpha": {
+        "$type": "number",
+        "$value": "77"
+      },
+      "transparentBg": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "transparentTextDisabled": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "pressMaskMinProgress": {
+        "$type": "number",
+        "$value": "0.7"
+      }
+    },
+    "dialog": {
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "360px"
+      },
+      "insetH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "insetBottom": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "maxHeight": {
+        "$type": "dimension",
+        "$value": "600px"
+      },
+      "cornerRadius": {
+        "$type": "borderRadius",
+        "$value": "45px"
+      },
+      "cornerRadiusNoSmooth": {
+        "$type": "borderRadius",
+        "$value": "32px"
+      },
+      "cornerWeight": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "titleSize": {
+        "$type": "fontSizes",
+        "$value": "18px"
+      },
+      "titleLineHeight": {
+        "$type": "fontSizes",
+        "$value": "24px"
+      },
+      "titleWeight": {
+        "$type": "number",
+        "$value": "600"
+      },
+      "titleTop": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "titleBottom": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "messageSize": {
+        "$type": "fontSizes",
+        "$value": "13px"
+      },
+      "messageLineHeight": {
+        "$type": "fontSizes",
+        "$value": "18px"
+      },
+      "messageBottom": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "buttonBarH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "buttonGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "buttonBarTop": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "buttonBarBottom": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "buttonMinHeight": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "enterScale": {
+        "$type": "number",
+        "$value": "0.8"
+      }
+    },
+    "popupMenu": {
+      "minWidth": {
+        "$type": "dimension",
+        "$value": "168px"
+      },
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "256px"
+      },
+      "iconWidth": {
+        "$type": "dimension",
+        "$value": "196px"
+      },
+      "itemMinHeight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "itemPaddingV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "itemPaddingH": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "16px"
+      },
+      "listPaddingV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "cornerRadius": {
+        "$type": "borderRadius",
+        "$value": "28px"
+      },
+      "cornerWeight": {
+        "$type": "number",
+        "$value": "2.5"
+      },
+      "anchorGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "screenMarginTop": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "screenMarginBottom": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "fallbackElevation": {
+        "$type": "dimension",
+        "$value": "30px"
+      }
+    },
+    "list": {
+      "overscrollGain": {
+        "$type": "number",
+        "$value": "0.4"
+      },
+      "cardMarginH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "cardRadius": {
+        "$type": "borderRadius",
+        "$value": "24px"
+      },
+      "cardRadiusNoSmooth": {
+        "$type": "borderRadius",
+        "$value": "20px"
+      },
+      "cardWeight": {
+        "$type": "number",
+        "$value": "2.5"
+      },
+      "edgePadding": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "itemMinHeight": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "paddingV": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.3125"
+        }
+      },
+      "summary": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "1.3846"
+        }
+      },
+      "iconPaddingV": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "iconGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "statusSize": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "statusMaxWidth": {
+        "$type": "dimension",
+        "$value": "162px"
+      },
+      "statusGap": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "arrowWidth": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "arrowHeight": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "menuArrowWidth": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "arrowStroke": {
+        "$type": "dimension",
+        "$value": "1.4px"
+      },
+      "arrowGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "switchGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "divider": {
+        "$type": "dimension",
+        "$value": "0.33px"
+      },
+      "pressMaskMinProgress": {
+        "$type": "number",
+        "$value": "0.7"
+      },
+      "categorySize": {
+        "$type": "fontSizes",
+        "$value": "12px"
+      },
+      "categoryLineHeight": {
+        "$type": "fontSizes",
+        "$value": "16px"
+      },
+      "categoryWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "categoryMarginV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "categoryIndent": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "groupTop": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "cardGapMin": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "cardGapSideMin": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "listBottomPadding": {
+        "$type": "dimension",
+        "$value": "32px"
+      }
+    },
+    "emptyState": {
+      "imageWidth": {
+        "$type": "dimension",
+        "$value": "120px"
+      },
+      "imageHeight": {
+        "$type": "dimension",
+        "$value": "100px"
+      },
+      "imageMinContainer": {
+        "$type": "dimension",
+        "$value": "200px"
+      },
+      "titleMaxWidth": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.375"
+        }
+      },
+      "subtitle": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "subtitleTop": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "action": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "1.4286"
+        }
+      },
+      "actionTop": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "topRatio": {
+        "$type": "number",
+        "$value": "0.45"
+      },
+      "unboundedPaddingV": {
+        "$type": "dimension",
+        "$value": "48px"
+      }
+    },
+    "topBar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "buttonSize": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "buttonGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "textButtonMinWidth": {
+        "$type": "dimension",
+        "$value": "60px"
+      },
+      "textButtonPaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "titleGap": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "blurDistance": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "largeTitleHeight": {
+        "$type": "dimension",
+        "$value": "110px"
+      },
+      "largeTitleSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "largeTitleCollapsedSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "largeTitleWeight": {
+        "$type": "number",
+        "$value": "600"
+      },
+      "largeTitleCenter": {
+        "$type": "dimension",
+        "$value": "72.5px"
+      }
+    },
+    "panel": {
+      "cornerRadius": {
+        "$type": "borderRadius",
+        "$value": "45px"
+      },
+      "cornerRadiusNoSmooth": {
+        "$type": "borderRadius",
+        "$value": "32px"
+      },
+      "cornerWeight": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "handleWidth": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "handleHeight": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "handleTop": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "handleAreaHeight": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "topMin": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "dragDamping": {
+        "$type": "number",
+        "$value": "0.2"
+      },
+      "dragMax": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "enterResponseMin": {
+        "$type": "number",
+        "$value": "0.25"
+      },
+      "enterResponseMax": {
+        "$type": "number",
+        "$value": "0.45"
+      },
+      "exitResponseMin": {
+        "$type": "number",
+        "$value": "0.18"
+      },
+      "exitResponseMax": {
+        "$type": "number",
+        "$value": "0.37"
+      }
+    },
+    "checkbox": {
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "boxUnchecked": {
+        "$type": "dimension",
+        "$value": "16.4px"
+      },
+      "stroke": {
+        "$type": "dimension",
+        "$value": "1.3px"
+      },
+      "radiusUnchecked": {
+        "$type": "borderRadius",
+        "$value": "3.2px"
+      },
+      "boxChecked": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "radiusChecked": {
+        "$type": "borderRadius",
+        "$value": "4px"
+      },
+      "markStroke": {
+        "$type": "dimension",
+        "$value": "1.3px"
+      },
+      "dashWidth": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "dashHeight": {
+        "$type": "dimension",
+        "$value": "1.6px"
+      },
+      "textGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "mark": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "scalePeak": {
+        "$type": "number",
+        "$value": "1.08"
+      }
+    },
+    "chip": {
+      "height": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "heightLarge": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "12px"
+      },
+      "textSizeLarge": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "minWidth": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "300px"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "selectedText": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "iconGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      }
+    },
+    "segment": {
+      "height": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "heightTiny": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "minSegmentWidth": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "textWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "indicatorInset": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "indicatorInsetTiny": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "shadowOffset": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "dipMin": {
+        "$type": "number",
+        "$value": "0.9"
+      },
+      "rubberCoef": {
+        "$type": "number",
+        "$value": "0.12"
+      },
+      "switchDistance": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "indicatorHitSlopPx": {
+        "$type": "number",
+        "$value": "10"
+      },
+      "extraWidth": {
+        "$type": "dimension",
+        "$value": "7px"
+      },
+      "extraWidthTiny": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "widthResponse": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "widthResponseMin": {
+        "$type": "number",
+        "$value": "0.4"
+      },
+      "widthBounce": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "widthBounceMin": {
+        "$type": "number",
+        "$value": "0.1"
+      },
+      "widthVelocity": {
+        "$type": "number",
+        "$value": "1000"
+      },
+      "heightVelocity": {
+        "$type": "number",
+        "$value": "-500"
+      }
+    },
+    "seekBar": {
+      "trackHeight": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "pressedScale": {
+        "$type": "number",
+        "$value": "1.4"
+      },
+      "thumbRadius": {
+        "$type": "borderRadius",
+        "$value": "6px"
+      },
+      "thumbRadiusPressed": {
+        "$type": "borderRadius",
+        "$value": "8px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "thumbShadowRadius": {
+        "$type": "borderRadius",
+        "$value": "4px"
+      },
+      "thumbShadowY": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "flingMin": {
+        "$type": "number",
+        "$value": "100"
+      },
+      "flingMax": {
+        "$type": "number",
+        "$value": "8000"
+      },
+      "flingDamping": {
+        "$type": "number",
+        "$value": "15"
+      }
+    },
+    "input": {
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "15px"
+      },
+      "paddingV": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "hintFloatSize": {
+        "$type": "fontSizes",
+        "$value": "10px"
+      },
+      "hintTop": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "lineFocusWidth": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "errorTextSize": {
+        "$type": "fontSizes",
+        "$value": "10px"
+      },
+      "errorGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "shakeAmplitude": {
+        "$type": "dimension",
+        "$value": "5.33px"
+      },
+      "clearSize": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "clearGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      }
+    },
+    "progress": {
+      "barHeight": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "ringSmall": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "ringSmallStroke": {
+        "$type": "dimension",
+        "$value": "2.67px"
+      },
+      "ringLarge": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "ringLargeStroke": {
+        "$type": "dimension",
+        "$value": "3.33px"
+      },
+      "arcMin": {
+        "$type": "number",
+        "$value": "60"
+      },
+      "arcMax": {
+        "$type": "number",
+        "$value": "120"
+      }
+    },
+    "snackBar": {
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "textWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "paddingV": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "multiLineRadius": {
+        "$type": "borderRadius",
+        "$value": "16px"
+      },
+      "actionMaxWidth": {
+        "$type": "dimension",
+        "$value": "110px"
+      },
+      "marginBottom": {
+        "$type": "dimension",
+        "$value": "88px"
+      },
+      "marginBottomSmall": {
+        "$type": "dimension",
+        "$value": "64px"
+      },
+      "shadowElevation": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "shadowColor": {
+        "$type": "color",
+        "$value": "#000000ee"
+      },
+      "scaleFrom": {
+        "$type": "number",
+        "$value": "0.8"
+      }
+    },
+    "redDot": {
+      "dot": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "width1": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "width2": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "width3": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "textSize": {
+        "$type": "dimension",
+        "$value": "10px"
+      }
+    },
+    "stepper": {
+      "buttonSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "iconStroke": {
+        "$type": "dimension",
+        "$value": "1.6px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "numberSize": {
+        "$type": "fontSizes",
+        "$value": "18px"
+      },
+      "numberMinWidth": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "numberGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      }
+    },
+    "toolTip": {
+      "text": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "radius": {
+        "$type": "borderRadius",
+        "$value": "17px"
+      },
+      "cornerWeight": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "screenMargin": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "arrowWidth": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "arrowHeight": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "arrowTipRadius": {
+        "$type": "borderRadius",
+        "$value": "2px"
+      },
+      "arrowEmbed": {
+        "$type": "dimension",
+        "$value": "0.33px"
+      },
+      "shadowElevation": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "shadowColor": {
+        "$type": "color",
+        "$value": "#000000e0"
+      }
+    },
+    "picker": {
+      "rowHeight": {
+        "$type": "dimension",
+        "$value": "45px"
+      },
+      "rows": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "textSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "selectedTextSize": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "textWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "bandHalf": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "lineInset": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "flingScale": {
+        "$type": "number",
+        "$value": "1.6"
+      },
+      "flingMin": {
+        "$type": "number",
+        "$value": "750"
+      },
+      "flingMax": {
+        "$type": "number",
+        "$value": "5000"
+      },
+      "flingDurationScale": {
+        "$type": "number",
+        "$value": "1.5"
+      },
+      "minWidth": {
+        "$type": "dimension",
+        "$value": "64px"
+      }
+    },
+    "fab": {
+      "size": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "iconStroke": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "labelGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "itemFirstGap": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "itemGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "labelTextSize": {
+        "$type": "fontSizes",
+        "$value": "12px"
+      },
+      "labelPaddingH": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "labelPaddingV": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "labelMaxWidth": {
+        "$type": "dimension",
+        "$value": "220px"
+      },
+      "labelText": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "rotation": {
+        "$type": "number",
+        "$value": "45"
+      },
+      "itemScaleFrom": {
+        "$type": "number",
+        "$value": "0.6"
+      }
+    },
+    "tabLayout": {
+      "height": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "textSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "selectedWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "normalWeight": {
+        "$type": "number",
+        "$value": "400"
+      },
+      "indicatorHeight": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "indicatorMinWidth": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "gapSmall": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "gapMiddle": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "fadeEdge": {
+        "$type": "dimension",
+        "$value": "58px"
+      },
+      "tabMaxWidth": {
+        "$type": "dimension",
+        "$value": "128px"
+      }
+    },
+    "searchBar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "capsuleHeight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "buttonSize": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "buttonGap": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "iconArea": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "iconStartGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "endGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "functionMaxWidth": {
+        "$type": "dimension",
+        "$value": "152px"
+      },
+      "functionPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "15px"
+      },
+      "functionTextSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "functionTextWeight": {
+        "$type": "number",
+        "$value": "500"
+      },
+      "functionScaleFrom": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "outerScaleEdit": {
+        "$type": "number",
+        "$value": "0.8"
+      },
+      "outerScaleHidden": {
+        "$type": "number",
+        "$value": "0.5"
+      }
+    },
+    "pageTransition": {
+      "enterFrom": {
+        "$type": "number",
+        "$value": "1"
+      },
+      "slideStiffness": {
+        "$type": "number",
+        "$value": "350"
+      },
+      "slideDampingRatio": {
+        "$type": "number",
+        "$value": "1"
+      },
+      "predictive": {
+        "followStiffness": {
+          "$type": "number",
+          "$value": "5000"
+        },
+        "commitStiffness": {
+          "$type": "number",
+          "$value": "400"
+        },
+        "cancelStiffness": {
+          "$type": "number",
+          "$value": "450"
+        },
+        "dampingRatio": {
+          "$type": "number",
+          "$value": "1"
+        },
+        "parallax": {
+          "$type": "number",
+          "$value": "0.25"
+        },
+        "minVelocity": {
+          "$type": "number",
+          "$value": "120"
+        },
+        "maxVelocity": {
+          "$type": "number",
+          "$value": "10000"
+        }
+      },
+      "exitTo": {
+        "$type": "number",
+        "$value": "-0.3"
+      },
+      "dimAlpha": {
+        "$type": "number",
+        "$value": "0.5"
+      }
+    },
+    "chat": {
+      "bubbleMaxWidth": {
+        "$type": "number",
+        "$value": "0.82"
+      },
+      "conversation": {
+        "avatar": {
+          "$type": "dimension",
+          "$value": "56px"
+        },
+        "minHeight": {
+          "$type": "dimension",
+          "$value": "80px"
+        },
+        "paddingH": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "paddingV": {
+          "$type": "dimension",
+          "$value": "12px"
+        },
+        "avatarGap": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "previewGap": {
+          "$type": "dimension",
+          "$value": "1px"
+        }
+      },
+      "bubbleRadius": {
+        "$type": "borderRadius",
+        "$value": "20px"
+      },
+      "bubbleTightRadius": {
+        "$type": "borderRadius",
+        "$value": "20px"
+      },
+      "bubblePaddingH": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "bubblePaddingV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "mediaRadius": {
+        "$type": "borderRadius",
+        "$value": "20px"
+      },
+      "jumboEmojiSize": {
+        "$type": "fontSizes",
+        "$value": "36px"
+      },
+      "jumboEmojiMax": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "groupGap": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "senderGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "metaTop": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "avatarSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "avatarGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "replyThreshold": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "replyMaxDrag": {
+        "$type": "dimension",
+        "$value": "80px"
+      },
+      "replyResistance": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "replyIconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "reactionHeight": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "reactionPaddingH": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "reactionGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "reactionCountGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "reactionOverlap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "reactionRing": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "reactionTextSize": {
+        "$type": "fontSizes",
+        "$value": "12px"
+      },
+      "reactionEmojiSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "headerAvatarSize": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "headerNameHeight": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "headerNamePaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "headerNameOverlap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "sheetPaddingH": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "sheetPaddingTop": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "sheetEmojiColumns": {
+        "$type": "number",
+        "$value": "6"
+      },
+      "sheetEmojiCell": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "sheetEmojiGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "sheetEmojiSize": {
+        "$type": "fontSizes",
+        "$value": "26px"
+      },
+      "sheetEmojiGapToActions": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "sheetActionHeight": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "sheetActionIconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "sheetActionIconGap": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "composerPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "composerPaddingV": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "composerGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "composerMinHeight": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "composerMaxLines": {
+        "$type": "number",
+        "$value": "5"
+      },
+      "composerInputPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "composerTrailingSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "composerTrailingGap": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "sendIconSize": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "sendScaleFrom": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "jumpGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "typingDot": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "typingGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "typingLift": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "dividerPaddingV": {
+        "$type": "dimension",
+        "$value": "12px"
+      }
+    },
+    "choice": {
+      "itemMinHeight": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "paddingV": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "textGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "summaryTop": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.375"
+        }
+      },
+      "summary": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "1.4286"
+        }
+      },
+      "radioSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "radioOuter": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "radioDot": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "radioOffRadius": {
+        "$type": "borderRadius",
+        "$value": "9.2px"
+      },
+      "radioStroke": {
+        "$type": "dimension",
+        "$value": "1.3px"
+      },
+      "radioDotColor": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "listMaxHeight": {
+        "$type": "dimension",
+        "$value": "392px"
+      }
+    },
+    "dateTimePicker": {
+      "yearWidth": {
+        "$type": "dimension",
+        "$value": "96px"
+      },
+      "monthWidth": {
+        "$type": "dimension",
+        "$value": "96px"
+      },
+      "dayWidth": {
+        "$type": "dimension",
+        "$value": "62px"
+      },
+      "yearMin": {
+        "$type": "number",
+        "$value": "1900"
+      },
+      "yearMax": {
+        "$type": "number",
+        "$value": "2100"
+      },
+      "dateWidth": {
+        "$type": "dimension",
+        "$value": "150px"
+      },
+      "ampmWidth": {
+        "$type": "dimension",
+        "$value": "62px"
+      },
+      "hourWidth": {
+        "$type": "dimension",
+        "$value": "62px"
+      },
+      "minuteWidth": {
+        "$type": "dimension",
+        "$value": "62px"
+      },
+      "minuteStep": {
+        "$type": "number",
+        "$value": "5"
+      }
+    },
+    "pageIndicator": {
+      "dot": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "dotMedium": {
+        "$type": "dimension",
+        "$value": "4.5px"
+      },
+      "dotSmall": {
+        "$type": "dimension",
+        "$value": "2.5px"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "3px"
+      },
+      "maxVisible": {
+        "$type": "number",
+        "$value": "6"
+      }
+    },
+    "expandArrow": {
+      "size": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "stroke": {
+        "$type": "dimension",
+        "$value": "1.4px"
+      }
+    },
+    "ai": {
+      "colorPhase": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "insetH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "insetV": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "bodyGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "ruleWidth": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "bodyInset": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "pressRadius": {
+        "$type": "borderRadius",
+        "$value": "16px"
+      },
+      "titleStart": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "titleEnd": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "titleVertical": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "cornerWeight": {
+        "$type": "number",
+        "$value": "1.5"
+      }
+    },
+    "loadingButton": {
+      "dotRadius": {
+        "$type": "borderRadius",
+        "$value": "1px"
+      },
+      "dotGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "alphaLow": {
+        "$type": "number",
+        "$value": "0.2"
+      },
+      "alphaMid": {
+        "$type": "number",
+        "$value": "0.5"
+      }
+    },
+    "slideView": {
+      "itemWidth": {
+        "$type": "dimension",
+        "$value": "80px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "15px"
+      },
+      "textPaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#f9f9f9ff"
+      },
+      "roundGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "roundStart": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "roundEnd": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "touchSlopPx": {
+        "$type": "number",
+        "$value": "8"
+      },
+      "slopRatio": {
+        "$type": "number",
+        "$value": "0.8"
+      },
+      "flingVelocity": {
+        "$type": "number",
+        "$value": "1000"
+      },
+      "fastDeleteExtra": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "fastDeleteFlingExtra": {
+        "$type": "dimension",
+        "$value": "30px"
+      }
+    },
+    "indexBar": {
+      "width": {
+        "$type": "dimension",
+        "$value": "39px"
+      },
+      "marginEnd": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "paddingV": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "cell": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "cellGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "touchExtra": {
+        "$type": "dimension",
+        "$value": "8.5px"
+      },
+      "textSize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "dotSize": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "popupSize": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "popupGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "popupTopMin": {
+        "$type": "dimension",
+        "$value": "60px"
+      },
+      "popupTextSize": {
+        "$type": "fontSizes",
+        "$value": "20px"
+      },
+      "popupScaleFrom": {
+        "$type": "number",
+        "$value": "0.8"
+      }
+    },
+    "scrollBar": {
+      "touchWidth": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "inset": {
+        "$type": "dimension",
+        "$value": "5.5px"
+      },
+      "insetPressed": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "insetTop": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "insetBottom": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "minLength": {
+        "$type": "dimension",
+        "$value": "48px"
+      }
+    },
+    "adaptive": {
+      "breakpoint": {
+        "$type": "dimension",
+        "$value": "600px"
+      },
+      "listRatio": {
+        "$type": "number",
+        "$value": "0.4"
+      },
+      "listMin": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "listMax": {
+        "$type": "dimension",
+        "$value": "412px"
+      },
+      "divider": {
+        "$type": "dimension",
+        "$value": "0.33px"
+      },
+      "railWidth": {
+        "$type": "dimension",
+        "$value": "72px"
+      },
+      "railItem": {
+        "$type": "dimension",
+        "$value": "64px"
+      },
+      "railIcon": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "railText": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "railTextTop": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "railItemRadius": {
+        "$type": "borderRadius",
+        "$value": "8px"
+      },
+      "railTop": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "railBottom": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "railItemGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "sidePaneWidth": {
+        "$type": "dimension",
+        "$value": "224px"
+      },
+      "sidePaneMediumHeight": {
+        "$type": "dimension",
+        "$value": "480px"
+      },
+      "sidePaneExpandedHeight": {
+        "$type": "dimension",
+        "$value": "900px"
+      },
+      "sidePaneButtonSize": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "sidePaneButtonTop": {
+        "$type": "dimension",
+        "$value": "45px"
+      },
+      "sidePaneButtonStart": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "sidePaneContentInset": {
+        "$type": "dimension",
+        "$value": "72px"
+      }
+    },
+    "floatingToolbar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "itemMinWidth": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "itemHeight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "text": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "1.375"
+        }
+      },
+      "textPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "textMinWidth": {
+        "$type": "dimension",
+        "$value": "52px"
+      },
+      "textMaxWidth": {
+        "$type": "dimension",
+        "$value": "200px"
+      },
+      "itemGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "groupGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "minHeight": {
+        "$type": "dimension",
+        "$value": "76px"
+      },
+      "itemGapExtra": {
+        "$type": "number",
+        "$value": "0.75"
+      },
+      "backgroundInset": {
+        "$type": "dimension",
+        "$value": "6px"
+      }
+    },
+    "appInfo": {
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "60px"
+      },
+      "iconRadius": {
+        "$type": "borderRadius",
+        "$value": "16px"
+      },
+      "top": {
+        "$type": "dimension",
+        "$value": "42px"
+      },
+      "nameSize": {
+        "$type": "fontSizes",
+        "$value": "20px"
+      },
+      "nameTop": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "versionSize": {
+        "$type": "fontSizes",
+        "$value": "12px"
+      },
+      "versionTop": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "bottom": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "statementTitleSize": {
+        "$type": "fontSizes",
+        "$value": "16px"
+      },
+      "statementBodySize": {
+        "$type": "fontSizes",
+        "$value": "13px"
+      },
+      "statementPaddingH": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "statementBodyMaxHeight": {
+        "$type": "dimension",
+        "$value": "248px"
+      },
+      "statementFade": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "statementButtonWidth": {
+        "$type": "dimension",
+        "$value": "174px"
+      },
+      "statementButtonTop": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "statementButtonBottom": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "statementExitSize": {
+        "$type": "fontSizes",
+        "$value": "16px"
+      },
+      "statementExitMinHeight": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "statementTitleGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      }
+    },
+    "chipTab": {
+      "height": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "strokeWidth": {
+        "$type": "dimension",
+        "$value": "0.6px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "iconSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "iconGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "countGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "countSize": {
+        "$type": "fontSizes",
+        "$value": "13px"
+      },
+      "dotGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "dotTop": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "dotEndPadding": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "spotlight": {
+        "ambient": {
+          "$type": "number",
+          "$value": "0.1"
+        },
+        "diffuse": {
+          "$type": "number",
+          "$value": "0.5"
+        }
+      },
+      "checkedOverlay": {
+        "$type": "color",
+        "$value": "#ffffff40"
+      }
+    },
+    "numericKeyboard": {
+      "width": {
+        "$type": "dimension",
+        "$value": "248px"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "326px"
+      },
+      "keySize": {
+        "$type": "dimension",
+        "$value": "68px"
+      },
+      "numberSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "numberOffsetY": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "rows": {
+        "$type": "number",
+        "$value": "4"
+      },
+      "columns": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "haptic": {
+        "$type": "number",
+        "$value": "301"
+      },
+      "lightRadius": {
+        "$type": "borderRadius",
+        "$value": "124px"
+      },
+      "lightStartRatio": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "innerStop": {
+        "$type": "number",
+        "$value": "0.7"
+      },
+      "outerStop1": {
+        "$type": "number",
+        "$value": "0.3"
+      },
+      "outerStop2": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "outerStop3": {
+        "$type": "number",
+        "$value": "0.8"
+      },
+      "innerColor1": {
+        "$type": "color",
+        "$value": "#ffffff8f"
+      },
+      "innerColor2": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      },
+      "outerColor1": {
+        "$type": "color",
+        "$value": "#ffffff80"
+      },
+      "outerColor2": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "outerColor3": {
+        "$type": "color",
+        "$value": "#ffffff0d"
+      },
+      "upperShadowColor": {
+        "$type": "color",
+        "$value": "#ffffff5c"
+      },
+      "lowerShadowColor": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "shadowSigmaScale": {
+        "$type": "number",
+        "$value": "0.57735"
+      },
+      "shadowSigmaOffset": {
+        "$type": "number",
+        "$value": "0.5"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": "0.6px"
+      },
+      "borderColor": {
+        "$type": "color",
+        "$value": "#ffffff0d"
+      },
+      "entryOffset": {
+        "$type": "dimension",
+        "$value": "258px"
+      }
+    },
+    "calendar": {
+      "dayHeight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "weekHeight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "textSize": {
+        "$type": "fontSizes",
+        "$value": "14px"
+      },
+      "selectionDiameter": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "todayStroke": {
+        "$type": "dimension",
+        "$value": "1.8px"
+      },
+      "paddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "minWidth": {
+        "$type": "dimension",
+        "$value": "300px"
+      },
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "724px"
+      },
+      "titleSize": {
+        "$type": "fontSizes",
+        "$value": "16px"
+      },
+      "headerHeight": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "headerInsetH": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "navSize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "navIcon": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "navStroke": {
+        "$type": "dimension",
+        "$value": "1.4px"
+      },
+      "navPressRadius": {
+        "$type": "borderRadius",
+        "$value": "24px"
+      },
+      "titleIconSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginV": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "selectionScaleFrom": {
+        "$type": "number",
+        "$value": "0.8"
+      }
+    },
+    "timeLimitPicker": {
+      "columnWidth": {
+        "$type": "dimension",
+        "$value": "76px"
+      },
+      "unitSize": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "inlineUnitSize": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "unitGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "unitBottom": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "numberWidth": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "labelWidth": {
+        "$type": "dimension",
+        "$value": "50px"
+      },
+      "labelOverlap": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "minuteLabelPadding": {
+        "$type": "dimension",
+        "$value": "56px"
+      }
+    },
+    "lottieLoading": {
+      "large": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "small": {
+        "$type": "dimension",
+        "$value": "16px"
+      }
+    },
+    "pullRefresh": {
+      "trigger": {
+        "$type": "dimension",
+        "$value": "72px"
+      },
+      "hold": {
+        "$type": "dimension",
+        "$value": "64px"
+      }
+    },
+    "layout": {
+      "medium": {
+        "$type": "dimension",
+        "$value": "600px"
+      },
+      "expanded": {
+        "$type": "dimension",
+        "$value": "840px"
+      },
+      "wide": {
+        "$type": "dimension",
+        "$value": "1600px"
+      },
+      "heightMedium": {
+        "$type": "dimension",
+        "$value": "480px"
+      },
+      "heightExpanded": {
+        "$type": "dimension",
+        "$value": "900px"
+      },
+      "marginCompact": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginMedium": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "marginExpanded": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "columnsCompact": {
+        "$type": "number",
+        "$value": "4"
+      },
+      "columnsMedium": {
+        "$type": "number",
+        "$value": "8"
+      },
+      "columnsExpanded": {
+        "$type": "number",
+        "$value": "12"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "gutterExpanded": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "contentMax": {
+        "$type": "dimension",
+        "$value": "720px"
+      },
+      "readingMax": {
+        "$type": "dimension",
+        "$value": "640px"
+      },
+      "workspaceMax": {
+        "$type": "dimension",
+        "$value": "1440px"
+      },
+      "inspector": {
+        "$type": "dimension",
+        "$value": "320px"
+      },
+      "mainMin": {
+        "$type": "dimension",
+        "$value": "480px"
+      },
+      "drawer": {
+        "$type": "dimension",
+        "$value": "300px"
+      },
+      "panelMax": {
+        "$type": "dimension",
+        "$value": "540px"
+      },
+      "panelMaxHeight": {
+        "$type": "dimension",
+        "$value": "800px"
+      },
+      "buttonMedium": {
+        "$type": "dimension",
+        "$value": "245px"
+      },
+      "buttonExpanded": {
+        "$type": "dimension",
+        "$value": "320px"
+      }
+    },
+    "desktop": {
+      "buttonHeight": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "buttonSmallHeight": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "buttonPaddingH": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "iconButton": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "inputHeight": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "textareaRadius": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "row": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "rowSummary": {
+        "$type": "dimension",
+        "$value": "58px"
+      },
+      "tableRow": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "tableRowCompact": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "menuItem": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "menuMin": {
+        "$type": "dimension",
+        "$value": "160px"
+      },
+      "menuMax": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "navItem": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "navItemRadius": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "toolbarHeight": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "cardRadius": {
+        "$type": "borderRadius",
+        "$value": "16px"
+      },
+      "thumbRadius": {
+        "$type": "borderRadius",
+        "$value": "8px"
+      },
+      "menuRadius": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "dialogRadius": {
+        "$type": "borderRadius",
+        "$value": "24px"
+      },
+      "cardGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "groupGap": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "focusWidth": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "focusOffset": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "toastBottom": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "hitMin": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "pageTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "24px",
+          "fontWeight": "600",
+          "lineHeight": "1.4167"
+        }
+      },
+      "sectionTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "18px",
+          "fontWeight": "550",
+          "lineHeight": "1.3333"
+        }
+      },
+      "rowTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "1.4286"
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "1.4286"
+        }
+      },
+      "meta": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "lineHeight": "1.3333"
+        }
+      },
+      "reading": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "1.6875"
+        }
+      }
+    },
+    "toast": {
+      "visible": {
+        "$type": "number",
+        "$value": "3"
+      },
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "360px"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "peek": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "scaleStep": {
+        "$type": "number",
+        "$value": "0.05"
+      },
+      "swipeDistance": {
+        "$type": "dimension",
+        "$value": "45px"
+      },
+      "swipeVelocity": {
+        "$type": "number",
+        "$value": "110"
+      },
+      "swipeFade": {
+        "$type": "dimension",
+        "$value": "200px"
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "iconGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "iconStroke": {
+        "$type": "dimension",
+        "$value": "1.6px"
+      },
+      "descriptionGap": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "actionGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "keyboardGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginH": {
+        "$type": "dimension",
+        "$value": "16px"
+      }
+    },
+    "floating": {
+      "blur": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "shadowY": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "shadowBlur": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "marginTop": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginBottom": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "marginSide": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "marginDesktop": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "keepOverlap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "arrowPadding": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "minHeight": {
+        "$type": "dimension",
+        "$value": "120px"
+      },
+      "hingeGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "hoverBridge": {
+        "$type": "dimension",
+        "$value": "8px"
+      }
+    },
+    "drag": {
+      "startDistance": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "longPressSlop": {
+        "$type": "dimension",
+        "$value": "5px"
+      },
+      "handle": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "handleHit": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "handleHitDesktop": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "liftScale": {
+        "$type": "number",
+        "$value": "1.03"
+      },
+      "elevation": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "shadowColor": {
+        "$type": "color",
+        "$value": "#000000ee"
+      },
+      "edge": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "scrollMax": {
+        "$type": "number",
+        "$value": "960"
+      }
+    },
+    "chart": {
+      "heightCompact": {
+        "$type": "dimension",
+        "$value": "200px"
+      },
+      "heightMedium": {
+        "$type": "dimension",
+        "$value": "240px"
+      },
+      "heightExpanded": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "axisText": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "1.3333"
+        }
+      },
+      "axisGap": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "ticks": {
+        "$type": "number",
+        "$value": "4"
+      },
+      "grid": {
+        "$type": "dimension",
+        "$value": "0.33px"
+      },
+      "line": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "dot": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "dotRing": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "barRadius": {
+        "$type": "borderRadius",
+        "$value": "4px"
+      },
+      "barMax": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "barGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "areaAlpha": {
+        "$type": "number",
+        "$value": "0.12"
+      },
+      "tooltipMax": {
+        "$type": "dimension",
+        "$value": "240px"
+      },
+      "tooltipGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "tooltipRadius": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "legendGap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "legendMark": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "skeletonBars": {
+        "$type": "number",
+        "$value": "7"
+      }
+    },
+    "icon": {
+      "stroke": {
+        "$type": "dimension",
+        "$value": "1.4px"
+      },
+      "toolbar": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "desktop": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "menu": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "inline": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "mini": {
+        "$type": "dimension",
+        "$value": "14px"
+      }
+    },
+    "showcase": {
+      "enterOffset": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "enterBlur": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "beamLength": {
+        "$type": "dimension",
+        "$value": "96px"
+      },
+      "beamWidth": {
+        "$type": "dimension",
+        "$value": "1.5px"
+      },
+      "glowRadius": {
+        "$type": "borderRadius",
+        "$value": "240px"
+      },
+      "glowAlpha": {
+        "$type": "number",
+        "$value": "0.08"
+      }
+    }
+  },
+  "mode/light": {
+    "color": {
+      "primary": {
+        "$type": "color",
+        "$value": "#0080ffff"
+      },
+      "primaryText": {
+        "$type": "color",
+        "$value": "#0080ffff"
+      },
+      "primaryContainer": {
+        "$type": "color",
+        "$value": "#0080ff26"
+      },
+      "primaryDisabled": {
+        "$type": "color",
+        "$value": "#0080ff4d"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "#0080ff1f"
+      },
+      "focusOutline": {
+        "$type": "color",
+        "$value": "#0080ff66"
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "label1": {
+        "$type": "color",
+        "$value": "#000000e6"
+      },
+      "label1Variant": {
+        "$type": "color",
+        "$value": "#000000b8"
+      },
+      "label2": {
+        "$type": "color",
+        "$value": "#0000008a"
+      },
+      "label2Variant": {
+        "$type": "color",
+        "$value": "#00000066"
+      },
+      "label3": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "label4": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "bg": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "bgGrouped": {
+        "$type": "color",
+        "$value": "#f0f1f2ff"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "surfaceGrouped": {
+        "$type": "color",
+        "$value": "#f0f1f2ff"
+      },
+      "surfaceTop": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "bar": {
+        "$type": "color",
+        "$value": "#fafafaff"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "cardPressed": {
+        "$type": "color",
+        "$value": "#e6e6e6ff"
+      },
+      "fill4": {
+        "$type": "color",
+        "$value": "#0000000a"
+      },
+      "fill8": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "fill12": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "fill16": {
+        "$type": "color",
+        "$value": "#00000029"
+      },
+      "fillSolid": {
+        "$type": "color",
+        "$value": "#ebebebff"
+      },
+      "controlTrack": {
+        "$type": "color",
+        "$value": "#00000029"
+      },
+      "divider": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "press": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#00000033"
+      },
+      "error": {
+        "$type": "color",
+        "$value": "#db382cff"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#00bd13ff"
+      }
+    },
+    "themeColor": {
+      "singleFirst": {
+        "primary": {
+          "$type": "color",
+          "$value": "#ff6436ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#ff6436ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#ff643626"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#ff64364d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#ff64361f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#ff643666"
+        }
+      },
+      "singleSecond": {
+        "primary": {
+          "$type": "color",
+          "$value": "#ffcb1bff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#ffcb1bff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#ffcb1b26"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#ffcb1b4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#ffcb1b1f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#ffcb1b66"
+        }
+      },
+      "singleThird": {
+        "primary": {
+          "$type": "color",
+          "$value": "#38d7d5ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#38d7d5ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#38d7d526"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#38d7d54d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#38d7d51f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#38d7d566"
+        }
+      },
+      "singleFourth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#66b92cff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#66b92cff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#66b92c26"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#66b92c4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#66b92c1f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#66b92c66"
+        }
+      },
+      "singleFifth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#4696b4ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#4696b4ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#4696b426"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#4696b44d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#4696b41f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#4696b466"
+        }
+      },
+      "singleSixth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#cd2638ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#cd2638ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#cd263826"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#cd26384d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#cd26381f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#cd263866"
+        }
+      },
+      "singleSeventh": {
+        "primary": {
+          "$type": "color",
+          "$value": "#007affff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#007affff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#007aff26"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#007aff4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#007aff1f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#007aff66"
+        }
+      },
+      "singleEighth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#7e70ffff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#7e70ffff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#7e70ff26"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#7e70ff4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#7e70ff1f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#7e70ff66"
+        }
+      },
+      "singleNinth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#c35570ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#c35570ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#c3557026"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#c355704d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#c355701f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#c3557066"
+        }
+      },
+      "singleTenth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#63e5a7ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#63e5a7ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#63e5a726"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#63e5a74d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#63e5a71f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#63e5a766"
+        }
+      },
+      "orange": {
+        "primary": {
+          "$type": "color",
+          "$value": "#ff7700ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#eb6e00ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#ff770026"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#ff77004d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#ff77001f"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#eb6e0066"
+        }
+      }
+    },
+    "caustic": {
+      "color1": {
+        "$type": "color",
+        "$value": "#ffffff2e"
+      },
+      "color2": {
+        "$type": "color",
+        "$value": "#ffffff42"
+      },
+      "color3": {
+        "$type": "color",
+        "$value": "#ffffffcc"
+      }
+    },
+    "material": {
+      "topBar": {
+        "c1": {
+          "$type": "color",
+          "$value": "#33333366"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#f5f5f599"
+        }
+      },
+      "topBarBlur": {
+        "alpha": {
+          "$type": "number",
+          "$value": "0.8"
+        },
+        "gradientTopAlpha": {
+          "$type": "number",
+          "$value": "1"
+        }
+      },
+      "bottomBar": {
+        "c1": {
+          "$type": "color",
+          "$value": "#666666b3"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#f5f5f599"
+        }
+      },
+      "chipTab": {
+        "c1": {
+          "$type": "color",
+          "$value": "#4e4e4e14"
+        },
+        "selectedC1": {
+          "$type": "color",
+          "$value": "#a3a1a166"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#60606014"
+        },
+        "selectedC2": {
+          "$type": "color",
+          "$value": "#f5f5f599"
+        },
+        "stroke": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.2"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "secondaryButton": {
+        "c1": {
+          "$type": "color",
+          "$value": "#ffffffcc"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff00"
+        }
+      },
+      "transparentButton": {
+        "c1": {
+          "$type": "color",
+          "$value": "#3333333f"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff3f"
+        }
+      },
+      "fab": {
+        "alpha1": {
+          "$type": "number",
+          "$value": "229"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff1a"
+        }
+      },
+      "primaryButton": {
+        "alpha1": {
+          "$type": "number",
+          "$value": "229"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff00"
+        }
+      },
+      "stroke": {
+        "capsule1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.2"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1.15"
+          }
+        },
+        "circle2": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.25"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "circle1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.2"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.9px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "capsule3": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.25"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "contentCapsule1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "contentCapsule2": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.5"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "contentCapsule3": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.5"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "dialogWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "3"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#9f9f9f50"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#909090dc"
+        }
+      },
+      "popupWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "4"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#eeeeeebf"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#cdcdcd99"
+        }
+      },
+      "panelWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "3"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#6e6e6e37"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#c8c8c8dc"
+        }
+      },
+      "softStroke": {
+        "capsule12": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "capsule8": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "circle4": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content4": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content4Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.04"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content5": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content5Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.24"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content6": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.5"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content6Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "windowEdge": {
+        "dialog": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "4px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "panel": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "4px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "popup": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.9"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "4px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.9"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      }
+    },
+    "switch": {
+      "thumbDisabled": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      }
+    },
+    "button": {
+      "drawableSecondaryBg": {
+        "$type": "color",
+        "$value": "#ffffffa6"
+      },
+      "drawableTransparentBg": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "secondaryBg": {
+        "$type": "color",
+        "$value": "#ebebebff"
+      },
+      "secondaryDisabledBg": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "onPrimaryDisabled": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      },
+      "secondaryTextDisabled": {
+        "$type": "color",
+        "$value": "#00000042"
+      }
+    },
+    "dialog": {
+      "dim": {
+        "$type": "number",
+        "$value": "0.2"
+      },
+      "buttonTextColor": {
+        "$type": "color",
+        "$value": "#0080ffff"
+      },
+      "buttonTextDanger": {
+        "$type": "color",
+        "$value": "#db382cff"
+      }
+    },
+    "checkbox": {
+      "uncheckedColor": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "uncheckedDisabled": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "markDisabled": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      }
+    },
+    "chip": {
+      "bg": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#000000e6"
+      },
+      "disabledBg": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "disabledText": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "disabledSelectedText": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      }
+    },
+    "segment": {
+      "bg": {
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "indicator": {
+        "$type": "color",
+        "$value": "#ffffffb2"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#0000000d"
+      }
+    },
+    "seekBar": {
+      "thumbShadow": {
+        "$type": "color",
+        "$value": "#0000001a"
+      },
+      "track": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "thumbDisabled": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      }
+    },
+    "input": {
+      "line": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "lineDisabled": {
+        "$type": "color",
+        "$value": "#00000019"
+      },
+      "textDisabled": {
+        "$type": "color",
+        "$value": "#00000042"
+      }
+    },
+    "progress": {
+      "track": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "ringTrack": {
+        "$type": "color",
+        "$value": "#0080ff26"
+      }
+    },
+    "snackBar": {
+      "bg": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      }
+    },
+    "redDot": {
+      "bg": {
+        "$type": "color",
+        "$value": "#eb3b2fff"
+      }
+    },
+    "stepper": {
+      "buttonBg": {
+        "$type": "color",
+        "$value": "#00000014"
+      }
+    },
+    "toolTip": {
+      "bg": {
+        "$type": "color",
+        "$value": "#0080ffff"
+      }
+    },
+    "picker": {
+      "color": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "selectedColor": {
+        "$type": "color",
+        "$value": "#000000ff"
+      },
+      "line": {
+        "$type": "color",
+        "$value": "#0000001f"
+      }
+    },
+    "fab": {
+      "disabledBg": {
+        "$type": "color",
+        "$value": "#b2d8ffff"
+      }
+    },
+    "tabLayout": {
+      "selectedText": {
+        "$type": "color",
+        "$value": "#000000e6"
+      },
+      "normalText": {
+        "$type": "color",
+        "$value": "#0000008a"
+      },
+      "disabledText": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "indicator": {
+        "$type": "color",
+        "$value": "#000000e6"
+      }
+    },
+    "pageIndicator": {
+      "color": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "#000000e6"
+      }
+    },
+    "ai": {
+      "surface": {
+        "$type": "color",
+        "$value": "#0000000a"
+      },
+      "rule": {
+        "$type": "color",
+        "$value": "#00000014"
+      }
+    },
+    "indexBar": {
+      "text": {
+        "$type": "color",
+        "$value": "#0000008c"
+      },
+      "popupText": {
+        "$type": "color",
+        "$value": "#000000d9"
+      }
+    },
+    "scrollBar": {
+      "thumb": {
+        "$type": "color",
+        "$value": "#00000029"
+      }
+    },
+    "chipTab": {
+      "spotlight": {
+        "intensity": {
+          "$type": "number",
+          "$value": "0.2"
+        }
+      },
+      "uncheckedOverlay": {
+        "$type": "color",
+        "$value": "#0000000a"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#0000000a"
+      }
+    },
+    "floating": {
+      "surfaceAlpha": {
+        "$type": "number",
+        "$value": "0.82"
+      },
+      "shadowAlpha": {
+        "$type": "number",
+        "$value": "0.12"
+      }
+    },
+    "chart": {
+      "muted": {
+        "$type": "color",
+        "$value": "#00000042"
+      },
+      "category1": {
+        "$type": "color",
+        "$value": "#0080ffff"
+      },
+      "category2": {
+        "$type": "color",
+        "$value": "#ff7700ff"
+      },
+      "category3": {
+        "$type": "color",
+        "$value": "#00bd13ff"
+      },
+      "category4": {
+        "$type": "color",
+        "$value": "#5a47ffff"
+      },
+      "category5": {
+        "$type": "color",
+        "$value": "#1dbaccff"
+      }
+    },
+    "elevation": {
+      "floating": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "4px",
+            "blur": "26px",
+            "spread": "0px",
+            "color": "#0000001f",
+            "inset": false
+          }
+        ]
+      }
+    }
+  },
+  "mode/dark": {
+    "color": {
+      "primary": {
+        "$type": "color",
+        "$value": "#1a8cffff"
+      },
+      "primaryText": {
+        "$type": "color",
+        "$value": "#5c9dffff"
+      },
+      "primaryContainer": {
+        "$type": "color",
+        "$value": "#1a8cff40"
+      },
+      "primaryDisabled": {
+        "$type": "color",
+        "$value": "#1a8cff4d"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "#1a8cff33"
+      },
+      "focusOutline": {
+        "$type": "color",
+        "$value": "#5c9dff66"
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": "#ffffffff"
+      },
+      "label1": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      },
+      "label1Variant": {
+        "$type": "color",
+        "$value": "#ffffffb8"
+      },
+      "label2": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      },
+      "label2Variant": {
+        "$type": "color",
+        "$value": "#ffffff66"
+      },
+      "label3": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "label4": {
+        "$type": "color",
+        "$value": "#ffffff26"
+      },
+      "bg": {
+        "$type": "color",
+        "$value": "#000000ff"
+      },
+      "bgGrouped": {
+        "$type": "color",
+        "$value": "#000000ff"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#1e1e1eff"
+      },
+      "surfaceGrouped": {
+        "$type": "color",
+        "$value": "#1e1e1eff"
+      },
+      "surfaceTop": {
+        "$type": "color",
+        "$value": "#333333ff"
+      },
+      "bar": {
+        "$type": "color",
+        "$value": "#1e1e1eff"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "cardPressed": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "fill4": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "fill8": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "fill12": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "fill16": {
+        "$type": "color",
+        "$value": "#ffffff40"
+      },
+      "fillSolid": {
+        "$type": "color",
+        "$value": "#262626ff"
+      },
+      "controlTrack": {
+        "$type": "color",
+        "$value": "#ffffff40"
+      },
+      "divider": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "press": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "#ffffff26"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#00000099"
+      },
+      "error": {
+        "$type": "color",
+        "$value": "#ff6c61ff"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#24b232ff"
+      }
+    },
+    "themeColor": {
+      "singleFirst": {
+        "primary": {
+          "$type": "color",
+          "$value": "#ff6436ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#ff6436ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#ff64364d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#ff64364d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#ff643633"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#ff643666"
+        }
+      },
+      "singleSecond": {
+        "primary": {
+          "$type": "color",
+          "$value": "#ffcb1bff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#ffcb1bff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#ffcb1b4d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#ffcb1b4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#ffcb1b33"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#ffcb1b66"
+        }
+      },
+      "singleThird": {
+        "primary": {
+          "$type": "color",
+          "$value": "#38d7d5ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#38d7d5ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#38d7d54d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#38d7d54d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#38d7d533"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#38d7d566"
+        }
+      },
+      "singleFourth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#66b92cff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#66b92cff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#66b92c4d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#66b92c4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#66b92c33"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#66b92c66"
+        }
+      },
+      "singleFifth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#4696b4ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#4696b4ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#4696b44d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#4696b44d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#4696b433"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#4696b466"
+        }
+      },
+      "singleSixth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#cd2638ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#cd2638ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#cd26384d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#cd26384d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#cd263833"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#cd263866"
+        }
+      },
+      "singleSeventh": {
+        "primary": {
+          "$type": "color",
+          "$value": "#007affff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#007affff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#007aff4d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#007aff4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#007aff33"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#007aff66"
+        }
+      },
+      "singleEighth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#7e70ffff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#7e70ffff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#7e70ff4d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#7e70ff4d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#7e70ff33"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#7e70ff66"
+        }
+      },
+      "singleNinth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#c35570ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#c35570ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#c355704d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#c355704d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#c3557033"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#c3557066"
+        }
+      },
+      "singleTenth": {
+        "primary": {
+          "$type": "color",
+          "$value": "#63e5a7ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#63e5a7ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#63e5a74d"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#63e5a74d"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#63e5a733"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#63e5a766"
+        }
+      },
+      "orange": {
+        "primary": {
+          "$type": "color",
+          "$value": "#f08222ff"
+        },
+        "primaryText": {
+          "$type": "color",
+          "$value": "#f08222ff"
+        },
+        "primaryContainer": {
+          "$type": "color",
+          "$value": "#f0822240"
+        },
+        "primaryDisabled": {
+          "$type": "color",
+          "$value": "#f0822266"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "#f0822233"
+        },
+        "focusOutline": {
+          "$type": "color",
+          "$value": "#f0822266"
+        }
+      }
+    },
+    "caustic": {
+      "color1": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "color2": {
+        "$type": "color",
+        "$value": "#ffffff42"
+      },
+      "color3": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      }
+    },
+    "material": {
+      "topBar": {
+        "c1": {
+          "$type": "color",
+          "$value": "#262626cc"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#7f7f7fb3"
+        }
+      },
+      "topBarBlur": {
+        "alpha": {
+          "$type": "number",
+          "$value": "0.6"
+        },
+        "gradientTopAlpha": {
+          "$type": "number",
+          "$value": "0.4"
+        }
+      },
+      "bottomBar": {
+        "c1": {
+          "$type": "color",
+          "$value": "#66666680"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#262626b3"
+        }
+      },
+      "chipTab": {
+        "c1": {
+          "$type": "color",
+          "$value": "#b2b2b233"
+        },
+        "selectedC1": {
+          "$type": "color",
+          "$value": "#505050a6"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#30303033"
+        },
+        "selectedC2": {
+          "$type": "color",
+          "$value": "#a7a7a74c"
+        },
+        "stroke": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.02"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "secondaryButton": {
+        "c1": {
+          "$type": "color",
+          "$value": "#ffffff33"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff00"
+        }
+      },
+      "transparentButton": {
+        "c1": {
+          "$type": "color",
+          "$value": "#3333333f"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff3f"
+        }
+      },
+      "fab": {
+        "alpha1": {
+          "$type": "number",
+          "$value": "230"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff19"
+        }
+      },
+      "primaryButton": {
+        "alpha1": {
+          "$type": "number",
+          "$value": "230"
+        },
+        "c2": {
+          "$type": "color",
+          "$value": "#ffffff19"
+        }
+      },
+      "stroke": {
+        "capsule1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "circle2": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.25"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "circle1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.6"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.9px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "capsule3": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.8"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.03"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "contentCapsule1": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.26"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.08"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "0.8"
+          }
+        },
+        "contentCapsule2": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.5"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "contentCapsule3": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.5"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "fadeOut": {
+            "$type": "number",
+            "$value": "1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "dialogWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "2"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#292929b2"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#7777778c"
+        }
+      },
+      "popupWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "4"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#26262699"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#26262699"
+        }
+      },
+      "panelWindow": {
+        "mode": {
+          "$type": "number",
+          "$value": "2"
+        },
+        "blend": {
+          "$type": "color",
+          "$value": "#0f0f0fb3"
+        },
+        "mix": {
+          "$type": "color",
+          "$value": "#515151a4"
+        }
+      },
+      "softStroke": {
+        "capsule12": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "capsule8": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "circle4": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "1.8px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content4": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.25"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content4Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.05"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2.5px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.06"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content5": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content5Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.03"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content6": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "content6Disabled": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.045"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "3px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.01"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      },
+      "windowEdge": {
+        "dialog": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.3"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.03"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "panel": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.15"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        },
+        "popup": {
+          "edgeAlpha": {
+            "$type": "number",
+            "$value": "0.4"
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": "2px"
+          },
+          "fadeIn": {
+            "$type": "number",
+            "$value": "0.1"
+          },
+          "fadeScale": {
+            "$type": "number",
+            "$value": "1"
+          }
+        }
+      }
+    },
+    "switch": {
+      "thumbDisabled": {
+        "$type": "color",
+        "$value": "#ffffff29"
+      }
+    },
+    "button": {
+      "drawableSecondaryBg": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "drawableTransparentBg": {
+        "$type": "color",
+        "$value": "#ffffff19"
+      },
+      "secondaryBg": {
+        "$type": "color",
+        "$value": "#343434ff"
+      },
+      "secondaryDisabledBg": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "onPrimaryDisabled": {
+        "$type": "color",
+        "$value": "#ffffff28"
+      },
+      "secondaryTextDisabled": {
+        "$type": "color",
+        "$value": "#ffffff28"
+      }
+    },
+    "dialog": {
+      "dim": {
+        "$type": "number",
+        "$value": "0.6"
+      },
+      "buttonTextColor": {
+        "$type": "color",
+        "$value": "#5c9dffff"
+      },
+      "buttonTextDanger": {
+        "$type": "color",
+        "$value": "#ff6c61ff"
+      }
+    },
+    "checkbox": {
+      "uncheckedColor": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "uncheckedDisabled": {
+        "$type": "color",
+        "$value": "#ffffff26"
+      },
+      "markDisabled": {
+        "$type": "color",
+        "$value": "#ffffff29"
+      }
+    },
+    "chip": {
+      "bg": {
+        "$type": "color",
+        "$value": "#ffffff26"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      },
+      "disabledBg": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "disabledText": {
+        "$type": "color",
+        "$value": "#ffffff29"
+      },
+      "disabledSelectedText": {
+        "$type": "color",
+        "$value": "#ffffff29"
+      }
+    },
+    "segment": {
+      "bg": {
+        "$type": "color",
+        "$value": "#ffffff1f"
+      },
+      "indicator": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#00000014"
+      }
+    },
+    "seekBar": {
+      "thumbShadow": {
+        "$type": "color",
+        "$value": "#00000040"
+      },
+      "track": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "thumbDisabled": {
+        "$type": "color",
+        "$value": "#ffffff29"
+      }
+    },
+    "input": {
+      "line": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "lineDisabled": {
+        "$type": "color",
+        "$value": "#ffffff19"
+      },
+      "textDisabled": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      }
+    },
+    "progress": {
+      "track": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      },
+      "ringTrack": {
+        "$type": "color",
+        "$value": "#1a8cff40"
+      }
+    },
+    "snackBar": {
+      "bg": {
+        "$type": "color",
+        "$value": "#333333ff"
+      }
+    },
+    "redDot": {
+      "bg": {
+        "$type": "color",
+        "$value": "#eb493dff"
+      }
+    },
+    "stepper": {
+      "buttonBg": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      }
+    },
+    "toolTip": {
+      "bg": {
+        "$type": "color",
+        "$value": "#1a8cffff"
+      }
+    },
+    "picker": {
+      "color": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "selectedColor": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      },
+      "line": {
+        "$type": "color",
+        "$value": "#ffffff33"
+      }
+    },
+    "fab": {
+      "disabledBg": {
+        "$type": "color",
+        "$value": "#3d6082ff"
+      }
+    },
+    "tabLayout": {
+      "selectedText": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      },
+      "normalText": {
+        "$type": "color",
+        "$value": "#ffffff8a"
+      },
+      "disabledText": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "indicator": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      }
+    },
+    "pageIndicator": {
+      "color": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "#ffffffe6"
+      }
+    },
+    "ai": {
+      "surface": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      },
+      "rule": {
+        "$type": "color",
+        "$value": "#ffffff1a"
+      }
+    },
+    "indexBar": {
+      "text": {
+        "$type": "color",
+        "$value": "#ffffff8c"
+      },
+      "popupText": {
+        "$type": "color",
+        "$value": "#ffffffd9"
+      }
+    },
+    "scrollBar": {
+      "thumb": {
+        "$type": "color",
+        "$value": "#ffffff40"
+      }
+    },
+    "chipTab": {
+      "spotlight": {
+        "intensity": {
+          "$type": "number",
+          "$value": "0.3"
+        }
+      },
+      "uncheckedOverlay": {
+        "$type": "color",
+        "$value": "#ffffff0a"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#ffffff0a"
+      }
+    },
+    "floating": {
+      "surfaceAlpha": {
+        "$type": "number",
+        "$value": "0.78"
+      },
+      "shadowAlpha": {
+        "$type": "number",
+        "$value": "0.4"
+      }
+    },
+    "chart": {
+      "muted": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "category1": {
+        "$type": "color",
+        "$value": "#1a8cffff"
+      },
+      "category2": {
+        "$type": "color",
+        "$value": "#f08222ff"
+      },
+      "category3": {
+        "$type": "color",
+        "$value": "#24b232ff"
+      },
+      "category4": {
+        "$type": "color",
+        "$value": "#7161ffff"
+      },
+      "category5": {
+        "$type": "color",
+        "$value": "#25a9b8ff"
+      }
+    },
+    "elevation": {
+      "floating": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "4px",
+            "blur": "26px",
+            "spread": "0px",
+            "color": "#00000066",
+            "inset": false
+          }
+        ]
+      }
+    }
+  },
+  "$themes": [
+    {
+      "id": "6f0c1f5e-17c0-4a17-9c17-000000000001",
+      "name": "浅色",
+      "group": "外观",
+      "description": "",
+      "isSource": false,
+      "selectedTokenSets": {
+        "core": "enabled",
+        "mode/light": "enabled"
+      }
+    },
+    {
+      "id": "6f0c1f5e-17c0-4a17-9c17-000000000002",
+      "name": "深色",
+      "group": "外观",
+      "description": "",
+      "isSource": false,
+      "selectedTokenSets": {
+        "core": "enabled",
+        "mode/dark": "enabled"
+      }
+    }
+  ],
+  "$metadata": {
+    "tokenSetOrder": [
+      "core",
+      "mode/light",
+      "mode/dark"
+    ],
+    "activeThemes": [
+      "外观/浅色"
+    ],
+    "activeSets": [
+      "core",
+      "mode/light"
+    ]
+  }
+}

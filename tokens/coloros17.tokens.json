@@ -11646,6 +11646,181 @@
       },
       "$description": "fast = floatingNavBar.showAlpha；medium = chip.colorSpring / button.pressMask 等 8 处；slow = seekBar.trackSpring"
     },
+    "duration": {
+      "flash": {
+        "$type": "duration",
+        "$value": {
+          "value": 66.0,
+          "unit": "ms"
+        }
+      },
+      "moment": {
+        "$type": "duration",
+        "$value": {
+          "value": 100.0,
+          "unit": "ms"
+        }
+      },
+      "veryFast": {
+        "$type": "duration",
+        "$value": {
+          "value": 200.0,
+          "unit": "ms"
+        }
+      },
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 240.0,
+          "unit": "ms"
+        }
+      },
+      "normal": {
+        "$type": "duration",
+        "$value": {
+          "value": 330.0,
+          "unit": "ms"
+        }
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": {
+          "value": 420.0,
+          "unit": "ms"
+        }
+      },
+      "verySlow": {
+        "$type": "duration",
+        "$value": {
+          "value": 540.0,
+          "unit": "ms"
+        }
+      },
+      "loop": {
+        "$type": "duration",
+        "$value": {
+          "value": 1350.0,
+          "unit": "ms"
+        }
+      },
+      "$description": "固定时长档（COUI values/integers.xml 的设计侧 token，spec 07 §2.3）：只给弹簧表达不了的场合用，例如循环、按帧推进的进度"
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.33,
+          0.0,
+          0.67,
+          1.0
+        ]
+      },
+      "move": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.3,
+          0.0,
+          0.1,
+          1.0
+        ]
+      },
+      "enter": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.0,
+          0.0,
+          0.1,
+          1.0
+        ]
+      },
+      "exit": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.3,
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "$description": "COUI 四条标准曲线（spec 07 §2.3）：standard 管颜色与透明度，move 管位移与缩放，enter 管强减速进场，exit 只给窗口级离场"
+    },
+    "stagger": {
+      "step": {
+        "$type": "duration",
+        "$value": {
+          "value": 50.0,
+          "unit": "ms"
+        }
+      },
+      "limit": {
+        "$type": "number",
+        "$value": 6
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "dp"
+        }
+      },
+      "$description": "成组进场（spec 12 §3）：相邻间隔取 fab.itemStagger，只让前 limit 项错开，其余与最后一项同时出现；总时长因此不超过 50 × 5 = 250ms。高频列表、菜单、键盘触发的界面不错开"
+    },
+    "gesture": {
+      "flingMin": {
+        "$type": "number",
+        "$value": 100
+      },
+      "flingMax": {
+        "$type": "number",
+        "$value": 8000
+      },
+      "dismissVelocity": {
+        "$type": "number",
+        "$value": 500
+      },
+      "projection": {
+        "$type": "number",
+        "$value": 0.998
+      },
+      "rubber": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "rubberMax": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "dp"
+        }
+      },
+      "slop": {
+        "$type": "dimension",
+        "$value": {
+          "value": 5.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "dp"
+        }
+      },
+      "$description": "手势衔接（spec 12 §4）：flingMin 取 seekBar.flingMin、flingMax 取 seekBar.flingMax、dismissVelocity 取 panel.dismissVelocity，单位 dp/s；projection 是滚动式减速系数，按 v/1000·d/(1−d) 推算落点后再选吸附目标；rubber 沿用 panel 的上拉阻尼"
+    },
+    "reduced": {
+      "duration": {
+        "$type": "duration",
+        "$value": {
+          "value": 0.0,
+          "unit": "ms"
+        }
+      },
+      "$description": "系统要求减少动态效果时所有动画直接到位（用户 2026-11-18 决定，spec 07 §7.5）；手指按住时的跟手位移保留，松手后直接到位"
+    },
     "$description": "动效档位（research/candidates/002）：给 COUI 里找不到原参数的场景用（应用自己的过渡、本库新组件里 COUI 没给的部分）。每一档都取自现有组件的 COUI 原值，不是新造的；COUI 有原参数的地方仍用原参数。spatial 管位置、尺寸、缩放，可以回弹；effects 管颜色、透明度、蒙层，不回弹。跟手（touchMotion.*）不分档"
   },
   "chat": {
@@ -15174,6 +15349,1748 @@
       }
     },
     "$description": "下拉刷新：COUI 没有（spec 06 §13），本库自有规范。跟手阻力用 list.overscrollGain 的同一公式，指示用 CoLoading large；触发距离、停留高度为自定（spec 06 §13.1）"
+  },
+  "layout": {
+    "medium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 600.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "expanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 840.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "wide": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1600.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "heightMedium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 480.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "heightExpanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 900.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginCompact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginMedium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginExpanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "columnsCompact": {
+      "$type": "number",
+      "$value": 4
+    },
+    "columnsMedium": {
+      "$type": "number",
+      "$value": 8
+    },
+    "columnsExpanded": {
+      "$type": "number",
+      "$value": 12
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "gutterExpanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "contentMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 720.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "readingMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 640.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "workspaceMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1440.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "inspector": {
+      "$type": "dimension",
+      "$value": {
+        "value": 320.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "mainMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 480.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "drawer": {
+      "$type": "dimension",
+      "$value": {
+        "value": 300.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "panelMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 540.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "panelMaxHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 800.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "buttonMedium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 245.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "buttonExpanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 320.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "窗口分级与栅格（spec 01 §3、06 §1.3、13）：紧凑 < medium ≤ 中等 < expanded ≤ 展开；wide 为本库自定的宽屏分级：侧栏 224 + 列表 412 + 详情 480 + 属性区 320 与边距都放得下，才常驻属性区。按窗口或容器宽度判断，不按设备名"
+  },
+  "desktop": {
+    "buttonHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "buttonSmallHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "buttonPaddingH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "iconButton": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "inputHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "textareaRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "rowSummary": {
+      "$type": "dimension",
+      "$value": {
+        "value": 58.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "tableRow": {
+      "$type": "dimension",
+      "$value": {
+        "value": 36.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "tableRowCompact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "menuItem": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "menuMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 160.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "menuMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 280.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "navItem": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "navItemRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "toolbarHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "cardRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "thumbRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "menuRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dialogRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "cardGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "groupGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "focusWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "focusOffset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "toastBottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "tooltipDelay": {
+      "$type": "duration",
+      "$value": {
+        "value": 500.0,
+        "unit": "ms"
+      }
+    },
+    "tooltipSkip": {
+      "$type": "duration",
+      "$value": {
+        "value": 300.0,
+        "unit": "ms"
+      }
+    },
+    "hitMin": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "pageTitle": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 34.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "sectionTitle": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 550
+      }
+    },
+    "rowTitle": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    },
+    "body": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "meta": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "label": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    },
+    "reading": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 27.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "$description": "键鼠密度（全局 DESIGN 第 16 章，本库自定，等第一个桌面项目和第一个网页项目验收后定值）：pointer: fine 时使用；触控仍用 COUI 原尺寸"
+  },
+  "toast": {
+    "visible": {
+      "$type": "number",
+      "$value": 3
+    },
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 360.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "peek": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "scaleStep": {
+      "$type": "number",
+      "$value": 0.05
+    },
+    "swipeDistance": {
+      "$type": "dimension",
+      "$value": {
+        "value": 45.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "swipeVelocity": {
+      "$type": "number",
+      "$value": 110
+    },
+    "swipeFade": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "durationAction": {
+      "$type": "duration",
+      "$value": {
+        "value": 4000.0,
+        "unit": "ms"
+      }
+    },
+    "durationError": {
+      "$type": "duration",
+      "$value": {
+        "value": 6000.0,
+        "unit": "ms"
+      }
+    },
+    "loadingMin": {
+      "$type": "duration",
+      "$value": {
+        "value": 400.0,
+        "unit": "ms"
+      }
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "iconGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "iconStroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.6,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "descriptionGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "actionGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "keyboardGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "stack": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "settle": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "swap": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "$description": "轻提示（spec 12 §5，行为参照 Sonner 2.0.8）：外观沿用 snackBar（底色、文字、圆角、阴影、进出场弹簧、停留时长），这里只有堆叠、滑动关闭和状态切换。堆叠时每往后一条缩小 scaleStep、上移 peek，展开时间距 gap；swipeDistance 或 swipeVelocity（dp/s）任一达到就关闭"
+  },
+  "floating": {
+    "surfaceAlpha": {
+      "light": {
+        "$type": "number",
+        "$value": 0.82
+      },
+      "dark": {
+        "$type": "number",
+        "$value": 0.78
+      }
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "shadowY": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "shadowBlur": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "shadowAlpha": {
+      "light": {
+        "$type": "number",
+        "$value": 0.12
+      },
+      "dark": {
+        "$type": "number",
+        "$value": 0.4
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginTop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginBottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginSide": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "marginDesktop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "keepOverlap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "arrowPadding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 17.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "minHeight": {
+      "$type": "dimension",
+      "$value": {
+        "value": 120.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "hingeGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "hoverBridge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "锚定浮层定位（spec 12 §6，规则参照 Floating UI 1.8）：间距取 popupMenu.anchorGap，边缘留白取 popupMenu.screenMargin* 与 toolTip.screenMargin；顺序固定为 间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏。minHeight 以下不再压缩，改为翻到空间较大的一侧并滚动。surfaceAlpha、blur、shadow* 是没有系统材质的平台（网页、Windows）对浮层材质的近似，底色仍取 surfaceTop / surface，减少透明效果时不透明度取 1"
+  },
+  "drag": {
+    "startDistance": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "longPress": {
+      "$type": "duration",
+      "$value": {
+        "value": 250.0,
+        "unit": "ms"
+      }
+    },
+    "longPressSlop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "handle": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "handleHit": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "handleHitDesktop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "liftScale": {
+      "$type": "number",
+      "$value": 1.03
+    },
+    "lift": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.28
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "follow": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.15
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.15
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "settle": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "shift": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.3
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "elevation": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "shadowColor": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alpha": 0.9333333333333333
+      }
+    },
+    "edge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 56.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "scrollMax": {
+      "$type": "number",
+      "$value": 960
+    },
+    "$description": "拖拽排序（spec 12 §7，行为参照 dnd kit 0.5.3）：鼠标移动 startDistance 起拖，触控长按 longPress 且移动不超过 longPressSlop；从手柄起拖不等长按。跟手与吸附弹簧取 COUISpringDragHelper（spec 07 §4），edge 内按距离线性加速自动滚动，到边缘为 scrollMax（dp/s）"
+  },
+  "chart": {
+    "heightCompact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "heightMedium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 240.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "heightExpanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 280.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "axisText": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "sp"
+        }
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "axisGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "ticks": {
+      "$type": "number",
+      "$value": 4
+    },
+    "grid": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.33,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "line": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dotRing": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "barRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "barMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "barGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "areaAlpha": {
+      "$type": "number",
+      "$value": 0.12
+    },
+    "tooltipMax": {
+      "$type": "dimension",
+      "$value": {
+        "value": 240.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "tooltipGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "tooltipRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "legendGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "legendMark": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "change": {
+      "$type": "duration",
+      "$value": {
+        "value": 330.0,
+        "unit": "ms"
+      }
+    },
+    "skeletonBars": {
+      "$type": "number",
+      "$value": 7
+    },
+    "muted": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.25882352941176473
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.30196078431372547
+        }
+      }
+    },
+    "category1": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.5019607843137255,
+            1.0
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.10196078431372549,
+            0.5490196078431373,
+            1.0
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "category2": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            0.4666666666666667,
+            0.0
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9411764705882353,
+            0.5098039215686274,
+            0.13333333333333333
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "category3": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.7411764705882353,
+            0.07450980392156863
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1411764705882353,
+            0.6980392156862745,
+            0.19607843137254902
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "category4": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.35294117647058826,
+            0.2784313725490196,
+            1.0
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.44313725490196076,
+            0.3803921568627451,
+            1.0
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "category5": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.11372549019607843,
+            0.7294117647058823,
+            0.8
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1450980392156863,
+            0.6627450980392157,
+            0.7215686274509804
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "$description": "图表（spec 12 §8，Web 用 Recharts 3.11）：默认单系列取主题色，对照系列取 muted；必须多系列时按 category 顺序取 COUI 功能色板（spec 01 §1.2），最多 5 个且同时用标签或图例区分。坐标轴文字 label2，网格线 divider，气泡底色 surfaceTop"
+  },
+  "icon": {
+    "stroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "toolbar": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "desktop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "menu": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "inline": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "mini": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "$description": "功能图标（spec 12 §9）：Web 与桌面用 Lucide 1.85，24 画布、非缩放线宽 stroke，各尺寸视觉线宽一致；选中态换实心"
+  },
+  "showcase": {
+    "enterOffset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "enterBlur": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "enter": {
+      "$type": "duration",
+      "$value": {
+        "value": 540.0,
+        "unit": "ms"
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": {
+        "value": 50.0,
+        "unit": "ms"
+      }
+    },
+    "beam": {
+      "$type": "duration",
+      "$value": {
+        "value": 1350.0,
+        "unit": "ms"
+      }
+    },
+    "beamLength": {
+      "$type": "dimension",
+      "$value": {
+        "value": 96.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "beamWidth": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "glowRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 240.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "glowAlpha": {
+      "$type": "number",
+      "$value": 0.08
+    },
+    "number": {
+      "bounce": {
+        "$type": "number",
+        "$value": 0.0
+      },
+      "response": {
+        "$type": "number",
+        "$value": 0.8
+      },
+      "$extensions": {
+        "click.erikaalk.spring": {
+          "parameters": [
+            "bounce",
+            "response"
+          ]
+        }
+      }
+    },
+    "$description": "首屏与展示卡片效果（spec 12 §10，参照 Magic UI）：只播一次，不循环；主题色光斑不透明度上限 glowAlpha，边框流光一圈后停住"
   },
   "$description": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。"
 }

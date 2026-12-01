@@ -1,0 +1,347 @@
+@import 'tailwindcss';
+@import './tokens.g.css';
+
+@source '../';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 密度变量：默认键鼠（desktop.*），触控用 COUI 原尺寸。组件只引用 --co-d-*。 */
+:root {
+  --co-d-button: var(--co-desktop-button-height);
+  --co-d-button-small: var(--co-desktop-button-small-height);
+  --co-d-button-pad: var(--co-desktop-button-padding-h);
+  --co-d-button-min: 0px;
+  --co-d-icon-button: var(--co-desktop-icon-button);
+  --co-d-icon: var(--co-desktop-icon);
+  --co-d-input: var(--co-desktop-input-height);
+  --co-d-row: var(--co-desktop-row);
+  --co-d-menu-item: var(--co-desktop-menu-item);
+  --co-d-menu-min: var(--co-desktop-menu-min);
+  --co-d-menu-max: var(--co-desktop-menu-max);
+  --co-d-menu-pad: 12px;
+  --co-d-menu-radius: var(--co-desktop-menu-radius);
+  --co-d-card-radius: var(--co-desktop-card-radius);
+  --co-d-dialog-radius: var(--co-desktop-dialog-radius);
+  --co-d-segment: var(--co-segment-height-tiny);
+  --co-d-chip: var(--co-chip-height);
+  --co-d-handle: var(--co-drag-handle-hit-desktop);
+  --co-d-group-gap: var(--co-desktop-group-gap);
+  --co-d-title: var(--co-desktop-row-title);
+  --co-d-title-line: var(--co-desktop-row-title-line);
+  --co-d-body: var(--co-desktop-body);
+  --co-d-body-line: var(--co-desktop-body-line);
+  --co-d-meta: var(--co-desktop-meta);
+  --co-d-meta-line: var(--co-desktop-meta-line);
+  --co-d-menu-text: var(--co-desktop-body);
+  --co-d-button-text: var(--co-desktop-body);
+  --co-d-page-title: var(--co-desktop-page-title);
+  --co-d-page-title-line: var(--co-desktop-page-title-line);
+  --co-scroll-edge: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --co-d-button: var(--co-button-large-height);
+    --co-d-button-small: var(--co-button-small-height);
+    --co-d-button-pad: var(--co-button-large-padding-h);
+    --co-d-button-min: var(--co-button-large-min-width);
+    --co-d-icon-button: var(--co-top-bar-button-size);
+    --co-d-icon: var(--co-top-bar-icon-size);
+    --co-d-input: var(--co-button-large-height);
+    --co-d-row: var(--co-list-item-min-height);
+    --co-d-menu-item: var(--co-popup-menu-item-min-height);
+    --co-d-menu-min: var(--co-popup-menu-min-width);
+    --co-d-menu-max: var(--co-popup-menu-max-width);
+    --co-d-menu-pad: var(--co-popup-menu-item-padding-h);
+    --co-d-menu-radius: var(--co-popup-menu-corner-radius);
+    --co-d-card-radius: var(--co-list-card-radius-no-smooth);
+    --co-d-dialog-radius: var(--co-dialog-corner-radius-no-smooth);
+    --co-d-segment: var(--co-segment-height);
+    --co-d-chip: var(--co-chip-height-large);
+    --co-d-handle: var(--co-drag-handle-hit);
+    --co-d-group-gap: var(--co-list-group-top);
+    --co-d-title: var(--co-list-title);
+    --co-d-title-line: var(--co-list-title-line);
+    --co-d-body: var(--co-type-body-x-l);
+    --co-d-body-line: var(--co-type-body-x-l-line);
+    --co-d-meta: var(--co-list-summary);
+    --co-d-meta-line: var(--co-list-summary-line);
+    --co-d-menu-text: var(--co-popup-menu-text-size);
+    --co-d-button-text: var(--co-button-large-text);
+    --co-d-page-title: var(--co-type-display-s);
+    --co-d-page-title-line: var(--co-type-display-s-line);
+  }
+}
+
+/* 次要按钮底色随所在的面变化：灰底页面上用半透明白，白色卡片和弹层上用灰 */
+:root,
+.dark {
+  --co-secondary-bg: var(--co-button-drawable-secondary-bg);
+}
+[data-slot='card'],
+[data-slot='spotlight-card'],
+[data-slot='list-group'] > [role='list'],
+[data-slot='sortable-list'],
+[data-slot='dialog'],
+[data-slot='panel'],
+[data-slot='popover'] {
+  --co-secondary-bg: var(--co-button-secondary-bg);
+}
+
+/* 页边距随窗口分级变化 */
+:root {
+  --co-page-margin: var(--co-layout-margin-compact);
+}
+@media (width >= 600px) {
+  :root {
+    --co-page-margin: var(--co-layout-margin-medium);
+  }
+}
+@media (width >= 840px) {
+  :root {
+    --co-page-margin: var(--co-layout-margin-expanded);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--co-color-divider);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-family: system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--co-color-bg-grouped);
+    color: var(--co-color-label1);
+    font-size: var(--co-d-body);
+    line-height: var(--co-d-body-line);
+    accent-color: var(--co-color-primary);
+    caret-color: var(--co-color-primary);
+  }
+
+  ::selection {
+    background: var(--co-color-primary-container);
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  :where(p) {
+    text-wrap: pretty;
+  }
+
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='tab'] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :focus-visible {
+    outline: var(--co-desktop-focus-width) solid var(--co-focus-ring, var(--co-color-label1));
+    outline-offset: var(--co-desktop-focus-offset);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--co-color-control-track) transparent;
+  }
+}
+
+/* 系统要求减少动态效果：全部直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-delay: 0s !important;
+    animation-duration: var(--co-motion-reduced-duration) !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: var(--co-motion-reduced-duration) !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility text-d-title {
+  font-size: var(--co-d-title);
+  line-height: var(--co-d-title-line);
+  font-weight: var(--co-list-title-weight);
+}
+
+@utility text-d-body {
+  font-size: var(--co-d-body);
+  line-height: var(--co-d-body-line);
+}
+
+@utility text-d-meta {
+  font-size: var(--co-d-meta);
+  line-height: var(--co-d-meta-line);
+}
+
+@utility text-d-page-title {
+  font-size: var(--co-d-page-title);
+  line-height: var(--co-d-page-title-line);
+  font-weight: var(--co-desktop-page-title-weight);
+}
+
+/* 胶囊控件按压：目标缩放由 usePressScale 按尺寸写入 --co-press */
+@utility co-press {
+  scale: 1;
+  transition:
+    scale var(--co-touch-motion-candy-release-duration) var(--co-touch-motion-candy-release-ease),
+    background-color var(--co-motion-effects-medium-duration) var(--co-motion-effects-medium-ease),
+    opacity var(--co-motion-effects-medium-duration) var(--co-motion-effects-medium-ease);
+
+  &:active:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    scale: var(--co-press, 0.97);
+    transition-duration: var(--co-touch-motion-candy-press-duration);
+    transition-timing-function: var(--co-touch-motion-candy-press-ease);
+  }
+}
+
+/* 悬停与按压叠层：放在可点元素上，内容在其上方 */
+@utility co-state {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--co-color-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--co-motion-effects-medium-duration) var(--co-motion-effects-medium-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled, [aria-disabled='true'], [data-disabled])::before {
+      opacity: 1;
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled='true'], [data-disabled])::before {
+    background: var(--co-color-press);
+    opacity: 1;
+  }
+}
+
+/* 浮层材质：平台模糊近似 COUI 窗口材质，减少透明效果或不支持模糊时退回实色 */
+@utility co-float {
+  --co-float-base: var(--co-color-surface-top);
+  background: var(--co-float-base);
+  color: var(--co-color-label1);
+  box-shadow: var(--shadow-floating);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: color-mix(in srgb, var(--co-float-base) calc(var(--co-floating-surface-alpha) * 100%), transparent);
+    backdrop-filter: blur(var(--co-floating-blur)) saturate(1.4);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: var(--co-float-base);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}
+
+@utility co-smooth {
+  @supports (corner-shape: superellipse(1.5)) {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+/* 顶栏渐变模糊：叠 4 层递减模糊，模拟 COUI 由 30px 到 0 的纵向渐变 */
+@utility co-top-blur {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--co-scroll-edge)) 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--co-top-progress, 0);
+  }
+  &::before {
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  }
+  &::after {
+    background: linear-gradient(to bottom, var(--co-page, var(--co-color-bg-grouped)), color-mix(in srgb, var(--co-page, var(--co-color-bg-grouped)) 70%, transparent) 60%, transparent);
+  }
+}
+
+@keyframes co-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes co-skeleton {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes co-shake {
+  20%,
+  60% {
+    translate: calc(-1 * var(--co-input-shake-amplitude)) 0;
+  }
+  40%,
+  80% {
+    translate: var(--co-input-shake-amplitude) 0;
+  }
+}
+
+/* Sonner：外观换成 COUI Snackbar，堆叠与滑动沿用库行为 */
+[data-sonner-toaster] {
+  --width: min(var(--co-toast-max-width), calc(100vw - 2 * var(--co-toast-margin-h))) !important;
+  font-family: inherit !important;
+}
+
+[data-sonner-toast] {
+  transition:
+    transform var(--co-toast-stack-duration) var(--co-toast-stack-ease),
+    opacity var(--co-snack-bar-enter-duration) var(--co-snack-bar-enter-ease),
+    height var(--co-toast-stack-duration) var(--co-toast-stack-ease) !important;
+}
+
+[data-sonner-toast]:focus-visible {
+  outline: var(--co-desktop-focus-width) solid var(--co-color-label1) !important;
+  outline-offset: var(--co-desktop-focus-offset);
+}
+
+[data-sonner-toast][data-swiping='true'] {
+  transition: none !important;
+}
+
+[data-sonner-toast][data-removed='true'] {
+  transition-duration: var(--co-snack-bar-exit-duration) !important;
+  transition-timing-function: var(--co-snack-bar-exit-ease) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast] {
+    transition-duration: var(--co-motion-reduced-duration) !important;
+  }
+}

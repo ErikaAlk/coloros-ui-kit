@@ -1,0 +1,372 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CoTokens } from '../tokens.g';
+import { open, settle, walkFocus } from './checks';
+import { targetsFile, type Target } from './targets';
+
+test.skip(Boolean(targetsFile), '只验收本库组件');
+
+const story = (id: string): Target => ({ name: id, url: `/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`, ready: '#storybook-root > *' });
+const touch = (name: string) => name === 'phone' || name.startsWith('tablet');
+const box = async (page: Page, selector: string) => {
+  const b = await page.locator(selector).first().boundingBox();
+  if (!b) throw new Error(`找不到 ${selector}`);
+  return b;
+};
+const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().activeDuration) > 1).length);
+
+test.describe('布局', () => {
+  test('一级导航与双栏随窗口分级变化', async ({ page }, info) => {
+    await open(page, story('布局-应用骨架--默认'), 'light');
+    const expected = { phone: 'compact', 'tablet-portrait': 'medium', 'tablet-landscape': 'expanded', pc: 'expanded', wide: 'wide' }[info.project.name];
+    await expect(page.locator('[data-slot=app-shell]')).toHaveAttribute('data-window-class', expected ?? '');
+    const visible = async (slot: string) => page.locator(`[data-slot=${slot}]`).first().isVisible();
+    expect(await visible('floating-nav-bar')).toBe(info.project.name === 'phone');
+    expect(await visible('rail')).toBe(info.project.name === 'tablet-portrait');
+    expect(await visible('sidebar')).toBe(['tablet-landscape', 'pc', 'wide'].includes(info.project.name));
+    const twoPane = info.project.name !== 'phone';
+    await expect(page.locator('[data-slot=list-detail]')).toHaveAttribute('data-expanded', String(twoPane));
+    if (twoPane) {
+      const pane = await box(page, '[data-slot=list-detail] > div');
+      expect(pane.width).toBeGreaterThanOrEqual(CoTokens.adaptive.listMin - 1);
+      expect(pane.width).toBeLessThanOrEqual(CoTokens.adaptive.listMax + 1);
+    }
+    await page.getByRole('button', { name: /长跑训练/ }).click();
+    await expect(page.getByRole('heading', { name: '长跑训练的恢复周怎么排' })).toBeVisible();
+    expect(await page.getByRole('heading', { name: '笔记', exact: true }).isVisible()).toBe(twoPane);
+  });
+
+  test('设置内容列不超过 720 并居中', async ({ page }) => {
+    await open(page, story('布局-应用骨架--设置'), 'light');
+    const column = await box(page, '[data-slot=list-group]');
+    expect(column.width).toBeLessThanOrEqual(CoTokens.layout.contentMax + 1);
+    const heading = await box(page, '[data-slot=page] h1');
+    expect(Math.abs(heading.x - column.x)).toBeLessThanOrEqual(42);
+  });
+
+  test('分隔条可用键盘调宽', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone');
+    await open(page, story('布局-应用骨架--默认'), 'light');
+    const separator = page.getByRole('separator');
+    await separator.focus();
+    const before = Number(await separator.getAttribute('aria-valuenow'));
+    await page.keyboard.press('ArrowLeft');
+    expect(Number(await separator.getAttribute('aria-valuenow'))).toBeLessThan(before);
+  });
+
+  test('Tab 顺序与视觉顺序一致，焦点环可见且不被遮住', async ({ page }) => {
+    await open(page, story('布局-应用骨架--设置'), 'light');
+    const steps = await walkFocus(page);
+    expect(steps.length).toBeGreaterThan(5);
+    expect(steps[0]?.label).toBe('跳到内容');
+    expect(steps.filter((s) => !s.ring).map((s) => s.label)).toEqual([]);
+    expect(steps.filter((s) => s.covered && s.label !== '跳到内容').map((s) => s.label)).toEqual([]);
+    const rows = steps.filter((s) => s.x > 260 || (page.viewportSize()?.width ?? 0) < 600).filter((s) => ['自动同步', '护眼'].includes(s.label));
+    expect(rows.map((s) => s.y)).toEqual([...rows.map((s) => s.y)].sort((a, b) => a - b));
+  });
+
+  test('方向键在导航项之间移动', async ({ page }, info) => {
+    await open(page, story('布局-应用骨架--默认'), 'light');
+    const items = page.locator('[data-nav-item]:visible');
+    await items.first().focus();
+    await page.keyboard.press(info.project.name === 'phone' ? 'ArrowRight' : 'ArrowDown');
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(items.last()).toBeFocused();
+  });
+});
+
+test.describe('弹层', () => {
+  test('危险确认默认聚焦取消，Esc 关闭后焦点回到触发按钮', async ({ page }) => {
+    await open(page, story('浮层-弹层--默认'), 'light');
+    const trigger = page.getByRole('button', { name: '删除笔记' });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: '取消' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: '取消' })).toBeFocused();
+    const dialog = await box(page, '[data-slot=dialog]');
+    expect(dialog.width).toBeLessThanOrEqual(CoTokens.dialog.maxWidth + 1);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('普通确认默认聚焦动作', async ({ page }) => {
+    await open(page, story('浮层-弹层--普通确认'), 'light');
+    await expect(page.getByRole('button', { name: '恢复 3 篇' })).toBeFocused();
+  });
+
+  test('面板：手机贴底可下拉关闭，其他视口居中不超过 540', async ({ page }, info) => {
+    await open(page, story('浮层-弹层--面板'), 'light');
+    await settle(page);
+    const panel = await box(page, '[data-slot=panel]');
+    const size = page.viewportSize() ?? { width: 0, height: 0 };
+    if (info.project.name === 'phone') {
+      expect(Math.round(panel.y + panel.height)).toBe(size.height);
+      expect(Math.round(panel.width)).toBe(size.width);
+      await page.mouse.move(size.width / 2, panel.y + 14);
+      await page.mouse.down();
+      for (let i = 1; i <= 10; i += 1) await page.mouse.move(size.width / 2, panel.y + 14 + i * 30);
+      await page.mouse.up();
+      await expect(page.locator('[data-slot=panel]')).toHaveCount(0);
+    } else {
+      expect(panel.width).toBeLessThanOrEqual(CoTokens.layout.panelMax + 1);
+      expect(Math.abs(panel.x + panel.width / 2 - size.width / 2)).toBeLessThan(2);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-slot=panel]')).toHaveCount(0);
+    }
+  });
+
+  test('未保存的面板第一次 Esc 只提示', async ({ page }) => {
+    await open(page, story('浮层-弹层--未保存的面板'), 'light');
+    await settle(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot=panel]')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: /关闭/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot=panel]')).toHaveCount(0);
+  });
+
+  test('四角与中间的气泡都留在可视区，箭头指向锚点', async ({ page }, info) => {
+    await open(page, story('浮层-弹层--定位'), 'light');
+    const size = page.viewportSize() ?? { width: 0, height: 0 };
+    const side = touch(info.project.name) ? CoTokens.floating.marginSide : CoTokens.floating.marginDesktop;
+    for (const name of ['左上', '右上', '左下', '右下', '居中']) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await settle(page);
+      const bubble = await box(page, '[data-slot=popover]');
+      const anchor = await page.getByRole('button', { name, exact: true }).boundingBox();
+      if (!anchor) throw new Error(name);
+      const inset = name === '居中' ? side : 0;
+      expect(bubble.x, name).toBeGreaterThanOrEqual(inset - 1);
+      expect(bubble.x + bubble.width, name).toBeLessThanOrEqual(size.width - inset + 1);
+      expect(bubble.y, name).toBeGreaterThanOrEqual(0);
+      expect(bubble.y + bubble.height, name).toBeLessThanOrEqual(size.height + 1);
+      const below = bubble.y > anchor.y;
+      expect(below, `${name}翻转`).toBe(!name.endsWith('下'));
+      const overlapX = Math.min(bubble.x + bubble.width, anchor.x + anchor.width) - Math.max(bubble.x, anchor.x);
+      expect(overlapX, `${name}与锚点重叠`).toBeGreaterThan(8);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-slot=popover]')).toHaveCount(0);
+    }
+  });
+
+  test('菜单：方向键移动、禁用项跳过、Esc 回焦点', async ({ page }) => {
+    await open(page, story('浮层-弹层--默认'), 'light');
+    const trigger = page.getByRole('button', { name: '更多操作' });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: '重命名' })).toBeFocused();
+    for (const name of ['移动到', '复制链接', '删除']) {
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('menuitem', { name })).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('工具提示：悬停 500ms 后出现，触控不出现', async ({ page }, info) => {
+    await open(page, story('浮层-弹层--默认'), 'light');
+    const target = page.getByRole('button', { name: '搜索' });
+    if (touch(info.project.name)) {
+      await target.tap();
+      await page.waitForTimeout(700);
+      await expect(page.locator('[data-slot=tooltip]')).toHaveCount(0);
+      return;
+    }
+    await target.hover();
+    await page.waitForTimeout(250);
+    await expect(page.locator('[data-slot=tooltip]')).toHaveCount(0);
+    await expect(page.locator('[data-slot=tooltip]')).toBeVisible();
+    await expect(page.locator('[data-slot=tooltip]')).toContainText('Ctrl+F');
+  });
+
+  test('右键菜单', async ({ page }, info) => {
+    test.skip(touch(info.project.name));
+    await open(page, story('浮层-弹层--右键菜单'), 'light');
+    await page.getByRole('button', { name: /城市步行路线/ }).click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: '笔记操作' })).toBeVisible();
+  });
+});
+
+test.describe('轻提示', () => {
+  test('同屏最多三条，展开后间距 12', async ({ page }, info) => {
+    await open(page, story('反馈-轻提示与进度--堆叠'), 'light');
+    await expect(page.locator('[data-sonner-toast][data-visible=true]')).toHaveCount(CoTokens.toast.visible);
+    test.skip(touch(info.project.name));
+    const front = page.locator('[data-sonner-toast][data-front=true]');
+    await front.hover();
+    await page.waitForTimeout(900);
+    const ys = await page.locator('[data-sonner-toast][data-visible=true]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).sort((a, b) => a.top - b.top).map((b) => [b.top, b.bottom]));
+    const gap = (ys[1]?.[0] ?? 0) - (ys[0]?.[1] ?? 0);
+    expect(Math.abs(gap - CoTokens.toast.gap)).toBeLessThan(1.5);
+  });
+
+  test('进行中切换到成功与失败，同一条原位更新', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    await page.getByRole('button', { name: '同步成功' }).click();
+    await expect(page.getByText('正在同步…')).toBeVisible();
+    await expect(page.getByText('已同步')).toBeVisible();
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(1);
+    await page.getByRole('button', { name: '同步失败' }).click();
+    await expect(page.getByText('同步失败，请稍后重试')).toBeVisible();
+  });
+
+  test('滑动关闭', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--选中'), 'light');
+    const item = page.locator('[data-sonner-toast]');
+    await expect(item).toBeVisible();
+    await settle(page);
+    const b = await item.boundingBox();
+    if (!b) throw new Error('轻提示不可见');
+    const from = { x: b.x + 30, y: b.y + b.height / 2 };
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i += 1) await page.mouse.move(from.x + i * 12, from.y);
+    await page.mouse.up();
+    await expect(item).toHaveCount(0);
+  });
+
+  test('悬停时暂停计时', async ({ page }, info) => {
+    test.skip(touch(info.project.name));
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    await page.getByRole('button', { name: '成功', exact: true }).click();
+    const item = page.locator('[data-sonner-toast]').filter({ hasText: '已保存' });
+    await item.hover();
+    await page.waitForTimeout(CoTokens.snackBar.duration + 800);
+    await expect(item).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(item).toHaveCount(0);
+  });
+
+  test('避让悬浮底栏', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone');
+    await open(page, story('布局-应用骨架--默认'), 'light');
+    await page.getByRole('button', { name: '新建笔记' }).click();
+    const item = page.locator('[data-sonner-toast]').filter({ hasText: '已新建笔记' });
+    await expect(item).toBeVisible();
+    await settle(page);
+    const toast = await item.boundingBox();
+    const bar = await box(page, '[data-slot=floating-nav-bar]');
+    expect((toast?.y ?? 0) + (toast?.height ?? 0)).toBeLessThanOrEqual(bar.y - 8);
+  });
+});
+
+test.describe('拖拽排序', () => {
+  const order = (page: Page) => page.locator('[data-slot=sortable-row] .text-d-title').allTextContents();
+
+  test('指针拖动手柄', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    const handle = await page.getByRole('button', { name: '拖动排序：城市步行路线' }).boundingBox();
+    const target = await page.getByRole('button', { name: '拖动排序：周末书单' }).boundingBox();
+    if (!handle || !target) throw new Error('手柄不可见');
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i += 1) {
+      await page.mouse.move(x, y + ((target.y + target.height / 2 + 4 - y) * i) / 12);
+      await page.waitForTimeout(20);
+    }
+    await expect(page.locator('[data-dragging]').first()).toBeVisible();
+    await page.mouse.up();
+    await expect.poll(async () => (await order(page)).indexOf('城市步行路线')).toBe(2);
+  });
+
+  test('键盘：空格提起、方向键移动、空格放下', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    await page.getByRole('button', { name: '拖动排序：城市步行路线' }).focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Space');
+    await expect.poll(async () => (await order(page))[1]).toBe('城市步行路线');
+  });
+
+  test('键盘：Esc 取消恢复原位', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    const before = await order(page);
+    await page.getByRole('button', { name: '拖动排序：城市步行路线' }).focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => order(page)).toEqual(before);
+  });
+
+  test('菜单移动：不用拖动也能排序，并读出新位置', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    await page.getByRole('button', { name: '移动周末书单' }).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: '移到最前' }).click();
+    await expect.poll(async () => (await order(page))[0]).toBe('周末书单');
+    await expect(page.getByRole('status').filter({ hasText: '第 1 项，共 5 项' })).toHaveCount(1);
+  });
+
+  test('拖到边缘时自动滚动', async ({ page }) => {
+    await open(page, story('数据-图表与排序--长列表排序'), 'light');
+    const scroller = page.getByTestId('scroller');
+    const frame = await scroller.boundingBox();
+    const handle = await page.getByRole('button', { name: '拖动排序：城市步行路线' }).boundingBox();
+    if (!frame || !handle) throw new Error('列表不可见');
+    const x = handle.x + handle.width / 2;
+    await page.mouse.move(x, handle.y + handle.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) {
+      await page.mouse.move(x, handle.y + ((frame.y + frame.height - 6 - handle.y) * i) / 10);
+      await page.waitForTimeout(20);
+    }
+    await expect.poll(() => scroller.evaluate((el) => el.scrollTop), { timeout: 4000 }).toBeGreaterThan(20);
+    await page.mouse.up();
+  });
+});
+
+test.describe('减少动态效果', () => {
+  test('对话框、面板、菜单与轻提示直接到位', async ({ page }) => {
+    await open(page, story('浮层-弹层--默认'), 'light', 'reduce');
+    await page.getByRole('button', { name: '删除笔记' }).click();
+    await page.waitForTimeout(60);
+    expect(await running(page)).toBe(0);
+    const scale = await page.locator('[data-slot=dialog]').evaluate((el) => getComputedStyle(el).transform);
+    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(scale);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '新建提醒' }).click();
+    await page.waitForTimeout(60);
+    expect(await running(page)).toBe(0);
+  });
+
+  test('展示效果显示终态', async ({ page }) => {
+    await open(page, story('展示-首屏与展示卡片--默认'), 'light', 'reduce');
+    const faded = await page.locator('[data-slot=blur-fade]').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
+    expect(faded).toBe(0);
+    await open(page, story('展示-首屏与展示卡片--边框流光'), 'light', 'reduce');
+    await expect(page.locator('[data-slot=border-beam]')).toHaveCount(0);
+    await expect(page.locator('[data-slot=spotlight-card]').first()).toContainText('1,284');
+  });
+
+  test('图表不从零重画', async ({ page }) => {
+    await open(page, story('数据-图表与排序--默认'), 'light');
+    const first = await page.locator('.recharts-bar-rectangle path').first().getAttribute('d');
+    await page.waitForTimeout(500);
+    expect(await page.locator('.recharts-bar-rectangle path').first().getAttribute('d')).toBe(first);
+  });
+});
+
+test('强制颜色模式下浮层有边界', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page, story('浮层-弹层--普通确认'), 'light');
+  await page.emulateMedia({ forcedColors: 'active' });
+  const width = await page.locator('[data-slot=dialog]').evaluate((el) => getComputedStyle(el).borderTopWidth);
+  expect(width).toBe('1px');
+});
+
+test('放大到 200% 不出现横向滚动', async ({ page }) => {
+  await open(page, story('布局-应用骨架--设置'), 'light');
+  await page.evaluate(() => (document.documentElement.style.fontSize = '32px'));
+  await page.waitForTimeout(200);
+  const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(size[0]).toBeLessThanOrEqual((size[1] ?? 0) + 1);
+});

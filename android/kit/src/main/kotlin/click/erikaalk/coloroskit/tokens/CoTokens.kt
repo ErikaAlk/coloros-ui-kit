@@ -1099,6 +1099,39 @@ object CoTokens {
             val medium = CoSpring(0.0f, 0.3f)
             val slow = CoSpring(0.0f, 0.5f)
         }
+        object Duration {
+            val flash = 66
+            val moment = 100
+            val veryFast = 200
+            val fast = 240
+            val normal = 330
+            val slow = 420
+            val verySlow = 540
+            val loop = 1350
+        }
+        object Easing {
+            val standard = CoCurve(0.33f, 0.0f, 0.67f, 1.0f)
+            val move = CoCurve(0.3f, 0.0f, 0.1f, 1.0f)
+            val enter = CoCurve(0.0f, 0.0f, 0.1f, 1.0f)
+            val exit = CoCurve(0.3f, 0.0f, 1.0f, 1.0f)
+        }
+        object Stagger {
+            val step = 50
+            val limit = 6
+            val offset = (8).dp
+        }
+        object Gesture {
+            val flingMin = 100
+            val flingMax = 8000
+            val dismissVelocity = 500
+            val projection = 0.998f
+            val rubber = 0.2f
+            val rubberMax = (28).dp
+            val slop = (5).dp
+        }
+        object Reduced {
+            val duration = 0
+        }
     }
     object Chat {
         val bubbleMaxWidth = 0.82f
@@ -1485,5 +1518,174 @@ object CoTokens {
         val trigger = (72).dp
         val hold = (64).dp
         val settle = CoSpring(0.0f, 0.4336f)
+    }
+    object Layout {
+        val medium = (600).dp
+        val expanded = (840).dp
+        val wide = (1600).dp
+        val heightMedium = (480).dp
+        val heightExpanded = (900).dp
+        val marginCompact = (16).dp
+        val marginMedium = (24).dp
+        val marginExpanded = (40).dp
+        val columnsCompact = 4
+        val columnsMedium = 8
+        val columnsExpanded = 12
+        val gutter = (8).dp
+        val gutterExpanded = (12).dp
+        val contentMax = (720).dp
+        val readingMax = (640).dp
+        val workspaceMax = (1440).dp
+        val inspector = (320).dp
+        val mainMin = (480).dp
+        val drawer = (300).dp
+        val panelMax = (540).dp
+        val panelMaxHeight = (800).dp
+        val buttonMedium = (245).dp
+        val buttonExpanded = (320).dp
+    }
+    object Desktop {
+        val buttonHeight = (32).dp
+        val buttonSmallHeight = (28).dp
+        val buttonPaddingH = (16).dp
+        val iconButton = (32).dp
+        val icon = (20).dp
+        val inputHeight = (32).dp
+        val textareaRadius = (12).dp
+        val row = (40).dp
+        val rowSummary = (58).dp
+        val tableRow = (36).dp
+        val tableRowCompact = (32).dp
+        val menuItem = (32).dp
+        val menuMin = (160).dp
+        val menuMax = (280).dp
+        val navItem = (40).dp
+        val navItemRadius = (12).dp
+        val toolbarHeight = (44).dp
+        val cardRadius = (16).dp
+        val thumbRadius = (8).dp
+        val menuRadius = (12).dp
+        val dialogRadius = (24).dp
+        val cardGap = (12).dp
+        val groupGap = (32).dp
+        val focusWidth = (2).dp
+        val focusOffset = (2).dp
+        val toastBottom = (24).dp
+        val tooltipDelay = 500
+        val tooltipSkip = 300
+        val hitMin = (24).dp
+        val pageTitle = CoTypeStyle((24).sp, (34).sp, 600)
+        val sectionTitle = CoTypeStyle((18).sp, (24).sp, 550)
+        val rowTitle = CoTypeStyle((14).sp, (20).sp, 500)
+        val body = CoTypeStyle((14).sp, (20).sp, 400)
+        val meta = CoTypeStyle((12).sp, (16).sp, 400)
+        val label = CoTypeStyle((12).sp, (16).sp, 500)
+        val reading = CoTypeStyle((16).sp, (27).sp, 400)
+    }
+    object Toast {
+        val visible = 3
+        val maxWidth = (360).dp
+        val gap = (12).dp
+        val peek = (12).dp
+        val scaleStep = 0.05f
+        val swipeDistance = (45).dp
+        val swipeVelocity = 110
+        val swipeFade = (200).dp
+        val durationAction = 4000
+        val durationError = 6000
+        val loadingMin = 400
+        val icon = (20).dp
+        val iconGap = (8).dp
+        val iconStroke = (1.6).dp
+        val descriptionGap = (2).dp
+        val actionGap = (16).dp
+        val keyboardGap = (16).dp
+        val marginH = (16).dp
+        val stack = CoSpring(0.0f, 0.4f)
+        val settle = CoSpring(0.2f, 0.4f)
+        val swap = CoSpring(0.0f, 0.2f)
+    }
+    object Floating {
+        val surfaceAlpha = Themed(0.82f, 0.78f)
+        val blur = (40).dp
+        val shadowY = (4).dp
+        val shadowBlur = (26).dp
+        val shadowAlpha = Themed(0.12f, 0.4f)
+        val gap = (8).dp
+        val marginTop = (16).dp
+        val marginBottom = (32).dp
+        val marginSide = (16).dp
+        val marginDesktop = (8).dp
+        val keepOverlap = (16).dp
+        val arrowPadding = (17).dp
+        val minHeight = (120).dp
+        val hingeGap = (16).dp
+        val hoverBridge = (8).dp
+    }
+    object Drag {
+        val startDistance = (5).dp
+        val longPress = 250
+        val longPressSlop = (5).dp
+        val handle = (24).dp
+        val handleHit = (48).dp
+        val handleHitDesktop = (32).dp
+        val liftScale = 1.03f
+        val lift = CoSpring(0.2f, 0.28f)
+        val follow = CoSpring(0.15f, 0.15f)
+        val settle = CoSpring(0.2f, 0.4f)
+        val shift = CoSpring(0.0f, 0.3f)
+        val elevation = (26).dp
+        val shadowColor = androidx.compose.ui.graphics.Color(0xEE000000)
+        val edge = (56).dp
+        val scrollMax = 960
+    }
+    object Chart {
+        val heightCompact = (200).dp
+        val heightMedium = (240).dp
+        val heightExpanded = (280).dp
+        val axisText = CoTypeStyle((12).sp, (16).sp, 400)
+        val axisGap = (8).dp
+        val ticks = 4
+        val grid = (0.33).dp
+        val line = (2).dp
+        val dot = (4).dp
+        val dotRing = (2).dp
+        val barRadius = (4).dp
+        val barMax = (24).dp
+        val barGap = (4).dp
+        val areaAlpha = 0.12f
+        val tooltipMax = (240).dp
+        val tooltipGap = (12).dp
+        val tooltipRadius = (12).dp
+        val legendGap = (16).dp
+        val legendMark = (8).dp
+        val change = 330
+        val skeletonBars = 7
+        val muted = Themed(androidx.compose.ui.graphics.Color(0x42000000), androidx.compose.ui.graphics.Color(0x4DFFFFFF))
+        val category1 = Themed(androidx.compose.ui.graphics.Color(0xFF0080FF), androidx.compose.ui.graphics.Color(0xFF1A8CFF))
+        val category2 = Themed(androidx.compose.ui.graphics.Color(0xFFFF7700), androidx.compose.ui.graphics.Color(0xFFF08222))
+        val category3 = Themed(androidx.compose.ui.graphics.Color(0xFF00BD13), androidx.compose.ui.graphics.Color(0xFF24B232))
+        val category4 = Themed(androidx.compose.ui.graphics.Color(0xFF5A47FF), androidx.compose.ui.graphics.Color(0xFF7161FF))
+        val category5 = Themed(androidx.compose.ui.graphics.Color(0xFF1DBACC), androidx.compose.ui.graphics.Color(0xFF25A9B8))
+    }
+    object Icon {
+        val stroke = (1.4).dp
+        val toolbar = (24).dp
+        val desktop = (20).dp
+        val menu = (20).dp
+        val inline = (16).dp
+        val mini = (14).dp
+    }
+    object Showcase {
+        val enterOffset = (8).dp
+        val enterBlur = (6).dp
+        val enter = 540
+        val stagger = 50
+        val beam = 1350
+        val beamLength = (96).dp
+        val beamWidth = (1.5).dp
+        val glowRadius = (240).dp
+        val glowAlpha = 0.08f
+        val number = CoSpring(0.0f, 0.8f)
     }
 }

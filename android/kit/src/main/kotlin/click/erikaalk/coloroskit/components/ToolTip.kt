@@ -48,10 +48,12 @@ import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 private val T = CoTokens.ToolTip
+private val F = CoTokens.Floating
 
 /**
  * 气泡提示（COUIToolTips，spec 04 §5）。包在锚点外面：[visible] 为 true 时在锚点上方弹出（放不下就放下方），箭头指向锚点中心。
@@ -114,15 +116,22 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
 /** 气泡在锚点上方居中（放不下就下方），左右离屏幕边至少 16dp；箭头 x 限制在圆角以内。 */
 private class TipPosition(private val d: Density, private val onPlace: (Boolean, Float) -> Unit) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val margin = with(d) { T.screenMargin.roundToPx() }
-        val arrowH = with(d) { T.arrowHeight.roundToPx() }
-        val edge = with(d) { (T.radius + T.arrowWidth / 2).toPx() }
-        val w = popupContentSize.width
-        val x = (anchorBounds.center.x - w / 2).coerceIn(margin, (windowSize.width - margin - w).coerceAtLeast(margin))
-        // 箭尖贴锚点：上方时弹窗底边 = 锚点顶边（底部留白里画箭头），下方时弹窗顶边 = 锚点底边
-        val above = anchorBounds.top - (popupContentSize.height - arrowH) >= 0
-        onPlace(above, (anchorBounds.center.x - x).toFloat().coerceIn(edge, (w - edge).coerceAtLeast(edge)))
-        return IntOffset(x, if (above) anchorBounds.top - popupContentSize.height else anchorBounds.bottom)
+        val arrowH = with(d) { T.arrowHeight.toPx() }
+        val anchor = Rect(anchorBounds.left.toFloat(), anchorBounds.top.toFloat(), anchorBounds.right.toFloat(), anchorBounds.bottom.toFloat())
+        // 统一定位规则（spec 12 §6）。箭尖贴锚点，间距就是箭头高；弹窗上下各留了一份箭头高
+        val placement = with(d) {
+            val bounds = coFloatingBounds(
+                Rect(0f, 0f, windowSize.width.toFloat(), windowSize.height.toFloat()), anchor,
+                T.screenMargin.toPx(), F.marginTop.toPx(), T.screenMargin.toPx(), F.marginBottom.toPx(),
+            )
+            coFloatingPlacement(
+                anchor, Size(popupContentSize.width.toFloat(), popupContentSize.height - arrowH * 2), bounds, CoFloatingSide.Top, CoFloatingAlign.Center,
+                arrowH, F.minHeight.toPx(), F.keepOverlap.toPx(), T.radius.toPx(), T.arrowWidth.toPx() / 2,
+            )
+        }
+        val above = placement.side == CoFloatingSide.Top
+        onPlace(above, placement.arrow)
+        return IntOffset(placement.x.roundToInt(), if (above) anchorBounds.top - popupContentSize.height else anchorBounds.bottom)
     }
 }
 

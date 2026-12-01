@@ -1,0 +1,98 @@
+import os
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+
+from coloros_desktop.theme import apply, stylesheet
+from coloros_desktop.tokens_g import CoTokens
+from coloros_desktop.widgets import SortableList, ToastHost, place_popup
+
+
+@pytest.fixture(scope="module")
+def app():
+    a = QApplication.instance() or QApplication([])
+    apply(a)
+    assert not a.isEffectEnabled(Qt.UIEffect.UI_AnimateMenu)
+    a.setStyleSheet(stylesheet(dark=False))
+    return a
+
+
+def test_toast_times_out_and_pauses_on_hover(app):
+    window = QWidget()
+    window.resize(800, 600)
+    host = ToastHost(window)
+    window.show()
+    toast = host.show_toast("已保存")
+    QTest.qWait(CoTokens.snackBar.duration - 600)
+    assert len(host.cards) == 1
+    host.hovered = True
+    QTest.qWait(1200)
+    assert len(host.cards) == 1
+    host.hovered = False
+    QTest.qWait(1200)
+    assert host.cards == []
+    del toast
+
+
+def test_toast_stack_and_update(app):
+    window = QWidget()
+    window.resize(800, 600)
+    host = ToastHost(window)
+    window.show()
+    for n in "一二三四":
+        host.show_toast(f"第{n}条通知", sticky=True)
+    QTest.qWait(50)
+    assert [c.isVisible() for c in host.cards] == [True, True, True, False]
+    front = host.cards[0]
+    assert front.y() + front.height() == host.height() - CoTokens.desktop.toastBottom
+    loading = host.show_toast("正在同步…", kind="loading")
+    host.update_toast(loading, "已同步", kind="success")
+    assert host.cards[0].title.text() == "已同步"
+
+
+def test_toast_swipe_dismisses(app):
+    window = QWidget()
+    window.resize(800, 600)
+    host = ToastHost(window)
+    window.show()
+    host.show_toast("笔记已恢复至原笔记本", sticky=True)
+    QTest.qWait(50)
+    card = host.cards[0]
+    QTest.mousePress(card, Qt.MouseButton.LeftButton, pos=QPoint(10, 10))
+    QTest.mouseMove(card, QPoint(80, 10), 20)
+    QTest.mouseRelease(card, Qt.MouseButton.LeftButton, pos=QPoint(80, 10), delay=20)
+    assert host.cards == []
+
+
+def test_sortable_keyboard_and_menu(app):
+    seen = []
+    view = SortableList(["甲", "乙", "丙"])
+    view.reordered.connect(seen.append)
+    view.show()
+    view.setFocus()
+    view.setCurrentRow(0)
+    QTest.keyClick(view, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    assert view.items() == ["乙", "甲", "丙"]
+    view.move_to(2, 0)
+    assert view.items() == ["丙", "乙", "甲"]
+    assert seen[-1] == ["丙", "乙", "甲"]
+    assert "第 1 项，共 3 项" in view.accessibleDescription()
+
+
+def test_popup_flips_near_bottom(app):
+    window = QWidget()
+    window.resize(400, 400)
+    window.show()
+    screen = window.screen().availableGeometry()
+    window.move(screen.left(), screen.bottom() - 400)
+    anchor = QPushButton("排序", window)
+    anchor.setGeometry(10, 360, 80, 32)
+    popup = QWidget(None, Qt.WindowType.Popup)
+    popup.setFixedSize(200, 300)
+    placement = place_popup(popup, anchor)
+    assert placement.side.value == "top"
+    assert popup.y() + 300 <= anchor.mapToGlobal(QPoint(0, 0)).y()

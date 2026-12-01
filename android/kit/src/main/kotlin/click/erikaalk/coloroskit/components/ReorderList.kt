@@ -1,0 +1,305 @@
+package click.erikaalk.coloroskit.components
+
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.tokens.CoTokens
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
+private val D = CoTokens.Drag
+
+/** 把 [from] 处的项移到 [to]。 */
+fun <T> List<T>.coMoved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }
+
+/** 拖到边缘时的滚动速度（dp/s）：离边 [CoTokens.Drag.edge] 以内按距离线性加快，到边缘及以外为最大值。 */
+fun coAutoScrollSpeed(position: Float, extent: Float): Float {
+    val edge = D.edge.value
+    return when {
+        position < edge -> -D.scrollMax * ((edge - position) / edge).coerceAtMost(1f)
+        position > extent - edge -> D.scrollMax * ((position - extent + edge) / edge).coerceAtMost(1f)
+        else -> 0f
+    }
+}
+
+/** 拖动项移到了第几位：它的中线越过某一项的中线就换到那一位。[heights] 为各项高度，[offset] 为相对起点的位移。 */
+fun coReorderTarget(heights: List<Float>, from: Int, offset: Float): Int {
+    val tops = heights.runningFold(0f) { sum, h -> sum + h }
+    val center = tops[from] + heights[from] / 2 + offset
+    var target = from
+    if (offset > 0) while (target < heights.lastIndex && center > tops[target + 1] + heights[target + 1] / 2) target++
+    else while (target > 0 && center < tops[target - 1] + heights[target - 1] / 2) target--
+    return target
+}
+
+/** 一行的拖拽状态，传给行内容。 */
+class CoReorderItem(
+    /** 卡片分组里的位置；拖动中为 Full。 */
+    val position: CoCardPosition,
+    val dragging: Boolean,
+    /** 加在手柄上的修饰符：按下移动即拖，键盘空格提起、上下键移动、空格放下、Esc 取消。 */
+    val handle: Modifier,
+)
+
+/**
+ * 可拖拽排序的列表（spec 12 §7）。整行触控长按起拖（鼠标移动起拖），手柄按下即拖；靠近上下边缘自动滚动；
+ * 每一行带“上移、下移、移到最前、移到最后”的无障碍操作。松手才调用 [onReorder]。
+ * [label] 给读屏用；[itemContent] 里一般放 [CoCardRow]，把 [CoReorderItem.position] 和 [CoReorderItem.handle] 传下去。
+ */
+@Composable
+fun <T> CoReorderableList(
+    items: List<T>,
+    key: (T) -> Any,
+    label: (T) -> String,
+    onReorder: (List<T>) -> Unit,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(),
+    itemContent: @Composable (item: T, reorder: CoReorderItem) -> Unit,
+) {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    var order by remember { mutableStateOf(items) }
+    var dragKey by remember { mutableStateOf<Any?>(null) }
+    var keyboard by remember { mutableStateOf(false) }
+    var onHandle by remember { mutableStateOf(false) }
+    var announcement by remember { mutableStateOf("") }
+    // 拖动项相对拖动开始时那一行的位移（含自动滚动补偿）；画出来的位移 = offset − 当前位置与起点之间的行高和
+    val offset = remember { Animatable(0f) }
+    var scrollSpeed by remember { mutableFloatStateOf(0f) }
+    val sizes = remember { mutableMapOf<Any, Int>() }
+    var base by remember { mutableStateOf(items) }
+    var heights by remember { mutableStateOf(emptyList<Float>()) }
+    var from by remember { mutableIntStateOf(0) }
+    var target by remember { mutableIntStateOf(0) }
+    // 手势协程只在 key 变化时重启，会变的参数都从这里读
+    val commit by rememberUpdatedState(onReorder)
+    val latest by rememberUpdatedState(items)
+    val keyOf by rememberUpdatedState(key)
+    val labelOf by rememberUpdatedState(label)
+    LaunchedEffect(items) { if (dragKey == null) order = items }
+
+    fun place(index: Int) = "第 ${index + 1} 项，共 ${order.size} 项"
+
+    /** 起点到第 [to] 位之间的行高和（向下为正）。 */
+    fun slot(to: Int): Float = if (to >= from) heights.subList(from + 1, to + 1).sum() else -heights.subList(to, from).sum()
+
+    fun retarget(to: Int) {
+        if (to == target) return
+        target = to
+        order = base.coMoved(from, to)
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    fun begin(k: Any, byKeyboard: Boolean) {
+        if (dragKey != null) return
+        base = order
+        from = base.indexOfFirst { keyOf(it) == k }
+        target = from
+        val own = sizes[k] ?: 0
+        heights = base.map { (sizes[keyOf(it)] ?: own).toFloat() }
+        dragKey = k
+        keyboard = byKeyboard
+        scope.launch { offset.snapTo(0f) }
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        announcement = "已提起${labelOf(base[from])}"
+    }
+
+    fun move(dy: Float) {
+        if (dragKey == null) return
+        val next = offset.value + dy
+        scope.launch { offset.snapTo(next) }
+        retarget(coReorderTarget(heights, from, next))
+    }
+
+    fun end(cancelled: Boolean) {
+        val k = dragKey ?: return
+        scrollSpeed = 0f
+        if (cancelled) retarget(from) else if (order.map(keyOf) != latest.map(keyOf)) commit(order)
+        announcement = if (cancelled) "已取消移动${labelOf(base[from])}" else "${labelOf(base[from])}已放到${place(target)}"
+        keyboard = false
+        scope.launch {
+            offset.animateTo(slot(target), D.settle.spec())
+            if (dragKey == k) dragKey = null
+        }
+    }
+
+    fun step(by: Int) {
+        val to = (target + by).coerceIn(0, order.lastIndex)
+        if (to == target) return
+        retarget(to)
+        announcement = "${labelOf(base[from])}，${place(to)}"
+        scope.launch { offset.animateTo(slot(to), D.settle.spec()) }
+        scope.launch { state.animateScrollToItem((to - 1).coerceAtLeast(0)) }
+    }
+
+    // 自动滚动：滚多少，拖动项的位移就补多少
+    LaunchedEffect(scrollSpeed) {
+        if (scrollSpeed == 0f) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            move(state.scrollBy(with(density) { (scrollSpeed * (now - last) / 1e9f) * this.density }))
+            last = now
+        }
+    }
+
+    suspend fun PointerInputScope.reorderGesture(k: Any, immediate: Boolean) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = immediate)
+            // 手柄先收到按下，整行的长按让给它
+            if (immediate) onHandle = true else if (onHandle) {
+                waitForUpOrCancellation()
+                onHandle = false
+                return@awaitEachGesture
+            }
+            val mouse = down.type == PointerType.Mouse
+            val started = if (immediate || mouse) {
+                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } != null
+            } else {
+                // 长按期间移动超过 slop 或抬起都不起拖，让给列表滚动
+                val slop = D.longPressSlop.toPx()
+                var moved = Offset.Zero
+                withTimeoutOrNull(D.longPress.toLong()) {
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        moved += change.positionChange()
+                        if (!change.pressed || change.isConsumed || abs(moved.x) > slop || abs(moved.y) > slop) break
+                    }
+                } == null
+            }
+            if (!started) return@awaitEachGesture
+            begin(k, byKeyboard = false)
+            val done = drag(down.id) { change ->
+                val dy = change.positionChange().y
+                change.consume()
+                move(dy)
+                // 手指相对视口的位置决定自动滚动速度；本地坐标随行的平移一起移动
+                val info = state.layoutInfo
+                val row = info.visibleItemsInfo.firstOrNull { it.key == k }?.offset ?: 0
+                val finger = row + offset.value - slot(target) + change.position.y - info.viewportStartOffset
+                scrollSpeed = with(density) { coAutoScrollSpeed(finger.toDp().value, (info.viewportEndOffset - info.viewportStartOffset).toDp().value) }
+            }
+            end(cancelled = !done)
+        }
+    }
+
+    Box(modifier) {
+        LazyColumn(state = state, contentPadding = contentPadding) {
+            itemsIndexed(order, key = { _, item -> key(item) }) { index, item ->
+                val k = key(item)
+                val lifted = dragKey == k
+                val lift by animateFloatAsState(if (lifted) 1f else 0f, D.lift.spec(), label = "dragLift")
+                val shape = remember { CoSmoothShape(CoTokens.List.cardRadiusNoSmooth, CoTokens.List.cardWeight) }
+                val position = when {
+                    lifted || order.size == 1 -> CoCardPosition.Full
+                    index == 0 -> CoCardPosition.Head
+                    index == order.lastIndex -> CoCardPosition.Tail
+                    else -> CoCardPosition.Middle
+                }
+                val handle = if (!enabled) Modifier else Modifier
+                    .pointerInput(k) { reorderGesture(k, immediate = true) }
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        val mine = dragKey == k && keyboard
+                        when (event.key) {
+                            Key.Spacebar, Key.Enter -> { if (mine) end(cancelled = false) else begin(k, byKeyboard = true); true }
+                            Key.DirectionUp -> mine.also { if (it) step(-1) }
+                            Key.DirectionDown -> mine.also { if (it) step(1) }
+                            Key.Escape -> mine.also { if (it) end(cancelled = true) }
+                            else -> false
+                        }
+                    }
+                    .focusable()
+                    .semantics {
+                        contentDescription = "拖动排序：${label(item)}"
+                        stateDescription = place(index)
+                    }
+                Box(
+                    Modifier
+                        .zIndex(if (lifted) 1f else 0f)
+                        .then(if (lifted) Modifier else Modifier.animateItem(placementSpec = D.shift.spec()))
+                        .onSizeChanged { sizes[k] = it.height }
+                        .graphicsLayer {
+                            if (lifted) translationY = offset.value - slot(target)
+                            val s = 1f + (D.liftScale - 1f) * lift
+                            scaleX = s; scaleY = s
+                        }
+                        .then(if (lift > 0f) Modifier.shadow(D.elevation * lift, shape, ambientColor = D.shadowColor, spotColor = D.shadowColor) else Modifier)
+                        .then(if (enabled) Modifier.pointerInput(k) { reorderGesture(k, immediate = false) } else Modifier)
+                        .semantics {
+                            if (!enabled) return@semantics
+                            fun action(text: String, to: Int) = CustomAccessibilityAction(text) {
+                                val at = order.indexOfFirst { key(it) == k }
+                                val dest = to.coerceIn(0, order.lastIndex)
+                                if (dragKey != null || at == dest) return@CustomAccessibilityAction false
+                                order = order.coMoved(at, dest)
+                                announcement = "${label(item)}已移到${place(dest)}"
+                                commit(order)
+                                true
+                            }
+                            customActions = buildList {
+                                if (index > 0) { add(action("上移", index - 1)); add(action("移到最前", 0)) }
+                                if (index < order.lastIndex) { add(action("下移", index + 1)); add(action("移到最后", order.lastIndex)) }
+                            }
+                        },
+                ) { itemContent(item, CoReorderItem(position, lifted, handle)) }
+            }
+        }
+        // 读屏播报
+        Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announcement })
+    }
+}
