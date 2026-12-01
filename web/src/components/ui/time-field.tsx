@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { CoTokens } from '@/lib/coloros/tokens.g';
 import { useCoCollisionPadding } from '@/lib/floating';
-import { useCoReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { IconButton } from './button';
 import { FieldFrame, useField, type FieldProps } from './field';
@@ -110,17 +109,12 @@ function Column({ ref, label, options, value, onChange, onMove, onDone }: Column
   const id = useId();
   const list = useRef<HTMLDivElement | null>(null);
   const idle = useRef(0);
-  const reduced = useCoReducedMotion();
   const index = options.indexOf(value);
-  // 打开时直接停在当前值，之后跟随变化滚动
-  const placed = useRef(false);
+  // 方向键与点按是高频操作，直接到位（spec 12 §1.1），只有手指和滚轮的滚动带惯性
   useLayoutEffect(() => {
     const el = list.current;
-    if (!el) return;
-    if (!placed.current) el.scrollTop = index * P.rowHeight;
-    else if (Math.round(el.scrollTop / P.rowHeight) !== index) el.scrollTo({ top: index * P.rowHeight, behavior: reduced ? 'auto' : 'smooth' });
-    placed.current = true;
-  }, [index, reduced]);
+    if (el && Math.round(el.scrollTop / P.rowHeight) !== index) el.scrollTop = index * P.rowHeight;
+  }, [index]);
   useEffect(() => () => window.clearTimeout(idle.current), []);
   const settle = () => {
     window.clearTimeout(idle.current);
