@@ -83,8 +83,13 @@ class _MenuRoute extends PopupRoute<void> {
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     // 可用区扣掉系统栏、键盘与 COUI 边缘留白，折叠屏只用锚点所在的一半（spec 12 §2）
     final layout = _MenuLayout(anchor, coFloatingBoundsOf(context, anchor), (below) => _below = below);
-    // 没有可用空间时（键盘盖住了锚点所在的分区）不画菜单，键盘收起后随 MediaQuery 重建再显示
-    if (layout.bounds.isEmpty || layout.room <= 0) return const SizedBox.shrink();
+    // 没有可用空间时（键盘盖住了锚点所在的分区）关闭菜单：透明遮罩和焦点不能留在看不见的菜单上
+    if (layout.bounds.isEmpty || layout.room <= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (isActive) navigator!.removeRoute(this);
+      });
+      return const SizedBox.shrink();
+    }
     return CustomSingleChildLayout(delegate: layout, child: _MenuCard(items: items));
   }
 

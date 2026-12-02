@@ -1,17 +1,31 @@
 package click.erikaalk.coloroskit.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoTheme
 import click.erikaalk.coloroskit.tokens.CoTokens
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -53,24 +67,36 @@ class FloatingComponentTest {
     }
 
     @Test
-    fun menuHidesWhenKeyboardCoversFoldSegment() {
+    fun menuClosesWhenKeyboardCoversFoldSegment() {
         // 横向铰链在 384–400，锚点在下半屏；键盘高 400，加底部留白后下半屏没有可用空间
         val area = CoFloatingArea(bottom = 400f, hinge = Rect(0f, 384f, 720f, 400f))
+        var menu by mutableStateOf(true)
+        var tip by mutableStateOf(true)
+        var taps = 0
+        val focus = FocusRequester()
         rule.setContent {
             CoTheme(dark = false) {
                 CompositionLocalProvider(LocalCoFloatingArea provides area) {
                     Box(Modifier.fillMaxSize()) {
+                        // 上半屏左上角的按钮，不在键盘下面
+                        Box(Modifier.size(120.dp, 60.dp).testTag("below").focusRequester(focus).focusable().clickable { taps++ })
                         Box(Modifier.offset(300.dp, 500.dp).size(44.dp)) {
-                            CoPopupMenu(true, {}, listOf("重命名", "删除").map { CoMenuItem(it) {} })
+                            CoPopupMenu(menu, { menu = false }, listOf("重命名", "删除").map { CoMenuItem(it) {} })
                         }
-                        Box(Modifier.offset(300.dp, 500.dp).size(44.dp)) { CoToolTip("长按调整顺序", true, {}) { Box(Modifier.size(44.dp)) } }
+                        Box(Modifier.offset(300.dp, 500.dp).size(44.dp)) { CoToolTip("长按调整顺序", tip, { tip = false }) { Box(Modifier.size(44.dp)) } }
                     }
                 }
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithTag("co-popup-menu", useUnmergedTree = true).assertDoesNotExist()
-        rule.onNodeWithTag("co-tool-tip", useUnmergedTree = true).assertDoesNotExist()
+        // 菜单和气泡都请求了关闭，弹窗窗口已移除，不再接走点击和键盘焦点
+        assertFalse("菜单请求关闭", menu)
+        assertFalse("气泡请求关闭", tip)
+        rule.onAllNodes(isPopup()).assertCountEquals(0)
+        rule.onNodeWithTag("below").performClick()
+        assertEquals(1, taps)
+        rule.runOnIdle { focus.requestFocus() }
+        rule.onNodeWithTag("below").assertIsFocused()
     }
 
     @Test

@@ -108,14 +108,21 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
             hidden = it.hidden
         }
     }
+    // 没有可用空间时（键盘盖住了锚点所在的分区）立即移除弹窗并请求关闭：可聚焦的弹窗不能留着接走点击和键盘焦点
+    LaunchedEffect(hidden) {
+        if (hidden) {
+            showing = false
+            onDismissRequest()
+        }
+    }
+    if (hidden) return
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
         val shape = CoSmoothShape(P.cornerRadius, P.cornerWeight)
         var blurred by remember { mutableStateOf(false) }
         val gapPx = with(density) { P.anchorGap.toPx() }
         // 外面留出阴影的位置：回退实色时的阴影（elevation 30dp）画在窗口外会被裁成一块方的灰（2026-09-24 模拟器上看到）
         Box(Modifier.padding(P.fallbackElevation)) {
-        // 没有可用空间时（键盘盖住了锚点所在的分区）不画菜单，空间恢复后定位器重新算出位置
-        if (!hidden) Box(
+        Box(
             Modifier
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(1f, if (below) 0f else 1f)

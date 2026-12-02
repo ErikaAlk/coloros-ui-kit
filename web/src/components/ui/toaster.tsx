@@ -96,7 +96,7 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
 
 /**
  * 停留时间由这里计算（spec 12 §3）：只有排在前 visible 条的提示在走，被挤到后面的等补位后才开始；
- * 堆叠展开（悬停、点按）、按住或页面在后台时暂停。Sonner 里一律设为不自动关闭。
+ * 指针悬停、堆叠展开（点按、键盘聚焦）、按住或页面在后台时暂停。Sonner 里一律设为不自动关闭。
  */
 type Entry = { id: Id; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
 const queue: Entry[] = [];
@@ -105,8 +105,16 @@ let frame = 0;
 let last = 0;
 let counter = 0;
 
+/**
+ * 指针停在提示上按实际悬停判断：Sonner 用同一 id 更新内容（进行中换成成功或失败）时会把 data-expanded 置回 false，
+ * 指针没动也一样。触控设备的 :hover 会停在最后点过的元素上，只在能悬停的指针下才算。
+ */
+function hovered(): boolean {
+  return window.matchMedia('(hover: hover)').matches && document.querySelector('[data-sonner-toaster]:hover') !== null;
+}
+
 function paused(): boolean {
-  return pressing || document.visibilityState !== 'visible' || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
+  return pressing || document.visibilityState !== 'visible' || hovered() || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
 }
 
 function tick(now: number) {

@@ -363,6 +363,26 @@ test.describe('轻提示', () => {
     await expect(item).toHaveCount(0);
   });
 
+  test('进行中换成成功或失败时，指针停在原处仍暂停计时', async ({ page }, info) => {
+    test.skip(touch(info.project.name));
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    for (const [button, done, stay] of [
+      ['同步成功', '已同步', CoTokens.snackBar.duration],
+      ['同步失败', '同步失败，请稍后重试', CoTokens.toast.durationError],
+    ] as const) {
+      await page.getByRole('button', { name: button }).click();
+      const card = page.locator('[data-sonner-toast]');
+      await expect(card.getByText('正在同步…')).toBeVisible();
+      // 指针停在进行中的卡片中央，之后不再移动
+      await card.hover();
+      await expect(card.getByText(done)).toBeVisible();
+      await page.waitForTimeout(stay + 800);
+      await expect(card.getByText(done)).toBeVisible();
+      await page.mouse.move(2, 2);
+      await expect(card).toHaveCount(0, { timeout: stay + 2000 });
+    }
+  });
+
   test('避让悬浮底栏', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone');
     await open(page, story('布局-应用骨架--默认'), 'light');

@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import count
 
 from PySide6.QtCore import QElapsedTimer, QEvent, QObject, QPoint, QPointF, Qt, QTimer, Signal
@@ -23,9 +23,10 @@ K = CoTokens.desktop
 def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.BOTTOM, align: rules.Align = rules.Align.CENTER) -> rules.Placement:
     """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §2）。
 
-    浮层先按可用宽高重新布局，再按排好的实际尺寸摆放。控件缩不到这一侧的可用尺寸（固定尺寸或最小尺寸太大）时，
-    换到另一条轴（左右换成下方，上下换成右侧），那里交叉方向可用整个可用区；比整个可用区还大时左上角贴可用区，
-    超出部分落在右侧和下方。没有可用空间时隐藏浮层，调用方不要再 show。"""
+    浮层先按可用宽高重新布局，再按排好的实际尺寸摆放。控件缩不到首选一侧（含翻转）的可用尺寸时，换到另一条轴
+    （左右换成下方，上下换成右侧）。两条轴都放不下控件的最小尺寸时，浮层按实际尺寸收进整个可用区，这时一定会盖住
+    锚点的一部分，取盖住锚点面积较小的那条轴，相同时取首选一侧；比整个可用区还大时左上角贴可用区。
+    没有可用空间时隐藏浮层，调用方不要再 show。"""
     top_left = anchor.mapToGlobal(QPoint(0, 0))
     a = rules.Rect(top_left.x(), top_left.y(), top_left.x() + anchor.width(), top_left.y() + anchor.height())
     screen = (anchor.screen() or QGuiApplication.primaryScreen()).availableGeometry()
@@ -34,19 +35,39 @@ def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.B
     # 没有布局的控件 sizeHint 无效，取最小尺寸
     hint = popup.sizeHint().expandedTo(popup.minimumSize())
     least = popup.minimumSizeHint().expandedTo(popup.minimumSize())
-    p = rules.place(a, hint.width(), hint.height(), area, side, align)
-    if least.width() > p.max_width or least.height() > p.max_height:
-        other = rules.Side.BOTTOM if side in (rules.Side.LEFT, rules.Side.RIGHT) else rules.Side.RIGHT
-        p = rules.place(a, hint.width(), hint.height(), area, other, align)
+    other = rules.Side.BOTTOM if side in (rules.Side.LEFT, rules.Side.RIGHT) else rules.Side.RIGHT
+    tried = [rules.place(a, hint.width(), hint.height(), area, s, align) for s in (side, other)]
+    fits = [p for p in tried if least.width() <= p.max_width and least.height() <= p.max_height]
+    p = fits[0] if fits else tried[0]
     if p.hidden:
         popup.hide()
         return p
     # 上限不低于控件的最小尺寸：Qt 会把最小尺寸压到上限，固定尺寸的控件因此被挤坏
-    popup.setMaximumSize(max(int(p.max_width), least.width()), max(int(p.max_height), least.height()))
+    limit = (p.max_width, p.max_height) if fits else (area.width, area.height)
+    popup.setMaximumSize(max(int(limit[0]), least.width()), max(int(limit[1]), least.height()))
     popup.adjustSize()
-    p = rules.place(a, popup.width(), popup.height(), area, p.side, align)
+    w, h = popup.width(), popup.height()
+    if fits:
+        p = rules.place(a, w, h, area, p.side, align)
+    else:
+        inside = [_inside(rules.place(a, w, h, area, q.side, align), w, h, area) for q in tried]
+        # min 在面积相同时保留靠前的首选一侧
+        p = min(inside, key=lambda q: _overlap(rules.Rect(q.x, q.y, q.x + w, q.y + h), a))
     popup.move(round(p.x), round(p.y))
     return p
+
+
+def _inside(p: rules.Placement, w: float, h: float, area: rules.Rect) -> rules.Placement:
+    """把整块浮层推回可用区；比可用区还大的方向贴可用区的左边或上边。"""
+
+    def fit(at: float, size: float, low: float, high: float) -> float:
+        return low if size >= high - low else min(max(at, low), high - size)
+
+    return replace(p, x=fit(p.x, w, area.left, area.right), y=fit(p.y, h, area.top, area.bottom))
+
+
+def _overlap(r: rules.Rect, s: rules.Rect) -> float:
+    return max(0.0, min(r.right, s.right) - max(r.left, s.left)) * max(0.0, min(r.bottom, s.bottom) - max(r.top, s.top))
 
 
 @dataclass

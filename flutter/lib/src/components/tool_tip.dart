@@ -81,8 +81,14 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
     );
     // 外部点击：关闭，同时让下面的页面照常收到这次点击
     final outside = Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave()));
-    // 没有可用空间时（键盘盖住了锚点所在的分区）不画气泡，键盘收起后随 MediaQuery 重建再显示
-    if (placed.hidden) return Stack(children: [outside]);
+    // 没有可用空间时（键盘盖住了锚点所在的分区）关闭气泡，与菜单一致
+    if (placed.hidden) {
+      if (!_leaving) {
+        _leaving = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone());
+      }
+      return const SizedBox.shrink();
+    }
     final above = placed.side == CoFloatingSide.top;
     final x = placed.offset.dx, arrowX = placed.arrow;
     // 气泡高度不超过所在一侧的可用高度，放不下的长文在气泡里滚动；placed.offset 是气泡本体左上角，箭头在气泡下方时整块从气泡顶开始，在上方时多出箭头高

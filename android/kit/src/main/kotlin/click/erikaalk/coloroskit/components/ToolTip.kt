@@ -101,9 +101,17 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
     // 气泡的实际宽高不超过可用区：折叠屏上为锚点所在的一半，键盘弹起时扣掉键盘；放不下的长文在气泡里滚动
     val maxWidth = with(density) { placement?.maxWidth?.toDp() ?: (LocalWindowInfo.current.containerSize.width.toDp() - T.screenMargin * 2) }
     val maxHeight = with(density) { placement?.maxHeight?.toDp()?.plus(T.arrowHeight * 2) ?: Dp.Infinity }
+    // 没有可用空间时（键盘盖住了锚点所在的分区）立即移除气泡并请求关闭，与菜单一致
+    val hidden = placement?.hidden == true
+    LaunchedEffect(hidden) {
+        if (hidden) {
+            showing = false
+            onDismissRequest()
+        }
+    }
+    if (hidden) return
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = false)) {
-        // 没有可用空间时不画气泡，空间恢复后定位器重新算出位置
-        if (placement?.hidden != true) BasicText(
+        BasicText(
             text,
             Modifier
                 .graphicsLayer {

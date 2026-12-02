@@ -153,15 +153,39 @@ def test_popup_flips_near_bottom(app):
     assert popup.y() + 300 <= anchor.mapToGlobal(QPoint(0, 0)).y()
 
 
-def _anchor_in_middle(width: int):
+def _anchor_in_middle(width: int, top: int = 100):
     window = QWidget()
     window.resize(width, 400)
     window.show()
     screen = window.screen().availableGeometry()
     window.move(screen.left(), screen.top())
     anchor = QPushButton("详情", window)
-    anchor.setGeometry(width // 2 - 40, 100, 80, 32)
+    anchor.setGeometry(width // 2 - 40, top, 80, 32)
     return window, anchor, screen
+
+
+def test_popup_that_fits_no_side_stays_inside_screen(app):
+    # 离屏屏幕 800×800：锚点在 y=250，固定 520×600 的浮层右侧、下方、上方都放不下，
+    # 收进整个可用区（784×784 放得下），实际尺寸不变，四边都在可用区里
+    window, anchor, screen = _anchor_in_middle(800, 250)
+    assert (screen.width(), screen.height()) == (800, 800)
+    popup = QWidget(None, Qt.WindowType.Popup)
+    popup.setFixedSize(520, 600)
+    place_popup(popup, anchor, Side.RIGHT)
+    m = F.marginDesktop
+    assert (popup.width(), popup.height()) == (520, 600)
+    assert screen.left() + m <= popup.x() and popup.x() + popup.width() <= screen.right() + 1 - m
+    assert screen.top() + m <= popup.y() and popup.y() + popup.height() <= screen.bottom() + 1 - m
+
+
+def test_popup_larger_than_screen_sticks_to_top_left(app):
+    # 比整个可用区还大的浮层贴可用区左上角，超出部分落在右侧和下方
+    window, anchor, screen = _anchor_in_middle(800, 250)
+    popup = QWidget(None, Qt.WindowType.Popup)
+    popup.setFixedSize(900, 900)
+    place_popup(popup, anchor, Side.RIGHT)
+    m = F.marginDesktop
+    assert (popup.x(), popup.y()) == (screen.left() + m, screen.top() + m)
 
 
 def test_popup_that_cannot_shrink_moves_below(app):
