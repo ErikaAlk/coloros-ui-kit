@@ -72,6 +72,25 @@ export const 报错: Story = { render: () => <Opened run={showError} /> };
 export const 堆叠: Story = { render: () => <Opened run={showStack} /> };
 export const 避让悬浮底栏: Story = { render: () => <Toasts floatingBar /> };
 export const 空: Story = { render: () => <Toaster /> };
+
+declare global {
+  interface Window {
+    coToast?: typeof toast;
+  }
+}
+
+/** 验收脚本通过 window.coToast 直接调用公开接口，检查回调与计时的边界情况。 */
+function Programmatic() {
+  useEffect(() => {
+    window.coToast = toast;
+    return () => {
+      toast.dismiss();
+      delete window.coToast;
+    };
+  }, []);
+  return <Toaster />;
+}
+export const 程序调用: Story = { render: () => <Programmatic /> };
 export const 禁用: Story = {
   render: () => (
     <Button disabled onClick={() => toast.show('已保存')}>

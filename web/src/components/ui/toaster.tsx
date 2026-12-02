@@ -36,20 +36,21 @@ export type ToasterProps = {
 export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const keyboard = useKeyboardInset();
-  // 按住提示时暂停计时（滑动关闭途中不会到时消失）；记录能悬停的指针（鼠标、触控笔）最后停在哪里，触摸不算悬停
+  // 按住提示时暂停计时（滑动关闭途中不会到时消失），每个指针分开记；记录能悬停的指针（鼠标、触控笔）的位置，触摸不算悬停
   useEffect(() => {
-    const inside = (event: PointerEvent) => event.target instanceof Element && event.target.closest('[data-sonner-toaster]') !== null;
-    const down = (event: PointerEvent) => {
-      pressing = inside(event);
-    };
-    const up = () => {
-      pressing = false;
-    };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch') pointerOver = inside(event);
+      if (event.pointerType !== 'touch') hover = { x: event.clientX, y: event.clientY };
+    };
+    const down = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest('[data-sonner-toaster]') !== null) pressed.add(event.pointerId);
+      move(event);
+    };
+    const up = (event: PointerEvent) => {
+      pressed.delete(event.pointerId);
     };
     const leave = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch' && event.relatedTarget === null) pointerOver = false;
+      // 离开窗口，或触控笔离开感应范围
+      if (event.pointerType !== 'touch' && event.relatedTarget === null) hover = null;
     };
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('pointerup', up, true);
@@ -113,22 +114,24 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
  */
 type Entry = { id: Id; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
 const queue: Entry[] = [];
-let pressing = false;
-let pointerOver = false;
+/** 在提示上按下、还没抬起或取消的指针。 */
+const pressed = new Set<number>();
+/** 鼠标或触控笔最后的位置（视口坐标）；离开窗口后为 null。 */
+let hover: { x: number; y: number } | null = null;
 let frame = 0;
 let last = 0;
 let counter = 0;
 
 /**
- * 指针停在提示上按实际悬停判断：Sonner 用同一 id 更新内容（进行中换成成功或失败）时会把 data-expanded 置回 false，
- * 指针没动也一样。触摸轻点后浏览器的 :hover 会停在点过的元素上，所以还要求最后一次鼠标或触控笔事件落在提示里。
+ * 悬停按鼠标或触控笔的坐标逐帧命中判断：Sonner 用同一 id 更新内容（进行中换成成功或失败）时会把 data-expanded 置回 false，
+ * 触摸后浏览器会改动 :hover，两者都和指针实际停在哪里无关。提示移位或增删时，下一帧按新的位置判断。
  */
 function hovered(): boolean {
-  return pointerOver && document.querySelector('[data-sonner-toaster]:hover') !== null;
+  return hover !== null && document.elementFromPoint(hover.x, hover.y)?.closest('[data-sonner-toaster]') != null;
 }
 
 function paused(): boolean {
-  return pressing || document.visibilityState !== 'visible' || hovered() || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
+  return pressed.size > 0 || document.visibilityState !== 'visible' || hovered() || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
 }
 
 function tick(now: number) {
@@ -137,7 +140,8 @@ function tick(now: number) {
   last = now;
   if (!paused()) {
     for (const entry of queue.slice(0, T.visible)) {
-      if (entry.left === null) continue;
+      // 同一帧里前面提示的回调可能已关闭这一条，或用相同 id 重新打开（队列里换成了新的一项），这一项就不再计时
+      if (entry.left === null || !queue.includes(entry)) continue;
       entry.left -= elapsed;
       if (entry.left <= 0) {
         entry.left = null;

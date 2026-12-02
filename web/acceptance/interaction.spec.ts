@@ -383,7 +383,7 @@ test.describe('轻提示', () => {
     }
   });
 
-  test('鼠标与触摸混用：鼠标原地悬停仍暂停，触摸轻点后照常到时关闭', async ({ browser }, info) => {
+  test('鼠标与触摸混用：鼠标停在提示上时手指点别处仍暂停，手指轻点提示后照常到时关闭', async ({ browser }, info) => {
     test.skip(touch(info.project.name));
     // 主指针是鼠标、同时有触摸屏的电脑
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true, locale: 'zh-CN' });
@@ -391,10 +391,11 @@ test.describe('轻提示', () => {
     await open(page, story('反馈-轻提示与进度--默认'), 'light');
     const card = page.locator('[data-sonner-toast]');
 
-    // 鼠标停在进行中的卡片上，换成成功后仍暂停
+    // 鼠标停在进行中的卡片上，换成成功后，手指点一下页面空白处：鼠标没动，仍暂停
     await page.getByRole('button', { name: '同步成功' }).click();
     await card.hover();
     await expect(card.getByText('已同步')).toBeVisible();
+    await page.touchscreen.tap(1400, 120);
     await page.waitForTimeout(CoTokens.snackBar.duration + 800);
     await expect(card.getByText('已同步')).toBeVisible();
     await page.mouse.move(2, 2);
@@ -408,6 +409,55 @@ test.describe('轻提示', () => {
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await expect(normal).toHaveCount(0, { timeout: CoTokens.snackBar.duration + 2000 });
     await context.close();
+  });
+
+  test('两根手指：按住提示的手指没抬起时一直暂停，另一根手指按下、抬起都不影响', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone');
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    await page.getByRole('button', { name: '普通' }).click();
+    const normal = page.locator('[data-sonner-toast]').filter({ hasText: '笔记已恢复至原笔记本' });
+    await expect(normal).toBeVisible();
+    // 等入场动画结束再量位置，手指才按在提示上
+    await settle(page);
+    const b = await normal.boundingBox();
+    if (!b) throw new Error('轻提示不可见');
+    const on = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 1 };
+    // 提示上方的空白处
+    const off = { x: 20, y: b.y - 200, id: 2 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [on] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [on, off] });
+    await page.waitForTimeout(CoTokens.snackBar.duration + 800);
+    await expect(normal).toBeVisible();
+    // touchEnd 列出要抬起的手指：先只抬起空白处的那根
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [off] });
+    await page.waitForTimeout(CoTokens.snackBar.duration + 800);
+    await expect(normal).toBeVisible();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [on] });
+    await expect(normal).toHaveCount(0, { timeout: CoTokens.snackBar.duration + 2000 });
+  });
+
+  test('同一帧到期时，被前一条的回调关闭的提示不再执行自动关闭回调', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id: string; duration: number; onAutoClose: () => void }) => void; dismiss: (id: string) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    const calls = await page.evaluate(async () => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      const log: string[] = [];
+      // b 先打开、a 后打开：队列里 a 在前，两条同时到期时先处理 a
+      api.show('第二条', { id: 'b', duration: 900, onAutoClose: () => log.push('b') });
+      api.show('第一条', {
+        id: 'a',
+        duration: 900,
+        onAutoClose: () => {
+          log.push('a');
+          api.dismiss('b');
+        },
+      });
+      await new Promise((done) => setTimeout(done, 2000));
+      return log;
+    });
+    expect(calls).toEqual(['a']);
   });
 
   test('避让悬浮底栏', async ({ page }, info) => {
