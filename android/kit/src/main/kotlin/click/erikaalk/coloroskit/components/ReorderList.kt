@@ -132,7 +132,26 @@ fun <T> CoReorderableList(
     val latest by rememberUpdatedState(items)
     val keyOf by rememberUpdatedState(key)
     val labelOf by rememberUpdatedState(label)
-    LaunchedEffect(items) { if (dragKey == null) order = items }
+    var settling by remember { mutableStateOf(false) }
+
+    /** 宿主在拖动中改了列表（增删或重排）：放弃这次拖动，按最新列表显示，不写回旧快照。 */
+    fun abort() {
+        val k = dragKey ?: return
+        scrollSpeed = 0f
+        keyboard = false
+        settling = false
+        dragKey = null
+        order = latest
+        scope.launch { offset.snapTo(0f) }
+        announcement = "列表已更新，已取消移动${base.firstOrNull { keyOf(it) == k }?.let(labelOf) ?: ""}"
+    }
+
+    LaunchedEffect(items) {
+        when {
+            dragKey == null -> order = items
+            !settling && items.map(keyOf) != base.map(keyOf) -> abort()
+        }
+    }
 
     fun place(index: Int) = "第 ${index + 1} 项，共 ${order.size} 项"
 
@@ -169,13 +188,20 @@ fun <T> CoReorderableList(
 
     fun end(cancelled: Boolean) {
         val k = dragKey ?: return
+        if (settling) return
+        if (latest.map(keyOf) != base.map(keyOf)) return abort()
         scrollSpeed = 0f
         if (cancelled) retarget(from) else if (order.map(keyOf) != latest.map(keyOf)) commit(order)
         announcement = if (cancelled) "已取消移动${labelOf(base[from])}" else "${labelOf(base[from])}已放到${place(target)}"
         keyboard = false
+        settling = true
         scope.launch {
             offset.animateTo(slot(target), D.settle.spec())
-            if (dragKey == k) dragKey = null
+            if (dragKey == k) {
+                dragKey = null
+                settling = false
+                order = latest
+            }
         }
     }
 

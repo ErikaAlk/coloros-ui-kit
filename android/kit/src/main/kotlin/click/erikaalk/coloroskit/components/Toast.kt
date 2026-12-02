@@ -97,7 +97,7 @@ class CoToast internal constructor(val id: Long, text: String, description: Stri
     internal var height by mutableIntStateOf(0)
 }
 
-/** 轻提示队列（spec 12 §3）：新的在最前，同屏最多 [CoTokens.Toast.visible] 条，悬停、按住或展开时暂停计时。 */
+/** 轻提示队列（spec 12 §3）：新的在最前，同屏最多 [CoTokens.Toast.visible] 条；停留时间只在可见时计算，悬停、按住或展开时暂停。 */
 @Stable
 class CoToastState {
     internal val items = mutableStateListOf<CoToast>()
@@ -184,8 +184,9 @@ fun CoToastHost(state: CoToastState, modifier: Modifier = Modifier, bottomBar: D
         state.items.asReversed().forEach { toast ->
             key(toast.id) {
                 val slot = slots[state.items.indexOf(toast)]
+                // 停留时间只在可见时计算：排在第 visible 条之后的，等前面的关闭补位后才开始走
                 ToastCard(
-                    toast, slot, paused = hovered || held || opened, front = state.items.first() === toast,
+                    toast, slot, paused = hovered || held || opened || slot.alpha == 0f, front = state.items.first() === toast,
                     onHold = { held = it },
                     onClick = { if (state.items.size > 1) opened = !opened },
                     onLeave = { state.dismiss(toast) },

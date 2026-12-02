@@ -24,14 +24,15 @@ function Toasts({ floatingBar = false }: { floatingBar?: boolean }) {
         <Button onClick={() => toast.success('已保存')}>成功</Button>
         <Button onClick={() => toast.error('无法连接服务器', { description: '请检查网络或稍后重试' })}>失败</Button>
         <Button onClick={() => toast.promise(wait(1200), text)}>同步成功</Button>
-        <Button onClick={() => toast.promise(fail(1200), text)}>同步失败</Button>
+        <Button onClick={() => void toast.promise(fail(1200), text).catch(() => undefined)}>同步失败</Button>
         <Button
           onClick={() => {
-            for (const name of ['一', '二', '三', '四']) toast.show(`第${name}条通知`, { duration: Number.POSITIVE_INFINITY });
+            for (const name of ['一', '二', '三']) toast.show(`第${name}条通知`, { id: `常驻${name}`, duration: Number.POSITIVE_INFINITY });
           }}
         >
-          堆叠四条
+          常驻三条
         </Button>
+        <Button onClick={() => ['一', '二', '三'].forEach((name) => toast.dismiss(`常驻${name}`))}>关闭常驻</Button>
       </div>
       <Toaster floatingBar={floatingBar} />
     </>

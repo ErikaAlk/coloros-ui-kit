@@ -2,7 +2,7 @@ import { Accessibility, AutoScroller, Feedback, KeyboardSensor, PointerActivatio
 import { isSortable, useSortable } from '@dnd-kit/react/sortable';
 import { DragDropProvider } from '@dnd-kit/react';
 import { EllipsisVertical, GripVertical } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CoTokens } from '@/lib/coloros/tokens.g';
 import { useCoReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -40,6 +40,15 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
 export function SortableList<T extends SortableItem>({ label, items, onReorder, renderItem, disabled = false, className }: SortableListProps<T>) {
   const reduced = useCoReducedMotion();
   const [announcement, setAnnouncement] = useState('');
+  // 触屏长按起拖后，手指再移动时浏览器会接管成页面滚动并取消指针事件；起拖期间拦下 touchmove
+  const active = useRef(false);
+  useEffect(() => {
+    const block = (event: TouchEvent) => {
+      if (active.current && event.cancelable) event.preventDefault();
+    };
+    document.addEventListener('touchmove', block, { passive: false });
+    return () => document.removeEventListener('touchmove', block);
+  }, []);
   const name = (id: unknown) => items.find((item) => item.id === id)?.label ?? '';
   const position = (index: number) => `第 ${index + 1} 项，共 ${items.length} 项`;
 
@@ -54,8 +63,10 @@ export function SortableList<T extends SortableItem>({ label, items, onReorder, 
     <DragDropProvider
       sensors={[
         PointerSensor.configure({
+          // 整行都能起拖；手柄留给键盘。行内的其他按钮按默认规则照常点击，不起拖
+          activatorElements: (source) => [source.element],
           activationConstraints: (event, source) => {
-            if (source.handle && event.target instanceof Node && source.handle.contains(event.target)) return [new PointerActivationConstraints.Distance({ value: 1 })];
+            if (source.handle && event.target instanceof Node && source.handle.contains(event.target)) return undefined;
             return event.pointerType === 'mouse'
               ? [new PointerActivationConstraints.Distance({ value: D.startDistance })]
               : [new PointerActivationConstraints.Delay({ value: D.longPress, tolerance: D.longPressSlop })];
@@ -79,7 +90,11 @@ export function SortableList<T extends SortableItem>({ label, items, onReorder, 
           },
         }),
       ]}
+      onDragStart={() => {
+        active.current = true;
+      }}
       onDragEnd={(event) => {
+        active.current = false;
         const { source } = event.operation;
         if (event.canceled || !isSortable(source)) return;
         if (source.initialIndex !== source.index) onReorder(moveItem(items, source.initialIndex, source.index));

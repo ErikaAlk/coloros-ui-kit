@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -96,6 +97,8 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
   final _shifts = <Object, CoSpringValue>{};
   final _rowKeys = <Object, GlobalKey>{};
   List<double> _heights = const [];
+  List<Object> _baseKeys = const [];
+  String _dragLabel = '';
   Object? _drag;
   int _from = 0, _to = 0;
   bool _keyboard = false, _settling = false, _onHandle = false;
@@ -108,6 +111,26 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
 
   CoSpringValue _shift(Object k) => _shifts.putIfAbsent(k, () => _springs.add(0));
   GlobalKey _rowKey(Object k) => _rowKeys.putIfAbsent(k, GlobalKey.new);
+
+  @override
+  void didUpdateWidget(CoReorderableList<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_drag != null && !listEquals(_keys, _baseKeys)) _abort();
+  }
+
+  /// 宿主在拖动中改了列表（增删或重排）：放弃这次拖动，按最新列表显示，不写回旧快照。
+  void _abort() {
+    _scroll.stop();
+    _speed = 0;
+    _settling = _keyboard = false;
+    _drag = null;
+    _offset.snap(0);
+    _lift.snap(0);
+    for (final s in _shifts.values) {
+      s.snap(0);
+    }
+    _announce('列表已更新，已取消移动$_dragLabel');
+  }
 
   @override
   void dispose() {
@@ -132,6 +155,8 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
       _drag = k;
       _keyboard = byKeyboard;
       _from = _to = keys.indexOf(k);
+      _baseKeys = keys;
+      _dragLabel = widget.label(widget.items[_from]);
       _heights = [for (final key in keys) (_rowKey(key).currentContext!.findRenderObject()! as RenderBox).size.height];
     });
     _offset.snap(0);

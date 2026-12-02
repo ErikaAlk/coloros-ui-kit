@@ -48,10 +48,62 @@ def test_toast_stack_and_update(app):
     QTest.qWait(50)
     assert [c.isVisible() for c in host.cards] == [True, True, True, False]
     front = host.cards[0]
-    assert front.y() + front.height() == host.height() - CoTokens.desktop.toastBottom
+    assert front.y() + front.height() == window.height() - CoTokens.desktop.toastBottom
     loading = host.show_toast("正在同步…", kind="loading")
     host.update_toast(loading, "已同步", kind="success")
     assert host.cards[0].title.text() == "已同步"
+
+
+def _bottom_button(window: QWidget) -> tuple[QPushButton, list]:
+    clicks = []
+    button = QPushButton("保存", window)
+    button.setGeometry(16, window.height() - 56, 96, 32)
+    button.clicked.connect(lambda: clicks.append(True))
+    return button, clicks
+
+
+@pytest.mark.parametrize("before_show", [True, False])
+def test_toast_host_does_not_block_window(app, before_show):
+    window = QWidget()
+    window.resize(800, 600)
+    button, clicks = _bottom_button(window)
+    if before_show:
+        host = ToastHost(window)
+        window.show()
+    else:
+        window.show()
+        host = ToastHost(window)
+    QTest.qWait(50)
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert clicks == [True]
+    host.show_toast("已保存", sticky=True)
+    QTest.qWait(50)
+    card = host.cards[0]
+    assert card.isVisible()
+    # 有提示时，卡片以外的底部区域照常接收点击
+    assert not card.geometry().intersects(button.geometry())
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert clicks == [True, True]
+    assert window.childAt(card.geometry().center()) in (card, *card.findChildren(QWidget))
+
+
+def test_toast_queue_counts_only_while_visible(app):
+    window = QWidget()
+    window.resize(800, 600)
+    host = ToastHost(window)
+    window.show()
+    undone = []
+    host.show_toast("已归档 3 篇笔记", action=("撤销", lambda: undone.append(True)))
+    for n in "一二三":
+        host.show_toast(f"第{n}条通知")
+    QTest.qWait(CoTokens.snackBar.duration + 600)
+    # 前三条到时关闭，第四条刚补位，仍在
+    assert [c.title.text() for c in host.cards] == ["已归档 3 篇笔记"]
+    card = host.cards[0]
+    QTest.qWait(200)
+    assert card.isVisible()
+    QTest.mouseClick(card.button, Qt.MouseButton.LeftButton)
+    assert undone == [True]
 
 
 def test_toast_swipe_dismisses(app):

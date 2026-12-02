@@ -36,6 +36,23 @@ export type ToasterProps = {
 export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const keyboard = useKeyboardInset();
+  // 按住提示时暂停计时（滑动关闭途中不会到时消失）
+  useEffect(() => {
+    const down = (event: PointerEvent) => {
+      pressing = event.target instanceof Element && event.target.closest('[data-sonner-toaster]') !== null;
+    };
+    const up = () => {
+      pressing = false;
+    };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointercancel', up, true);
+    };
+  }, []);
   const bar = floatingBar ? CoTokens.floatingNavBar.height + CoTokens.floatingNavBar.toNavBar + T.marginH : 0;
   const base = coarse ? Math.max(T.marginH, bar) : CoTokens.desktop.toastBottom;
   const bottom = keyboard > 0 ? `${keyboard + T.keyboardGap}px` : `calc(${base}px + env(safe-area-inset-bottom, 0px))`;
@@ -45,7 +62,7 @@ export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps)
       position="bottom-center"
       visibleToasts={T.visible}
       gap={T.gap}
-      duration={N.duration}
+      duration={Number.POSITIVE_INFINITY}
       offset={{ bottom }}
       mobileOffset={{ bottom, left: T.marginH, right: T.marginH }}
       swipeDirections={['bottom', 'left', 'right']}
@@ -74,9 +91,78 @@ export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps)
   );
 }
 
+type Id = string | number;
 type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismiss' | 'onAutoClose'> & { action?: { label: string; onClick: () => void } };
 
-const timed = (options?: Options, fallback: number = N.duration): ExternalToast => ({ duration: options?.action ? T.durationAction : fallback, ...options });
+/**
+ * 停留时间由这里计算（spec 12 §3）：只有排在前 visible 条的提示在走，被挤到后面的等补位后才开始；
+ * 堆叠展开（悬停、点按）、按住或页面在后台时暂停。Sonner 里一律设为不自动关闭。
+ */
+type Entry = { id: Id; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
+const queue: Entry[] = [];
+let pressing = false;
+let frame = 0;
+let last = 0;
+let counter = 0;
+
+function paused(): boolean {
+  return pressing || document.visibilityState !== 'visible' || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
+}
+
+function tick(now: number) {
+  // 页面在后台时浏览器停发帧，回来后的第一帧不把这段空档算进去
+  const elapsed = last ? Math.min(now - last, CoTokens.motion.duration.veryFast) : 0;
+  last = now;
+  if (!paused()) {
+    for (const entry of queue.slice(0, T.visible)) {
+      if (entry.left === null) continue;
+      entry.left -= elapsed;
+      if (entry.left <= 0) {
+        entry.left = null;
+        forget(entry.id);
+        sonner.dismiss(entry.id);
+        entry.onAutoClose?.({ id: entry.id });
+      }
+    }
+  }
+  frame = queue.some((entry) => entry.left !== null) ? requestAnimationFrame(tick) : 0;
+  if (!frame) last = 0;
+}
+
+function track(id: Id, ms: number | null, onAutoClose?: ExternalToast['onAutoClose']) {
+  const entry = queue.find((e) => e.id === id);
+  if (entry) {
+    entry.left = ms;
+    entry.onAutoClose = onAutoClose ?? entry.onAutoClose;
+  } else queue.unshift({ id, left: ms, onAutoClose });
+  if (ms !== null && !frame) frame = requestAnimationFrame(tick);
+}
+
+function forget(id: Id) {
+  const at = queue.findIndex((e) => e.id === id);
+  if (at >= 0) queue.splice(at, 1);
+}
+
+function settle(id: Id, options?: Options): ExternalToast {
+  const { duration: _duration, onAutoClose: _autoClose, onDismiss, ...rest } = options ?? {};
+  return {
+    ...rest,
+    id,
+    duration: Number.POSITIVE_INFINITY,
+    onDismiss: (t) => {
+      forget(id);
+      onDismiss?.(t);
+    },
+  };
+}
+
+function open(show: (message: string, data: ExternalToast) => Id, message: string, options: Options | undefined, fallback: number | null): Id {
+  const id = options?.id ?? `co-toast-${++counter}`;
+  show(message, settle(id, options));
+  const ms = fallback === null ? null : (options?.duration ?? (options?.action ? T.durationAction : fallback));
+  track(id, ms !== null && Number.isFinite(ms) ? ms : null, options?.onAutoClose);
+  return id;
+}
 
 /** 进行中至少显示 loadingMin，避免闪一下就换状态。 */
 async function atLeast<T>(work: Promise<T>, ms: number): Promise<T> {
@@ -85,12 +171,27 @@ async function atLeast<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export const toast = {
-  show: (message: string, options?: Options) => sonner(message, timed(options)),
-  success: (message: string, options?: Options) => sonner.success(message, timed(options)),
-  error: (message: string, options?: Options) => sonner.error(message, timed(options, T.durationError)),
-  loading: (message: string, options?: Options) => sonner.loading(message, { ...options, duration: Number.POSITIVE_INFINITY }),
-  dismiss: (id?: string | number) => sonner.dismiss(id),
-  /** 进行中到成功或失败：同一条原位切换。 */
-  promise: <T,>(work: Promise<T>, text: { loading: string; success: string | ((value: T) => string); error: string | ((error: unknown) => string) }) =>
-    sonner.promise(atLeast(work, CoTokens.toast.loadingMin), text),
+  show: (message: string, options?: Options) => open(sonner, message, options, N.duration),
+  success: (message: string, options?: Options) => open(sonner.success, message, options, N.duration),
+  error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError),
+  loading: (message: string, options?: Options) => open(sonner.loading, message, options, null),
+  dismiss: (id?: Id) => {
+    if (id === undefined) queue.splice(0);
+    else forget(id);
+    sonner.dismiss(id);
+  },
+  /** 进行中到成功或失败：同一条原位切换，停留时间从切换时算起。失败时换成错误提示后把错误交还调用方。 */
+  promise: async <R,>(work: Promise<R>, text: { loading: string; success: string | ((value: R) => string); error: string | ((error: unknown) => string) }): Promise<R> => {
+    const id = open(sonner.loading, text.loading, undefined, null);
+    try {
+      const value = await atLeast(work, T.loadingMin);
+      sonner.success(typeof text.success === 'function' ? text.success(value) : text.success, settle(id));
+      track(id, N.duration);
+      return value;
+    } catch (error) {
+      sonner.error(typeof text.error === 'function' ? text.error(error) : text.error, settle(id));
+      track(id, T.durationError);
+      throw error;
+    }
+  },
 };

@@ -233,6 +233,21 @@ test.describe('轻提示', () => {
     await expect(item).toHaveCount(0);
   });
 
+  test('被挤出前三条的提示不计时，补位后仍能读到并使用操作', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    await page.getByRole('button', { name: '带操作' }).click();
+    await page.getByRole('button', { name: '常驻三条' }).click();
+    const queued = page.locator('[data-sonner-toast]').filter({ hasText: '已归档 3 篇笔记' });
+    await expect(queued).toHaveAttribute('data-visible', 'false');
+    await page.waitForTimeout(CoTokens.toast.durationAction + 1000);
+    await expect(queued).toHaveCount(1);
+    await page.getByRole('button', { name: '关闭常驻' }).click();
+    await expect(queued).toHaveAttribute('data-visible', 'true');
+    await page.waitForTimeout(CoTokens.toast.durationAction / 2);
+    await queued.getByRole('button', { name: '撤销' }).click();
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: '已撤销' })).toBeVisible();
+  });
+
   test('悬停时暂停计时', async ({ page }, info) => {
     test.skip(touch(info.project.name));
     await open(page, story('反馈-轻提示与进度--默认'), 'light');
@@ -276,6 +291,65 @@ test.describe('拖拽排序', () => {
     }
     await expect(page.locator('[data-dragging]').first()).toBeVisible();
     await page.mouse.up();
+    await expect.poll(async () => (await order(page)).indexOf('城市步行路线')).toBe(2);
+  });
+
+  test('手柄按下即提起', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    const handle = await box(page, '[aria-label="拖动排序：城市步行路线"]');
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await expect(page.locator('[data-dragging]').first()).toBeVisible();
+    await page.mouse.up();
+    await expect(page.locator('[data-dragging]')).toHaveCount(0);
+  });
+
+  test('鼠标拖动行正文，行内按钮照常点击', async ({ page }) => {
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    const text = await box(page, '[data-slot=sortable-row]:has-text("城市步行路线") .text-d-title');
+    const target = await box(page, '[data-slot=sortable-row]:has-text("周末书单")');
+    const x = text.x + 20;
+    const y = text.y + text.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i += 1) {
+      await page.mouse.move(x, y + ((target.y + target.height / 2 + 4 - y) * i) / 12);
+      await page.waitForTimeout(20);
+    }
+    await page.mouse.up();
+    await expect.poll(async () => (await order(page)).indexOf('城市步行路线')).toBe(2);
+    await page.getByRole('button', { name: '移动周末书单' }).click();
+    await expect(page.getByRole('menuitem', { name: '移到最前' })).toBeVisible();
+    await expect(page.locator('[data-dragging]')).toHaveCount(0);
+  });
+
+  test('触屏长按正文后移动起拖，轻扫不起拖', async ({ page }, info) => {
+    test.skip(!touch(info.project.name));
+    await open(page, story('数据-图表与排序--排序'), 'light');
+    const cdp = await page.context().newCDPSession(page);
+    const text = await box(page, '[data-slot=sortable-row]:has-text("城市步行路线") .text-d-title');
+    const target = await box(page, '[data-slot=sortable-row]:has-text("周末书单")');
+    const x = Math.round(text.x + 20);
+    const y = Math.round(text.y + text.height / 2);
+    const touchAt = (type: 'touchStart' | 'touchMove' | 'touchEnd', ty: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: ty, id: 1 }] });
+    // 没有长按就移动：留给页面滚动，不起拖
+    await touchAt('touchStart', y);
+    for (let i = 1; i <= 6; i += 1) await touchAt('touchMove', y + i * 8);
+    await touchAt('touchEnd', y);
+    await expect(page.locator('[data-dragging]')).toHaveCount(0);
+    expect(await order(page)).toEqual(['城市步行路线', '长跑训练', '周末书单', '咖啡冲煮记录', '旅行清单']);
+    // 等上一次滑动的滚动手势结束，否则浏览器会把下一次触摸的移动直接当成滚动
+    await page.waitForTimeout(1000);
+    await touchAt('touchStart', y);
+    await page.waitForTimeout(CoTokens.drag.longPress + 150);
+    const end = Math.round(target.y + target.height / 2 + 4);
+    for (let i = 1; i <= 12; i += 1) {
+      await touchAt('touchMove', Math.round(y + ((end - y) * i) / 12));
+      await page.waitForTimeout(20);
+    }
+    await expect(page.locator('[data-dragging]').first()).toBeVisible();
+    await touchAt('touchEnd', end);
     await expect.poll(async () => (await order(page)).indexOf('城市步行路线')).toBe(2);
   });
 

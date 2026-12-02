@@ -50,7 +50,8 @@ class _ToastCard(QWidget):
     closed = Signal()
 
     def __init__(self, toast: Toast, host: "ToastHost"):
-        super().__init__(host)
+        super().__init__(host.window)
+        self.host = host
         self.toast = toast
         self.setObjectName("coToast")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -125,35 +126,47 @@ class _ToastCard(QWidget):
         if self.toast.kind != "loading" and rules.toast_dismisses(self._dx, self._dx / dt):
             self.closed.emit()
         else:
-            self.parent().layout_cards()
+            self.host.layout_cards()
 
 
-class ToastHost(QWidget):
-    """轻提示容器（spec 12 §3）：覆盖在窗口上、只占底部，距底 24；悬停时暂停计时并展开堆叠；Esc 不关闭，Tab 可以进入。"""
+class ToastHost(QObject):
+    """轻提示容器（spec 12 §3）：卡片直接放在窗口上、底部居中，距底 24，窗口其余区域照常接收点击；
+    悬停在卡片上时暂停计时并展开堆叠；停留时间只在可见时计算。Esc 不关闭，Tab 可以进入。窗口显示前后创建都可以。"""
 
     def __init__(self, window: QWidget):
         super().__init__(window)
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, False)
+        self.window = window
         self.cards: list[_ToastCard] = []
         self.hovered = False
         self.timer = QTimer(self)
         self.timer.setInterval(50)
         self.timer.timeout.connect(self._tick)
         self.clock = QElapsedTimer()
+        # 指针从一张卡移到相邻一张时会先离开，稍后再确认是否真的离开了堆叠
+        self.leave = QTimer(self)
+        self.leave.setSingleShot(True)
+        self.leave.setInterval(CoTokens.motion.duration.moment)
+        self.leave.timeout.connect(self._check_hover)
         window.installEventFilter(self)
-        self._fit()
 
     def eventFilter(self, obj: QObject, e: QEvent) -> bool:
-        if e.type() == QEvent.Type.Resize:
-            self._fit()
+        if obj is self.window:
+            if e.type() == QEvent.Type.Resize:
+                self.layout_cards()
+        elif e.type() == QEvent.Type.Enter:
+            self.leave.stop()
+            self._set_hovered(True)
+        elif e.type() == QEvent.Type.Leave:
+            self.leave.start()
         return False
 
-    def _fit(self) -> None:
-        w = self.parentWidget()
-        height = 3 * 120
-        self.setGeometry(0, w.height() - height, w.width(), height)
-        self.layout_cards()
-        self.raise_()
+    def _check_hover(self) -> None:
+        self._set_hovered(any(c.isVisible() and c.underMouse() for c in self.cards))
+
+    def _set_hovered(self, hovered: bool) -> None:
+        if hovered != self.hovered:
+            self.hovered = hovered
+            self.layout_cards()
 
     def show_toast(self, text: str, description: str | None = None, kind: str = "message", action=None, sticky: bool = False) -> Toast:
         default = None if kind == "loading" else T.durationAction if action else T.durationError if kind == "error" else N.duration
@@ -161,6 +174,7 @@ class ToastHost(QWidget):
         toast.left = toast.duration or 0
         card = _ToastCard(toast, self)
         card.closed.connect(lambda: self.dismiss(toast))
+        card.installEventFilter(self)
         card.show()
         self.cards.insert(0, card)
         if not self.timer.isActive():
@@ -185,16 +199,10 @@ class ToastHost(QWidget):
             return
         self.cards.remove(card)
         card.deleteLater()
-        self.layout_cards()
         if not self.cards:
             self.timer.stop()
-
-    def enterEvent(self, e):
-        self.hovered = True
-        self.layout_cards()
-
-    def leaveEvent(self, e):
-        self.hovered = False
+            self.hovered = False
+        self._check_hover()
         self.layout_cards()
 
     def _tick(self) -> None:
@@ -202,7 +210,8 @@ class ToastHost(QWidget):
         elapsed = self.clock.restart()
         if self.hovered:
             return
-        for card in list(self.cards):
+        # 停留时间只在可见时计算：排在第 visible 条之后的，等前面的关闭补位后才开始走
+        for card in self.cards[: T.visible]:
             t = card.toast
             if t.duration is None:
                 continue
@@ -213,11 +222,11 @@ class ToastHost(QWidget):
     def layout_cards(self) -> None:
         heights = [c.sizeHint().height() for c in self.cards]
         slots = rules.toast_slots(heights, expanded=self.hovered and len(self.cards) > 1)
-        base = self.height() - K.toastBottom
+        base = self.window.height() - K.toastBottom
         # 后面的先排，最前一条最后 raise，压在上面
         for card, slot, h in zip(reversed(self.cards), reversed(slots), reversed(heights)):
             card.adjustSize()
-            x = (self.width() - card.width()) // 2
+            x = (self.window.width() - card.width()) // 2
             card.setProperty("restX", x)
             card.setVisible(slot.alpha > 0)
             target = QPoint(x, round(base - h + slot.offset))

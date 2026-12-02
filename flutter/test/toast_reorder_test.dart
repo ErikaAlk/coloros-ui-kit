@@ -22,6 +22,24 @@ void main() {
     expect(find.text('已保存'), findsNothing);
   });
 
+  testWidgets('被挤出前三条的提示不计时，补位后仍能点它的操作', (tester) async {
+    final toasts = CoToastController();
+    var undone = false;
+    await tester.pumpWidget(_app(CoToastHost(controller: toasts, child: const SizedBox.expand())));
+    toasts.show('已归档 3 篇笔记', action: CoToastAction('撤销', () => undone = true));
+    final sticky = [for (var i = 1; i <= 3; i++) toasts.show('第$i条通知', sticky: true)];
+    await tester.pump();
+    await tester.pump(CoTokens.toast.durationAction + const Duration(seconds: 2));
+    expect(find.text('已归档 3 篇笔记'), findsOneWidget);
+    sticky.forEach(toasts.dismiss);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('撤销'));
+    await tester.pumpAndSettle();
+    expect(undone, isTrue);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('轻提示左右滑动关闭', (tester) async {
     final toasts = CoToastController();
     await tester.pumpWidget(_app(CoToastHost(controller: toasts, child: const SizedBox.expand())));
@@ -71,6 +89,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(items, ['乙', '丙', '甲', '丁']);
   });
+
+  for (final change in [
+    ['甲', '丙'],
+    ['丙', '乙', '甲'],
+  ]) {
+    testWidgets('拖动中宿主把列表改成 $change：放弃拖动，不写回旧快照', (tester) async {
+      var items = ['甲', '乙', '丙'];
+      final written = <List<String>>[];
+      await tester.pumpWidget(list(items, (v) => written.add(v)));
+      final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄甲'))));
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      items = change;
+      await tester.pumpWidget(list(items, (v) => written.add(v)));
+      for (var i = 0; i < 4; i++) {
+        await gesture.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(written, isEmpty);
+      expect(find.text('乙'), change.contains('乙') ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('键盘提起、移动、放下', (tester) async {
     var items = ['甲', '乙', '丙'];

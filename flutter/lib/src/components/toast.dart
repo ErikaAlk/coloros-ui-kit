@@ -39,7 +39,7 @@ class CoToast {
   double _height = 0;
 }
 
-/// 轻提示队列（spec 12 §3）：新的在最前，同屏最多 visible 条，悬停、按住或展开时暂停计时。
+/// 轻提示队列（spec 12 §3）：新的在最前，同屏最多 visible 条；停留时间只在可见时计算，悬停、按住或展开时暂停。
 class CoToastController extends ChangeNotifier {
   final _items = <CoToast>[];
   int _next = 0;
@@ -173,7 +173,8 @@ class _CoToastHostState extends State<CoToastHost> {
 
   void _count() {
     if (_hovered || _opened || _held) return;
-    for (final toast in [...widget.controller._items]) {
+    // 停留时间只在可见时计算：排在第 visible 条之后的，等前面的关闭补位后才开始走
+    for (final toast in widget.controller._items.take(_t.visible).toList()) {
       if (toast.duration == null || toast._leaving) continue;
       toast._left -= _tick;
       if (toast._left <= Duration.zero) widget.controller.dismiss(toast);

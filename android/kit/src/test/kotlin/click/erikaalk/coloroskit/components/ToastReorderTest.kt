@@ -16,12 +16,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoTheme
 import click.erikaalk.coloroskit.tokens.CoTokens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +60,24 @@ class ToastReorderTest {
         rule.onAllNodesWithText("已保存").assertCountEquals(1)
         rule.mainClock.advanceTimeBy(2500)
         rule.onAllNodesWithText("已保存").assertCountEquals(0)
+    }
+
+    /** 被挤出前三条的提示不计时；前面的关闭后补位，仍能读到并点它的操作。 */
+    @Test
+    fun toast_queuedWaitsUntilVisible() {
+        val state = CoToastState()
+        var undone = false
+        state.show("已归档 3 篇笔记", action = CoToastAction("撤销") { undone = true })
+        val sticky = List(3) { state.show("第${it + 1}条通知", durationMillis = null) }
+        rule.mainClock.autoAdvance = false
+        rule.setContent { CoTheme { Box(Modifier.fillMaxSize()) { CoToastHost(state, Modifier.align(Alignment.BottomCenter)) } } }
+        rule.mainClock.advanceTimeBy(CoTokens.Toast.durationAction + 2000L)
+        rule.onAllNodesWithText("已归档 3 篇笔记").assertCountEquals(1)
+        rule.runOnIdle { sticky.forEach(state::dismiss) }
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNodeWithText("撤销").performClick()
+        rule.mainClock.advanceTimeBy(1000)
+        assertTrue(undone)
     }
 
     private fun list(onReorder: (List<String>) -> Unit, items: () -> List<String>) = rule.setContent {
@@ -97,6 +117,30 @@ class ToastReorderTest {
         }
         rule.waitForIdle()
         assertEquals(listOf("丙", "甲", "乙"), items)
+    }
+
+    /** 拖动中宿主删掉一项或重排：放弃这次拖动，不把旧快照写回去。 */
+    @Test
+    fun reorder_hostDeletesDuringDrag() = hostChangesDuringDrag(listOf("甲", "丙"))
+
+    @Test
+    fun reorder_hostReordersDuringDrag() = hostChangesDuringDrag(listOf("丙", "乙", "甲"))
+
+    private fun hostChangesDuringDrag(change: List<String>) {
+        var items by mutableStateOf(listOf("甲", "乙", "丙"))
+        val written = mutableListOf<List<String>>()
+        list({ written += it; items = it }) { items }
+        rule.onNodeWithTag("手柄甲").performTouchInput {
+            down(center)
+            repeat(16) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.runOnIdle { items = change }
+        rule.waitForIdle()
+        rule.onNodeWithTag("手柄甲").performTouchInput { repeat(4) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }; up() }
+        rule.waitForIdle()
+        assertEquals(emptyList<List<String>>(), written)
+        assertEquals(change, items)
+        rule.onAllNodesWithText("乙").assertCountEquals(if ("乙" in change) 1 else 0)
     }
 
     @Test
