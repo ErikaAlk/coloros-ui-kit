@@ -76,19 +76,23 @@ export const 空: Story = { render: () => <Toaster /> };
 declare global {
   interface Window {
     coToast?: typeof toast;
+    coToaster?: (mounted: boolean) => void;
   }
 }
 
-/** 验收脚本通过 window.coToast 直接调用公开接口，检查回调与计时的边界情况。 */
+/** 验收脚本通过 window.coToast 直接调用公开接口，通过 window.coToaster 卸载或重新挂载容器，检查回调与计时的边界情况。 */
 function Programmatic() {
+  const [mounted, setMounted] = useState(true);
   useEffect(() => {
     window.coToast = toast;
+    window.coToaster = setMounted;
     return () => {
       toast.dismiss();
       delete window.coToast;
+      delete window.coToaster;
     };
   }, []);
-  return <Toaster />;
+  return mounted ? <Toaster /> : null;
 }
 export const 程序调用: Story = { render: () => <Programmatic /> };
 export const 禁用: Story = {

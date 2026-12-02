@@ -59,6 +59,9 @@ export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps)
     document.addEventListener('pointermove', move, true);
     document.addEventListener('pointerout', leave, true);
     return () => {
+      // 卸载后收不到抬起事件，按住和悬停的记录一并清掉，重新挂载时从头记录
+      pressed.clear();
+      hover = null;
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('pointerup', up, true);
       document.removeEventListener('pointercancel', up, true);
@@ -109,8 +112,9 @@ type Id = string | number;
 type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismiss' | 'onAutoClose'> & { action?: { label: string; onClick: () => void } };
 
 /**
- * 停留时间由这里计算（spec 12 §3）：只有排在前 visible 条的提示在走，被挤到后面的等补位后才开始；
- * 指针悬停、堆叠展开（点按、键盘聚焦）、按住或页面在后台时暂停。Sonner 里一律设为不自动关闭。
+ * 停留时间由这里计算（spec 12 §3）：只有页面上实际显示在前 visible 条里的提示在走（按 Sonner 渲染出的 data-visible 判断，
+ * 同一帧里按堆叠顺序处理），被挤到后面的等补位后才开始；指针悬停、堆叠展开（点按、键盘聚焦）、按住或页面在后台时暂停。
+ * Sonner 里一律设为不自动关闭。
  */
 type Entry = { id: Id; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
 const queue: Entry[] = [];
@@ -134,57 +138,82 @@ function paused(): boolean {
   return pressed.size > 0 || document.visibilityState !== 'visible' || hovered() || document.querySelector('[data-sonner-toast][data-expanded="true"]') !== null;
 }
 
+/** 每条提示卡片上带的类名，计时时据此找到它渲染出的元素。encodeURIComponent 的结果不含空白，可以直接当类名。 */
+function mark(id: Id): string {
+  return `co-toast-id-${encodeURIComponent(String(id))}`;
+}
+
+/**
+ * 正在显示的提示，按 Sonner 的渲染顺序排列（最前面的一条在先）：卡片已渲染、在堆叠的前 visible 条里，并且不在退场途中。
+ * 关闭后立即用相同 id 重新打开时，Sonner 让卡片留在原来的位置，这里的顺序随之不变。
+ */
+function shown(): Entry[] {
+  const cards = document.querySelectorAll('[data-sonner-toast][data-visible="true"]:not([data-removed="true"])');
+  return [...cards].flatMap((card) => queue.filter((entry) => card.classList.contains(mark(entry.id))));
+}
+
 function tick(now: number) {
   // 页面在后台时浏览器停发帧，回来后的第一帧不把这段空档算进去
   const elapsed = last ? Math.min(now - last, CoTokens.motion.duration.veryFast) : 0;
   last = now;
-  if (!paused()) {
-    for (const entry of queue.slice(0, T.visible)) {
-      // 同一帧里前面提示的回调可能已关闭这一条，或用相同 id 重新打开（队列里换成了新的一项），这一项就不再计时
-      if (entry.left === null || !queue.includes(entry)) continue;
-      entry.left -= elapsed;
-      if (entry.left <= 0) {
-        entry.left = null;
-        forget(entry.id);
-        sonner.dismiss(entry.id);
-        entry.onAutoClose?.({ id: entry.id });
+  // 自动关闭回调抛出的异常照常上报；finally 保证后续提示继续计时，没处理完的提示下一帧接着处理
+  try {
+    if (!paused()) {
+      for (const entry of shown()) {
+        // 同一帧里前面提示的回调可能已关闭这一条，或用相同 id 重新打开（队列里换成了新的一项），这一项就不再计时
+        if (entry.left === null || !queue.includes(entry)) continue;
+        entry.left -= elapsed;
+        if (entry.left <= 0) {
+          entry.left = null;
+          forget(entry);
+          sonner.dismiss(entry.id);
+          entry.onAutoClose?.({ id: entry.id });
+        }
       }
     }
+  } finally {
+    frame = queue.some((entry) => entry.left !== null) ? requestAnimationFrame(tick) : 0;
+    if (!frame) last = 0;
   }
-  frame = queue.some((entry) => entry.left !== null) ? requestAnimationFrame(tick) : 0;
-  if (!frame) last = 0;
 }
 
-function track(id: Id, ms: number | null, onAutoClose?: ExternalToast['onAutoClose']) {
-  const entry = queue.find((e) => e.id === id);
+/** 同一 id 已在队列里时原位更新（进行中换成成功或失败），否则新建一项。 */
+function track(id: Id, ms: number | null, onAutoClose?: ExternalToast['onAutoClose']): Entry {
+  let entry = queue.find((e) => e.id === id);
   if (entry) {
     entry.left = ms;
     entry.onAutoClose = onAutoClose ?? entry.onAutoClose;
-  } else queue.unshift({ id, left: ms, onAutoClose });
+  } else {
+    entry = { id, left: ms, onAutoClose };
+    queue.push(entry);
+  }
   if (ms !== null && !frame) frame = requestAnimationFrame(tick);
+  return entry;
 }
 
-function forget(id: Id) {
-  const at = queue.findIndex((e) => e.id === id);
+/** 按项移除：旧卡片的关闭回调晚于同 id 重新打开时，不会把新的一项移走。 */
+function forget(entry: Entry) {
+  const at = queue.indexOf(entry);
   if (at >= 0) queue.splice(at, 1);
 }
 
-function settle(id: Id, options?: Options): ExternalToast {
+function settle(entry: Entry, options?: Options): ExternalToast {
   const { duration: _duration, onAutoClose: _autoClose, onDismiss, action, ...rest } = options ?? {};
   return {
     ...rest,
-    id,
+    id: entry.id,
+    className: mark(entry.id),
     duration: Number.POSITIVE_INFINITY,
     // Sonner 点操作按钮后直接移除卡片、不调 onDismiss，这里同样把它移出计时队列
     action: action && {
       label: action.label,
       onClick: () => {
-        forget(id);
+        forget(entry);
         action.onClick();
       },
     },
     onDismiss: (t) => {
-      forget(id);
+      forget(entry);
       onDismiss?.(t);
     },
   };
@@ -192,9 +221,9 @@ function settle(id: Id, options?: Options): ExternalToast {
 
 function open(show: (message: string, data: ExternalToast) => Id, message: string, options: Options | undefined, fallback: number | null): Id {
   const id = options?.id ?? `co-toast-${++counter}`;
-  show(message, settle(id, options));
   const ms = fallback === null ? null : (options?.duration ?? (options?.action ? T.durationAction : fallback));
-  track(id, ms !== null && Number.isFinite(ms) ? ms : null, options?.onAutoClose);
+  const entry = track(id, ms !== null && Number.isFinite(ms) ? ms : null, options?.onAutoClose);
+  show(message, settle(entry, options));
   return id;
 }
 
@@ -210,8 +239,7 @@ export const toast = {
   error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError),
   loading: (message: string, options?: Options) => open(sonner.loading, message, options, null),
   dismiss: (id?: Id) => {
-    if (id === undefined) queue.splice(0);
-    else forget(id);
+    for (const entry of queue.filter((e) => id === undefined || e.id === id)) forget(entry);
     sonner.dismiss(id);
   },
   /** 进行中到成功或失败：同一条原位切换，停留时间从切换时算起。失败时换成错误提示后把错误交还调用方。 */
@@ -219,12 +247,10 @@ export const toast = {
     const id = open(sonner.loading, text.loading, undefined, null);
     try {
       const value = await atLeast(work, T.loadingMin);
-      sonner.success(typeof text.success === 'function' ? text.success(value) : text.success, settle(id));
-      track(id, N.duration);
+      sonner.success(typeof text.success === 'function' ? text.success(value) : text.success, settle(track(id, N.duration)));
       return value;
     } catch (error) {
-      sonner.error(typeof text.error === 'function' ? text.error(error) : text.error, settle(id));
-      track(id, T.durationError);
+      sonner.error(typeof text.error === 'function' ? text.error(error) : text.error, settle(track(id, T.durationError)));
       throw error;
     }
   },
