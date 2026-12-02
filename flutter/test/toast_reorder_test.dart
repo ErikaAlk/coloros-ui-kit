@@ -1,4 +1,5 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -90,6 +91,60 @@ void main() {
     expect(items, ['乙', '丙', '甲', '丁']);
   });
 
+  /// 可以滚动的长列表，系统触摸 slop 取安卓真机的 8：列表滚动比默认 slop 18 的拖动手势先越过阈值。
+  Future<ScrollController> scrollableList(WidgetTester tester, List<String> Function() items, ValueChanged<List<String>> onReorder) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(size: Size(390, 844), gestureSettings: DeviceGestureSettings(touchSlop: 8)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: CoTheme.system(
+          child: StatefulBuilder(
+            builder: (context, setState) => CoReorderableList<String>(
+              items: items(),
+              itemKey: (s) => s,
+              label: (s) => s,
+              controller: controller,
+              onReorder: (v) => setState(() => onReorder(v)),
+              itemBuilder: (context, item, reorder) => SizedBox(
+                height: 56,
+                child: Row(children: [Expanded(child: Text(item)), reorder.handle(SizedBox.square(dimension: 48, key: ValueKey('手柄$item')))]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    return controller;
+  }
+
+  testWidgets('可以滚动的列表里触摸拖动手柄，松手后提交排序', (tester) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final controller = await scrollableList(tester, () => items, (v) => items = v);
+    final gesture = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄甲'))));
+    // 每次移动 4：先越过列表滚动的 slop 8；共 104，越过乙的中线、不到丙的中线
+    for (var i = 0; i < 26; i++) {
+      await gesture.moveBy(const Offset(0, 4));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(items, ['乙', '甲', '丙', '丁', ...rest]);
+    expect(controller.offset, 0);
+  });
+
+  testWidgets('可以滚动的列表里从手柄以外拖动仍然滚动列表', (tester) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final controller = await scrollableList(tester, () => items, (v) => items = v);
+    await tester.drag(find.text('丙'), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(100));
+    expect(items, ['甲', '乙', '丙', '丁', ...rest]);
+  });
+
   for (final change in [
     ['甲', '丙'],
     ['丙', '乙', '甲'],
@@ -129,6 +184,16 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
     expect(items, ['乙', '甲', '丙']);
+    // 焦点跟着手柄到新位置，可以接着移动
+    await tester.pumpWidget(list(items, (v) => items = v));
+    expect(Focus.of(tester.element(find.byKey(const ValueKey('手柄甲')))).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(items, ['乙', '丙', '甲']);
   });
 
   testWidgets('无障碍操作移到最前', (tester) async {

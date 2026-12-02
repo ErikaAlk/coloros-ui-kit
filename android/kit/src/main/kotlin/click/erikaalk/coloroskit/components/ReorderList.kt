@@ -28,11 +28,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -85,6 +89,16 @@ fun coReorderTarget(heights: List<Float>, from: Int, offset: Float): Int {
     return target
 }
 
+/** 列表、各行与各手柄的布局坐标，用来把指针位置换算到列表坐标。只在手势里读取，不触发重组。 */
+private class Places {
+    var list: LayoutCoordinates? = null
+    val rows = mutableMapOf<Any, LayoutCoordinates>()
+    val handles = mutableMapOf<Any, LayoutCoordinates>()
+
+    /** 接收手势的节点：手柄拖动时是手柄，整行长按拖动时是这一行。 */
+    fun receiver(key: Any, handle: Boolean): LayoutCoordinates = (if (handle) handles else rows).getValue(key)
+}
+
 /** 一行的拖拽状态，传给行内容。 */
 class CoReorderItem(
     /** 卡片分组里的位置；拖动中为 Full。 */
@@ -123,6 +137,7 @@ fun <T> CoReorderableList(
     val offset = remember { Animatable(0f) }
     var scrollSpeed by remember { mutableFloatStateOf(0f) }
     val sizes = remember { mutableMapOf<Any, Int>() }
+    val places = remember { Places() }
     var base by remember { mutableStateOf(items) }
     var heights by remember { mutableStateOf(emptyList<Float>()) }
     var from by remember { mutableIntStateOf(0) }
@@ -161,13 +176,22 @@ fun <T> CoReorderableList(
 
     fun place(index: Int) = "第 ${index + 1} 项，共 ${order.size} 项"
 
+    /**
+     * 换成调整后的顺序。LazyColumn 默认按第一个可见项的 key 保持滚动位置：第一行被移走时列表会跟着它滚动，
+     * 原来的第二行被推出视口。这里改为按位置保持，排序前后视口停在同一处。
+     */
+    fun rearrange(next: List<T>) {
+        state.requestScrollToItem(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+        order = next
+    }
+
     /** 起点到第 [to] 位之间的行高和（向下为正）。 */
     fun slot(to: Int): Float = if (to >= from) heights.subList(from + 1, to + 1).sum() else -heights.subList(to, from).sum()
 
     fun retarget(to: Int) {
         if (to == target) return
         target = to
-        order = base.coMoved(from, to)
+        rearrange(base.coMoved(from, to))
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     }
 
@@ -221,14 +245,20 @@ fun <T> CoReorderableList(
         scope.launch { state.animateScrollToItem((to - 1).coerceAtLeast(0)) }
     }
 
-    // 自动滚动：滚多少，拖动项的位移就补多少
+    // 自动滚动：滚多少，拖动项的位移就补多少。列表在这个方向上已经到头（或内容不足一屏）时不再逐帧请求，
+    // 等到能滚动了再继续
     LaunchedEffect(scrollSpeed) {
         if (scrollSpeed == 0f) return@LaunchedEffect
-        var last = withFrameNanos { it }
+        val speed = scrollSpeed
+        fun scrollable() = if (speed < 0) state.canScrollBackward else state.canScrollForward
         while (true) {
-            val now = withFrameNanos { it }
-            move(state.scrollBy(with(density) { (scrollSpeed * (now - last) / 1e9f) * this.density }))
-            last = now
+            if (!scrollable()) snapshotFlow { scrollable() }.first { it }
+            var last = withFrameNanos { it }
+            while (scrollable()) {
+                val now = withFrameNanos { it }
+                move(state.scrollBy(with(density) { (speed * (now - last) / 1e9f) * this.density }))
+                last = now
+            }
         }
     }
 
@@ -259,21 +289,21 @@ fun <T> CoReorderableList(
             if (!started) return@awaitEachGesture
             begin(k, byKeyboard = false)
             val done = drag(down.id) { change ->
+                // 手指相对列表的位置决定自动滚动速度。指针位置和接收它的节点坐标属于同一次布局，
+                // 直接换算到列表坐标；换位后行的新位置要到下一帧才排好，不能拿行的布局位置和新的平移量拼在一起算
+                val list = places.list ?: error("列表还没有完成布局")
+                val finger = list.localPositionOf(places.receiver(k, immediate), change.position).y
                 val dy = change.positionChange().y
                 change.consume()
                 move(dy)
-                // 手指相对视口的位置决定自动滚动速度；本地坐标随行的平移一起移动
-                val info = state.layoutInfo
-                val row = info.visibleItemsInfo.firstOrNull { it.key == k }?.offset ?: 0
-                val finger = row + offset.value - slot(target) + change.position.y - info.viewportStartOffset
-                scrollSpeed = with(density) { coAutoScrollSpeed(finger.toDp().value, (info.viewportEndOffset - info.viewportStartOffset).toDp().value) }
+                scrollSpeed = with(density) { coAutoScrollSpeed(finger.toDp().value, list.size.height.toDp().value) }
             }
             end(cancelled = !done)
         }
     }
 
     Box(modifier) {
-        LazyColumn(state = state, contentPadding = contentPadding) {
+        LazyColumn(Modifier.onGloballyPositioned { places.list = it }, state = state, contentPadding = contentPadding) {
             itemsIndexed(order, key = { _, item -> key(item) }) { index, item ->
                 val k = key(item)
                 val lifted = dragKey == k
@@ -287,6 +317,7 @@ fun <T> CoReorderableList(
                 }
                 val handleInteraction = remember { MutableInteractionSource() }
                 val handle = if (!enabled) Modifier else Modifier
+                    .onGloballyPositioned { places.handles[k] = it }
                     .pointerInput(k) { reorderGesture(k, immediate = true) }
                     .onPreviewKeyEvent { event ->
                         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -316,14 +347,14 @@ fun <T> CoReorderableList(
                             scaleX = s; scaleY = s
                         }
                         .then(if (lift > 0f) Modifier.shadow(D.elevation * lift, shape, ambientColor = D.shadowColor, spotColor = D.shadowColor) else Modifier)
-                        .then(if (enabled) Modifier.pointerInput(k) { reorderGesture(k, immediate = false) } else Modifier)
+                        .then(if (enabled) Modifier.onGloballyPositioned { places.rows[k] = it }.pointerInput(k) { reorderGesture(k, immediate = false) } else Modifier)
                         .semantics {
                             if (!enabled) return@semantics
                             fun action(text: String, to: Int) = CustomAccessibilityAction(text) {
                                 val at = order.indexOfFirst { key(it) == k }
                                 val dest = to.coerceIn(0, order.lastIndex)
                                 if (dragKey != null || at == dest) return@CustomAccessibilityAction false
-                                order = order.coMoved(at, dest)
+                                rearrange(order.coMoved(at, dest))
                                 announcement = "${label(item)}已移到${place(dest)}"
                                 commit(order)
                                 true

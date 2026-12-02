@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -162,7 +163,9 @@ internal fun SampleScreen(openNew: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
         val listState = rememberLazyListState()
+        // 列表的可见区让出键盘（DESIGN §11.6）：聚焦的输入框才会滚到键盘上方
         LazyColumn(
+            Modifier.imePadding(),
             state = listState,
             contentPadding = PaddingValues(
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,

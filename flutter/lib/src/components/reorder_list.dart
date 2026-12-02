@@ -285,10 +285,9 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
           child: RawGestureDetector(
             behavior: HitTestBehavior.opaque,
             gestures: {
-              VerticalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
-                VerticalDragGestureRecognizer.new,
+              _HandleDrag: GestureRecognizerFactoryWithHandlers<_HandleDrag>(
+                _HandleDrag.new,
                 (r) => r
-                  ..dragStartBehavior = DragStartBehavior.down
                   ..onDown = ((_) => _onHandle = true)
                   ..onStart = ((_) => _begin(k, byKeyboard: false))
                   ..onUpdate = ((d) => _move(d.delta.dy))
@@ -386,6 +385,20 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
       // 拖动中的一行压在其他行上面
       child: _drag == null ? Column(children: rows) : _Raised(index: _from, children: rows),
     );
+  }
+}
+
+/// 手柄按下就拿下这根手指并起拖。列表的滚动按系统触摸 slop 判断（真机约 8），比这里的默认值 18 小，
+/// 等到移动越过阈值再竞争，手指会先被滚动抢走。
+class _HandleDrag extends VerticalDragGestureRecognizer {
+  _HandleDrag() {
+    dragStartBehavior = DragStartBehavior.down;
+  }
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolvePointer(event.pointer, GestureDisposition.accepted);
   }
 }
 

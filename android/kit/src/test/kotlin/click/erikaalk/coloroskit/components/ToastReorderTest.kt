@@ -3,6 +3,8 @@ package click.erikaalk.coloroskit.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -100,6 +103,38 @@ class ToastReorderTest {
         }
         rule.waitForIdle()
         assertEquals(listOf("乙", "丙", "甲", "丁"), items)
+    }
+
+    /** 在可以滚动的长列表里把第一行拖到第二位：列表不跟着被移走的首行滚动，原来的第二行在拖动中和放下后都留在顶部可见。 */
+    @Test
+    fun reorder_firstRowKeepsListInPlace() {
+        val rest = (5..20).map { "第${it}项" }
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁") + rest)
+        lateinit var state: LazyListState
+        rule.setContent {
+            state = rememberLazyListState()
+            CoTheme {
+                CoReorderableList(items, { it }, { it }, { items = it }, Modifier.fillMaxSize(), state = state) { item, reorder ->
+                    CoCardRow(reorder.position) { Box(reorder.handle.size(48.dp).testTag("手柄$item")); androidx.compose.foundation.text.BasicText(item) }
+                }
+            }
+        }
+        rule.onNodeWithTag("手柄甲").performTouchInput {
+            down(center)
+            // 行高约 68dp：扣掉起拖的 slop 后，拖过第二行的中线、不到第三行的中线
+            repeat(10) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        // 手指停在第二行附近，不在自动滚动区：列表应当静止下来
+        rule.waitForIdle()
+        assertEquals(0, state.firstVisibleItemIndex)
+        rule.onNodeWithText("乙").assertIsDisplayed()
+        rule.onNodeWithTag("手柄甲").performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals(listOf("乙", "甲", "丙", "丁") + rest, items)
+        assertEquals(0, state.firstVisibleItemIndex)
+        assertEquals(0, state.firstVisibleItemScrollOffset)
+        rule.onNodeWithText("乙").assertIsDisplayed()
+        rule.onNodeWithText("甲").assertIsDisplayed()
     }
 
     /** 先拖一次把手势协程起起来，列表变了再拖，拿到的必须是新列表。 */
