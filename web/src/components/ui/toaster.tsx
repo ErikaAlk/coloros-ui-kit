@@ -130,7 +130,7 @@ type Entry = {
   left: number | null;
   onAutoClose?: ExternalToast['onAutoClose'];
   onDismiss?: ExternalToast['onDismiss'];
-  /** 最近一次交给 Sonner 的内容，id 换成公开 id；调用 onDismiss 时作为参数。 */
+  /** Sonner 记录的这一条，id 换成公开 id；调用 onDismiss 时作为参数。 */
   toast?: ToastT;
   /**
    * 关闭方式：到时（auto）、点操作按钮（action）、滑走、点关闭或程序关闭（dismiss）、进行中的文案回调出错（abandon）。
@@ -248,12 +248,15 @@ function fresh(): Id {
  */
 function present(show: (message: string, data: ExternalToast) => Id, message: string, entry: Entry, options: Options | undefined, left: number | null) {
   if (entry.closed) throw new Error(`轻提示 ${String(entry.id)} 已关闭，不能再显示内容`);
-  const data = settle(entry, options);
-  show(message, data);
+  show(message, settle(entry, options));
+  // Sonner 记录的这一条（原位更新时已与之前的内容合并，带上了类型和 dismissible 等默认字段），与卡片实际显示的一致
+  const record = sonner.getToasts().find((t): t is ToastT => t.id === entry.key && !('dismiss' in t));
+  if (!record) throw new Error(`Sonner 中找不到轻提示 ${String(entry.id)}`);
   entry.left = left;
   entry.onAutoClose = options?.onAutoClose ?? entry.onAutoClose;
-  entry.onDismiss = options?.onDismiss ?? entry.onDismiss;
-  entry.toast = { ...data, id: entry.id, title: message };
+  // 关闭回调以这一次传入的为准，省略时不再调用之前的
+  entry.onDismiss = options?.onDismiss;
+  entry.toast = { ...record, id: entry.id };
   if (!queue.includes(entry)) queue.push(entry);
   if (left !== null && !frame) frame = requestAnimationFrame(tick);
 }

@@ -792,6 +792,65 @@ test.describe('轻提示', () => {
     expect(errors).toEqual(['关闭回调出错']);
   });
 
+  test('onDismiss 的参数与实际显示的一致，同 id 更新时省略回调就不再调用之前的', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Seen = { id: string | number; title?: unknown; type?: string; dismissible?: boolean; description?: unknown };
+    type Options = { id: string; duration?: number; description?: string; onDismiss?: (t: Seen) => void };
+    type Show = (message: string, options: Options) => void;
+    type Api = { show: Show; success: Show; error: Show; loading: Show; dismiss: (id?: string) => void };
+    type Mount = (mounted: boolean) => void;
+    await page.waitForFunction(() => 'coToast' in window && 'coToaster' in window);
+    const seen = () =>
+      page.evaluate(async () => {
+        await new Promise((done) => setTimeout(done, 300));
+        return (window as unknown as { coSeen: Seen[] }).coSeen;
+      });
+    // 每次检查前清空记录；回调只记下参数里与显示有关的字段
+    const reset = () =>
+      page.evaluate(() => {
+        (window as unknown as { coSeen: Seen[] }).coSeen = [];
+      });
+
+    for (const mounted of [true, false]) {
+      await page.evaluate((mounted) => (window as unknown as { coToaster: Mount }).coToaster(mounted), mounted);
+      await reset();
+      await page.evaluate(() => {
+        const api = (window as unknown as { coToast: Api }).coToast;
+        const keep = (t: Seen) =>
+          (window as unknown as { coSeen: Seen[] }).coSeen.push({ id: t.id, title: t.title, type: t.type, dismissible: t.dismissible, description: t.description });
+        api.error('failure', { id: 'error', duration: Number.POSITIVE_INFINITY, onDismiss: keep });
+        api.success('done', { id: 'success', duration: Number.POSITIVE_INFINITY, onDismiss: keep });
+        api.loading('working', { id: 'loading', onDismiss: keep });
+        // 原位更新时省略说明：卡片上仍显示原来的说明
+        api.show('第一版', { id: 'kept', duration: Number.POSITIVE_INFINITY, description: '原来的说明', onDismiss: keep });
+        api.show('第二版', { id: 'kept', duration: Number.POSITIVE_INFINITY, onDismiss: keep });
+        for (const id of ['error', 'success', 'loading', 'kept']) api.dismiss(id);
+      });
+      expect(await seen()).toEqual([
+        { id: 'error', title: 'failure', type: 'error', dismissible: true },
+        { id: 'success', title: 'done', type: 'success', dismissible: true },
+        { id: 'loading', title: 'working', type: 'loading', dismissible: true },
+        { id: 'kept', title: '第二版', dismissible: true, description: '原来的说明' },
+      ]);
+    }
+
+    // 同 id 更新时省略 onDismiss：关闭时不再调用之前的回调
+    await page.evaluate(() => (window as unknown as { coToaster: Mount }).coToaster(true));
+    await reset();
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      api.show('带回调', {
+        id: 'replaced',
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: (t) => (window as unknown as { coSeen: Seen[] }).coSeen.push({ id: t.id, title: t.title }),
+      });
+      api.success('不带回调', { id: 'replaced', duration: Number.POSITIVE_INFINITY });
+      api.dismiss('replaced');
+    });
+    expect(await seen()).toEqual([]);
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+  });
+
   test('结果文案回调出错或关闭了提示时，原操作的结果照常交还，提示不再显示', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
     type Text = { loading: string; success: string | (() => string); error: string | (() => string) };
