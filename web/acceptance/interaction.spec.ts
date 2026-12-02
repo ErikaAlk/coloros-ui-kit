@@ -493,6 +493,145 @@ test.describe('轻提示', () => {
     expect(await log()).toEqual(['数字']);
   });
 
+  test('操作按钮的回调卸载容器或抛出异常时，提示照样关闭，回调只执行一次', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Action = { label: string; onClick: () => void };
+    type Api = { show: (message: string, options: { id: string; duration: number; action: Action }) => void; dismiss: (id?: string) => void };
+    type Mount = (mounted: boolean) => void;
+    await page.waitForFunction(() => 'coToast' in window && 'coToaster' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.evaluate(() => {
+      (window as unknown as { coLog: string[] }).coLog = [];
+    });
+    const log = () => page.evaluate(() => (window as unknown as { coLog: string[] }).coLog);
+    const cards = page.locator('[data-sonner-toast]');
+
+    // 操作回调里卸载容器，之后重新挂载：旧提示不再出现
+    await page.evaluate(() =>
+      (window as unknown as { coToast: Api }).coToast.show('卸载容器的提示', {
+        id: 'unmount',
+        duration: Number.POSITIVE_INFINITY,
+        action: {
+          label: '卸载',
+          onClick: () => {
+            (window as unknown as { coLog: string[] }).coLog.push('卸载');
+            (window as unknown as { coToaster: Mount }).coToaster(false);
+          },
+        },
+      }),
+    );
+    await cards.getByRole('button', { name: '卸载' }).click();
+    await expect(cards).toHaveCount(0);
+    await page.evaluate(() => (window as unknown as { coToaster: Mount }).coToaster(true));
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 800)));
+    await expect(cards).toHaveCount(0);
+    expect(await log()).toEqual(['卸载']);
+
+    // 操作回调抛出异常：异常照常上报，卡片关闭
+    await page.evaluate(() =>
+      (window as unknown as { coToast: Api }).coToast.show('回调出错的提示', {
+        id: 'throw',
+        duration: Number.POSITIVE_INFINITY,
+        action: {
+          label: '出错',
+          onClick: () => {
+            (window as unknown as { coLog: string[] }).coLog.push('出错');
+            throw new Error('操作回调出错');
+          },
+        },
+      }),
+    );
+    await cards.getByRole('button', { name: '出错' }).click();
+    await expect.poll(() => errors).toEqual(['操作回调出错']);
+    await expect(cards).toHaveCount(0);
+    expect(await log()).toEqual(['卸载', '出错']);
+  });
+
+  test('自动生成的 id 跳过调用方正在使用的 id', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id?: string; duration: number }) => string | number; dismiss: (id: string | number) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    const ids = await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      // 新页面上自动生成的 id 从 co-toast-1 开始
+      const taken = ['co-toast-1', 'co-toast-2'];
+      for (const id of taken) api.show(`显式 ${id}`, { id, duration: Number.POSITIVE_INFINITY });
+      return { taken, auto: api.show('自动 id 的提示', { duration: Number.POSITIVE_INFINITY }) };
+    });
+    expect(ids.taken).not.toContain(ids.auto);
+    const cards = page.locator('[data-sonner-toast]');
+    await expect(cards).toHaveCount(3);
+    await page.evaluate((id) => (window as unknown as { coToast: Api }).coToast.dismiss(id), ids.auto);
+    await expect(cards.filter({ hasText: '自动 id 的提示' })).toHaveCount(0);
+    await expect(cards).toHaveCount(2);
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('co-toast-1'));
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('显式 co-toast-2');
+  });
+
+  test('进行中提示被关闭后，原操作的结果不再显示，也不替换之后用同一 id 打开的提示', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Text = { loading: string; success: string; error: string };
+    type Api = {
+      promise: <R>(work: Promise<R>, text: Text) => Promise<R>;
+      show: (message: string, options: { id: string; duration: number }) => void;
+      dismiss: (id?: string) => void;
+    };
+    type Run = { finish: (ok: boolean) => void; result: Promise<string> };
+    await page.waitForFunction(() => 'coToast' in window);
+    const cards = page.locator('[data-sonner-toast]');
+    // 打开进行中提示；finish 决定原操作成功还是失败，result 是 toast.promise 交还的结果
+    const start = (name: string) =>
+      page.evaluate((name) => {
+        const api = (window as unknown as { coToast: Api }).coToast;
+        let finish: (ok: boolean) => void = () => undefined;
+        const work = new Promise<string>((resolve, reject) => {
+          finish = (ok) => (ok ? resolve(`${name}的值`) : reject(new Error(`${name}的错误`)));
+        });
+        const result = api.promise(work, { loading: `${name}进行中`, success: `${name}成功`, error: `${name}失败` }).then(
+          (value) => `值：${value}`,
+          (error: Error) => `错误：${error.message}`,
+        );
+        (window as unknown as { coRun: Run }).coRun = { finish, result };
+      }, name);
+    const finish = (ok: boolean) =>
+      page.evaluate(async (ok) => {
+        const run = (window as unknown as { coRun: Run }).coRun;
+        run.finish(ok);
+        return run.result;
+      }, ok);
+
+    for (const [name, ok, settled] of [
+      ['第一次', true, '值：第一次的值'],
+      ['第二次', false, '错误：第二次的错误'],
+    ] as const) {
+      await start(name);
+      await expect(cards.filter({ hasText: `${name}进行中` })).toBeVisible();
+      await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss());
+      await expect(cards).toHaveCount(0);
+      expect(await finish(ok)).toBe(settled);
+      await page.evaluate(() => new Promise((done) => setTimeout(done, 600)));
+      await expect(cards).toHaveCount(0);
+    }
+
+    // 关闭后，用前面所有可能的自动 id 打开常驻提示，其中一条和进行中提示的 id 相同
+    await start('第三次');
+    await expect(cards.filter({ hasText: '第三次进行中' })).toBeVisible();
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss());
+    await expect(cards).toHaveCount(0);
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      for (let i = 1; i <= 10; i += 1) api.show(`常驻 ${i}`, { id: `co-toast-${i}`, duration: Number.POSITIVE_INFINITY });
+    });
+    await expect(cards).toHaveCount(10);
+    expect(await finish(true)).toBe('值：第三次的值');
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 600)));
+    await expect(cards).toHaveCount(10);
+    await expect(cards.filter({ hasText: '第三次成功' })).toHaveCount(0);
+    await expect(cards.filter({ hasText: '常驻' })).toHaveCount(10);
+  });
+
   test('任意字符串都可以作 id，不影响其他提示计时', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
     type Api = { show: (message: string, options: { id: string; duration: number; onAutoClose: () => void }) => void };

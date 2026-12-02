@@ -120,7 +120,14 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
  * 同一公开 id 在提示打开期间原位更新（进行中换成成功或失败）；关闭后再用它打开时换一个新的 key，作为新的一条出现在最前面，
  * 旧卡片的退场与卸载只影响旧的一项。key 由计数生成，和公开 id 的类型、内容无关。
  */
-type Entry = { id: Id; key: string; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
+type Entry = {
+  id: Id;
+  key: string;
+  left: number | null;
+  onAutoClose?: ExternalToast['onAutoClose'];
+  /** 已通过操作按钮关闭。 */
+  acted?: boolean;
+};
 /** 打开着的提示，到时、关闭或点操作按钮后移出。 */
 const queue: Entry[] = [];
 /** 在提示上按下、还没抬起或取消的指针。 */
@@ -190,69 +197,76 @@ function settle(entry: Entry, options?: Options): ExternalToast {
     id: entry.key,
     className: entry.key,
     duration: Number.POSITIVE_INFINITY,
-    // Sonner 点操作按钮后直接移除卡片、不调 onDismiss，这里同样把它移出计时队列
+    // 先关掉这一条再执行调用方的操作：操作里卸载容器或抛出异常时，卡片和计时项都已移除，不会留下关不掉的旧提示。
+    // Sonner 点操作按钮关闭时不调 onDismiss，这里保持一致
     action: action && {
       label: action.label,
       onClick: () => {
+        entry.acted = true;
         forget(entry);
+        sonner.dismiss(entry.key);
         action.onClick();
       },
     },
     onDismiss: (t) => {
       forget(entry);
-      onDismiss?.({ ...t, id: entry.id });
+      if (!entry.acted) onDismiss?.({ ...t, id: entry.id });
     },
   };
 }
 
-/**
- * 同一公开 id 的提示还打开着时原位更新，停留时间从这次更新算起；否则新建一项。
- * 交给 Sonner 显示成功后才写入计时队列，显示出错时队列里不留下这一项。
- */
-function open(show: (message: string, data: ExternalToast) => Id, message: string, options: Options | undefined, fallback: number | null): Id {
-  const id = options?.id ?? `co-toast-${++counter}`;
-  const ms = fallback === null ? null : (options?.duration ?? (options?.action ? T.durationAction : fallback));
-  const left = ms !== null && Number.isFinite(ms) ? ms : null;
-  const current = queue.find((e) => e.id === id);
-  const entry = current ?? { id, key: `co-toast-card-${++cards}`, left, onAutoClose: options?.onAutoClose };
-  show(message, settle(entry, options));
-  if (current) {
-    current.left = left;
-    current.onAutoClose = options?.onAutoClose ?? current.onAutoClose;
-  } else {
-    queue.push(entry);
-  }
-  if (left !== null && !frame) frame = requestAnimationFrame(tick);
+/** 调用方没给 id 时生成一个，跳过正在使用的公开 id。 */
+function fresh(): Id {
+  let id: Id;
+  do id = `co-toast-${++counter}`;
+  while (queue.some((e) => e.id === id));
   return id;
 }
 
-/** 进行中至少显示 loadingMin，避免闪一下就换状态。 */
-async function atLeast<T>(work: Promise<T>, ms: number): Promise<T> {
-  await Promise.allSettled([work, new Promise((done) => setTimeout(done, ms))]);
-  return work;
+/**
+ * 把内容交给 Sonner 显示在 entry 对应的卡片上，停留时间从这次显示算起。
+ * 显示成功后才写入计时队列，显示出错时队列里不留下这一项。
+ */
+function present(show: (message: string, data: ExternalToast) => Id, message: string, entry: Entry, options: Options | undefined, left: number | null) {
+  show(message, settle(entry, options));
+  entry.left = left;
+  entry.onAutoClose = options?.onAutoClose ?? entry.onAutoClose;
+  if (!queue.includes(entry)) queue.push(entry);
+  if (left !== null && !frame) frame = requestAnimationFrame(tick);
+}
+
+/** 同一公开 id 的提示还打开着时原位更新，否则新建一项。 */
+function open(show: (message: string, data: ExternalToast) => Id, message: string, options: Options | undefined, fallback: number | null): Entry {
+  const id = options?.id ?? fresh();
+  const ms = fallback === null ? null : (options?.duration ?? (options?.action ? T.durationAction : fallback));
+  const entry = queue.find((e) => e.id === id) ?? { id, key: `co-toast-card-${++cards}`, left: null };
+  present(show, message, entry, options, ms !== null && Number.isFinite(ms) ? ms : null);
+  return entry;
 }
 
 export const toast = {
-  show: (message: string, options?: Options) => open(sonner, message, options, N.duration),
-  success: (message: string, options?: Options) => open(sonner.success, message, options, N.duration),
-  error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError),
-  loading: (message: string, options?: Options) => open(sonner.loading, message, options, null),
+  show: (message: string, options?: Options) => open(sonner, message, options, N.duration).id,
+  success: (message: string, options?: Options) => open(sonner.success, message, options, N.duration).id,
+  error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError).id,
+  loading: (message: string, options?: Options) => open(sonner.loading, message, options, null).id,
   dismiss: (id?: Id) => {
     for (const entry of queue.filter((e) => id === undefined || e.id === id)) {
       forget(entry);
       sonner.dismiss(entry.key);
     }
   },
-  /** 进行中到成功或失败：同一条原位切换，停留时间从切换时算起。失败时换成错误提示后把错误交还调用方。 */
+  /**
+   * 进行中到成功或失败：同一条原位切换，停留时间从切换时算起；进行中至少显示 loadingMin，避免闪一下就换状态。
+   * 结果只更新发起时打开的那一条，它已被关闭（包括之后有新提示用了同一 id）时不再显示结果。
+   * 返回值与原操作一致：成功时给出原来的值，失败时交还原来的错误。
+   */
   promise: async <R,>(work: Promise<R>, text: { loading: string; success: string | ((value: R) => string); error: string | ((error: unknown) => string) }): Promise<R> => {
-    const id = open(sonner.loading, text.loading, undefined, null);
-    try {
-      const value = await atLeast(work, T.loadingMin);
-      open(sonner.success, typeof text.success === 'function' ? text.success(value) : text.success, { id }, N.duration);
-      return value;
-    } catch (error) {
-      open(sonner.error, typeof text.error === 'function' ? text.error(error) : text.error, { id }, T.durationError);
-      throw error;
+    const entry = open(sonner.loading, text.loading, undefined, null);
+    const [result] = await Promise.all([Promise.allSettled([work]), new Promise((done) => setTimeout(done, T.loadingMin))]);
+    if (queue.includes(entry)) {
+      if (result[0].status === 'fulfilled') present(sonner.success, typeof text.success === 'function' ? text.success(result[0].value) : text.success, entry, undefined, N.duration);
+      else present(sonner.error, typeof text.error === 'function' ? text.error(result[0].reason) : text.error, entry, undefined, T.durationError);
     }
+    return work;
   },
 };
