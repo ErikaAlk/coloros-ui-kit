@@ -20,7 +20,7 @@ export type PanelProps = {
   doneLabel?: string;
   onDone?: () => void;
   doneDisabled?: boolean;
-  /** 有未保存改动：第一次下拉、点遮罩或按 Esc 只提示，第二次才关闭。 */
+  /** 有未保存改动：下拉、点遮罩、按 Esc 或点关闭按钮第一次只提示，同一种方式再做一次才关闭；换一种方式时重新提示。 */
   dirty?: boolean;
   footer?: ReactNode;
 };
@@ -33,8 +33,8 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
   const card = useRef<HTMLDivElement>(null);
   // 服务端渲染与水合时按非紧凑处理，挂载后按实际窗口宽度切换
   const sheet = useMediaQuery(`(width < ${CoTokens.layout.medium}px)`);
-  // 有未保存改动时第一次关闭只提示，提示写的是用户刚才用的那个关闭方式
-  const [armed, setArmed] = useState<string | null>(null);
+  // 有未保存改动时第一次关闭只提示，提示写的是用户刚才用的那个关闭方式；换一种方式关闭时提示随之更新，同一种方式再做一次才关闭
+  const [armed, setArmed] = useState<keyof typeof again | null>(null);
   const source = useRef<keyof typeof again>('button');
   const focus = useReturnFocus();
   const scrim = useTransform(y, (value) => 1 - Math.min(1, Math.max(0, value) / (card.current?.offsetHeight ?? 1)));
@@ -48,8 +48,8 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
 
   const again = { drag: '再次下拉关闭', escape: '再按一次 Esc 关闭', outside: '再点一次空白处关闭', button: `再点一次“${dismissLabel}”关闭` };
   const request = (from: keyof typeof again = source.current) => {
-    if (dirty && armed === null) {
-      setArmed(again[from]);
+    if (dirty && armed !== from) {
+      setArmed(from);
       return false;
     }
     onOpenChange(false);
@@ -137,7 +137,7 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                     )}
                   </div>
                   <p role="status" className="text-center text-d-meta text-label2 empty:hidden">
-                    {armed ?? ''}
+                    {armed ? again[armed] : ''}
                   </p>
                   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-2 pb-6">{children}</div>
                   {footer ? <div className="flex gap-2 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] *:flex-1">{footer}</div> : null}

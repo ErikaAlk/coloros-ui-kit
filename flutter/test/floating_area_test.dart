@@ -66,6 +66,39 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('折叠屏窄分区比菜单最小宽度还窄时，菜单收窄到分区里', (tester) async {
+    // 铰链在 180–196：左半可用宽 180 − 16 − 16 = 148，比菜单最小宽度 168 还窄
+    const narrow = Rect.fromLTRB(180, 0, 196, 800);
+    final home = await pump(
+      tester,
+      const MediaQueryData(size: size, displayFeatures: [DisplayFeature(bounds: narrow, type: DisplayFeatureType.hinge, state: DisplayFeatureState.postureFlat)]),
+    );
+    showCoMenu(home, anchor: const Rect.fromLTRB(100, 100, 144, 144), items: items);
+    await tester.pumpAndSettle();
+    final rect = card(tester);
+    expect(rect.left, greaterThanOrEqualTo(f.marginSide - 0.01));
+    expect(rect.right, lessThanOrEqualTo(narrow.left - f.hingeGap + 0.01));
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('键盘弹起时长气泡限高在可用区里，文字在气泡里滚动', (tester) async {
+    const keyboard = 500.0;
+    final home = await pump(tester, const MediaQueryData(size: size, viewInsets: EdgeInsets.only(bottom: keyboard)));
+    final text = List.filled(60, '仅在连接 Wi-Fi 时同步附件，移动网络下暂停同步').join();
+    showCoToolTip(home, anchor: const Rect.fromLTRB(300, 200, 344, 244), text: text);
+    await tester.pumpAndSettle();
+    // 气泡连同箭头的外形
+    final rect = tester.getRect(find.ancestor(of: find.text(text), matching: find.byType(CustomPaint)).first);
+    expect(rect.top, greaterThanOrEqualTo(f.marginTop - 0.01));
+    expect(rect.bottom, lessThanOrEqualTo(200.01));
+    expect(rect.bottom, lessThanOrEqualTo(size.height - keyboard - f.marginBottom + 0.01));
+    final scroll = tester.state<ScrollableState>(find.ancestor(of: find.text(text), matching: find.byType(Scrollable)));
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    await tester.tapAt(const Offset(600, 100));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('键盘弹起时气泡在锚点上方，不落到键盘后面', (tester) async {
     const keyboard = 320.0;
     final home = await pump(tester, const MediaQueryData(size: size, viewInsets: EdgeInsets.only(bottom: keyboard)));

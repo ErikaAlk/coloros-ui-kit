@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Chart, type ChartSeries } from '@/components/ui/chart';
 import { Card } from '@/components/ui/list';
 import { SortableList } from '@/components/ui/sortable-list';
@@ -68,6 +68,21 @@ export const 加载: Story = { render: () => <Reading series={compare} state="lo
 export const 空: Story = { render: () => <Reading series={compare} data={[]} /> };
 export const 报错: Story = { render: () => <Reading series={compare} state="error" /> };
 export const 排序: Story = { render: () => <Sort /> };
+/** 拖动途中另一台设备的改动同步过来：页面派发 co-sync 事件，detail 为 reorder（整体倒序）或 rename（第三项改名）。 */
+export const 排序同步更新: Story = {
+  render: function Render() {
+    const [items, setItems] = useState(['城市步行路线', '长跑训练', '周末书单'].map((label, i) => ({ id: `n${i}`, label })));
+    useEffect(() => {
+      const sync = (event: Event) => {
+        const kind = (event as CustomEvent<'reorder' | 'rename'>).detail;
+        setItems((current) => (kind === 'reorder' ? [...current].reverse() : current.map((item) => (item.id === 'n2' ? { ...item, label: '周末书单（已同步）' } : item))));
+      };
+      window.addEventListener('co-sync', sync);
+      return () => window.removeEventListener('co-sync', sync);
+    }, []);
+    return <SortableList label="笔记本" items={items} onReorder={setItems} renderItem={(item) => <span className="block truncate text-d-title">{item.label}</span>} />;
+  },
+};
 export const 长列表排序: Story = {
   render: () => (
     <div data-testid="scroller" className="h-72 overflow-y-auto rounded-xl">

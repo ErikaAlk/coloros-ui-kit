@@ -149,6 +149,23 @@ test.describe('弹层', () => {
     }
   });
 
+  test('未保存的面板换一种方式关闭：提示随之更新，同一种方式再做一次才关闭', async ({ page }) => {
+    await open(page, story('浮层-弹层--未保存的面板'), 'light');
+    await settle(page);
+    const panel = page.locator('[data-slot=panel]');
+    const hint = page.locator('[data-slot=panel] [role=status]');
+    await page.getByRole('button', { name: '取消' }).click();
+    await expect(hint).toHaveText('再点一次“取消”关闭');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeVisible();
+    await expect(hint).toHaveText('再按一次 Esc 关闭');
+    await page.mouse.click(4, 4);
+    await expect(panel).toBeVisible();
+    await expect(hint).toHaveText('再点一次空白处关闭');
+    await page.mouse.click(4, 4);
+    await expect(panel).toHaveCount(0);
+  });
+
   test('四角与中间的气泡都留在可视区，箭头指向锚点', async ({ page }, info) => {
     await open(page, story('浮层-弹层--定位'), 'light');
     const size = page.viewportSize() ?? { width: 0, height: 0 };
@@ -256,7 +273,7 @@ test.describe('轻提示', () => {
 
   test('被挤出前三条的提示不计时，补位后仍能读到并使用操作', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--默认'), 'light');
-    await page.getByRole('button', { name: '带操作' }).click();
+    await page.getByRole('button', { name: '带操作', exact: true }).click();
     await page.getByRole('button', { name: '常驻三条' }).click();
     const queued = page.locator('[data-sonner-toast]').filter({ hasText: '已归档 3 篇笔记' });
     await expect(queued).toHaveAttribute('data-visible', 'false');
@@ -267,6 +284,21 @@ test.describe('轻提示', () => {
     await page.waitForTimeout(CoTokens.toast.durationAction / 2);
     await queued.getByRole('button', { name: '撤销' }).click();
     await expect(page.locator('[data-sonner-toast]').filter({ hasText: '已撤销' })).toBeVisible();
+  });
+
+  test('点掉常驻提示的操作后，补位的提示照常计时并关闭', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    await page.getByRole('button', { name: '普通' }).click();
+    await page.getByRole('button', { name: '常驻带操作' }).click();
+    const normal = page.locator('[data-sonner-toast]').filter({ hasText: '笔记已恢复至原笔记本' });
+    await expect(normal).toHaveAttribute('data-visible', 'false');
+    for (const name of ['三', '二', '一']) {
+      await page.getByRole('button', { name: `撤销${name}` }).click();
+      await page.mouse.move(2, 2);
+    }
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: '已归档' })).toHaveCount(0);
+    await expect(normal).toHaveAttribute('data-visible', 'true');
+    await expect(normal).toHaveCount(0, { timeout: CoTokens.snackBar.duration + 2000 });
   });
 
   test('悬停时暂停计时', async ({ page }, info) => {
@@ -383,6 +415,41 @@ test.describe('拖拽排序', () => {
     await page.waitForTimeout(400);
     await page.keyboard.press('Space');
     await expect.poll(async () => (await order(page))[1]).toBe('城市步行路线');
+  });
+
+  const lift = async (page: Page) => {
+    await open(page, story('数据-图表与排序--排序同步更新'), 'light');
+    await page.getByRole('button', { name: '拖动排序：城市步行路线' }).focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 2; i += 1) {
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(300);
+    }
+  };
+  const sync = (page: Page, kind: 'reorder' | 'rename') => page.evaluate((detail) => window.dispatchEvent(new CustomEvent('co-sync', { detail })), kind);
+
+  test('拖动中宿主重排：取消这次拖动，不移动任何一项', async ({ page }) => {
+    await lift(page);
+    await sync(page, 'reorder');
+    await expect(page.locator('[data-dragging]')).toHaveCount(0);
+    await page.waitForTimeout(400);
+    expect(await order(page)).toEqual(['周末书单', '长跑训练', '城市步行路线']);
+    await expect(page.getByRole('button', { name: '拖动排序：城市步行路线' })).toBeFocused();
+    // 再按空格是一次新的提起，放下前不改变顺序
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    expect(await order(page)).toEqual(['周末书单', '长跑训练', '城市步行路线']);
+    await expect(page.getByRole('status').filter({ hasText: '列表已更新，已取消移动城市步行路线' })).toHaveCount(1);
+  });
+
+  test('拖动中宿主更新内容：放下后保留最新内容', async ({ page }) => {
+    await lift(page);
+    await sync(page, 'rename');
+    await expect(page.getByText('周末书单（已同步）')).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect.poll(() => order(page)).toEqual(['长跑训练', '周末书单（已同步）', '城市步行路线']);
   });
 
   test('键盘：Esc 取消恢复原位', async ({ page }) => {

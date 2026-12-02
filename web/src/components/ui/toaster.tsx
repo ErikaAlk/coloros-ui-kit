@@ -144,11 +144,19 @@ function forget(id: Id) {
 }
 
 function settle(id: Id, options?: Options): ExternalToast {
-  const { duration: _duration, onAutoClose: _autoClose, onDismiss, ...rest } = options ?? {};
+  const { duration: _duration, onAutoClose: _autoClose, onDismiss, action, ...rest } = options ?? {};
   return {
     ...rest,
     id,
     duration: Number.POSITIVE_INFINITY,
+    // Sonner 点操作按钮后直接移除卡片、不调 onDismiss，这里同样把它移出计时队列
+    action: action && {
+      label: action.label,
+      onClick: () => {
+        forget(id);
+        action.onClick();
+      },
+    },
     onDismiss: (t) => {
       forget(id);
       onDismiss?.(t);

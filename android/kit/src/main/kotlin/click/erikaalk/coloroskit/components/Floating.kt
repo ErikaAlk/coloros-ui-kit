@@ -7,6 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -35,9 +36,9 @@ enum class CoFloatingSide { Top, Bottom, Left, Right }
 
 enum class CoFloatingAlign { Start, Center, End }
 
-/** 定位结果：左上角、最终方位、主轴可用空间、箭头中心在交叉轴上离浮层起边的距离。 */
+/** 定位结果：左上角、最终方位、可用高度、箭头中心在交叉轴上离浮层起边的距离、可用宽度。浮层的实际尺寸不超过可用宽高。 */
 @Immutable
-data class CoFloatingPlacement(val x: Float, val y: Float, val side: CoFloatingSide, val maxHeight: Float, val arrow: Float)
+data class CoFloatingPlacement(val x: Float, val y: Float, val side: CoFloatingSide, val maxHeight: Float, val arrow: Float, val maxWidth: Float)
 
 /**
  * 锚定浮层的定位（spec 12 §2，四端同一规则）：间距 → 翻转 → 平移 → 限高 → 箭头。
@@ -96,7 +97,7 @@ fun coFloatingPlacement(
     val (center, length) = if (vertical) anchor.center.x - x to w else anchor.center.y - y to h
     val inset = arrowPadding + arrowHalf
     val arrow = if (length < inset * 2) length / 2 else center.coerceIn(inset, length - inset)
-    return CoFloatingPlacement(x, y, placed, available, arrow)
+    return CoFloatingPlacement(x, y, placed, available, arrow, if (vertical) bounds.width else space(placed))
 }
 
 /** 可用区域：窗口扣掉边缘留白；有铰链时只留锚点中心所在的那一半，并离铰链 [hingeGap]。 */
@@ -122,16 +123,20 @@ data class CoFloatingArea(val left: Float = 0f, val top: Float = 0f, val right: 
         coFloatingBounds(Rect(0f, 0f, window.width, window.height), anchor, left + side, this.top + top, right + side, this.bottom + bottom, hinge, hingeGap)
 }
 
-/** 当前窗口的系统栏、刘海、键盘与折叠铰链，键盘弹起、展开或折叠时更新。 */
+/** 指定浮层的不可用区域，替代从窗口读取的值：界面嵌在自定义窗口里时用，测试也用它模拟折叠屏与键盘。 */
+val LocalCoFloatingArea = staticCompositionLocalOf<CoFloatingArea?> { null }
+
+/** 当前窗口的系统栏、刘海、键盘与折叠铰链，键盘弹起、展开或折叠时更新；提供了 [LocalCoFloatingArea] 时用它。 */
 @Composable
 fun rememberCoFloatingArea(): CoFloatingArea {
+    val given = LocalCoFloatingArea.current
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing
     val activity = LocalContext.current.findActivity()
     val layout by remember(activity) { activity?.let { WindowInfoTracker.getOrCreate(it).windowLayoutInfo(it) } ?: flowOf(null) }.collectAsState(initial = null)
     val hinge = layout?.displayFeatures?.filterIsInstance<FoldingFeature>()?.firstOrNull { it.isSeparating }?.bounds
-    return CoFloatingArea(
+    return given ?: CoFloatingArea(
         safe.getLeft(density, direction).toFloat(), safe.getTop(density).toFloat(), safe.getRight(density, direction).toFloat(), safe.getBottom(density).toFloat(),
         hinge?.let { Rect(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) },
     )

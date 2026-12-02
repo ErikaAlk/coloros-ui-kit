@@ -20,14 +20,25 @@ const run = (command, args, cwd = app) =>
   });
 
 await run('npm', ['run', 'registry'], web);
+// 只提供注册表里登记过的文件，其他路径一律 404
+const allowed = new Set(['registry.json', ...JSON.parse(readFileSync(join(web, 'registry.json'), 'utf8')).items.map((item) => `${item.name}.json`)]);
 const server = createServer((request, response) => {
-  const name = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname).replace(/^\//, '');
+  const name = new URL(request.url ?? '/', 'http://localhost').pathname.slice(1);
+  if (!allowed.has(name)) {
+    response.statusCode = 404;
+    response.end();
+    return;
+  }
   response.setHeader('content-type', 'application/json');
   response.end(readFileSync(join(registry, name)));
 });
 await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
 const address = server.address();
 const base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
+for (const [path, status] of [['/registry.json', 200], ['/button.json', 200], ['/%2e%2e%2fpackage.json', 404],['/%2e%2e%2f%2e%2e%2fpackage.json', 404], ['/..%5c..%5cpackage.json', 404], ['/README.md', 404]]) {
+  const got = (await fetch(`${base}${path}`)).status;
+  if (got !== status) throw new Error(`注册表服务器 ${path} 应返回 ${status}，实际 ${got}`);
+}
 
 try {
   rmSync(app, { recursive: true, force: true });

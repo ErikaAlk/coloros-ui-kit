@@ -143,6 +143,30 @@ class ToastReorderTest {
         rule.onAllNodesWithText("乙").assertCountEquals(if ("乙" in change) 1 else 0)
     }
 
+    private data class Note(val id: String, val title: String)
+
+    /** 拖动中宿主只更新了内容（同 key）：放下后交给宿主的是最新内容。 */
+    @Test
+    fun reorder_hostUpdatesContentDuringDrag() {
+        var items by mutableStateOf(listOf(Note("a", "甲"), Note("b", "乙"), Note("c", "丙")))
+        rule.setContent {
+            CoTheme {
+                CoReorderableList(items, { it.id }, { it.title }, { items = it }, Modifier.fillMaxSize()) { item, reorder ->
+                    CoCardRow(reorder.position) { Box(reorder.handle.size(48.dp).testTag("手柄${item.id}")); androidx.compose.foundation.text.BasicText(item.title) }
+                }
+            }
+        }
+        rule.onNodeWithTag("手柄a").performTouchInput {
+            down(center)
+            repeat(16) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.runOnIdle { items = items.map { if (it.id == "b") it.copy(title = "乙（已同步）") else it } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("手柄a").performTouchInput { repeat(4) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }; up() }
+        rule.waitForIdle()
+        assertEquals(listOf(Note("b", "乙（已同步）"), Note("c", "丙"), Note("a", "甲")), items)
+    }
+
     @Test
     fun reorder_accessibilityAction() {
         var items by mutableStateOf(listOf("甲", "乙", "丙"))

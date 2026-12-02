@@ -150,6 +150,12 @@ fun <T> CoReorderableList(
         when {
             dragKey == null -> order = items
             !settling && items.map(keyOf) != base.map(keyOf) -> abort()
+            // 结构没变、内容更新了：拖动中的列表换成最新对象，放下时交出去的也是最新内容
+            !settling -> {
+                val byKey = items.associateBy(keyOf)
+                base = items
+                order = order.map { byKey.getValue(keyOf(it)) }
+            }
         }
     }
 
@@ -191,7 +197,8 @@ fun <T> CoReorderableList(
         if (settling) return
         if (latest.map(keyOf) != base.map(keyOf)) return abort()
         scrollSpeed = 0f
-        if (cancelled) retarget(from) else if (order.map(keyOf) != latest.map(keyOf)) commit(order)
+        val byKey = latest.associateBy(keyOf)
+        if (cancelled) retarget(from) else if (order.map(keyOf) != latest.map(keyOf)) commit(order.map { byKey.getValue(keyOf(it)) })
         announcement = if (cancelled) "已取消移动${labelOf(base[from])}" else "${labelOf(base[from])}已放到${place(target)}"
         keyboard = false
         settling = true

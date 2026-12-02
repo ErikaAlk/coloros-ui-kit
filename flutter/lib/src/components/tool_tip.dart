@@ -81,14 +81,16 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
     );
     final above = placed.side == CoFloatingSide.top;
     final x = placed.offset.dx, arrowX = placed.arrow;
+    // 气泡高度不超过所在一侧的可用高度，放不下的长文在气泡里滚动；placed.offset 是气泡本体左上角，箭头在气泡下方时整块从气泡顶开始，在上方时多出箭头高
+    final h = math.min(bubbleH, placed.maxHeight);
     return Stack(children: [
       // 外部点击：关闭，同时让下面的页面照常收到这次点击
       Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave())),
       Positioned(
         left: x,
-        top: above ? a.top - bubbleH - arrowH : a.bottom,
+        top: above ? placed.offset.dy : placed.offset.dy - arrowH,
         width: w,
-        height: bubbleH + arrowH,
+        height: h + arrowH,
         child: IgnorePointer(
           ignoring: _leaving,
           child: GestureDetector(
@@ -107,7 +109,7 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
                 painter: _TipPainter(above: above, arrowX: arrowX, color: CoThemeColor.of(context).primary.of(dark)), // = toolTip.bg（蓝主题下的值）
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad, pad + (above ? 0 : arrowH), pad, pad + (above ? arrowH : 0)),
-                  child: Text(widget.text, style: style),
+                  child: SingleChildScrollView(child: Text(widget.text, style: style)),
                 ),
               ),
             ),

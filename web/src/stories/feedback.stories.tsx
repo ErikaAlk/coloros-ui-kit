@@ -33,6 +33,13 @@ function Toasts({ floatingBar = false }: { floatingBar?: boolean }) {
           常驻三条
         </Button>
         <Button onClick={() => ['一', '二', '三'].forEach((name) => toast.dismiss(`常驻${name}`))}>关闭常驻</Button>
+        <Button
+          onClick={() => {
+            for (const name of ['一', '二', '三']) toast.show(`已归档第${name}组`, { duration: Number.POSITIVE_INFINITY, action: { label: `撤销${name}`, onClick: () => undefined } });
+          }}
+        >
+          常驻带操作
+        </Button>
       </div>
       <Toaster floatingBar={floatingBar} />
     </>

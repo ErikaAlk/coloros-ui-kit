@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -95,12 +96,14 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
     val dark = LocalCoDark.current
     var below by remember { mutableStateOf(true) }
     var maxHeight by remember { mutableStateOf(Dp.Infinity) }
-    // 统一定位规则（spec 12 §2）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；四周透明边按阴影留
+    var maxWidth by remember { mutableStateOf(Dp.Infinity) }
+    // 统一定位规则（spec 12 §2）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；宽度不超过可用区（折叠屏上为锚点所在的一半）；四周透明边按阴影留
     val area = rememberCoFloatingArea()
     val provider = remember(density, area) {
         CoFloatingPositionProvider(density, CoFloatingSide.Bottom, CoFloatingAlign.End, P.anchorGap, outset = P.fallbackElevation, area = area) {
             below = it.side == CoFloatingSide.Bottom
             maxHeight = with(density) { it.maxHeight.toDp() }
+            maxWidth = with(density) { it.maxWidth.toDp() }
         }
     }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
@@ -116,7 +119,8 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
                     scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value
                     translationY = (1f - path.value) * gapPx * (if (below) -1f else 1f)
                 }
-                .widthIn(min = P.minWidth, max = P.maxWidth)
+                .testTag("co-popup-menu")
+                .widthIn(min = minOf(P.minWidth, maxWidth), max = minOf(P.maxWidth, maxWidth))
                 .heightIn(max = maxHeight)
                 .width(IntrinsicSize.Max),
         ) {

@@ -6,13 +6,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,7 +33,9 @@ import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -88,12 +92,15 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
     if (!showing) return
 
     val density = LocalDensity.current
-    var above by remember { mutableStateOf(true) }
-    var arrowX by remember { mutableFloatStateOf(0f) }
+    var placement by remember { mutableStateOf<CoFloatingPlacement?>(null) }
     val area = rememberCoFloatingArea()
-    val provider = remember(density, area) { TipPosition(density, area) { a, x -> above = a; arrowX = x } }
+    val provider = remember(density, area) { TipPosition(density, area) { placement = it } }
+    val above = placement?.side != CoFloatingSide.Bottom
+    val arrowX = placement?.arrow ?: 0f
     val shape = remember(above, arrowX) { TipShape(above, arrowX) }
-    val maxWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } - T.screenMargin * 2
+    // 气泡的实际宽高不超过可用区：折叠屏上为锚点所在的一半，键盘弹起时扣掉键盘；放不下的长文在气泡里滚动
+    val maxWidth = with(density) { placement?.maxWidth?.toDp() ?: (LocalWindowInfo.current.containerSize.width.toDp() - T.screenMargin * 2) }
+    val maxHeight = with(density) { placement?.maxHeight?.toDp()?.plus(T.arrowHeight * 2) ?: Dp.Infinity }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = false)) {
         BasicText(
             text,
@@ -103,19 +110,22 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
                     scaleX = scale.value.coerceAtLeast(0f); scaleY = scaleX
                     this.alpha = alpha.value.coerceIn(0f, 1f)
                 }
+                .testTag("co-tool-tip")
                 .widthIn(max = maxWidth)
+                .heightIn(max = maxHeight)
                 .shadow(T.shadowElevation, shape, ambientColor = T.shadowColor, spotColor = T.shadowColor)
                 .background(coThemeColor.primary.current, shape) // = toolTip.bg（蓝主题下的值）
                 .clickable(remember { MutableInteractionSource() }, indication = null, enabled = visible, onClick = onDismissRequest)
                 .padding(vertical = T.arrowHeight) // 上下都留出箭头位置，箭头画在其中一侧
-                .padding(T.padding),
+                .padding(T.padding)
+                .verticalScroll(rememberScrollState()),
             style = CoTokens.Type.bodyS.toTextStyle().copy(color = coThemeColor.onPrimary.current),
         )
     }
 }
 
 /** 气泡在锚点上方居中（放不下就下方），左右离屏幕边至少 16dp；箭头 x 限制在圆角以内。 */
-private class TipPosition(private val d: Density, private val area: CoFloatingArea, private val onPlace: (Boolean, Float) -> Unit) : PopupPositionProvider {
+private class TipPosition(private val d: Density, private val area: CoFloatingArea, private val onPlace: (CoFloatingPlacement) -> Unit) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val arrowH = with(d) { T.arrowHeight.toPx() }
         val anchor = Rect(anchorBounds.left.toFloat(), anchorBounds.top.toFloat(), anchorBounds.right.toFloat(), anchorBounds.bottom.toFloat())
@@ -127,9 +137,9 @@ private class TipPosition(private val d: Density, private val area: CoFloatingAr
                 arrowH, F.minHeight.toPx(), F.keepOverlap.toPx(), T.radius.toPx(), T.arrowWidth.toPx() / 2,
             )
         }
-        val above = placement.side == CoFloatingSide.Top
-        onPlace(above, placement.arrow)
-        return IntOffset(placement.x.roundToInt(), if (above) anchorBounds.top - popupContentSize.height else anchorBounds.bottom)
+        onPlace(placement)
+        // 弹窗上下各留了一份箭头高，气泡本体从 placement.y 开始
+        return IntOffset(placement.x.roundToInt(), (placement.y - arrowH).roundToInt())
     }
 }
 

@@ -10,15 +10,18 @@ enum CoFloatingSide { top, bottom, left, right }
 
 enum CoFloatingAlign { start, center, end }
 
-/// 定位结果：左上角、最终方位、主轴可用空间、箭头中心在交叉轴上离浮层起边的距离。
+/// 定位结果：左上角、最终方位、可用高度、箭头中心在交叉轴上离浮层起边的距离、可用宽度。
 @immutable
 class CoFloatingPlacement {
-  const CoFloatingPlacement(this.offset, this.side, this.maxHeight, this.arrow);
+  const CoFloatingPlacement(this.offset, this.side, this.maxHeight, this.arrow, this.maxWidth);
 
   final Offset offset;
   final CoFloatingSide side;
   final double maxHeight;
   final double arrow;
+
+  /// 可用宽度：浮层的实际宽度不超过它。
+  final double maxWidth;
 }
 
 /// 锚定浮层的定位（spec 12 §2，四端同一规则）：间距 → 翻转 → 平移 → 限高 → 箭头。
@@ -86,7 +89,7 @@ CoFloatingPlacement coFloatingPlacement({
   final (center, length) = vertical ? (anchor.center.dx - x, w) : (anchor.center.dy - y, h);
   final inset = (arrowPadding ?? _f.arrowPadding) + (arrowHalf ?? CoTokens.toolTip.arrowWidth / 2);
   final arrow = length < inset * 2 ? length / 2 : center.clamp(inset, length - inset);
-  return CoFloatingPlacement(Offset(x, y), placed, available, arrow);
+  return CoFloatingPlacement(Offset(x, y), placed, available, arrow, vertical ? bounds.width : space(placed));
 }
 
 /// 可用区域：窗口扣掉边缘留白；有铰链时只留锚点中心所在的那一半，并离铰链 hingeGap。
