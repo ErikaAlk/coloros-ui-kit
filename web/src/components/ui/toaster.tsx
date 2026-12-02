@@ -1,5 +1,5 @@
 import { Check, CircleAlert, X } from 'lucide-react';
-import { Toaster as Sonner, toast as sonner, type ExternalToast } from 'sonner';
+import { Toaster as Sonner, toast as sonner, type ExternalToast, type ToastT } from 'sonner';
 import { useEffect, useState } from 'react';
 import { CoTokens } from '@/lib/coloros/tokens.g';
 import { useMediaQuery } from '@/lib/motion';
@@ -121,20 +121,22 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
  * 旧卡片的退场与卸载只影响旧的一项。key 由计数生成，和公开 id 的类型、内容无关。
  *
  * 关闭一律先经过 close：先记下关闭方式、移出计时队列并通知 Sonner，再执行调用方的回调。回调里卸载容器或抛出异常时，
- * 卡片已在关闭途中；同一条只关闭一次，调用方的回调也只执行一次。
+ * 卡片已在关闭途中；同一条只关闭一次，调用方的回调也只执行一次。onDismiss 由这里在关闭后投递，
+ * 不依赖卡片是否挂载，也不在 React 的提交阶段执行。
  */
 type Entry = {
   id: Id;
   key: string;
   left: number | null;
   onAutoClose?: ExternalToast['onAutoClose'];
+  onDismiss?: ExternalToast['onDismiss'];
+  /** 最近一次交给 Sonner 的内容，id 换成公开 id；调用 onDismiss 时作为参数。 */
+  toast?: ToastT;
   /**
    * 关闭方式：到时（auto）、点操作按钮（action）、滑走、点关闭或程序关闭（dismiss）、进行中的文案回调出错（abandon）。
    * 与 Sonner 一致，只有 dismiss 会调用 onDismiss。
    */
   closed?: 'auto' | 'action' | 'dismiss' | 'abandon';
-  /** 已调用过 onDismiss。 */
-  notified?: boolean;
 };
 /** 打开着的提示，到时、关闭或点操作按钮后移出。 */
 const queue: Entry[] = [];
@@ -199,8 +201,18 @@ function close(entry: Entry, how: NonNullable<Entry['closed']>) {
   sonner.dismiss(entry.key);
 }
 
+/**
+ * 滑走、点关闭或程序关闭：关闭后在单独的微任务里调用一次 onDismiss。回调抛出的异常作为未处理异常上报，
+ * 不影响其他提示，也不会从 React 的提交阶段抛出、卸载宿主页面。
+ */
+function dismiss(entry: Entry) {
+  close(entry, 'dismiss');
+  const { onDismiss, toast: data } = entry;
+  if (onDismiss && data) queueMicrotask(() => onDismiss(data));
+}
+
 function settle(entry: Entry, options?: Options): ExternalToast {
-  const { duration: _duration, onAutoClose: _autoClose, onDismiss, action, ...rest } = options ?? {};
+  const { duration: _duration, onAutoClose: _autoClose, onDismiss: _dismiss, action, ...rest } = options ?? {};
   return {
     ...rest,
     id: entry.key,
@@ -215,13 +227,9 @@ function settle(entry: Entry, options?: Options): ExternalToast {
         action.onClick();
       },
     },
-    // Sonner 滑走时先调这里，回调返回后才继续关闭；点关闭按钮或程序关闭时在关闭途中调这里。
-    // 两种情况都先关掉这一条，再调用一次调用方的 onDismiss；到时或点操作按钮关闭后 Sonner 调到这里时直接返回
-    onDismiss: (t) => {
-      if (entry.notified || (entry.closed && entry.closed !== 'dismiss')) return;
-      entry.notified = true;
-      if (!entry.closed) close(entry, 'dismiss');
-      onDismiss?.({ ...t, id: entry.id });
+    // Sonner 在滑走、点关闭按钮时调这里；这一条已关闭（程序关闭、到时、点操作按钮）后 Sonner 在关闭途中再调到这里时直接返回
+    onDismiss: () => {
+      if (!entry.closed) dismiss(entry);
     },
   };
 }
@@ -240,9 +248,12 @@ function fresh(): Id {
  */
 function present(show: (message: string, data: ExternalToast) => Id, message: string, entry: Entry, options: Options | undefined, left: number | null) {
   if (entry.closed) throw new Error(`轻提示 ${String(entry.id)} 已关闭，不能再显示内容`);
-  show(message, settle(entry, options));
+  const data = settle(entry, options);
+  show(message, data);
   entry.left = left;
   entry.onAutoClose = options?.onAutoClose ?? entry.onAutoClose;
+  entry.onDismiss = options?.onDismiss ?? entry.onDismiss;
+  entry.toast = { ...data, id: entry.id, title: message };
   if (!queue.includes(entry)) queue.push(entry);
   if (left !== null && !frame) frame = requestAnimationFrame(tick);
 }
@@ -282,7 +293,7 @@ export const toast = {
   error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError).id,
   loading: (message: string, options?: Options) => open(sonner.loading, message, options, null).id,
   dismiss: (id?: Id) => {
-    for (const entry of queue.filter((e) => id === undefined || e.id === id)) close(entry, 'dismiss');
+    for (const entry of queue.filter((e) => id === undefined || e.id === id)) dismiss(entry);
   },
   /**
    * 进行中到成功或失败：同一条原位切换，停留时间从切换时算起；进行中至少显示 loadingMin，避免闪一下就换状态。

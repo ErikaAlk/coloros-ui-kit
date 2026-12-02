@@ -722,6 +722,76 @@ test.describe('轻提示', () => {
     expect(errors).toEqual(['关闭回调出错']);
   });
 
+  test('程序关闭的 onDismiss 不依赖容器挂载，回调出错时页面和其他提示照常可用', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id: string; duration: number; onDismiss?: (t: { id: string | number }) => void }) => void; dismiss: (id?: string) => void };
+    type Mount = (mounted: boolean) => void;
+    await page.waitForFunction(() => 'coToast' in window && 'coToaster' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.evaluate(() => {
+      (window as unknown as { coLog: string[] }).coLog = [];
+    });
+    const log = () => page.evaluate(() => (window as unknown as { coLog: string[] }).coLog);
+    const wait = (ms: number) => page.evaluate((ms) => new Promise((done) => setTimeout(done, ms)), ms);
+    const cards = page.locator('[data-sonner-toast]');
+
+    // 关闭后在同一轮里卸载容器：回调照常执行一次，参数里是公开 id
+    await page.evaluate(() =>
+      (window as unknown as { coToast: Api }).coToast.show('同时卸载的提示', {
+        id: 'same-turn',
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: (t) => (window as unknown as { coLog: string[] }).coLog.push(`同时卸载 ${String(t.id)}`),
+      }),
+    );
+    await expect(cards).toHaveCount(1);
+    await page.evaluate(() => {
+      (window as unknown as { coToast: Api }).coToast.dismiss('same-turn');
+      (window as unknown as { coToaster: Mount }).coToaster(false);
+    });
+    await wait(300);
+    expect(await log()).toEqual(['同时卸载 same-turn']);
+
+    // 容器没挂载时打开再关闭：回调照常执行一次
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      api.show('未挂载时的提示', {
+        id: 'unmounted',
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: (t) => (window as unknown as { coLog: string[] }).coLog.push(`未挂载 ${String(t.id)}`),
+      });
+      api.dismiss('unmounted');
+    });
+    await wait(300);
+    await page.evaluate(() => (window as unknown as { coToaster: Mount }).coToaster(true));
+    await wait(800);
+    await expect(cards).toHaveCount(0);
+    expect(await log()).toEqual(['同时卸载 same-turn', '未挂载 unmounted']);
+
+    // 回调抛出异常：异常照常上报，故事页面和另一条提示都还在
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      api.show('另一条提示', { id: 'other', duration: Number.POSITIVE_INFINITY });
+      api.show('回调出错的提示', {
+        id: 'throw',
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: () => {
+          throw new Error('关闭回调出错');
+        },
+      });
+    });
+    await expect(cards).toHaveCount(2);
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('throw'));
+    await expect.poll(() => errors).toEqual(['关闭回调出错']);
+    await wait(800);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('另一条提示');
+    await expect(page.locator('#storybook-root [data-sonner-toaster]')).toHaveCount(1);
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('other'));
+    await expect(cards).toHaveCount(0);
+    expect(errors).toEqual(['关闭回调出错']);
+  });
+
   test('结果文案回调出错或关闭了提示时，原操作的结果照常交还，提示不再显示', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
     type Text = { loading: string; success: string | (() => string); error: string | (() => string) };
