@@ -107,7 +107,7 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                   }}
                 >
                   <div
-                    className="touch-none pt-1 medium:hidden"
+                    className="touch-none pt-1 select-none medium:hidden"
                     onPointerDown={(event) => sheet && drag.start(event)}
                     aria-hidden
                   >
@@ -115,7 +115,8 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                       <div className="h-(--co-panel-handle-height) w-(--co-panel-handle-width) rounded-full bg-control-track" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-2 medium:pt-4">
+                  {/* 用鼠标下拉时指针会经过标题，标题行不参与文字选择 */}
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-2 select-none medium:pt-4">
                     <Dialog.Close asChild>
                       <Button
                         variant="text"
@@ -136,7 +137,7 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                       <span />
                     )}
                   </div>
-                  <p role="status" className="text-center text-d-meta text-label2 empty:hidden">
+                  <p role="status" className="text-center text-d-meta text-label2 select-none empty:hidden">
                     {armed ? again[armed] : ''}
                   </p>
                   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-2 pb-6">{children}</div>
