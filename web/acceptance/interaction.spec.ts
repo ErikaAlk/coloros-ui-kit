@@ -466,37 +466,122 @@ test.describe('轻提示', () => {
     expect(calls).toEqual(['a']);
   });
 
-  test('关闭后立即用相同 id 重新打开、仍排在前三条之后的提示不计时，补位后才开始', async ({ page }) => {
+  test('数字与字符串同值的 id 各算各的：排在前三条之后的不计时，补位后才开始', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
-    type Api = { show: (message: string, options: { id: string; duration: number; onAutoClose?: () => void }) => void; dismiss: (id: string) => void };
+    type Api = { show: (message: string, options: { id: string | number; duration: number; onAutoClose?: () => void }) => void; dismiss: (id: string | number) => void };
     await page.waitForFunction(() => 'coToast' in window);
     await page.evaluate(() => {
       const api = (window as unknown as { coToast: Api }).coToast;
       const log: string[] = [];
       (window as unknown as { coLog: string[] }).coLog = log;
-      // 堆叠从前到后：a、常驻三、常驻二、常驻一、b
-      api.show('原来的提示', { id: 'b', duration: 1500 });
-      for (const name of ['一', '二', '三']) api.show(`常驻${name}`, { id: `p${name}`, duration: Number.POSITIVE_INFINITY });
-      api.show('触发的提示', {
-        id: 'a',
-        duration: 600,
-        onAutoClose: () => {
-          api.dismiss('b');
-          api.show('重新打开的提示', { id: 'b', duration: 1500, onAutoClose: () => log.push('b') });
-        },
-      });
+      // 堆叠从前到后：字符串 "1"、常驻三、常驻二、数字 1
+      api.show('数字 id 的提示', { id: 1, duration: 800, onAutoClose: () => log.push('数字') });
+      for (const name of ['二', '三']) api.show(`常驻${name}`, { id: `p${name}`, duration: Number.POSITIVE_INFINITY });
+      api.show('字符串 id 的常驻提示', { id: '1', duration: Number.POSITIVE_INFINITY });
     });
     const log = () => page.evaluate(() => (window as unknown as { coLog: string[] }).coLog);
-    const reopened = page.locator('[data-sonner-toast]').filter({ hasText: '重新打开的提示' });
-    // a 关闭后 b 仍在常驻三条之后
-    await expect(reopened).toHaveAttribute('data-visible', 'false');
-    await page.waitForTimeout(2500);
-    await expect(reopened).toHaveAttribute('data-visible', 'false');
+    const hidden = page.locator('[data-sonner-toast]').filter({ hasText: '数字 id 的提示' });
+    await expect(hidden).toHaveAttribute('data-visible', 'false');
+    await page.waitForTimeout(800 + 1000);
+    await expect(hidden).toHaveAttribute('data-visible', 'false');
     expect(await log()).toEqual([]);
-    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('p三'));
-    await expect(reopened).toHaveAttribute('data-visible', 'true');
-    await expect(reopened).toHaveCount(0, { timeout: 1500 + 2000 });
-    expect(await log()).toEqual(['b']);
+    // 关掉字符串 "1" 只关它自己，数字 1 补位后开始计时
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('1'));
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: '字符串 id 的常驻提示' })).toHaveCount(0);
+    await expect(hidden).toHaveAttribute('data-visible', 'true');
+    await expect(hidden).toHaveCount(0, { timeout: 800 + 2000 });
+    expect(await log()).toEqual(['数字']);
+  });
+
+  test('任意字符串都可以作 id，不影响其他提示计时', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id: string; duration: number; onAutoClose: () => void }) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const calls = await page.evaluate(async () => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      const log: string[] = [];
+      // 单独的代理项、空白与 CSS 选择器里的特殊字符、空字符串
+      for (const [name, id] of [
+        ['代理项', '🔔'.slice(0, 1)],
+        ['特殊字符', 'a b"].c#d'],
+        ['空字符串', ''],
+        ['普通', 'normal'],
+      ] as const) {
+        api.show(`${name}的提示`, { id, duration: 600, onAutoClose: () => log.push(name) });
+      }
+      await new Promise((done) => setTimeout(done, 2000));
+      return log.sort();
+    });
+    expect(calls).toEqual(['代理项', '普通', '特殊字符', '空字符串'].sort());
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('关闭后用相同 id 重新打开：作为新的一条显示并照常计时，旧卡片退场不带走它', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Options = { id: string; duration: number; onAutoClose?: () => void; onDismiss?: () => void };
+    type Api = { show: (message: string, options: Options) => void; dismiss: (id: string) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    await page.evaluate(() => {
+      (window as unknown as { coLog: string[] }).coLog = [];
+    });
+    const log = () => page.evaluate(() => (window as unknown as { coLog: string[] }).coLog);
+    const live = (text: string) => page.locator('[data-sonner-toast]:not([data-removed="true"])').filter({ hasText: text });
+    const removed = page.locator('[data-sonner-toast][data-removed="true"]');
+
+    // 同一调用里先关闭再打开
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      const log = (window as unknown as { coLog: string[] }).coLog;
+      api.show('旧提示一', { id: 'r', duration: Number.POSITIVE_INFINITY });
+      api.dismiss('r');
+      api.show('新提示一', { id: 'r', duration: 1000, onAutoClose: () => log.push('一') });
+    });
+    await expect(live('新提示一')).toBeVisible();
+    await expect(live('新提示一')).toHaveCount(0, { timeout: 1000 + 2000 });
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+
+    // 旧卡片已开始退场时再打开
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.show('旧提示二', { id: 'r', duration: Number.POSITIVE_INFINITY }));
+    await expect(live('旧提示二')).toBeVisible();
+    await settle(page);
+    const exiting = await page.evaluate(async () => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      const log = (window as unknown as { coLog: string[] }).coLog;
+      api.dismiss('r');
+      // 逐帧等到旧卡片带上 data-removed，在它退场途中打开
+      while (document.querySelector('[data-sonner-toast][data-removed="true"]') === null) await new Promise((done) => requestAnimationFrame(done));
+      api.show('新提示二', { id: 'r', duration: 1000, onAutoClose: () => log.push('二') });
+      return document.querySelector('[data-sonner-toast][data-removed="true"]')?.textContent;
+    });
+    expect(exiting).toContain('旧提示二');
+    await expect(live('新提示二')).toBeVisible();
+    // 旧卡片退场结束后新提示仍在
+    await expect(removed).toHaveCount(0);
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: '旧提示二' })).toHaveCount(0);
+    await expect(live('新提示二')).toBeVisible();
+    await expect(live('新提示二')).toHaveCount(0, { timeout: 1000 + 2000 });
+
+    // 在旧提示的 onDismiss 里打开
+    await page.evaluate(() => {
+      const api = (window as unknown as { coToast: Api }).coToast;
+      const log = (window as unknown as { coLog: string[] }).coLog;
+      api.show('旧提示三', {
+        id: 'r',
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: () => api.show('新提示三', { id: 'r', duration: 1000, onAutoClose: () => log.push('三') }),
+      });
+    });
+    await expect(live('旧提示三')).toBeVisible();
+    await page.evaluate(() => (window as unknown as { coToast: Api }).coToast.dismiss('r'));
+    await expect(live('新提示三')).toBeVisible();
+    await expect(page.locator('[data-sonner-toast]').filter({ hasText: '旧提示三' })).toHaveCount(0);
+    await expect(live('新提示三')).toBeVisible();
+    await expect(live('新提示三')).toHaveCount(0, { timeout: 1000 + 2000 });
+
+    expect(await log()).toEqual(['一', '二', '三']);
   });
 
   test('手指按住提示时卸载容器，重新挂载后提示照常计时', async ({ page }, info) => {
