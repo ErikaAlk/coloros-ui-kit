@@ -383,6 +383,33 @@ test.describe('轻提示', () => {
     }
   });
 
+  test('鼠标与触摸混用：鼠标原地悬停仍暂停，触摸轻点后照常到时关闭', async ({ browser }, info) => {
+    test.skip(touch(info.project.name));
+    // 主指针是鼠标、同时有触摸屏的电脑
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true, locale: 'zh-CN' });
+    const page = await context.newPage();
+    await open(page, story('反馈-轻提示与进度--默认'), 'light');
+    const card = page.locator('[data-sonner-toast]');
+
+    // 鼠标停在进行中的卡片上，换成成功后仍暂停
+    await page.getByRole('button', { name: '同步成功' }).click();
+    await card.hover();
+    await expect(card.getByText('已同步')).toBeVisible();
+    await page.waitForTimeout(CoTokens.snackBar.duration + 800);
+    await expect(card.getByText('已同步')).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(card).toHaveCount(0, { timeout: CoTokens.snackBar.duration + 2000 });
+
+    // 用鼠标弹出普通提示，再用手指轻点它：松手后照常计时
+    await page.getByRole('button', { name: '普通' }).click();
+    const normal = card.filter({ hasText: '笔记已恢复至原笔记本' });
+    const b = await normal.boundingBox();
+    if (!b) throw new Error('轻提示不可见');
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await expect(normal).toHaveCount(0, { timeout: CoTokens.snackBar.duration + 2000 });
+    await context.close();
+  });
+
   test('避让悬浮底栏', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone');
     await open(page, story('布局-应用骨架--默认'), 'light');

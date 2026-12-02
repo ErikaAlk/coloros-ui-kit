@@ -36,21 +36,34 @@ export type ToasterProps = {
 export function Toaster({ floatingBar = false, theme = 'system' }: ToasterProps) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const keyboard = useKeyboardInset();
-  // 按住提示时暂停计时（滑动关闭途中不会到时消失）
+  // 按住提示时暂停计时（滑动关闭途中不会到时消失）；记录能悬停的指针（鼠标、触控笔）最后停在哪里，触摸不算悬停
   useEffect(() => {
+    const inside = (event: PointerEvent) => event.target instanceof Element && event.target.closest('[data-sonner-toaster]') !== null;
     const down = (event: PointerEvent) => {
-      pressing = event.target instanceof Element && event.target.closest('[data-sonner-toaster]') !== null;
+      pressing = inside(event);
     };
     const up = () => {
       pressing = false;
     };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') pointerOver = inside(event);
+    };
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' && event.relatedTarget === null) pointerOver = false;
+    };
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('pointerup', up, true);
     document.addEventListener('pointercancel', up, true);
+    document.addEventListener('pointerover', move, true);
+    document.addEventListener('pointermove', move, true);
+    document.addEventListener('pointerout', leave, true);
     return () => {
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('pointerup', up, true);
       document.removeEventListener('pointercancel', up, true);
+      document.removeEventListener('pointerover', move, true);
+      document.removeEventListener('pointermove', move, true);
+      document.removeEventListener('pointerout', leave, true);
     };
   }, []);
   const bar = floatingBar ? CoTokens.floatingNavBar.height + CoTokens.floatingNavBar.toNavBar + T.marginH : 0;
@@ -101,16 +114,17 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
 type Entry = { id: Id; left: number | null; onAutoClose?: ExternalToast['onAutoClose'] };
 const queue: Entry[] = [];
 let pressing = false;
+let pointerOver = false;
 let frame = 0;
 let last = 0;
 let counter = 0;
 
 /**
  * 指针停在提示上按实际悬停判断：Sonner 用同一 id 更新内容（进行中换成成功或失败）时会把 data-expanded 置回 false，
- * 指针没动也一样。触控设备的 :hover 会停在最后点过的元素上，只在能悬停的指针下才算。
+ * 指针没动也一样。触摸轻点后浏览器的 :hover 会停在点过的元素上，所以还要求最后一次鼠标或触控笔事件落在提示里。
  */
 function hovered(): boolean {
-  return window.matchMedia('(hover: hover)').matches && document.querySelector('[data-sonner-toaster]:hover') !== null;
+  return pointerOver && document.querySelector('[data-sonner-toaster]:hover') !== null;
 }
 
 function paused(): boolean {
