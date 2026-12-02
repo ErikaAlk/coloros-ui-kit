@@ -82,10 +82,10 @@ class _MenuRoute extends PopupRoute<void> {
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     // 可用区扣掉系统栏、键盘与 COUI 边缘留白，折叠屏只用锚点所在的一半（spec 12 §2）
-    return CustomSingleChildLayout(
-      delegate: _MenuLayout(anchor, coFloatingBoundsOf(context, anchor), (below) => _below = below),
-      child: _MenuCard(items: items),
-    );
+    final layout = _MenuLayout(anchor, coFloatingBoundsOf(context, anchor), (below) => _below = below);
+    // 没有可用空间时（键盘盖住了锚点所在的分区）不画菜单，键盘收起后随 MediaQuery 重建再显示
+    if (layout.bounds.isEmpty || layout.room <= 0) return const SizedBox.shrink();
+    return CustomSingleChildLayout(delegate: layout, child: _MenuCard(items: items));
   }
 
   @override
@@ -120,10 +120,10 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   final ValueChanged<bool> onSide;
 
   /// 上下两侧较大的那一侧能放多高：放不下时翻到这一侧并在菜单里滚动，不越出可用区。
-  double get _room => math.max(anchor.top - _p.anchorGap - bounds.top, bounds.bottom - anchor.bottom - _p.anchorGap).clamp(0.0, bounds.height);
+  double get room => math.max(anchor.top - _p.anchorGap - bounds.top, bounds.bottom - anchor.bottom - _p.anchorGap).clamp(0.0, bounds.height);
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints(maxWidth: bounds.width, maxHeight: math.min(constraints.maxHeight, _room));
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints(maxWidth: bounds.width, maxHeight: math.min(constraints.maxHeight, room));
 
   @override
   Offset getPositionForChild(Size size, Size child) {

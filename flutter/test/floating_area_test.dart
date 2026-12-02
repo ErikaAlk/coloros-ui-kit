@@ -11,12 +11,8 @@ void main() {
   final f = CoTokens.floating;
   final items = [for (final name in ['重命名', '移动到', '复制链接', '分享', '删除']) CoMenuItem(name, onTap: () {})];
 
-  Future<BuildContext> pump(WidgetTester tester, MediaQueryData data) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = size;
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-    late BuildContext home;
+  // 同一棵树换一份 MediaQuery（键盘弹起、收起），已经打开的菜单和气泡跟着重建
+  Future<void> rebuild(WidgetTester tester, MediaQueryData data, [void Function(BuildContext)? onHome]) async {
     await tester.pumpWidget(MediaQuery(
       data: data,
       child: Directionality(
@@ -24,12 +20,21 @@ void main() {
         child: CoTheme(
           dark: false,
           child: Navigator(onGenerateRoute: (_) => PageRouteBuilder<void>(pageBuilder: (context, _, _) {
-            home = context;
+            onHome?.call(context);
             return const SizedBox.expand();
           })),
         ),
       ),
     ));
+  }
+
+  Future<BuildContext> pump(WidgetTester tester, MediaQueryData data) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    late BuildContext home;
+    await rebuild(tester, data, (context) => home = context);
     return home;
   }
 
@@ -105,6 +110,32 @@ void main() {
       await tester.tap(find.text('删除'));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('键盘盖住锚点所在的折叠分区：菜单与气泡隐藏，键盘收起后照常显示', (tester) async {
+    // 横向铰链在 384–400，锚点在下半屏；键盘高 400，加底部留白后下半屏没有可用空间
+    const fold = DisplayFeature(bounds: Rect.fromLTRB(0, 384, 720, 400), type: DisplayFeatureType.hinge, state: DisplayFeatureState.postureFlat);
+    const anchor = Rect.fromLTRB(300, 500, 344, 540);
+    const covered = MediaQueryData(size: size, viewInsets: EdgeInsets.only(bottom: 400), displayFeatures: [fold]);
+    final home = await pump(tester, covered);
+    showCoMenu(home, anchor: anchor, items: items);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('删除'), findsNothing);
+    // 键盘收起：同一个菜单随 MediaQuery 重建，出现在下半屏里
+    await rebuild(tester, const MediaQueryData(size: size, displayFeatures: [fold]));
+    await tester.pumpAndSettle();
+    expect(card(tester).top, greaterThanOrEqualTo(fold.bounds.bottom + f.hingeGap - 0.01));
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+
+    showCoToolTip(home, anchor: anchor, text: '长按调整顺序');
+    await rebuild(tester, covered);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('长按调整顺序'), findsNothing);
+    await tester.tapAt(const Offset(600, 100));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('折叠屏窄分区比菜单最小宽度还窄时，菜单收窄到分区里', (tester) async {

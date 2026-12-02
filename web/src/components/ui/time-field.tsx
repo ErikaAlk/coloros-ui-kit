@@ -1,7 +1,7 @@
 import { Clock } from 'lucide-react';
-import { Popover as PopoverPrimitive } from 'radix-ui';
+import { Label as LabelPrimitive, Popover as PopoverPrimitive } from 'radix-ui';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import { CoTokens } from '@/lib/coloros/tokens.g';
 import { useCoCollisionPadding } from '@/lib/floating';
 import { cn } from '@/lib/utils';
@@ -95,7 +95,7 @@ function Part({ ref, id, label, value, options, max, disabled, invalid, describe
       onChange={(event) => type(event.target.value)}
       onKeyDown={key}
       className={cn(
-        'h-(--co-d-input) w-[max(2rem,calc(var(--co-d-input)-4px))] rounded-m bg-transparent text-d-body text-label1 tabular-nums -outline-offset-2 disabled:text-[var(--co-input-text-disabled)]',
+        'h-(--co-d-input) w-[max(2rem,calc(var(--co-d-input)-4px))] rounded-m bg-transparent text-d-body text-label1 tabular-nums caret-primary -outline-offset-2 disabled:text-[var(--co-input-text-disabled)]',
         max === 23 ? 'pr-0.5 text-right' : 'pl-0.5 text-left',
       )}
     />
@@ -153,7 +153,8 @@ function Column({ ref, label, options, value, onChange, onMove, onDone }: Column
       onScroll={settle}
       onKeyDown={key}
       className="snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-m -outline-offset-2 [scrollbar-width:none]"
-      style={{ height: P.rowHeight * P.rows, width: CoTokens.dateTimePicker.hourWidth, paddingBlock: (P.rowHeight * (P.rows - 1)) / 2 }}
+      // 高度取 --co-wheel-height（见 TimeField）：窗口矮时少露几行，上下留白让选中行始终居中
+      style={{ height: 'var(--co-wheel-height)', width: CoTokens.dateTimePicker.hourWidth, paddingBlock: `calc((var(--co-wheel-height) - ${P.rowHeight}px) / 2)` }}
     >
       {options.map((option) => (
         <div
@@ -209,23 +210,25 @@ export function TimeField({ label, error, hint, className, value, onValueChange,
   const setMinute = (next: number) => update({ minute: next });
   const part = { disabled, invalid: Boolean(error), describedBy: ids.describedBy };
   return (
-    <FieldFrame ids={ids} label={label} error={error} hint={hint} className={className}>
+    <FieldFrame ids={ids} error={error} hint={hint} className={className}>
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen} modal>
         <PopoverPrimitive.Anchor asChild>
-          <div
-            ref={anchor}
-            role="group"
-            aria-label={label}
-            data-slot="time-field"
-            className={cn('flex h-(--co-d-input) w-full items-center rounded-full bg-fill8 pr-1 pl-1 pointer-coarse:pl-0', error && 'bg-[color-mix(in_srgb,var(--co-color-error)_12%,transparent)]')}
-          >
+          {/* 与提醒表单的列表行一致：标题靠左，时刻和时钟按钮靠右，下划线与上下的输入框相连 */}
+          <div ref={anchor} role="group" aria-label={label} data-slot="time-field" className="flex min-h-(--co-d-row) w-full items-center gap-1">
+            <LabelPrimitive.Root
+              htmlFor={ids.id}
+              className={cn('min-w-0 flex-1 truncate text-d-body', disabled ? 'text-[var(--co-input-text-disabled)]' : error ? 'text-error' : 'text-label1')}
+            >
+              {label}
+            </LabelPrimitive.Root>
             <Part ref={hour} id={ids.id} label={`${label}，小时`} value={value.hour} options={hours} max={23} onChange={setHour} onMove={(by) => by > 0 && minute.current?.focus()} {...part} />
             <span aria-hidden className={cn('text-d-body', disabled ? 'text-[var(--co-input-text-disabled)]' : 'text-label1')}>
               :
             </span>
             <Part ref={minute} label={`${label}，分钟`} value={value.minute} options={minutes} max={59} onChange={setMinute} onMove={(by) => by < 0 && hour.current?.focus()} {...part} />
             <PopoverPrimitive.Trigger asChild>
-              <IconButton label={`选择${label}`} disabled={disabled} className="ml-auto">
+              {/* 按钮右侧外扩到行尾，时钟图标的右边缘与下划线末端对齐 */}
+              <IconButton label={`选择${label}`} disabled={disabled} className="-me-[calc((var(--co-d-icon-button)-var(--co-icon-menu))/2)]">
                 <Icon as={Clock} size="menu" />
               </IconButton>
             </PopoverPrimitive.Trigger>
@@ -247,7 +250,17 @@ export function TimeField({ label, error, hint, className, value, onValueChange,
                   hourColumn.current?.focus();
                 }}
               >
-                <motion.div data-slot="time-picker" className={cn(menuSurface, 'max-h-none min-w-0 overflow-visible px-4')} {...animation}>
+                <motion.div
+                  data-slot="time-picker"
+                  className={cn(menuSurface, 'min-w-0 px-4')}
+                  {...animation}
+                  // 滚轮高度不超过可用高度：平时露 3 行，矮窗口（横屏键盘、分屏）少露到 1 行，仍可滚动和用方向键选择。
+                  // Radix 第一次测量前还没有 --radix-popper-available-height，按完整 3 行排，滚轮挂载时才能滚到当前值
+                  style={{
+                    ...animation.style,
+                    '--co-wheel-height': `clamp(${P.rowHeight}px, calc(var(--radix-popper-available-height, ${P.rowHeight * P.rows + 2 * CoTokens.popupMenu.listPaddingV}px) - ${2 * CoTokens.popupMenu.listPaddingV}px), ${P.rowHeight * P.rows}px)`,
+                  } as CSSProperties}
+                >
                   <div className="relative flex">
                     <div
                       aria-hidden

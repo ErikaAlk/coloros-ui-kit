@@ -160,7 +160,7 @@ export function Select({ label, value, onValueChange, options, placeholder = 'æœ
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} sticky="always" className={cn(menuSurface, block && 'w-(--radix-select-trigger-width) max-w-none', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
+        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} sticky="always" className={cn(menuSurface, block && 'w-[min(var(--radix-select-trigger-width),var(--radix-popper-available-width))] max-w-(--radix-popper-available-width)', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item key={option.value} value={option.value} disabled={option.disabled} className={cn(row, 'data-[state=checked]:text-primary-text')}>
@@ -181,7 +181,7 @@ export function Select({ label, value, onValueChange, options, placeholder = 'æœ
     <div className={cn('inline-flex max-w-full flex-col gap-1', block ? 'w-full' : 'items-start')}>
       {control}
       {error ? (
-        <p id={errorId} role="alert" className="px-1 text-d-meta text-error">
+        <p id={errorId} role="alert" className="text-d-meta text-error">
           {error}
         </p>
       ) : null}

@@ -21,7 +21,11 @@ K = CoTokens.desktop
 
 
 def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.BOTTOM, align: rules.Align = rules.Align.CENTER) -> rules.Placement:
-    """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §2）。"""
+    """把浮层放到锚点旁边：屏幕可用区扣掉键鼠边缘留白，按统一规则翻转、平移、限高（spec 12 §2）。
+
+    浮层先按可用宽高重新布局，再按排好的实际尺寸摆放。控件缩不到这一侧的可用尺寸（固定尺寸或最小尺寸太大）时，
+    换到另一条轴（左右换成下方，上下换成右侧），那里交叉方向可用整个可用区；比整个可用区还大时左上角贴可用区，
+    超出部分落在右侧和下方。没有可用空间时隐藏浮层，调用方不要再 show。"""
     top_left = anchor.mapToGlobal(QPoint(0, 0))
     a = rules.Rect(top_left.x(), top_left.y(), top_left.x() + anchor.width(), top_left.y() + anchor.height())
     screen = (anchor.screen() or QGuiApplication.primaryScreen()).availableGeometry()
@@ -29,9 +33,18 @@ def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.B
     area = rules.bounds(rules.Rect(screen.left(), screen.top(), screen.right() + 1, screen.bottom() + 1), a, (m, m, m, m))
     # 没有布局的控件 sizeHint 无效，取最小尺寸
     hint = popup.sizeHint().expandedTo(popup.minimumSize())
+    least = popup.minimumSizeHint().expandedTo(popup.minimumSize())
     p = rules.place(a, hint.width(), hint.height(), area, side, align)
-    popup.setMaximumHeight(int(p.max_height))
-    popup.setMaximumWidth(int(p.max_width))
+    if least.width() > p.max_width or least.height() > p.max_height:
+        other = rules.Side.BOTTOM if side in (rules.Side.LEFT, rules.Side.RIGHT) else rules.Side.RIGHT
+        p = rules.place(a, hint.width(), hint.height(), area, other, align)
+    if p.hidden:
+        popup.hide()
+        return p
+    # 上限不低于控件的最小尺寸：Qt 会把最小尺寸压到上限，固定尺寸的控件因此被挤坏
+    popup.setMaximumSize(max(int(p.max_width), least.width()), max(int(p.max_height), least.height()))
+    popup.adjustSize()
+    p = rules.place(a, popup.width(), popup.height(), area, p.side, align)
     popup.move(round(p.x), round(p.y))
     return p
 

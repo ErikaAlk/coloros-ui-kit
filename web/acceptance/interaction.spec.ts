@@ -144,6 +144,16 @@ test.describe('弹层', () => {
       await attempt();
       await expect(panel).toBeVisible();
       await expect(hint).toHaveText(text);
+      // 下拉没关掉时面板会弹回原位，等位置停稳再做第二次，否则会按在还在移动的手柄旁边
+      let last = Number.NaN;
+      await expect
+        .poll(async () => {
+          const { y } = await box(page, '[data-slot=panel]');
+          const still = Math.abs(y - last) < 0.5;
+          last = y;
+          return still;
+        }, { intervals: [50] })
+        .toBe(true);
       await attempt();
       await expect(panel).toHaveCount(0);
     }
@@ -638,6 +648,40 @@ test.describe('时间输入', () => {
     await expect(page.locator('[data-slot=panel]')).toBeVisible();
     await expect(page.getByRole('button', { name: '选择时间' })).toBeFocused();
     await expect(part(page, '时间，分钟')).toHaveValue('31');
+  });
+
+  test('矮窗口里滚轮缩到可用高度以内，仍能用方向键和滚动选择', async ({ page }) => {
+    await page.setViewportSize({ width: 440, height: 225 });
+    await open(page, story('输入-表单控件--时间选择'), 'light');
+    const hours = page.getByRole('listbox', { name: '小时' });
+    await expect(hours).toBeFocused();
+    await settle(page);
+    const picker = await box(page, '[data-slot=time-picker]');
+    expect(picker.y).toBeGreaterThanOrEqual(0);
+    expect(picker.y + picker.height).toBeLessThanOrEqual(225);
+    // 选中行仍在滚轮中间的选中带里
+    const wheel = await hours.boundingBox();
+    const selected = await hours.locator('[aria-selected=true]').boundingBox();
+    if (!wheel || !selected) throw new Error('滚轮不可见');
+    expect(Math.abs(selected.y + selected.height / 2 - (wheel.y + wheel.height / 2))).toBeLessThanOrEqual(1);
+    await page.keyboard.press('ArrowDown');
+    await expect(hours.locator('[aria-selected=true]')).toHaveText('22');
+    await page.mouse.move(wheel.x + wheel.width / 2, wheel.y + wheel.height / 2);
+    await page.mouse.wheel(0, CoTokens.picker.rowHeight * 2);
+    await expect(hours.locator('[aria-selected=true]')).not.toHaveText('22');
+  });
+
+  test('折叠屏左半屏里的整行选择框，列表不跨到右半屏', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 800 });
+    // 模拟左右两块屏：Viewport Segments API 的 window.viewport.segments
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'viewport', { value: { segments: [new DOMRect(0, 0, 300, 800), new DOMRect(300, 0, 300, 800)] } });
+    });
+    await open(page, story('输入-表单控件--空'), 'light');
+    await page.getByRole('combobox', { name: '排序方式' }).click();
+    const list = await box(page, '[role=listbox]');
+    expect(list.x).toBeGreaterThanOrEqual(0);
+    expect(list.x + list.width).toBeLessThanOrEqual(300 - CoTokens.floating.hingeGap + 0.5);
   });
 });
 

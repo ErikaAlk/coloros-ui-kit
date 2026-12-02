@@ -40,6 +40,7 @@ class CrossPlatformFixtureTest {
         assertEquals(name, want.getDouble("maxHeight").toFloat(), got.maxHeight, 0.01f)
         assertEquals(name, want.getDouble("arrow").toFloat(), got.arrow, 0.01f)
         assertEquals(name, want.getDouble("maxWidth").toFloat(), got.maxWidth, 0.01f)
+        assertEquals(name, want.getBoolean("hidden"), got.hidden)
     }
 
     @Test

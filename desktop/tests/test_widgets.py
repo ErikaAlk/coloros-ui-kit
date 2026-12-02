@@ -5,11 +5,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from coloros_desktop.rules import Side
 from coloros_desktop.theme import apply, stylesheet
 from coloros_desktop.tokens_g import CoTokens
 from coloros_desktop.widgets import SortableList, ToastHost, place_popup
+
+F = CoTokens.floating
 
 
 @pytest.fixture(scope="module")
@@ -148,3 +151,45 @@ def test_popup_flips_near_bottom(app):
     placement = place_popup(popup, anchor)
     assert placement.side.value == "top"
     assert popup.y() + 300 <= anchor.mapToGlobal(QPoint(0, 0)).y()
+
+
+def _anchor_in_middle(width: int):
+    window = QWidget()
+    window.resize(width, 400)
+    window.show()
+    screen = window.screen().availableGeometry()
+    window.move(screen.left(), screen.top())
+    anchor = QPushButton("详情", window)
+    anchor.setGeometry(width // 2 - 40, 100, 80, 32)
+    return window, anchor, screen
+
+
+def test_popup_that_cannot_shrink_moves_below(app):
+    # 离屏屏幕 800 宽，左右各只剩约 340：固定 520 宽的浮层缩不下，换到锚点下方，整块留在屏幕可用区里
+    window, anchor, screen = _anchor_in_middle(800)
+    assert screen.width() == 800
+    popup = QWidget(None, Qt.WindowType.Popup)
+    popup.setFixedSize(520, 200)
+    placement = place_popup(popup, anchor, Side.RIGHT)
+    margin = F.marginDesktop
+    assert placement.side == Side.BOTTOM
+    assert (popup.width(), popup.height()) == (520, 200)
+    assert screen.left() + margin <= popup.x() and popup.x() + popup.width() <= screen.right() + 1 - margin
+    assert popup.y() >= anchor.mapToGlobal(QPoint(0, anchor.height())).y()
+
+
+def test_popup_that_can_shrink_fits_beside_anchor(app):
+    # 有布局的浮层按可用宽度重新排版，实际大小不超过定位器给的上限
+    window, anchor, screen = _anchor_in_middle(800)
+    popup = QWidget(None, Qt.WindowType.Popup)
+    layout = QVBoxLayout(popup)
+    label = QLabel("仅在连接 Wi-Fi 时同步附件，移动网络下暂停同步，" * 6)
+    label.setWordWrap(True)
+    layout.addWidget(label)
+    placement = place_popup(popup, anchor, Side.RIGHT)
+    # 两侧都放不下原始宽度时取空间大的一侧，按那一侧的宽度换行
+    assert placement.side in (Side.LEFT, Side.RIGHT)
+    assert popup.width() <= placement.max_width
+    assert screen.left() + F.marginDesktop <= popup.x() and popup.x() + popup.width() <= screen.right() + 1 - F.marginDesktop
+    left = anchor.mapToGlobal(QPoint(0, 0)).x()
+    assert popup.x() + popup.width() <= left or popup.x() >= left + anchor.width()

@@ -34,6 +34,7 @@ void main() {
       expect(got.maxHeight, closeTo((want['maxHeight'] as num).toDouble(), 0.01), reason: name);
       expect(got.arrow, closeTo((want['arrow'] as num).toDouble(), 0.01), reason: name);
       expect(got.maxWidth, closeTo((want['maxWidth'] as num).toDouble(), 0.01), reason: name);
+      expect(got.hidden, want['hidden'], reason: name);
     }
   });
 

@@ -97,6 +97,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
     var below by remember { mutableStateOf(true) }
     var maxHeight by remember { mutableStateOf(Dp.Infinity) }
     var maxWidth by remember { mutableStateOf(Dp.Infinity) }
+    var hidden by remember { mutableStateOf(false) }
     // 统一定位规则（spec 12 §2）：下方右对齐，放不下翻到上方，两侧都不够就限高滚动；宽度不超过可用区（折叠屏上为锚点所在的一半）；四周透明边按阴影留
     val area = rememberCoFloatingArea()
     val provider = remember(density, area) {
@@ -104,6 +105,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
             below = it.side == CoFloatingSide.Bottom
             maxHeight = with(density) { it.maxHeight.toDp() }
             maxWidth = with(density) { it.maxWidth.toDp() }
+            hidden = it.hidden
         }
     }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
@@ -112,7 +114,8 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
         val gapPx = with(density) { P.anchorGap.toPx() }
         // 外面留出阴影的位置：回退实色时的阴影（elevation 30dp）画在窗口外会被裁成一块方的灰（2026-09-24 模拟器上看到）
         Box(Modifier.padding(P.fallbackElevation)) {
-        Box(
+        // 没有可用空间时（键盘盖住了锚点所在的分区）不画菜单，空间恢复后定位器重新算出位置
+        if (!hidden) Box(
             Modifier
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(1f, if (below) 0f else 1f)

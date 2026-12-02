@@ -68,7 +68,7 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
     final bounds = coFloatingBoundsOf(context, a, marginSide: _t.screenMargin);
     final style = CoTokens.type.bodyS.toTextStyle(color: CoThemeColor.of(context).onPrimary.resolve(context));
     final tp = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))
-      ..layout(maxWidth: bounds.width - 2 * pad);
+      ..layout(maxWidth: math.max(0, bounds.width - 2 * pad));
     final w = tp.width.ceilToDouble() + 2 * pad, bubbleH = tp.height.ceilToDouble() + 2 * pad;
     final placed = coFloatingPlacement(
       anchor: a,
@@ -79,13 +79,16 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
       arrowPadding: _t.radius,
       arrowHalf: _t.arrowWidth / 2,
     );
+    // 外部点击：关闭，同时让下面的页面照常收到这次点击
+    final outside = Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave()));
+    // 没有可用空间时（键盘盖住了锚点所在的分区）不画气泡，键盘收起后随 MediaQuery 重建再显示
+    if (placed.hidden) return Stack(children: [outside]);
     final above = placed.side == CoFloatingSide.top;
     final x = placed.offset.dx, arrowX = placed.arrow;
     // 气泡高度不超过所在一侧的可用高度，放不下的长文在气泡里滚动；placed.offset 是气泡本体左上角，箭头在气泡下方时整块从气泡顶开始，在上方时多出箭头高
     final h = math.min(bubbleH, placed.maxHeight);
     return Stack(children: [
-      // 外部点击：关闭，同时让下面的页面照常收到这次点击
-      Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave())),
+      outside,
       Positioned(
         left: x,
         top: above ? placed.offset.dy : placed.offset.dy - arrowH,

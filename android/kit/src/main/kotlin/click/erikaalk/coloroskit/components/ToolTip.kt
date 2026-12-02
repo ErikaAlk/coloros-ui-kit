@@ -102,7 +102,8 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
     val maxWidth = with(density) { placement?.maxWidth?.toDp() ?: (LocalWindowInfo.current.containerSize.width.toDp() - T.screenMargin * 2) }
     val maxHeight = with(density) { placement?.maxHeight?.toDp()?.plus(T.arrowHeight * 2) ?: Dp.Infinity }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = false)) {
-        BasicText(
+        // 没有可用空间时不画气泡，空间恢复后定位器重新算出位置
+        if (placement?.hidden != true) BasicText(
             text,
             Modifier
                 .graphicsLayer {

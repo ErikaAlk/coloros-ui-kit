@@ -36,9 +36,12 @@ enum class CoFloatingSide { Top, Bottom, Left, Right }
 
 enum class CoFloatingAlign { Start, Center, End }
 
-/** 定位结果：左上角、最终方位、可用高度、箭头中心在交叉轴上离浮层起边的距离、可用宽度。浮层的实际尺寸不超过可用宽高。 */
+/**
+ * 定位结果：左上角、最终方位、可用高度、箭头中心在交叉轴上离浮层起边的距离、可用宽度。浮层的实际尺寸不超过可用宽高。
+ * [hidden] 为 true 时没有可用空间（例如键盘盖住了锚点所在的折叠分区），浮层不显示，空间恢复后再显示。
+ */
 @Immutable
-data class CoFloatingPlacement(val x: Float, val y: Float, val side: CoFloatingSide, val maxHeight: Float, val arrow: Float, val maxWidth: Float)
+data class CoFloatingPlacement(val x: Float, val y: Float, val side: CoFloatingSide, val maxHeight: Float, val arrow: Float, val maxWidth: Float, val hidden: Boolean)
 
 /**
  * 锚定浮层的定位（spec 12 §2，四端同一规则）：间距 → 翻转 → 平移 → 限高 → 箭头，可用区优先。
@@ -74,9 +77,11 @@ fun coFloatingPlacement(
         need <= space(opposite) -> opposite
         else -> if (space(side) >= space(opposite)) side else opposite
     }
-    // 限高、限宽：主轴取所在一侧的空间（键盘压矮时同样缩小），交叉轴取可用区
-    val maxHeight = if (vertical) space(placed).coerceIn(0f, bounds.height) else bounds.height
-    val maxWidth = if (vertical) bounds.width else space(placed).coerceIn(0f, bounds.width)
+    // 限高、限宽：主轴取所在一侧的空间（键盘压矮时同样缩小），交叉轴取可用区；可用区被占满时为 0
+    val width = max(0f, bounds.width)
+    val height = max(0f, bounds.height)
+    val maxHeight = if (vertical) space(placed).coerceIn(0f, height) else height
+    val maxWidth = if (vertical) width else space(placed).coerceIn(0f, width)
     val w = min(content.width, maxWidth)
     val h = min(content.height, maxHeight)
     // 可用区优先：推回 [low, high] 之内
@@ -88,8 +93,8 @@ fun coFloatingPlacement(
             CoFloatingAlign.Center -> (start + end - size) / 2
             CoFloatingAlign.End -> end - size
         }
-        // 平移后与锚点保持重叠，锚点太小时重叠整个锚点；锚点落在可用区外时以可用区为准
-        val keep = min(keepOverlap, end - start)
+        // 平移后与锚点保持重叠，锚点或浮层太小时重叠其中较小的整段；锚点落在可用区外时以可用区为准
+        val keep = minOf(keepOverlap, end - start, size).coerceAtLeast(0f)
         return inside(inside(wanted, size, low, high).coerceIn(start + keep - size, end - keep), size, low, high)
     }
     val x = if (vertical) cross(anchor.left, anchor.right, w, bounds.left, bounds.right)
@@ -99,19 +104,23 @@ fun coFloatingPlacement(
     val (center, length) = if (vertical) anchor.center.x - x to w else anchor.center.y - y to h
     val inset = arrowPadding + arrowHalf
     val arrow = if (length < inset * 2) length / 2 else center.coerceIn(inset, length - inset)
-    return CoFloatingPlacement(x, y, placed, maxHeight, arrow, maxWidth)
+    return CoFloatingPlacement(x, y, placed, maxHeight, arrow, maxWidth, hidden = maxWidth <= 0f || maxHeight <= 0f)
 }
 
-/** 可用区域：窗口扣掉边缘留白；有铰链时只留锚点中心所在的那一半，并离铰链 [hingeGap]。 */
+/**
+ * 可用区域：窗口扣掉边缘留白；有铰链时只留锚点中心所在的那一半，并离铰链 [hingeGap]。
+ * 留白、键盘和铰链把这一块占满时返回宽或高为 0 的区域，不会左右或上下颠倒。
+ */
 fun coFloatingBounds(window: Rect, anchor: Rect, left: Float, top: Float, right: Float, bottom: Float, hinge: Rect? = null, hingeGap: Float = 0f): Rect {
     val area = Rect(window.left + left, window.top + top, window.right - right, window.bottom - bottom)
-    if (hinge == null) return area
-    val upright = hinge.height >= hinge.width
-    return if (upright) {
-        if (anchor.center.x <= hinge.center.x) area.copy(right = min(area.right, hinge.left - hingeGap)) else area.copy(left = max(area.left, hinge.right + hingeGap))
-    } else {
-        if (anchor.center.y <= hinge.center.y) area.copy(bottom = min(area.bottom, hinge.top - hingeGap)) else area.copy(top = max(area.top, hinge.bottom + hingeGap))
+    val half = when {
+        hinge == null -> area
+        hinge.height >= hinge.width ->
+            if (anchor.center.x <= hinge.center.x) area.copy(right = min(area.right, hinge.left - hingeGap)) else area.copy(left = max(area.left, hinge.right + hingeGap))
+        else ->
+            if (anchor.center.y <= hinge.center.y) area.copy(bottom = min(area.bottom, hinge.top - hingeGap)) else area.copy(top = max(area.top, hinge.bottom + hingeGap))
     }
+    return half.copy(right = max(half.left, half.right), bottom = max(half.top, half.bottom))
 }
 
 /**

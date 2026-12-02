@@ -53,6 +53,27 @@ class FloatingComponentTest {
     }
 
     @Test
+    fun menuHidesWhenKeyboardCoversFoldSegment() {
+        // 横向铰链在 384–400，锚点在下半屏；键盘高 400，加底部留白后下半屏没有可用空间
+        val area = CoFloatingArea(bottom = 400f, hinge = Rect(0f, 384f, 720f, 400f))
+        rule.setContent {
+            CoTheme(dark = false) {
+                CompositionLocalProvider(LocalCoFloatingArea provides area) {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.offset(300.dp, 500.dp).size(44.dp)) {
+                            CoPopupMenu(true, {}, listOf("重命名", "删除").map { CoMenuItem(it) {} })
+                        }
+                        Box(Modifier.offset(300.dp, 500.dp).size(44.dp)) { CoToolTip("长按调整顺序", true, {}) { Box(Modifier.size(44.dp)) } }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("co-popup-menu", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("co-tool-tip", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun longTipStaysAboveKeyboard() {
         val keyboard = 500f
         // 约 1300 字，自然高度远超锚点上方的可用高度

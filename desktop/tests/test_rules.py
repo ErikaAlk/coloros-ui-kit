@@ -20,6 +20,7 @@ def test_floating(case):
     want = case["expect"]
     assert (got.x, got.y, got.side.value, got.max_height, got.arrow, got.max_width) == pytest.approx(
         (want["x"], want["y"], want["side"], want["maxHeight"], want["arrow"], want["maxWidth"]))
+    assert got.hidden == want["hidden"]
 
 
 @pytest.mark.parametrize("case", DATA["hinge"], ids=lambda c: c["name"])

@@ -56,6 +56,8 @@ class Placement:
     max_height: float
     arrow: float
     max_width: float
+    # 没有可用空间时为 True，浮层不显示
+    hidden: bool
 
 
 _OPPOSITE = {Side.TOP: Side.BOTTOM, Side.BOTTOM: Side.TOP, Side.LEFT: Side.RIGHT, Side.RIGHT: Side.LEFT}
@@ -83,9 +85,10 @@ def place(anchor: Rect, width: float, height: float, bounds: Rect, side: Side = 
         placed = opposite
     else:
         placed = side if space(side) >= space(opposite) else opposite
-    # 限高、限宽：主轴取所在一侧的空间（键盘压矮时同样缩小），交叉轴取可用区
-    max_height = min(max(space(placed), 0), bounds.height) if vertical else bounds.height
-    max_width = bounds.width if vertical else min(max(space(placed), 0), bounds.width)
+    # 限高、限宽：主轴取所在一侧的空间（键盘压矮时同样缩小），交叉轴取可用区；可用区被占满时为 0
+    area_w, area_h = max(bounds.width, 0), max(bounds.height, 0)
+    max_height = min(max(space(placed), 0), area_h) if vertical else area_h
+    max_width = area_w if vertical else min(max(space(placed), 0), area_w)
     w = min(width, max_width)
     h = min(height, max_height)
 
@@ -95,8 +98,8 @@ def place(anchor: Rect, width: float, height: float, bounds: Rect, side: Side = 
 
     def cross(start: float, end: float, size: float, low: float, high: float) -> float:
         wanted = {Align.START: start, Align.CENTER: (start + end - size) / 2, Align.END: end - size}[align]
-        # 平移后与锚点保持重叠，锚点太小时重叠整个锚点；锚点落在可用区外时以可用区为准
-        keep = min(keep_overlap, end - start)
+        # 平移后与锚点保持重叠，锚点或浮层太小时重叠其中较小的整段；锚点落在可用区外时以可用区为准
+        keep = max(min(keep_overlap, end - start, size), 0)
         return inside(min(max(inside(wanted, size, low, high), start + keep - size), end - keep), size, low, high)
 
     if vertical:
@@ -109,21 +112,24 @@ def place(anchor: Rect, width: float, height: float, bounds: Rect, side: Side = 
         center, length = anchor.cy - y, h
     inset = arrow_padding + arrow_half
     arrow = length / 2 if length < inset * 2 else min(max(center, inset), length - inset)
-    return Placement(x, y, placed, max_height, arrow, max_width)
+    return Placement(x, y, placed, max_height, arrow, max_width, max_width <= 0 or max_height <= 0)
 
 
 def bounds(window: Rect, anchor: Rect, margin: tuple[float, float, float, float], hinge: Rect | None = None, hinge_gap: float = F.hingeGap) -> Rect:
-    """可用区域：窗口扣掉边缘留白（左、上、右、下）；有铰链时只留锚点所在的一半。"""
+    """可用区域：窗口扣掉边缘留白（左、上、右、下）；有铰链时只留锚点所在的一半。占满时宽或高为 0，不会颠倒。"""
     area = Rect(window.left + margin[0], window.top + margin[1], window.right - margin[2], window.bottom - margin[3])
     if hinge is None:
-        return area
-    if hinge.height >= hinge.width:
+        half = area
+    elif hinge.height >= hinge.width:
         if anchor.cx <= hinge.cx:
-            return Rect(area.left, area.top, min(area.right, hinge.left - hinge_gap), area.bottom)
-        return Rect(max(area.left, hinge.right + hinge_gap), area.top, area.right, area.bottom)
-    if anchor.cy <= hinge.cy:
-        return Rect(area.left, area.top, area.right, min(area.bottom, hinge.top - hinge_gap))
-    return Rect(area.left, max(area.top, hinge.bottom + hinge_gap), area.right, area.bottom)
+            half = Rect(area.left, area.top, min(area.right, hinge.left - hinge_gap), area.bottom)
+        else:
+            half = Rect(max(area.left, hinge.right + hinge_gap), area.top, area.right, area.bottom)
+    elif anchor.cy <= hinge.cy:
+        half = Rect(area.left, area.top, area.right, min(area.bottom, hinge.top - hinge_gap))
+    else:
+        half = Rect(area.left, max(area.top, hinge.bottom + hinge_gap), area.right, area.bottom)
+    return Rect(half.left, half.top, max(half.left, half.right), max(half.top, half.bottom))
 
 
 @dataclass(frozen=True)

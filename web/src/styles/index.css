@@ -4,6 +4,8 @@
 @source '../';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* 下划线输入框的标签上浮：前面的输入框获得焦点、有内容或被浏览器自动填充时 */
+@custom-variant floated (&:is(.peer:focus ~ *, .peer:not(:placeholder-shown) ~ *, .peer:autofill ~ *));
 
 /* 密度变量：默认键鼠（desktop.*），触控用 COUI 原尺寸。组件只引用 --co-d-*。 */
 :root {
@@ -14,6 +16,11 @@
   --co-d-icon-button: var(--co-desktop-icon-button);
   --co-d-icon: var(--co-desktop-icon);
   --co-d-input: var(--co-desktop-input-height);
+  /* 下划线输入框：文字距顶（给上浮标签留位）、文字距下划线、上浮标签距顶、聚焦线粗细 */
+  --co-d-field-top: 22px;
+  --co-d-field-bottom: 6px;
+  --co-d-field-label-top: 4px;
+  --co-d-field-focus: var(--co-desktop-focus-width);
   --co-d-row: var(--co-desktop-row);
   --co-d-menu-item: var(--co-desktop-menu-item);
   --co-d-menu-min: var(--co-desktop-menu-min);
@@ -48,6 +55,10 @@
     --co-d-icon-button: var(--co-top-bar-button-size);
     --co-d-icon: var(--co-top-bar-icon-size);
     --co-d-input: var(--co-button-large-height);
+    --co-d-field-top: calc(var(--co-input-hint-top) + 15px);
+    --co-d-field-bottom: var(--co-input-padding-v);
+    --co-d-field-label-top: calc(var(--co-input-hint-top) - 2px);
+    --co-d-field-focus: var(--co-input-line-focus-width);
     --co-d-row: var(--co-list-item-min-height);
     --co-d-menu-item: var(--co-popup-menu-item-min-height);
     --co-d-menu-min: var(--co-popup-menu-min-width);
