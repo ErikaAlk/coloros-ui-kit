@@ -24,7 +24,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build --output-dir dist/storybook --disable-telemetry",
     "accept": "playwright test",
-    "penpot:verify": "node scripts/verify-penpot.mjs"
+    "penpot:verify": "node scripts/verify-penpot.mjs",
+    "registry:verify": "node scripts/verify-registry.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

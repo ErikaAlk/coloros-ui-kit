@@ -10,23 +10,47 @@ ColorOS 17 设计库的 React 组件。交互行为用 Radix UI 和 Floating UI�
 - `[data-theme-color="orange"]` 等选择器切换 COUI 主题色；
 - `@theme inline` 把颜色、字阶、圆角、断点、缓动登记给 Tailwind，并映射 shadcn 的语义名（`bg-background`、`text-muted-foreground`、`ring` 等），拷来的 shadcn 组件也能直接用 COUI 颜色。
 
-应用的入口样式写：
-
-```css
-@import 'tailwindcss';
-@import './coloros/tokens.g.css';
-```
-
-再参照 `src/styles/index.css` 带上密度变量、`co-press`、`co-state`、`co-float` 等工具类和减少动态效果规则。深色由 `<html class="dark">` 切换。
+`src/styles/index.css` 在 token 之上加了密度变量、`co-press`、`co-state`、`co-float` 等工具类和减少动态效果规则。深色由 `<html class="dark">` 切换。
 
 ## 拷入组件
 
-```bash
-npm run registry            # 生成 dist/r/*.json
-npx shadcn add <注册表地址>/coloros-base.json <注册表地址>/button.json
-```
+组件按 shadcn/ui 的注册表分发，交互层是 Radix UI。
 
-`coloros-base` 带 token、`cn`、动效与定位规则、窗口分级；其余组件按需加入。
+1. 在设计库生成注册表，把 `dist/r/` 放到应用能访问的地址（本机开发可以用任意静态文件服务）：
+
+   ```bash
+   npm run registry            # 生成 dist/r/registry.json 与每个组件的 JSON
+   ```
+
+2. 应用按 shadcn 的 Vite 安装步骤准备好 Tailwind CSS 4 和 `@` 别名后，用 Radix 底层初始化。组件源码里用的是 Radix 的 `asChild`，`--base base` 会把它改写成 Base UI 的 `render`，类型检查不能通过：
+
+   ```bash
+   npx shadcn@4.23.1 init --base radix --preset nova
+   ```
+
+3. 在应用的 `components.json` 里登记 `@coloros`，组件之间的依赖都写成 `@coloros/…`，不登记就会报 `Unknown registry "@coloros"`：
+
+   ```json
+   "registries": {
+     "@coloros": "<注册表地址>/{name}.json"
+   }
+   ```
+
+4. 安装。`coloros-base` 带 token、`cn`、动效与定位规则、窗口分级，会替换 shadcn 初始化生成的 `lib/utils.ts`；`button` 会替换初始化生成的按钮，所以加 `--overwrite`：
+
+   ```bash
+   npx shadcn@4.23.1 add @coloros/coloros-base @coloros/button @coloros/time-field --overwrite
+   ```
+
+   全部组件：`coloros-base icon progress button controls field time-field list dialog panel menu popover toaster sortable-list chart shell showcase`。
+
+5. 应用入口样式只引用设计库的样式（它已经引入 Tailwind 和 token），换掉 shadcn 初始化写入的主题：
+
+   ```css
+   @import './styles/coloros/index.css';
+   ```
+
+`npm run registry:verify` 按以上步骤新建一个 Vite + React + TypeScript 工程，从本地注册表安装全部组件，再运行 `tsc -b` 与 `vite build`（需要联网下载 npm 包）。
 
 | 组件 | 文件 |
 |---|---|
