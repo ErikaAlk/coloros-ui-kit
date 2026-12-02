@@ -2,9 +2,8 @@ import { Dialog } from 'radix-ui';
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useTransform, type ValueAnimationTransition } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReturnFocus } from '@/hooks/use-return-focus';
-import { coWindowClass } from '@/hooks/use-window-class';
 import { CoTokens } from '@/lib/coloros/tokens.g';
-import { coPanelSpring, springOptions, useCoTransition } from '@/lib/motion';
+import { coPanelSpring, springOptions, useCoTransition, useMediaQuery } from '@/lib/motion';
 import { Button } from './button';
 
 const P = CoTokens.panel;
@@ -32,33 +31,31 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
   const drag = useDragControls();
   const y = useMotionValue(0);
   const card = useRef<HTMLDivElement>(null);
-  const [sheet, setSheet] = useState(() => coWindowClass(window.innerWidth) === 'compact');
-  const [armed, setArmed] = useState(false);
+  // 服务端渲染与水合时按非紧凑处理，挂载后按实际窗口宽度切换
+  const sheet = useMediaQuery(`(width < ${CoTokens.layout.medium}px)`);
+  // 有未保存改动时第一次关闭只提示，提示写的是用户刚才用的那个关闭方式
+  const [armed, setArmed] = useState<string | null>(null);
+  const source = useRef<keyof typeof again>('button');
   const focus = useReturnFocus();
   const scrim = useTransform(y, (value) => 1 - Math.min(1, Math.max(0, value) / (card.current?.offsetHeight ?? 1)));
 
   useEffect(() => {
-    const update = () => setSheet(coWindowClass(window.innerWidth) === 'compact');
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-
-  useEffect(() => {
     if (open) {
       y.set(0);
-      setArmed(false);
+      setArmed(null);
     }
   }, [open, y]);
 
-  const request = () => {
-    if (dirty && !armed) {
-      setArmed(true);
+  const again = { drag: '再次下拉关闭', escape: '再按一次 Esc 关闭', outside: '再点一次空白处关闭', button: `再点一次“${dismissLabel}”关闭` };
+  const request = (from: keyof typeof again = source.current) => {
+    if (dirty && armed === null) {
+      setArmed(again[from]);
       return false;
     }
     onOpenChange(false);
     return true;
   };
-  const ratio = () => Math.min(1, (card.current?.offsetHeight ?? window.innerHeight) / window.innerHeight);
+  const ratio = () => (card.current ? Math.min(1, card.current.offsetHeight / window.innerHeight) : 1);
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (next ? onOpenChange(true) : request())}>
@@ -71,7 +68,19 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
               </motion.div>
             </Dialog.Overlay>
             <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center medium:items-center medium:p-6">
-              <Dialog.Content asChild forceMount aria-describedby={undefined} onOpenAutoFocus={focus.remember} onCloseAutoFocus={focus.restore}>
+              <Dialog.Content
+                asChild
+                forceMount
+                aria-describedby={undefined}
+                onOpenAutoFocus={focus.remember}
+                onCloseAutoFocus={focus.restore}
+                onEscapeKeyDown={() => {
+                  source.current = 'escape';
+                }}
+                onPointerDownOutside={() => {
+                  source.current = 'outside';
+                }}
+              >
                 <motion.div
                   className="flex w-full justify-center"
                   initial={sheet ? { y: '100%' } : { opacity: 0, scale: CoTokens.dialog.enterScale }}
@@ -92,7 +101,7 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                   onDragEnd={(_, info) => {
                     const height = card.current?.offsetHeight ?? 1;
                     const leaving = info.velocity.y > G.dismissVelocity || info.offset.y > height / 2;
-                    if (leaving && request()) return;
+                    if (leaving && request('drag')) return;
                     if (reduced) y.set(0);
                     else animate(y, 0, { ...settle, velocity: info.velocity.y });
                   }}
@@ -108,7 +117,13 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                   </div>
                   <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-2 medium:pt-4">
                     <Dialog.Close asChild>
-                      <Button variant="text" className="justify-self-start px-2">
+                      <Button
+                        variant="text"
+                        className="justify-self-start px-2"
+                        onClick={() => {
+                          source.current = 'button';
+                        }}
+                      >
                         {dismissLabel}
                       </Button>
                     </Dialog.Close>
@@ -122,7 +137,7 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                     )}
                   </div>
                   <p role="status" className="text-center text-d-meta text-label2 empty:hidden">
-                    {armed ? (sheet ? '再次下拉关闭' : '再按一次 Esc 关闭') : ''}
+                    {armed ?? ''}
                   </p>
                   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-2 pb-6">{children}</div>
                   {footer ? <div className="flex gap-2 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] *:flex-1">{footer}</div> : null}

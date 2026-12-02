@@ -118,14 +118,35 @@ test.describe('弹层', () => {
     }
   });
 
-  test('未保存的面板第一次 Esc 只提示', async ({ page }) => {
-    await open(page, story('浮层-弹层--未保存的面板'), 'light');
-    await settle(page);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('[data-slot=panel]')).toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: /关闭/ })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('[data-slot=panel]')).toHaveCount(0);
+  test('未保存的面板第一次关闭只提示，提示与关闭方式一致', async ({ page }, info) => {
+    const panel = page.locator('[data-slot=panel]');
+    const hint = page.locator('[data-slot=panel] [role=status]');
+    const attempts: [string, () => Promise<void>][] = [
+      ['再按一次 Esc 关闭', () => page.keyboard.press('Escape')],
+      ['再点一次“取消”关闭', () => page.getByRole('button', { name: '取消' }).click()],
+      ['再点一次空白处关闭', () => page.mouse.click(4, 4)],
+    ];
+    if (info.project.name === 'phone') {
+      attempts.push([
+        '再次下拉关闭',
+        async () => {
+          const b = await box(page, '[data-slot=panel]');
+          await page.mouse.move(b.x + b.width / 2, b.y + 14);
+          await page.mouse.down();
+          for (let i = 1; i <= 10; i += 1) await page.mouse.move(b.x + b.width / 2, b.y + 14 + i * 30);
+          await page.mouse.up();
+        },
+      ]);
+    }
+    for (const [text, attempt] of attempts) {
+      await open(page, story('浮层-弹层--未保存的面板'), 'light');
+      await settle(page);
+      await attempt();
+      await expect(panel).toBeVisible();
+      await expect(hint).toHaveText(text);
+      await attempt();
+      await expect(panel).toHaveCount(0);
+    }
   });
 
   test('四角与中间的气泡都留在可视区，箭头指向锚点', async ({ page }, info) => {

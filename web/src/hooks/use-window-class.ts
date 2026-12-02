@@ -20,7 +20,8 @@ export function coListPaneWidth(total: number): number {
 
 /** 按容器实际宽度判断分级；不传容器时按窗口客户区。 */
 export function useCoWindowClass(container?: RefObject<HTMLElement | null>): { width: number; windowClass: CoWindowClass } {
-  const [width, setWidth] = useState(() => window.innerWidth);
+  // 服务端渲染与水合时宽度记为 0（紧凑），挂载后在绘制前换成实际宽度
+  const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const el = container?.current ?? document.documentElement;
     const observer = new ResizeObserver(() => setWidth(el.clientWidth));

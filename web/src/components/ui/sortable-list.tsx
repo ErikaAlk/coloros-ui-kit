@@ -12,10 +12,18 @@ import { Menu } from './menu';
 
 const D = CoTokens.drag;
 
-const bakedSpring = (name: string) => {
-  const style = getComputedStyle(document.documentElement);
-  return { easing: style.getPropertyValue(`${name}-ease`), duration: Number.parseFloat(style.getPropertyValue(`${name}-duration`)) };
-};
+type Baked = { easing: string; duration: number };
+
+/** 生成器烘好的弹簧曲线与时长，只能在挂载后从样式表读取。 */
+function useBaked(): { settle: Baked; shift: Baked; edge: number } | null {
+  const [baked, setBaked] = useState<{ settle: Baked; shift: Baked; edge: number } | null>(null);
+  useEffect(() => {
+    const style = getComputedStyle(document.documentElement);
+    const read = (name: string) => ({ easing: style.getPropertyValue(`${name}-ease`), duration: Number.parseFloat(style.getPropertyValue(`${name}-duration`)) });
+    setBaked({ settle: read('--co-drag-settle'), shift: read('--co-drag-shift'), edge: Math.min(0.3, D.edge / window.innerHeight) });
+  }, []);
+  return baked;
+}
 
 export type SortableItem = { id: string; label: string };
 
@@ -39,6 +47,7 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
 /** 拖拽排序：手柄按下即拖；整行触控长按 250ms 起拖；键盘在手柄上按空格提起、方向键移动、空格放下、Esc 取消；“更多”菜单提供不用拖动的移动方式。 */
 export function SortableList<T extends SortableItem>({ label, items, onReorder, renderItem, disabled = false, className }: SortableListProps<T>) {
   const reduced = useCoReducedMotion();
+  const baked = useBaked();
   const [announcement, setAnnouncement] = useState('');
   // 触屏长按起拖后，手指再移动时浏览器会接管成页面滚动并取消指针事件；起拖期间拦下 touchmove
   const active = useRef(false);
@@ -76,8 +85,8 @@ export function SortableList<T extends SortableItem>({ label, items, onReorder, 
       ]}
       plugins={(defaults) => [
         ...defaults,
-        AutoScroller.configure({ threshold: { x: 0, y: Math.min(0.3, D.edge / window.innerHeight) } }),
-        Feedback.configure({ dropAnimation: reduced ? null : bakedSpring('--co-drag-settle') }),
+        AutoScroller.configure({ threshold: { x: 0, y: baked?.edge ?? 0 } }),
+        Feedback.configure({ dropAnimation: reduced || !baked ? null : baked.settle }),
         Accessibility.configure({
           screenReaderInstructions: { draggable: '按空格提起，用方向键移动，再按空格放下，按 Esc 取消' },
           announcements: {
@@ -102,7 +111,7 @@ export function SortableList<T extends SortableItem>({ label, items, onReorder, 
     >
       <ul data-slot="sortable-list" aria-label={label} className={cn('co-smooth relative m-0 list-none overflow-clip rounded-[var(--co-d-card-radius)] bg-card p-0', className)}>
         {items.map((item, index) => (
-          <Row key={item.id} item={item} index={index} count={items.length} disabled={disabled} reduced={reduced} onMove={move}>
+          <Row key={item.id} item={item} index={index} count={items.length} disabled={disabled} shift={reduced ? null : (baked?.shift ?? null)} onMove={move}>
             {renderItem}
           </Row>
         ))}
@@ -119,7 +128,7 @@ function Row<T extends SortableItem>({
   index,
   count,
   disabled,
-  reduced,
+  shift,
   onMove,
   children,
 }: {
@@ -127,7 +136,7 @@ function Row<T extends SortableItem>({
   index: number;
   count: number;
   disabled: boolean;
-  reduced: boolean;
+  shift: Baked | null;
   onMove: (from: number, to: number) => void;
   children: SortableListProps<T>['renderItem'];
 }) {
@@ -135,7 +144,7 @@ function Row<T extends SortableItem>({
     id: item.id,
     index,
     disabled,
-    transition: reduced ? null : { ...bakedSpring('--co-drag-shift'), idle: true },
+    transition: shift ? { ...shift, idle: true } : null,
   });
   const lifted = isDragging || isDropping;
   return (

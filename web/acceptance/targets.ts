@@ -17,7 +17,8 @@ export function storyTargets(): Target[] {
   if (!existsSync(index)) throw new Error('先运行 npm run build-storybook');
   const { entries } = JSON.parse(readFileSync(index, 'utf8')) as { entries: Record<string, StoryEntry> };
   return Object.values(entries)
-    .filter((entry) => entry.type === 'story')
+    // “工程/”下是验收用的检查页（如服务端渲染），由各自的检查打开，不参与外观验收
+    .filter((entry) => entry.type === 'story' && !entry.title.startsWith('工程/'))
     .map((entry) => ({
       name: `${entry.title.replaceAll('/', '-')}-${entry.name}`,
       url: `/iframe.html?id=${encodeURIComponent(entry.id)}&viewMode=story`,
