@@ -1,6 +1,19 @@
 package click.erikaalk.coloroskit.components
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import click.erikaalk.coloroskit.findActivity
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
@@ -99,8 +112,34 @@ fun coFloatingBounds(window: Rect, anchor: Rect, left: Float, top: Float, right:
 }
 
 /**
+ * 窗口里浮层不能用的部分：[left]…[bottom] 是系统栏、刘海与键盘占的像素（`WindowInsets.safeDrawing`），
+ * [hinge] 是折叠铰链在窗口里的像素矩形，没有就是 null。用 [rememberCoFloatingArea] 取当前值。
+ */
+@Immutable
+data class CoFloatingArea(val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f, val hinge: Rect? = null) {
+    /** 浮层的可用区域：再扣掉 COUI 边缘留白，有铰链时只留锚点那一半（[coFloatingBounds]）。 */
+    fun bounds(window: Size, anchor: Rect, side: Float, top: Float, bottom: Float, hingeGap: Float): Rect =
+        coFloatingBounds(Rect(0f, 0f, window.width, window.height), anchor, left + side, this.top + top, right + side, this.bottom + bottom, hinge, hingeGap)
+}
+
+/** 当前窗口的系统栏、刘海、键盘与折叠铰链，键盘弹起、展开或折叠时更新。 */
+@Composable
+fun rememberCoFloatingArea(): CoFloatingArea {
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val safe = WindowInsets.safeDrawing
+    val activity = LocalContext.current.findActivity()
+    val layout by remember(activity) { activity?.let { WindowInfoTracker.getOrCreate(it).windowLayoutInfo(it) } ?: flowOf(null) }.collectAsState(initial = null)
+    val hinge = layout?.displayFeatures?.filterIsInstance<FoldingFeature>()?.firstOrNull { it.isSeparating }?.bounds
+    return CoFloatingArea(
+        safe.getLeft(density, direction).toFloat(), safe.getTop(density).toFloat(), safe.getRight(density, direction).toFloat(), safe.getBottom(density).toFloat(),
+        hinge?.let { Rect(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) },
+    )
+}
+
+/**
  * 给 [androidx.compose.ui.window.Popup] 用的定位器。[outset] 是内容四周为阴影留的透明边，定位按里面的卡片算。
- * [hinge] 为折叠铰链在窗口里的像素矩形（`WindowLayoutInfo` 的 FoldingFeature.bounds），没有就传 null。
+ * [area] 为系统栏、键盘与折叠铰链（[rememberCoFloatingArea]），浮层不落到键盘后面、不跨铰链。
  */
 class CoFloatingPositionProvider(
     private val density: Density,
@@ -108,18 +147,14 @@ class CoFloatingPositionProvider(
     private val align: CoFloatingAlign = CoFloatingAlign.Center,
     private val gap: Dp = F.gap,
     private val outset: Dp = F.gap * 0f,
-    private val hinge: Rect? = null,
+    private val area: CoFloatingArea = CoFloatingArea(),
     private val onPlaced: (CoFloatingPlacement) -> Unit = {},
 ) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset = with(density) {
         val room = outset.toPx()
         val content = Size(popupContentSize.width - room * 2, popupContentSize.height - room * 2)
         val anchor = Rect(anchorBounds.left.toFloat(), anchorBounds.top.toFloat(), anchorBounds.right.toFloat(), anchorBounds.bottom.toFloat())
-        val window = windowSize.toSize()
-        val bounds = coFloatingBounds(
-            Rect(0f, 0f, window.width, window.height), anchor,
-            F.marginSide.toPx(), F.marginTop.toPx(), F.marginSide.toPx(), F.marginBottom.toPx(), hinge, F.hingeGap.toPx(),
-        )
+        val bounds = area.bounds(windowSize.toSize(), anchor, F.marginSide.toPx(), F.marginTop.toPx(), F.marginBottom.toPx(), F.hingeGap.toPx())
         val mirrored = if (layoutDirection == LayoutDirection.Rtl) when (align) {
             CoFloatingAlign.Start -> CoFloatingAlign.End
             CoFloatingAlign.End -> CoFloatingAlign.Start

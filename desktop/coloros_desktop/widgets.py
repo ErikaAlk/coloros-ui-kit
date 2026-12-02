@@ -135,7 +135,6 @@ class ToastHost(QObject):
 
     def __init__(self, window: QWidget):
         super().__init__(window)
-        self.window = window
         self.cards: list[_ToastCard] = []
         self.hovered = False
         self.timer = QTimer(self)
@@ -148,6 +147,11 @@ class ToastHost(QObject):
         self.leave.setInterval(CoTokens.motion.duration.moment)
         self.leave.timeout.connect(self._check_hover)
         window.installEventFilter(self)
+
+    @property
+    def window(self) -> QWidget:
+        # 窗口经 Qt 的父子关系取，不在 Python 里另存引用：窗口拥有本对象，再反过来引用窗口会成环，窗口关掉后也释放不了
+        return self.parent()
 
     def eventFilter(self, obj: QObject, e: QEvent) -> bool:
         if obj is self.window:

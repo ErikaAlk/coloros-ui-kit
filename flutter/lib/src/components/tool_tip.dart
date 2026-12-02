@@ -7,6 +7,7 @@ import '../runtime.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
+import 'floating.dart';
 
 final _t = CoTokens.toolTip;
 
@@ -61,17 +62,25 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
   @override
   Widget build(BuildContext context) {
     final dark = CoTheme.darkOf(context);
-    final screen = MediaQuery.sizeOf(context);
-    final pad = _t.padding, arrowH = _t.arrowHeight, margin = _t.screenMargin;
+    final pad = _t.padding, arrowH = _t.arrowHeight;
+    final a = widget.anchor;
+    // 统一定位规则（spec 12 §2）：可用区扣掉系统栏、键盘与左右 16dp，折叠屏只用锚点所在的一半；箭尖贴锚点，间距就是箭头高
+    final bounds = coFloatingBoundsOf(context, a, marginSide: _t.screenMargin);
     final style = CoTokens.type.bodyS.toTextStyle(color: CoThemeColor.of(context).onPrimary.resolve(context));
     final tp = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))
-      ..layout(maxWidth: screen.width - 2 * margin - 2 * pad);
+      ..layout(maxWidth: bounds.width - 2 * pad);
     final w = tp.width.ceilToDouble() + 2 * pad, bubbleH = tp.height.ceilToDouble() + 2 * pad;
-    final a = widget.anchor;
-    final above = a.top - bubbleH - arrowH >= MediaQuery.paddingOf(context).top;
-    final x = (a.center.dx - w / 2).clamp(margin, math.max(margin, screen.width - margin - w)).toDouble();
-    final edge = _t.radius + _t.arrowWidth / 2;
-    final arrowX = (a.center.dx - x).clamp(edge, math.max(edge, w - edge)).toDouble();
+    final placed = coFloatingPlacement(
+      anchor: a,
+      content: Size(w, bubbleH),
+      bounds: bounds,
+      side: CoFloatingSide.top,
+      gap: arrowH,
+      arrowPadding: _t.radius,
+      arrowHalf: _t.arrowWidth / 2,
+    );
+    final above = placed.side == CoFloatingSide.top;
+    final x = placed.offset.dx, arrowX = placed.arrow;
     return Stack(children: [
       // 外部点击：关闭，同时让下面的页面照常收到这次点击
       Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave())),

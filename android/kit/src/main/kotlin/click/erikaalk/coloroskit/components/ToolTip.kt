@@ -90,7 +90,8 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
     val density = LocalDensity.current
     var above by remember { mutableStateOf(true) }
     var arrowX by remember { mutableFloatStateOf(0f) }
-    val provider = remember(density) { TipPosition(density) { a, x -> above = a; arrowX = x } }
+    val area = rememberCoFloatingArea()
+    val provider = remember(density, area) { TipPosition(density, area) { a, x -> above = a; arrowX = x } }
     val shape = remember(above, arrowX) { TipShape(above, arrowX) }
     val maxWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } - T.screenMargin * 2
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = false)) {
@@ -114,16 +115,13 @@ private fun ToolTipPopup(text: String, visible: Boolean, onDismissRequest: () ->
 }
 
 /** 气泡在锚点上方居中（放不下就下方），左右离屏幕边至少 16dp；箭头 x 限制在圆角以内。 */
-private class TipPosition(private val d: Density, private val onPlace: (Boolean, Float) -> Unit) : PopupPositionProvider {
+private class TipPosition(private val d: Density, private val area: CoFloatingArea, private val onPlace: (Boolean, Float) -> Unit) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val arrowH = with(d) { T.arrowHeight.toPx() }
         val anchor = Rect(anchorBounds.left.toFloat(), anchorBounds.top.toFloat(), anchorBounds.right.toFloat(), anchorBounds.bottom.toFloat())
         // 统一定位规则（spec 12 §2）。箭尖贴锚点，间距就是箭头高；弹窗上下各留了一份箭头高
         val placement = with(d) {
-            val bounds = coFloatingBounds(
-                Rect(0f, 0f, windowSize.width.toFloat(), windowSize.height.toFloat()), anchor,
-                T.screenMargin.toPx(), F.marginTop.toPx(), T.screenMargin.toPx(), F.marginBottom.toPx(),
-            )
+            val bounds = area.bounds(Size(windowSize.width.toFloat(), windowSize.height.toFloat()), anchor, T.screenMargin.toPx(), F.marginTop.toPx(), F.marginBottom.toPx(), F.hingeGap.toPx())
             coFloatingPlacement(
                 anchor, Size(popupContentSize.width.toFloat(), popupContentSize.height - arrowH * 2), bounds, CoFloatingSide.Top, CoFloatingAlign.Center,
                 arrowH, F.minHeight.toPx(), F.keepOverlap.toPx(), T.radius.toPx(), T.arrowWidth.toPx() / 2,

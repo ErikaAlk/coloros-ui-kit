@@ -105,8 +105,9 @@ Rect coFloatingBounds(Rect window, Rect anchor, EdgeInsets margin, {Rect? hinge,
       : Rect.fromLTRB(area.left, math.max(area.top, hinge.bottom + gap), area.right, area.bottom);
 }
 
-/// 当前窗口的可用区域：COUI 边缘留白加系统安全区，并避开铰链。
-Rect coFloatingBoundsOf(BuildContext context, Rect anchor) {
+/// 当前窗口的可用区域：COUI 边缘留白加系统安全区与键盘，并避开铰链。[marginSide] 为左右留白，默认取 floating.marginSide。
+Rect coFloatingBoundsOf(BuildContext context, Rect anchor, {double? marginSide}) {
+  final side = marginSide ?? _f.marginSide;
   final mq = MediaQuery.of(context);
   Rect? hinge;
   for (final feature in mq.displayFeatures) {
@@ -116,7 +117,7 @@ Rect coFloatingBoundsOf(BuildContext context, Rect anchor) {
   return coFloatingBounds(
     Offset.zero & mq.size,
     anchor,
-    EdgeInsets.fromLTRB(v.left + _f.marginSide, v.top + _f.marginTop, v.right + _f.marginSide, math.max(v.bottom, mq.viewInsets.bottom) + _f.marginBottom),
+    EdgeInsets.fromLTRB(v.left + side, v.top + _f.marginTop, v.right + side, math.max(v.bottom, mq.viewInsets.bottom) + _f.marginBottom),
     hinge: hinge,
   );
 }
