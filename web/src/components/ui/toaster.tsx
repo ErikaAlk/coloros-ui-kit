@@ -119,14 +119,22 @@ type Options = Pick<ExternalToast, 'id' | 'description' | 'duration' | 'onDismis
  * 每条打开着的提示对应一项：id 是调用方使用的公开 id，key 是交给 Sonner 的内部 id，同时用作卡片的类名。
  * 同一公开 id 在提示打开期间原位更新（进行中换成成功或失败）；关闭后再用它打开时换一个新的 key，作为新的一条出现在最前面，
  * 旧卡片的退场与卸载只影响旧的一项。key 由计数生成，和公开 id 的类型、内容无关。
+ *
+ * 关闭一律先经过 close：先记下关闭方式、移出计时队列并通知 Sonner，再执行调用方的回调。回调里卸载容器或抛出异常时，
+ * 卡片已在关闭途中；同一条只关闭一次，调用方的回调也只执行一次。
  */
 type Entry = {
   id: Id;
   key: string;
   left: number | null;
   onAutoClose?: ExternalToast['onAutoClose'];
-  /** 已通过操作按钮关闭。 */
-  acted?: boolean;
+  /**
+   * 关闭方式：到时（auto）、点操作按钮（action）、滑走、点关闭或程序关闭（dismiss）、进行中的文案回调出错（abandon）。
+   * 与 Sonner 一致，只有 dismiss 会调用 onDismiss。
+   */
+  closed?: 'auto' | 'action' | 'dismiss' | 'abandon';
+  /** 已调用过 onDismiss。 */
+  notified?: boolean;
 };
 /** 打开着的提示，到时、关闭或点操作按钮后移出。 */
 const queue: Entry[] = [];
@@ -168,12 +176,10 @@ function tick(now: number) {
     if (!paused()) {
       for (const entry of shown()) {
         // 同一帧里前面提示的回调可能已关闭这一条，或用相同 id 重新打开（队列里换成了新的一项），这一项就不再计时
-        if (entry.left === null || !queue.includes(entry)) continue;
+        if (entry.left === null || entry.closed) continue;
         entry.left -= elapsed;
         if (entry.left <= 0) {
-          entry.left = null;
-          forget(entry);
-          sonner.dismiss(entry.key);
+          close(entry, 'auto');
           entry.onAutoClose?.({ id: entry.id });
         }
       }
@@ -184,10 +190,13 @@ function tick(now: number) {
   }
 }
 
-/** 按项移除：旧卡片的关闭回调晚于同 id 重新打开时，不会把新的一项移走。 */
-function forget(entry: Entry) {
+/** 记下关闭方式，按项移出计时队列（旧卡片的关闭晚于同 id 重新打开时，不会把新的一项移走），再通知 Sonner 关闭这张卡片。 */
+function close(entry: Entry, how: NonNullable<Entry['closed']>) {
+  entry.closed = how;
+  entry.left = null;
   const at = queue.indexOf(entry);
   if (at >= 0) queue.splice(at, 1);
+  sonner.dismiss(entry.key);
 }
 
 function settle(entry: Entry, options?: Options): ExternalToast {
@@ -197,20 +206,22 @@ function settle(entry: Entry, options?: Options): ExternalToast {
     id: entry.key,
     className: entry.key,
     duration: Number.POSITIVE_INFINITY,
-    // 先关掉这一条再执行调用方的操作：操作里卸载容器或抛出异常时，卡片和计时项都已移除，不会留下关不掉的旧提示。
-    // Sonner 点操作按钮关闭时不调 onDismiss，这里保持一致
+    // 快速连点时，第一下之后这一条已关闭，后面几下不再执行操作
     action: action && {
       label: action.label,
       onClick: () => {
-        entry.acted = true;
-        forget(entry);
-        sonner.dismiss(entry.key);
+        if (entry.closed) return;
+        close(entry, 'action');
         action.onClick();
       },
     },
+    // Sonner 滑走时先调这里，回调返回后才继续关闭；点关闭按钮或程序关闭时在关闭途中调这里。
+    // 两种情况都先关掉这一条，再调用一次调用方的 onDismiss；到时或点操作按钮关闭后 Sonner 调到这里时直接返回
     onDismiss: (t) => {
-      forget(entry);
-      if (!entry.acted) onDismiss?.({ ...t, id: entry.id });
+      if (entry.notified || (entry.closed && entry.closed !== 'dismiss')) return;
+      entry.notified = true;
+      if (!entry.closed) close(entry, 'dismiss');
+      onDismiss?.({ ...t, id: entry.id });
     },
   };
 }
@@ -228,6 +239,7 @@ function fresh(): Id {
  * 显示成功后才写入计时队列，显示出错时队列里不留下这一项。
  */
 function present(show: (message: string, data: ExternalToast) => Id, message: string, entry: Entry, options: Options | undefined, left: number | null) {
+  if (entry.closed) throw new Error(`轻提示 ${String(entry.id)} 已关闭，不能再显示内容`);
   show(message, settle(entry, options));
   entry.left = left;
   entry.onAutoClose = options?.onAutoClose ?? entry.onAutoClose;
@@ -244,29 +256,43 @@ function open(show: (message: string, data: ExternalToast) => Id, message: strin
   return entry;
 }
 
+type PromiseText<R> = { loading: string; success: string | ((value: R) => string); error: string | ((error: unknown) => string) };
+
+/**
+ * 把进行中的一条换成结果。发起时的那一条已被关闭（包括之后有新提示用了同一 id）时不显示结果；
+ * 文案回调里关闭了它时同样不显示；文案回调抛出异常时关闭这一条，避免一直显示进行中，异常照常上报。
+ */
+function conclude<R>(entry: Entry, result: PromiseSettledResult<R>, text: PromiseText<R>) {
+  if (entry.closed) return;
+  let message: string | undefined;
+  try {
+    if (result.status === 'fulfilled') message = typeof text.success === 'function' ? text.success(result.value) : text.success;
+    else message = typeof text.error === 'function' ? text.error(result.reason) : text.error;
+  } finally {
+    if (message === undefined && !entry.closed) close(entry, 'abandon');
+  }
+  if (entry.closed) return;
+  if (result.status === 'fulfilled') present(sonner.success, message, entry, undefined, N.duration);
+  else present(sonner.error, message, entry, undefined, T.durationError);
+}
+
 export const toast = {
   show: (message: string, options?: Options) => open(sonner, message, options, N.duration).id,
   success: (message: string, options?: Options) => open(sonner.success, message, options, N.duration).id,
   error: (message: string, options?: Options) => open(sonner.error, message, options, T.durationError).id,
   loading: (message: string, options?: Options) => open(sonner.loading, message, options, null).id,
   dismiss: (id?: Id) => {
-    for (const entry of queue.filter((e) => id === undefined || e.id === id)) {
-      forget(entry);
-      sonner.dismiss(entry.key);
-    }
+    for (const entry of queue.filter((e) => id === undefined || e.id === id)) close(entry, 'dismiss');
   },
   /**
    * 进行中到成功或失败：同一条原位切换，停留时间从切换时算起；进行中至少显示 loadingMin，避免闪一下就换状态。
-   * 结果只更新发起时打开的那一条，它已被关闭（包括之后有新提示用了同一 id）时不再显示结果。
-   * 返回值与原操作一致：成功时给出原来的值，失败时交还原来的错误。
+   * 返回值与原操作一致：成功时给出原来的值，失败时交还原来的错误。切换在单独的微任务里进行，
+   * 文案回调抛出的异常作为未处理异常上报，不改变交还调用方的结果。
    */
-  promise: async <R,>(work: Promise<R>, text: { loading: string; success: string | ((value: R) => string); error: string | ((error: unknown) => string) }): Promise<R> => {
+  promise: async <R,>(work: Promise<R>, text: PromiseText<R>): Promise<R> => {
     const entry = open(sonner.loading, text.loading, undefined, null);
-    const [result] = await Promise.all([Promise.allSettled([work]), new Promise((done) => setTimeout(done, T.loadingMin))]);
-    if (queue.includes(entry)) {
-      if (result[0].status === 'fulfilled') present(sonner.success, typeof text.success === 'function' ? text.success(result[0].value) : text.success, entry, undefined, N.duration);
-      else present(sonner.error, typeof text.error === 'function' ? text.error(result[0].reason) : text.error, entry, undefined, T.durationError);
-    }
+    const [[result]] = await Promise.all([Promise.allSettled([work]), new Promise((done) => setTimeout(done, T.loadingMin))]);
+    queueMicrotask(() => conclude(entry, result, text));
     return work;
   },
 };

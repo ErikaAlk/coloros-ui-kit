@@ -632,6 +632,141 @@ test.describe('轻提示', () => {
     await expect(cards.filter({ hasText: '常驻' })).toHaveCount(10);
   });
 
+  test('快速双击操作按钮，操作只执行一次，第一次出错也一样', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id: string; duration: number; action: { label: string; onClick: () => void } }) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.evaluate(() => {
+      const log: string[] = [];
+      (window as unknown as { coLog: string[] }).coLog = log;
+      (window as unknown as { coToast: Api }).coToast.show('双击的提示', {
+        id: 'twice',
+        duration: Number.POSITIVE_INFINITY,
+        action: {
+          label: '执行',
+          onClick: () => {
+            log.push('执行');
+            throw new Error('操作出错');
+          },
+        },
+      });
+    });
+    const cards = page.locator('[data-sonner-toast]');
+    await cards.getByRole('button', { name: '执行' }).dblclick();
+    await expect(cards).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { coLog: string[] }).coLog)).toEqual(['执行']);
+    expect(errors).toEqual(['操作出错']);
+  });
+
+  test('滑走时 onDismiss 卸载容器或抛出异常，提示照样关闭，回调只执行一次', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Api = { show: (message: string, options: { id: string; duration: number; onDismiss: () => void }) => void };
+    type Mount = (mounted: boolean) => void;
+    await page.waitForFunction(() => 'coToast' in window && 'coToaster' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.evaluate(() => {
+      (window as unknown as { coLog: string[] }).coLog = [];
+    });
+    const log = () => page.evaluate(() => (window as unknown as { coLog: string[] }).coLog);
+    const cards = page.locator('[data-sonner-toast]');
+    const swipe = async () => {
+      await expect(cards).toBeVisible();
+      await settle(page);
+      const b = await cards.boundingBox();
+      if (!b) throw new Error('轻提示不可见');
+      const from = { x: b.x + 30, y: b.y + b.height / 2 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      for (let i = 1; i <= 8; i += 1) await page.mouse.move(from.x + i * 12, from.y);
+      await page.mouse.up();
+      await page.mouse.move(2, 2);
+    };
+
+    // onDismiss 里卸载容器，之后重新挂载：旧提示不再出现
+    await page.evaluate(() =>
+      (window as unknown as { coToast: Api }).coToast.show('滑走后卸载的提示', {
+        id: 'unmount',
+        duration: 1200,
+        onDismiss: () => {
+          (window as unknown as { coLog: string[] }).coLog.push('卸载');
+          (window as unknown as { coToaster: Mount }).coToaster(false);
+        },
+      }),
+    );
+    await swipe();
+    await expect(cards).toHaveCount(0);
+    await page.evaluate(() => (window as unknown as { coToaster: Mount }).coToaster(true));
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 800)));
+    await expect(cards).toHaveCount(0);
+    expect(await log()).toEqual(['卸载']);
+
+    // onDismiss 抛出异常：异常照常上报，卡片关闭
+    await page.evaluate(() =>
+      (window as unknown as { coToast: Api }).coToast.show('滑走后出错的提示', {
+        id: 'throw',
+        duration: 1200,
+        onDismiss: () => {
+          (window as unknown as { coLog: string[] }).coLog.push('出错');
+          throw new Error('关闭回调出错');
+        },
+      }),
+    );
+    await swipe();
+    await expect.poll(() => errors).toEqual(['关闭回调出错']);
+    await expect(cards).toHaveCount(0);
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 800)));
+    expect(await log()).toEqual(['卸载', '出错']);
+    expect(errors).toEqual(['关闭回调出错']);
+  });
+
+  test('结果文案回调出错或关闭了提示时，原操作的结果照常交还，提示不再显示', async ({ page }) => {
+    await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
+    type Text = { loading: string; success: string | (() => string); error: string | (() => string) };
+    type Api = { promise: <R>(work: Promise<R>, text: Text) => Promise<R>; dismiss: (id?: string) => void };
+    await page.waitForFunction(() => 'coToast' in window);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const cards = page.locator('[data-sonner-toast]');
+    const run = (ok: boolean, mode: 'throw' | 'dismiss') =>
+      page.evaluate(
+        ([ok, mode]) => {
+          const api = (window as unknown as { coToast: Api }).coToast;
+          const word = ok ? '成功' : '失败';
+          const label = () => {
+            if (mode === 'throw') throw new Error(`${word}文案出错`);
+            api.dismiss();
+            return `${word}的结果`;
+          };
+          const work = ok ? Promise.resolve('原来的值') : Promise.reject(new Error('原来的错误'));
+          return api.promise(work, { loading: '进行中', success: label, error: label }).then(
+            (value) => `值：${value}`,
+            (error: Error) => `错误：${error.message}`,
+          );
+        },
+        [ok, mode] as const,
+      );
+
+    for (const [ok, settled] of [
+      [true, '值：原来的值'],
+      [false, '错误：原来的错误'],
+    ] as const) {
+      const word = ok ? '成功' : '失败';
+      // 文案回调抛出异常：结果照常交还，异常照常上报，进行中的一条关闭
+      expect(await run(ok, 'throw')).toBe(settled);
+      await expect.poll(() => errors).toContain(`${word}文案出错`);
+      await expect(cards).toHaveCount(0);
+      // 文案回调里关闭了提示：结果照常交还，不显示结果提示
+      expect(await run(ok, 'dismiss')).toBe(settled);
+      await page.evaluate(() => new Promise((done) => setTimeout(done, 600)));
+      await expect(cards.filter({ hasText: `${word}的结果` })).toHaveCount(0);
+      await expect(cards).toHaveCount(0);
+    }
+    expect(errors).toEqual(['成功文案出错', '失败文案出错']);
+  });
+
   test('任意字符串都可以作 id，不影响其他提示计时', async ({ page }) => {
     await open(page, story('反馈-轻提示与进度--程序调用'), 'light');
     type Api = { show: (message: string, options: { id: string; duration: number; onAutoClose: () => void }) => void };
