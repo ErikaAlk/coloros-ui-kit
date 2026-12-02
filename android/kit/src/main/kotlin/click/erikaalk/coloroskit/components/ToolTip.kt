@@ -134,7 +134,7 @@ private class TipPosition(private val d: Density, private val area: CoFloatingAr
             val bounds = area.bounds(Size(windowSize.width.toFloat(), windowSize.height.toFloat()), anchor, T.screenMargin.toPx(), F.marginTop.toPx(), F.marginBottom.toPx(), F.hingeGap.toPx())
             coFloatingPlacement(
                 anchor, Size(popupContentSize.width.toFloat(), popupContentSize.height - arrowH * 2), bounds, CoFloatingSide.Top, CoFloatingAlign.Center,
-                arrowH, F.minHeight.toPx(), F.keepOverlap.toPx(), T.radius.toPx(), T.arrowWidth.toPx() / 2,
+                arrowH, F.keepOverlap.toPx(), T.radius.toPx(), T.arrowWidth.toPx() / 2,
             )
         }
         onPlace(placement)

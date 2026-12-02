@@ -240,6 +240,7 @@ export function TimeField({ label, error, hint, className, value, onValueChange,
                 align="end"
                 sideOffset={CoTokens.floating.gap}
                 collisionPadding={padding}
+                sticky="always"
                 aria-label={`选择${label}`}
                 onOpenAutoFocus={(event) => {
                   event.preventDefault();

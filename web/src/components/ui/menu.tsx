@@ -23,7 +23,7 @@ export type MenuItem = {
 
 /** 锚定浮层的外观；在锚点上方时从下往上滑出。 */
 export const menuSurface =
-  '[--co-menu-from:-1] data-[side=top]:[--co-menu-from:1] [translate:0_calc(var(--co-menu-t,0)*var(--co-menu-from)*6px)] co-float co-smooth z-50 max-h-[max(var(--co-floating-min-height),var(--radix-popper-available-height))] min-w-(--co-d-menu-min) max-w-(--co-d-menu-max) overflow-y-auto overscroll-contain rounded-[var(--co-d-menu-radius)] py-(--co-popup-menu-list-padding-v)';
+  '[--co-menu-from:-1] data-[side=top]:[--co-menu-from:1] [translate:0_calc(var(--co-menu-t,0)*var(--co-menu-from)*6px)] co-float co-smooth z-50 max-h-(--radix-popper-available-height) min-w-[min(var(--co-d-menu-min),var(--radix-popper-available-width))] max-w-[min(var(--co-d-menu-max),var(--radix-popper-available-width))] overflow-y-auto overscroll-contain rounded-[var(--co-d-menu-radius)] py-(--co-popup-menu-list-padding-v)';
 const row =
   'flex min-h-(--co-d-menu-item) cursor-default items-center gap-3 px-(--co-d-menu-pad) py-1 text-[length:var(--co-d-menu-text)] text-label1 outline-none select-none data-[disabled]:text-label3 data-[highlighted]:bg-hover active:bg-press';
 
@@ -72,7 +72,7 @@ export function Menu({ trigger, items, align = 'end', label }: MenuProps) {
       <AnimatePresence>
         {open ? (
           <DropdownMenu.Portal forceMount>
-            <DropdownMenu.Content asChild forceMount align={align} sideOffset={F.gap} collisionPadding={padding} hideWhenDetached aria-label={label}>
+            <DropdownMenu.Content asChild forceMount align={align} sideOffset={F.gap} collisionPadding={padding} sticky="always" hideWhenDetached aria-label={label}>
               <motion.div data-slot="menu" className={menuSurface} {...animation}>
                 {items.map((item) => (
                   <DropdownMenu.Item key={item.label} disabled={item.disabled} onSelect={item.onSelect} className={cn(row, item.danger && 'text-error')}>
@@ -98,7 +98,7 @@ export function ContextMenu({ children, items, label }: { children: ReactElement
       <AnimatePresence>
         {open ? (
           <ContextPrimitive.Portal forceMount>
-            <ContextPrimitive.Content asChild forceMount collisionPadding={F.marginDesktop} aria-label={label}>
+            <ContextPrimitive.Content asChild forceMount collisionPadding={F.marginDesktop} sticky="always" aria-label={label}>
               <motion.div data-slot="context-menu" className={menuSurface} {...animation}>
                 {items.map((item) => (
                   <ContextPrimitive.Item key={item.label} disabled={item.disabled} onSelect={item.onSelect} className={cn(row, item.danger && 'text-error')}>
@@ -160,7 +160,7 @@ export function Select({ label, value, onValueChange, options, placeholder = '�
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} className={cn(menuSurface, block && 'w-(--radix-select-trigger-width) max-w-none', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
+        <SelectPrimitive.Content position="popper" sideOffset={F.gap} collisionPadding={padding} sticky="always" className={cn(menuSurface, block && 'w-(--radix-select-trigger-width) max-w-none', 'starting:scale-90 starting:opacity-0 origin-(--radix-popper-transform-origin) transition-[scale,opacity] duration-(--co-popup-menu-enter-alpha-duration) ease-(--co-popup-menu-enter-alpha-ease)')}>
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item key={option.value} value={option.value} disabled={option.disabled} className={cn(row, 'data-[state=checked]:text-primary-text')}>

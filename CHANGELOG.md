@@ -8,7 +8,8 @@
   - 网页组件 `web/`：按 shadcn/ui 方式组织并带注册表，含 24 小时制时间输入 `TimeField`（数字输入加滚轮，参数取 `picker`），交互用 Radix UI 与 Floating UI，动效用 Motion，另有 Sonner 轻提示、dnd kit 排序、Recharts 图表、Lucide 图标、展示效果；每个组件有 Storybook 故事；Playwright 验收脚本覆盖五个视口与浅色深色，并检查服务端渲染与水合；`npm run penpot:verify` 用 Penpot 官方库导入核对，`npm run registry:verify` 在全新工程里按 README 安装全部组件并构建。
   - Compose 新增 `CoToastHost` / `CoToastState`、`CoReorderableList`、`coFloatingPlacement` / `CoFloatingPositionProvider` / `rememberCoFloatingArea`、`coWindowClass` 等布局函数、`CoMotionSpecs`；`CoPopupMenu` 与 `CoToolTip` 改用统一定位规则，避开系统栏、键盘与折叠铰链，实际宽高不超过可用区（放不下时在浮层里滚动），可用 `LocalCoFloatingArea` 指定不可用区域。kit 新增依赖 `androidx.window:window:1.5.0`。示例新增“轻提示与排序”页。
   - Flutter 新增同名的 `CoToastHost` / `CoToastController`、`CoReorderableList`、`coFloatingPlacement`、布局函数与 `CoMotionSpecs`；`showCoMenu`、`showCoToolTip` 改用统一定位规则，避开键盘与折叠铰链，放不下时限高并在浮层里滚动。示例新增“轻提示与排序”页。
-  - 四端轻提示的停留时间只在可见时计算，任何方式关闭（含点操作按钮）都让后面的补位；排序列表在拖动中遇到宿主增删或重排时放弃这次拖动，只改内容时照常放下并提交最新内容。网页面板有未保存改动时，同一种关闭方式做两次才关闭，换一种方式会重新提示。
+  - 四端轻提示的停留时间只在可见时计算，任何方式关闭（含点操作按钮）都让后面的补位；排序列表在拖动中遇到宿主增删或重排时放弃这次拖动，只改内容时照常放下并提交最新内容。网页面板有未保存改动时，同一种关闭方式做两次才关闭，换一种方式会重新提示，按住 Esc 或回车不放只算一次。
+  - 四端浮层定位以可用区为准：键盘把一侧压得很矮时浮层缩到该侧空间并滚动，锚点落在留白或键盘后面时浮层仍留在可用区里。Flutter 只把铰链和半开的折叠线当作分屏，摄像头开孔由安全区处理。
   - 可读性修正（spec 01 §1.5，外观有变化）：`CoThemeColor` 新增带默认值的 `onPrimary`，橙与 5 个单色主题的主色底文字由白改为 90% 黑；7 个亮色、2 个暗色主题的 `primaryText` 调到 3:1；输入框浮起提示与错误文字 10 → 12sp。新增 `coFocusIndication`，主要 Compose 控件在键盘聚焦时显示 2dp 焦点环。
   - 新增 PySide6 包 `desktop/`：token、样式、弹簧动效、浮层定位、轻提示、排序列表、Lucide 图标。
 

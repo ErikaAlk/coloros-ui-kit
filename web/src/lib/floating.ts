@@ -65,12 +65,14 @@ export function coFloatingMiddleware(options: { padding: Padding; gap?: number; 
     offset(gap),
     flip({ padding, fallbackAxisSideDirection: 'none' }),
     shift({ padding, limiter: limitShift({ offset: F.keepOverlap }) }),
+    // 可用区优先：锚点落在留白里时，保持重叠会把浮层带出可用区，再推回一次
+    shift({ padding }),
     size({
       padding,
       apply({ availableHeight, availableWidth, rects, elements }) {
         Object.assign(elements.floating.style, {
-          maxHeight: `${Math.max(F.minHeight, availableHeight)}px`,
-          maxWidth: `${availableWidth}px`,
+          maxHeight: `${Math.max(0, availableHeight)}px`,
+          maxWidth: `${Math.max(0, availableWidth)}px`,
           ...(matchWidth ? { width: `${rects.reference.width}px` } : {}),
         });
       },

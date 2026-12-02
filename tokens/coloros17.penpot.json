@@ -3523,10 +3523,6 @@
         "$type": "dimension",
         "$value": "17px"
       },
-      "minHeight": {
-        "$type": "dimension",
-        "$value": "120px"
-      },
       "hingeGap": {
         "$type": "dimension",
         "$value": "16px"

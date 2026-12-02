@@ -31,7 +31,7 @@ class CrossPlatformFixtureTest {
             case.getJSONArray("anchor").rect(), Size(size[0], size[1]), case.getJSONArray("bounds").rect(),
             CoFloatingSide.valueOf(case.getString("side").replaceFirstChar { it.uppercase() }),
             CoFloatingAlign.valueOf(case.getString("align").replaceFirstChar { it.uppercase() }),
-            f.gap.value, f.minHeight.value, f.keepOverlap.value, f.arrowPadding.value, CoTokens.ToolTip.arrowWidth.value / 2,
+            f.gap.value, f.keepOverlap.value, f.arrowPadding.value, CoTokens.ToolTip.arrowWidth.value / 2,
         )
         val want = case.getJSONObject("expect")
         assertEquals(name, want.getDouble("x").toFloat(), got.x, 0.01f)
@@ -39,6 +39,7 @@ class CrossPlatformFixtureTest {
         assertEquals(name, want.getString("side"), got.side.name.lowercase())
         assertEquals(name, want.getDouble("maxHeight").toFloat(), got.maxHeight, 0.01f)
         assertEquals(name, want.getDouble("arrow").toFloat(), got.arrow, 0.01f)
+        assertEquals(name, want.getDouble("maxWidth").toFloat(), got.maxWidth, 0.01f)
     }
 
     @Test

@@ -74,7 +74,12 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                 aria-describedby={undefined}
                 onOpenAutoFocus={focus.remember}
                 onCloseAutoFocus={focus.restore}
-                onEscapeKeyDown={() => {
+                onEscapeKeyDown={(event) => {
+                  // 按住不放时的自动重复不算第二次：松开后再按一次才关闭
+                  if (event.repeat) {
+                    event.preventDefault();
+                    return;
+                  }
                   source.current = 'escape';
                 }}
                 onPointerDownOutside={() => {
@@ -123,6 +128,10 @@ export function Panel({ open, onOpenChange, title, children, dismissLabel = '取
                         className="justify-self-start px-2"
                         onClick={() => {
                           source.current = 'button';
+                        }}
+                        onKeyDown={(event) => {
+                          // 按住回车时的自动重复不再触发点击
+                          if (event.repeat) event.preventDefault();
                         }}
                       >
                         {dismissLabel}

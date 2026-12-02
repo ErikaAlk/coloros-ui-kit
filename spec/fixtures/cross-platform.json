@@ -4,27 +4,42 @@
     {
       "name": "下方放得下，右对齐",
       "anchor": [300, 100, 344, 144], "content": [168, 216], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "end",
-      "expect": { "x": 176, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 141 }
+      "expect": { "x": 176, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 141, "maxWidth": 328 }
     },
     {
       "name": "下方放不下，翻到上方",
       "anchor": [300, 640, 344, 684], "content": [168, 216], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "end",
-      "expect": { "x": 176, "y": 416, "side": "top", "maxHeight": 616, "arrow": 141 }
+      "expect": { "x": 176, "y": 416, "side": "top", "maxHeight": 616, "arrow": 141, "maxWidth": 328 }
     },
     {
       "name": "两侧都放不下，取空间大的一侧并限高",
       "anchor": [100, 300, 160, 340], "content": [200, 700], "bounds": [16, 16, 344, 768], "side": "top", "align": "center",
-      "expect": { "x": 30, "y": 348, "side": "bottom", "maxHeight": 420, "arrow": 100 }
+      "expect": { "x": 30, "y": 348, "side": "bottom", "maxHeight": 420, "arrow": 100, "maxWidth": 328 }
     },
     {
       "name": "左缘平移回边界内，箭头停在圆角以内",
       "anchor": [4, 100, 28, 124], "content": [240, 60], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "center",
-      "expect": { "x": 12, "y": 132, "side": "bottom", "maxHeight": 636, "arrow": 27 }
+      "expect": { "x": 16, "y": 132, "side": "bottom", "maxHeight": 636, "arrow": 27, "maxWidth": 328 }
     },
     {
       "name": "折叠屏：锚点在左半屏，边界已扣除铰链右侧",
       "anchor": [300, 100, 344, 144], "content": [240, 100], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "start",
-      "expect": { "x": 104, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 213 }
+      "expect": { "x": 104, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 213, "maxWidth": 328 }
+    },
+    {
+      "name": "键盘把可用区压得很矮：浮层缩到所在一侧的空间，不越出可用区",
+      "anchor": [300, 64, 344, 104], "content": [200, 300], "bounds": [16, 16, 344, 144], "side": "top", "align": "center",
+      "expect": { "x": 144, "y": 16, "side": "top", "maxHeight": 40, "arrow": 173, "maxWidth": 328 }
+    },
+    {
+      "name": "锚点落在铰链留白里：菜单收窄并留在铰链这一侧",
+      "anchor": [171, 100, 179, 140], "content": [168, 216], "bounds": [16, 16, 164, 768], "side": "bottom", "align": "end",
+      "expect": { "x": 16, "y": 148, "side": "bottom", "maxHeight": 620, "arrow": 121, "maxWidth": 148 }
+    },
+    {
+      "name": "锚点被键盘挡住：浮层整体推回可用区",
+      "anchor": [300, 600, 344, 640], "content": [168, 216], "bounds": [16, 16, 344, 400], "side": "bottom", "align": "end",
+      "expect": { "x": 176, "y": 184, "side": "top", "maxHeight": 384, "arrow": 141, "maxWidth": 328 }
     }
   ],
   "hinge": [

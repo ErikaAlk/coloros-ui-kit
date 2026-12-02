@@ -66,6 +66,47 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('摄像头开孔和平放的折叠线不分屏，菜单照常跨过屏幕中线', (tester) async {
+    // 锚点在中线右侧、右对齐：菜单 168 宽，左边缘落在中线左侧 424 − 168 = 256
+    const anchor = Rect.fromLTRB(380, 100, 424, 144);
+    for (final feature in const [
+      DisplayFeature(bounds: Rect.fromLTRB(340, 0, 380, 40), type: DisplayFeatureType.cutout, state: DisplayFeatureState.unknown),
+      DisplayFeature(bounds: Rect.fromLTRB(360, 0, 360, 800), type: DisplayFeatureType.fold, state: DisplayFeatureState.postureFlat),
+    ]) {
+      // 换下整棵树，让 Navigator 重新生成首页
+      await tester.pumpWidget(const SizedBox());
+      final home = await pump(tester, MediaQueryData(size: size, displayFeatures: [feature]));
+      showCoMenu(home, anchor: anchor, items: items);
+      await tester.pumpAndSettle();
+      expect(card(tester).left, lessThanOrEqualTo(anchor.right - CoTokens.popupMenu.minWidth + 0.01), reason: '${feature.type}');
+      await tester.tap(find.text('删除'));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('铰链与开孔同时存在时按铰链分屏，半开的折叠线也分屏', (tester) async {
+    const anchor = Rect.fromLTRB(380, 100, 424, 144);
+    for (final features in const [
+      [
+        DisplayFeature(bounds: hinge, type: DisplayFeatureType.hinge, state: DisplayFeatureState.postureFlat),
+        DisplayFeature(bounds: Rect.fromLTRB(100, 0, 140, 40), type: DisplayFeatureType.cutout, state: DisplayFeatureState.unknown),
+      ],
+      [
+        DisplayFeature(bounds: Rect.fromLTRB(100, 0, 140, 40), type: DisplayFeatureType.cutout, state: DisplayFeatureState.unknown),
+        DisplayFeature(bounds: Rect.fromLTRB(360, 0, 360, 800), type: DisplayFeatureType.fold, state: DisplayFeatureState.postureHalfOpened),
+      ],
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      final home = await pump(tester, MediaQueryData(size: size, displayFeatures: features));
+      showCoMenu(home, anchor: anchor, items: items);
+      await tester.pumpAndSettle();
+      final split = features.firstWhere((f) => f.type != DisplayFeatureType.cutout).bounds;
+      expect(card(tester).left, greaterThanOrEqualTo(split.right + f.hingeGap - 0.01));
+      await tester.tap(find.text('删除'));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('折叠屏窄分区比菜单最小宽度还窄时，菜单收窄到分区里', (tester) async {
     // 铰链在 180–196：左半可用宽 180 − 16 − 16 = 148，比菜单最小宽度 168 还窄
     const narrow = Rect.fromLTRB(180, 0, 196, 800);

@@ -1625,7 +1625,6 @@ export const CoTokens = {
     marginDesktop: 8,
     keepOverlap: 16,
     arrowPadding: 17,
-    minHeight: 120,
     hingeGap: 16,
     hoverBridge: 8,
   },

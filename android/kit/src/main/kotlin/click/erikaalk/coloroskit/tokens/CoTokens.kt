@@ -1629,7 +1629,6 @@ object CoTokens {
         val marginDesktop = (8).dp
         val keepOverlap = (16).dp
         val arrowPadding = (17).dp
-        val minHeight = (120).dp
         val hingeGap = (16).dp
         val hoverBridge = (8).dp
     }

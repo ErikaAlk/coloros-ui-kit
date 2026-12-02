@@ -2037,7 +2037,6 @@ final class CoTokensFloating {
   final marginDesktop = 8.0;
   final keepOverlap = 16.0;
   final arrowPadding = 17.0;
-  final minHeight = 120.0;
   final hingeGap = 16.0;
   final hoverBridge = 8.0;
 }

@@ -166,6 +166,46 @@ test.describe('弹层', () => {
     await expect(panel).toHaveCount(0);
   });
 
+  test('未保存的面板按住 Esc 或回车不放只算一次，松开后再按才关闭', async ({ page }) => {
+    const panel = page.locator('[data-slot=panel]');
+    const hint = page.locator('[data-slot=panel] [role=status]');
+    // 记下浏览器收到的自动重复按键，确认按住确实产生了重复
+    const repeats = async () => page.evaluate(() => (window as Window & { repeats?: number }).repeats ?? 0);
+    const watch = () =>
+      page.evaluate(() => {
+        const w = window as Window & { repeats?: number };
+        w.repeats = 0;
+        document.addEventListener('keydown', (event) => {
+          if (event.repeat) w.repeats = (w.repeats ?? 0) + 1;
+        }, { capture: true });
+      });
+    const hold = async (key: string) => {
+      for (let i = 0; i < 4; i += 1) await page.keyboard.down(key);
+      await page.keyboard.up(key);
+    };
+
+    await open(page, story('浮层-弹层--未保存的面板'), 'light');
+    await settle(page);
+    await watch();
+    await hold('Escape');
+    expect(await repeats()).toBeGreaterThan(0);
+    await expect(panel).toBeVisible();
+    await expect(hint).toHaveText('再按一次 Esc 关闭');
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+
+    await open(page, story('浮层-弹层--未保存的面板'), 'light');
+    await settle(page);
+    await watch();
+    await page.getByRole('button', { name: '取消' }).focus();
+    await hold('Enter');
+    expect(await repeats()).toBeGreaterThan(0);
+    await expect(panel).toBeVisible();
+    await expect(hint).toHaveText('再点一次“取消”关闭');
+    await page.keyboard.press('Enter');
+    await expect(panel).toHaveCount(0);
+  });
+
   test('四角与中间的气泡都留在可视区，箭头指向锚点', async ({ page }, info) => {
     await open(page, story('浮层-弹层--定位'), 'light');
     const size = page.viewportSize() ?? { width: 0, height: 0 };

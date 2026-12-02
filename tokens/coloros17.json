@@ -2195,10 +2195,10 @@
     "stack": {"bounce": 0.0, "response": 0.4}, "settle": {"bounce": 0.2, "response": 0.4}, "swap": {"bounce": 0.0, "response": 0.2}
   },
   "floating": {
-    "$comment": "锚定浮层定位（spec 12 §2，规则参照 Floating UI 1.8）：间距取 popupMenu.anchorGap，边缘留白取 popupMenu.screenMargin* 与 toolTip.screenMargin；顺序固定为 间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏。minHeight 以下不再压缩，改为翻到空间较大的一侧并滚动。surfaceAlpha、blur、shadow* 是没有系统材质的平台（网页、Windows）对浮层材质的近似，底色仍取 surfaceTop / surface，减少透明效果时不透明度取 1",
+    "$comment": "锚定浮层定位（spec 12 §2，规则参照 Floating UI 1.8）：间距取 popupMenu.anchorGap，边缘留白取 popupMenu.screenMargin* 与 toolTip.screenMargin；顺序固定为 间距 → 翻转 → 平移 → 限高 → 箭头 → 隐藏。可用区优先：两侧都放不下时翻到空间较大的一侧，高度缩到该侧空间并滚动；平移后保持与锚点重叠，但不越出可用区。surfaceAlpha、blur、shadow* 是没有系统材质的平台（网页、Windows）对浮层材质的近似，底色仍取 surfaceTop / surface，减少透明效果时不透明度取 1",
     "surfaceAlpha": {"light": 0.82, "dark": 0.78}, "blur": "40dp", "shadowY": "4dp", "shadowBlur": "26dp", "shadowAlpha": {"light": 0.12, "dark": 0.4},
     "gap": "8dp", "marginTop": "16dp", "marginBottom": "32dp", "marginSide": "16dp", "marginDesktop": "8dp",
-    "keepOverlap": "16dp", "arrowPadding": "17dp", "minHeight": "120dp", "hingeGap": "16dp", "hoverBridge": "8dp"
+    "keepOverlap": "16dp", "arrowPadding": "17dp", "hingeGap": "16dp", "hoverBridge": "8dp"
   },
   "drag": {
     "$comment": "拖拽排序（spec 12 §4，行为参照 dnd kit 0.5.3）：鼠标移动 startDistance 起拖，触控长按 longPress 且移动不超过 longPressSlop；从手柄起拖不等长按。跟手与吸附弹簧取 COUISpringDragHelper（spec 07 §4），edge 内按距离线性加速自动滚动，到边缘为 scrollMax（dp/s）",

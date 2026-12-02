@@ -55,15 +55,16 @@ class Placement:
     side: Side
     max_height: float
     arrow: float
+    max_width: float
 
 
 _OPPOSITE = {Side.TOP: Side.BOTTOM, Side.BOTTOM: Side.TOP, Side.LEFT: Side.RIGHT, Side.RIGHT: Side.LEFT}
 
 
 def place(anchor: Rect, width: float, height: float, bounds: Rect, side: Side = Side.BOTTOM, align: Align = Align.CENTER,
-          gap: float = F.gap, min_height: float = F.minHeight, keep_overlap: float = F.keepOverlap,
+          gap: float = F.gap, keep_overlap: float = F.keepOverlap,
           arrow_padding: float = F.arrowPadding, arrow_half: float = CoTokens.toolTip.arrowWidth / 2) -> Placement:
-    """锚定浮层定位：间距 → 翻转 → 平移 → 限高 → 箭头。"""
+    """锚定浮层定位：间距 → 翻转 → 平移 → 限高 → 箭头，可用区优先。"""
     vertical = side in (Side.TOP, Side.BOTTOM)
 
     def space(s: Side) -> float:
@@ -82,28 +83,33 @@ def place(anchor: Rect, width: float, height: float, bounds: Rect, side: Side = 
         placed = opposite
     else:
         placed = side if space(side) >= space(opposite) else opposite
-    available = max(min_height, space(placed)) if vertical else bounds.height
-    w = min(width, bounds.width)
-    h = min(height, available) if vertical else min(height, bounds.height)
+    # 限高、限宽：主轴取所在一侧的空间（键盘压矮时同样缩小），交叉轴取可用区
+    max_height = min(max(space(placed), 0), bounds.height) if vertical else bounds.height
+    max_width = bounds.width if vertical else min(max(space(placed), 0), bounds.width)
+    w = min(width, max_width)
+    h = min(height, max_height)
+
+    def inside(value: float, size: float, low: float, high: float) -> float:
+        # 可用区优先：推回 [low, high] 之内
+        return min(max(value, low), max(low, high - size))
 
     def cross(start: float, end: float, size: float, low: float, high: float) -> float:
         wanted = {Align.START: start, Align.CENTER: (start + end - size) / 2, Align.END: end - size}[align]
-        shifted = min(max(wanted, low), max(low, high - size))
-        # 平移后仍与锚点保持重叠
+        # 平移后与锚点保持重叠，锚点太小时重叠整个锚点；锚点落在可用区外时以可用区为准
         keep = min(keep_overlap, end - start)
-        return min(max(shifted, start + keep - size), end - keep)
+        return inside(min(max(inside(wanted, size, low, high), start + keep - size), end - keep), size, low, high)
 
     if vertical:
         x = cross(anchor.left, anchor.right, w, bounds.left, bounds.right)
-        y = anchor.bottom + gap if placed == Side.BOTTOM else anchor.top - gap - h
+        y = inside(anchor.bottom + gap if placed == Side.BOTTOM else anchor.top - gap - h, h, bounds.top, bounds.bottom)
         center, length = anchor.cx - x, w
     else:
         y = cross(anchor.top, anchor.bottom, h, bounds.top, bounds.bottom)
-        x = anchor.right + gap if placed == Side.RIGHT else anchor.left - gap - w
+        x = inside(anchor.right + gap if placed == Side.RIGHT else anchor.left - gap - w, w, bounds.left, bounds.right)
         center, length = anchor.cy - y, h
     inset = arrow_padding + arrow_half
     arrow = length / 2 if length < inset * 2 else min(max(center, inset), length - inset)
-    return Placement(x, y, placed, available, arrow)
+    return Placement(x, y, placed, max_height, arrow, max_width)
 
 
 def bounds(window: Rect, anchor: Rect, margin: tuple[float, float, float, float], hinge: Rect | None = None, hinge_gap: float = F.hingeGap) -> Rect:

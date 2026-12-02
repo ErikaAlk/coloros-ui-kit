@@ -119,8 +119,8 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   final Rect bounds;
   final ValueChanged<bool> onSide;
 
-  /// 上下两侧较大的那一侧能放多高：放不下时翻到这一侧并在菜单里滚动。
-  double get _room => math.max(CoTokens.floating.minHeight, math.max(anchor.top - _p.anchorGap - bounds.top, bounds.bottom - anchor.bottom - _p.anchorGap));
+  /// 上下两侧较大的那一侧能放多高：放不下时翻到这一侧并在菜单里滚动，不越出可用区。
+  double get _room => math.max(anchor.top - _p.anchorGap - bounds.top, bounds.bottom - anchor.bottom - _p.anchorGap).clamp(0.0, bounds.height);
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints(maxWidth: bounds.width, maxHeight: math.min(constraints.maxHeight, _room));

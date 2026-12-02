@@ -18,7 +18,8 @@ def test_floating(case):
     w, h = case["content"]
     got = rules.place(rect(case["anchor"]), w, h, rect(case["bounds"]), rules.Side(case["side"]), rules.Align(case["align"]))
     want = case["expect"]
-    assert (got.x, got.y, got.side.value, got.max_height, got.arrow) == pytest.approx((want["x"], want["y"], want["side"], want["maxHeight"], want["arrow"]))
+    assert (got.x, got.y, got.side.value, got.max_height, got.arrow, got.max_width) == pytest.approx(
+        (want["x"], want["y"], want["side"], want["maxHeight"], want["arrow"], want["maxWidth"]))
 
 
 @pytest.mark.parametrize("case", DATA["hinge"], ids=lambda c: c["name"])

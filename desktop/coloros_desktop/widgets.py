@@ -31,6 +31,7 @@ def place_popup(popup: QWidget, anchor: QWidget, side: rules.Side = rules.Side.B
     hint = popup.sizeHint().expandedTo(popup.minimumSize())
     p = rules.place(a, hint.width(), hint.height(), area, side, align)
     popup.setMaximumHeight(int(p.max_height))
+    popup.setMaximumWidth(int(p.max_width))
     popup.move(round(p.x), round(p.y))
     return p
 
