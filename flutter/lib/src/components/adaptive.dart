@@ -176,8 +176,16 @@ class _RailItem extends StatelessWidget {
 /// 24dp 图标加 16 号名称；选中项 fill8 底、实心图标、主题色图标和文字。[header] 放在项上方（如应用名）。
 /// 右侧像竖栏一样画 0.33dp 分割线，避开状态栏与导航条，项多时在栏内滚动。
 class CoNavigationSidebar extends StatelessWidget {
-  const CoNavigationSidebar({super.key, required this.items, required this.selectedIndex, required this.onSelect, this.header});
+  const CoNavigationSidebar({super.key, required this.items, required this.selectedIndex, required this.onSelect, this.header})
+      : _collapsed = false, _onToggle = null;
 
+  const CoNavigationSidebar._adaptive({
+    required this.items, required this.selectedIndex, required this.onSelect, required this.header,
+    required bool collapsed, required VoidCallback onToggle,
+  }) : _collapsed = collapsed, _onToggle = onToggle;
+
+  final bool _collapsed;
+  final VoidCallback? _onToggle;
   final List<CoNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -190,34 +198,127 @@ class CoNavigationSidebar extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final side = BorderSide(color: CoTokens.color.divider.of(dark), width: (_a.divider * dpr).ceilToDouble() / dpr);
+    final horizontal = _collapsed ? (_a.railWidth - _a.railItem) / 2 : _a.sidebarPaddingH;
+    final showHeader = !_collapsed && header != null;
     return DecoratedBox(
       decoration: BoxDecoration(border: rtl ? Border(left: side) : Border(right: side)),
       child: SizedBox(
-        width: _a.sidePaneWidth,
+        width: _collapsed ? _a.railWidth : _a.sidePaneWidth,
         child: SingleChildScrollView(
           padding: EdgeInsetsDirectional.only(
-            start: (rtl ? pad.right : pad.left) + _a.sidebarPaddingH,
-            end: _a.sidebarPaddingH,
+            start: (rtl ? pad.right : pad.left) + horizontal,
+            end: horizontal,
             top: pad.top + _a.sidebarPaddingV,
             bottom: pad.bottom + _a.sidebarPaddingV,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (header != null)
+            if (_onToggle case final callback?)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: _a.sidebarPaddingH - horizontal, bottom: _a.sidebarItemGap),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _SidebarToggle(collapsed: _collapsed, onTap: callback),
+                ),
+              ),
+            if (showHeader)
               Padding(
                 padding: EdgeInsetsDirectional.only(start: _a.sidebarItemPaddingH, end: _a.sidebarItemPaddingH, bottom: _a.sidebarHeaderBottom),
                 child: header,
               ),
             for (var i = 0; i < items.length; i++) ...[
-              if (i > 0 || header != null) SizedBox(height: _a.sidebarItemGap),
-              _SidebarItem(items[i], i == selectedIndex, () {
-                if (items[i].enabled) onSelect(i);
-              }),
+              if (i > 0 || showHeader) SizedBox(height: _a.sidebarItemGap),
+              _item(i),
             ],
           ]),
         ),
       ),
     );
   }
+
+  Widget _item(int index) {
+    final item = items[index];
+    final selected = index == selectedIndex;
+    void select() {
+      if (item.enabled) onSelect(index);
+    }
+    return _collapsed ? _RailItem(item, selected, select) : _SidebarItem(item, selected, select);
+  }
+}
+
+class _SidebarToggle extends StatefulWidget {
+  const _SidebarToggle({required this.collapsed, required this.onTap});
+  final bool collapsed;
+  final VoidCallback onTap;
+
+  @override
+  State<_SidebarToggle> createState() => _SidebarToggleState();
+}
+
+class _SidebarToggleState extends State<_SidebarToggle> {
+  bool _focusVisible = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = CoTokens.color.label1.resolve(context);
+    return Semantics(
+      button: true,
+      label: widget.collapsed ? '展开侧栏' : '折叠侧栏',
+      onTap: widget.onTap,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: (visible) => setState(() => _focusVisible = visible),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+            widget.onTap();
+            return null;
+          }),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.onTap,
+          child: Container(
+            width: _a.sidebarItem,
+            height: _a.sidebarItem,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_a.sidebarItemRadius),
+              border: _focusVisible ? Border.all(color: tint, width: CoTokens.desktop.focusWidth) : null,
+            ),
+            child: Center(child: Transform.flip(
+              flipX: Directionality.of(context) == TextDirection.rtl,
+              child: CustomPaint(size: Size.square(_a.railIcon), painter: _SidebarToggleIcon(tint, widget.collapsed)),
+            )),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarToggleIcon extends CustomPainter {
+  const _SidebarToggleIcon(this.tint, this.collapsed);
+  final Color tint;
+  final bool collapsed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24);
+    final stroke = Paint()
+      ..color = tint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(2)), stroke);
+    canvas.drawLine(const Offset(9, 5), const Offset(9, 19), stroke);
+    final tip = collapsed ? 17.0 : 13.0;
+    final tail = collapsed ? 13.0 : 17.0;
+    canvas.drawLine(Offset(tail, 9), Offset(tip, 12), stroke);
+    canvas.drawLine(Offset(tip, 12), Offset(tail, 15), stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SidebarToggleIcon oldDelegate) => tint != oldDelegate.tint || collapsed != oldDelegate.collapsed;
 }
 
 class _SidebarItem extends StatelessWidget {
@@ -269,7 +370,7 @@ class _SidebarItem extends StatelessWidget {
 
 /// 按窗口宽度放一级导航（spec 13 §1，与网页 AppShell 的触控布局相同）：紧凑窗口用 [compactBar]（默认悬浮底栏，浮在内容上），
 /// 中等窗口用 72dp 竖栏（[CoNavigationRail]），展开与宽屏用 224dp 侧栏（[CoNavigationSidebar]），竖栏和侧栏把内容推到右侧。
-/// 切换分级时内容留在原处，滚动位置、输入和选中状态不丢。[builder] 收到窗口宽度，用来算页边距与按钮宽度（[coButtonWidth]）。
+/// 侧栏可手动折叠为竖栏。切换分级或折叠时内容留在原处，滚动位置、输入和选中状态不丢。[builder] 收到窗口宽度，用来算页边距与按钮宽度（[coButtonWidth]）。
 class CoAdaptiveNavigation extends StatefulWidget {
   const CoAdaptiveNavigation({super.key, required this.items, required this.selectedIndex, required this.onSelect, required this.builder, this.header, this.compactBar});
 
@@ -289,6 +390,7 @@ class CoAdaptiveNavigation extends StatefulWidget {
 class _CoAdaptiveNavigationState extends State<CoAdaptiveNavigation> {
   // 内容在 Stack 和 Row 之间换位置时靠它保留状态
   final _content = GlobalKey();
+  bool _sidebarCollapsed = false;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
@@ -308,7 +410,10 @@ class _CoAdaptiveNavigationState extends State<CoAdaptiveNavigation> {
       if (windowClass == CoWindowClass.medium)
         CoNavigationRail(items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect, header: widget.header)
       else
-        CoNavigationSidebar(items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect, header: widget.header),
+        CoNavigationSidebar._adaptive(
+          items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect, header: widget.header,
+          collapsed: _sidebarCollapsed, onToggle: () => setState(() => _sidebarCollapsed = !_sidebarCollapsed),
+        ),
       Expanded(child: content),
     ]);
   });

@@ -3,6 +3,10 @@ package click.erikaalk.coloroskit.sample
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -47,5 +51,26 @@ class SampleHomeScrollTest {
             list.performSemanticsAction(SemanticsActions.ScrollToIndex) { it(0) }
             rule.waitForIdle()
         }
+    }
+
+    @Test
+    fun tabletSidebarCanCollapseAndExpandWithoutResettingContent() {
+        val list = rule.onAllNodes(hasScrollToIndexAction()).onFirst()
+        rule.onNodeWithText("收藏").performClick()
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, with(rule.density) { 120.dp.toPx() }) }
+        rule.waitForIdle()
+        val control = rule.onNodeWithText("附属圆钮样式（相册）")
+        val initial = control.getBoundsInRoot()
+
+        rule.onNodeWithContentDescription("折叠侧栏").performClick()
+        rule.waitForIdle()
+        val collapsed = control.getBoundsInRoot()
+        assertEquals(initial.top, collapsed.top)
+        assertEquals(76.dp, initial.left - collapsed.left)
+        rule.onNode(isSelected() and hasText("收藏")).assertExists()
+
+        rule.onNodeWithContentDescription("展开侧栏").performClick()
+        rule.waitForIdle()
+        assertEquals(initial, control.getBoundsInRoot())
     }
 }

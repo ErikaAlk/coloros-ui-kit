@@ -2,6 +2,7 @@ package click.erikaalk.coloroskit.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,7 +32,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +44,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -210,22 +219,69 @@ fun CoNavigationSidebar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     header: (@Composable ColumnScope.() -> Unit)? = null,
+) = NavigationSidebar(items, selectedIndex, onSelect, modifier, header, collapsed = false, onToggle = null)
+
+@Composable
+private fun NavigationSidebar(
+    items: List<CoNavItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier,
+    header: (@Composable ColumnScope.() -> Unit)?,
+    collapsed: Boolean,
+    onToggle: (() -> Unit)?,
 ) {
     val divider = CoTokens.Color.divider.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val horizontal = if (collapsed) (A.railWidth - A.railItem) / 2 else A.sidebarPaddingH
     Column(
-        modifier.width(A.sidePaneWidth).fillMaxHeight()
+        modifier.width(if (collapsed) A.railWidth else A.sidePaneWidth).fillMaxHeight()
             .drawBehind {
                 val x = if (rtl) 0.5f else size.width - 0.5f
                 drawLine(divider, Offset(x, 0f), Offset(x, size.height), A.divider.toPx().coerceAtLeast(1f))
             }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = A.sidebarPaddingH, vertical = A.sidebarPaddingV),
+            .padding(horizontal = horizontal, vertical = A.sidebarPaddingV),
         verticalArrangement = Arrangement.spacedBy(A.sidebarItemGap),
     ) {
-        if (header != null) Column(Modifier.padding(start = A.sidebarItemPaddingH, end = A.sidebarItemPaddingH, bottom = A.sidebarHeaderBottom), content = header)
-        items.forEachIndexed { i, item -> SidebarItem(item, i == selectedIndex) { if (item.enabled) onSelect(i) } }
+        if (onToggle != null) {
+            Box(Modifier.padding(start = A.sidebarPaddingH - horizontal)) {
+                SidebarToggle(collapsed, onToggle)
+            }
+        }
+        if (!collapsed && header != null) {
+            Column(Modifier.padding(start = A.sidebarItemPaddingH, end = A.sidebarItemPaddingH, bottom = A.sidebarHeaderBottom), content = header)
+        }
+        items.forEachIndexed { i, item ->
+            val select: () -> Unit = { if (item.enabled) onSelect(i) }
+            if (collapsed) RailItem(item, i == selectedIndex, select)
+            else SidebarItem(item, i == selectedIndex, select)
+        }
+    }
+}
+
+@Composable
+private fun SidebarToggle(collapsed: Boolean, onClick: () -> Unit) {
+    val label = if (collapsed) "展开侧栏" else "折叠侧栏"
+    val tint = CoTokens.Color.label1.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val shape = RoundedCornerShape(A.sidebarItemRadius)
+    Box(
+        Modifier.size(A.sidebarItem)
+            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(shape), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(A.railIcon).graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
+            val u = size.width / 24f
+            drawRoundRect(tint, Offset(3f, 5f) * u, Size(18f, 14f) * u, CornerRadius(2f * u), style = Stroke(1.6f * u))
+            drawLine(tint, Offset(9f, 5f) * u, Offset(9f, 19f) * u, 1.6f * u)
+            val tip = if (collapsed) 17f else 13f
+            val tail = if (collapsed) 13f else 17f
+            drawLine(tint, Offset(tail, 9f) * u, Offset(tip, 12f) * u, 1.6f * u, StrokeCap.Round)
+            drawLine(tint, Offset(tip, 12f) * u, Offset(tail, 15f) * u, 1.6f * u, StrokeCap.Round)
+        }
     }
 }
 
@@ -257,7 +313,7 @@ private fun SidebarItem(item: CoNavItem, selected: Boolean, onClick: () -> Unit)
 /**
  * 按窗口宽度放一级导航（spec 13 §1，与网页 AppShell 的触控布局相同）：紧凑窗口用 [compactBar]（默认悬浮底栏，浮在内容上），
  * 中等窗口用 72dp 竖栏（[CoNavigationRail]），展开与宽屏用 224dp 侧栏（[CoNavigationSidebar]），竖栏和侧栏把内容推到右侧。
- * 切换分级时 [content] 留在原处，滚动位置、输入和选中状态不丢。[content] 收到窗口宽度，用来算页边距与按钮宽度（[coButtonWidth]）。
+ * 侧栏可手动折叠为竖栏。切换分级或折叠时 [content] 留在原处，滚动位置、输入和选中状态不丢。[content] 收到窗口宽度，用来算页边距与按钮宽度（[coButtonWidth]）。
  */
 @Composable
 fun CoAdaptiveNavigation(
@@ -269,6 +325,7 @@ fun CoAdaptiveNavigation(
     compactBar: @Composable BoxScope.() -> Unit = { CoFloatingNavigationBar(items, selectedIndex, onSelect, Modifier.align(Alignment.BottomCenter)) },
     content: @Composable BoxScope.(windowWidth: Dp) -> Unit,
 ) {
+    var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val width = maxWidth
         val windowClass = coWindowClass(width)
@@ -276,7 +333,10 @@ fun CoAdaptiveNavigation(
             when (windowClass) {
                 CoWindowClass.Compact -> Unit
                 CoWindowClass.Medium -> CoNavigationRail(items, selectedIndex, onSelect, header = header)
-                else -> CoNavigationSidebar(items, selectedIndex, onSelect, header = header)
+                else -> NavigationSidebar(
+                    items, selectedIndex, onSelect, Modifier, header, sidebarCollapsed,
+                    onToggle = { sidebarCollapsed = !sidebarCollapsed },
+                )
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 content(width)
