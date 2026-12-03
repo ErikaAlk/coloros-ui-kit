@@ -15,6 +15,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onRoot
+import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -135,6 +138,65 @@ class ToastReorderTest {
         assertEquals(0, state.firstVisibleItemScrollOffset)
         rule.onNodeWithText("乙").assertIsDisplayed()
         rule.onNodeWithText("甲").assertIsDisplayed()
+    }
+
+    private fun center(tag: String): Offset {
+        val b = rule.onNodeWithTag(tag).getBoundsInRoot()
+        return with(rule.density) { Offset(((b.left + b.right) / 2).toPx(), ((b.top + b.bottom) / 2).toPx()) }
+    }
+
+    /** 第一根手指拖着甲不放，第二根手指拖动丁的手柄再松开：甲的拖动不受影响，只在第一根手指松开时提交一次。 */
+    @Test
+    fun reorder_secondFingerDoesNotTouchActiveDrag() {
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁"))
+        val written = mutableListOf<List<String>>()
+        list({ written += it; items = it }) { items }
+        val start = center("手柄甲")
+        rule.onRoot().performTouchInput {
+            down(0, start)
+            repeat(10) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.waitForIdle()
+        val other = center("手柄丁")
+        rule.onRoot().performTouchInput {
+            down(1, other)
+            repeat(4) { moveBy(1, Offset(0f, -10.dp.toPx()), delayMillis = 32) }
+            up(1)
+        }
+        rule.waitForIdle()
+        assertEquals(emptyList<List<String>>(), written)
+        rule.onRoot().performTouchInput {
+            repeat(8) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+            up(0)
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("乙", "丙", "甲", "丁")), written)
+    }
+
+    /** 长列表滚走再滚回来，行重新进入组合后照样能拖。 */
+    @Test
+    fun reorder_rowReenteringCompositionStillDrags() {
+        val rest = (5..40).map { "第${it}项" }
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁") + rest)
+        lateinit var state: LazyListState
+        rule.setContent {
+            state = rememberLazyListState()
+            CoTheme {
+                CoReorderableList(items, { it }, { it }, { items = it }, Modifier.fillMaxSize(), state = state) { item, reorder ->
+                    CoCardRow(reorder.position) { Box(reorder.handle.size(48.dp).testTag("手柄$item")); androidx.compose.foundation.text.BasicText(item) }
+                }
+            }
+        }
+        rule.runOnIdle { runBlocking { state.scrollToItem(30) } }
+        rule.onAllNodesWithText("甲").assertCountEquals(0)
+        rule.runOnIdle { runBlocking { state.scrollToItem(0) } }
+        rule.onNodeWithTag("手柄甲").performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf("乙", "甲", "丙", "丁") + rest, items)
     }
 
     /** 先拖一次把手势协程起起来，列表变了再拖，拿到的必须是新列表。 */

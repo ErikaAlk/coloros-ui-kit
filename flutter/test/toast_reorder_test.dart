@@ -135,6 +135,54 @@ void main() {
     expect(controller.offset, 0);
   });
 
+  /// 第一根手指拖着首行越过乙的中线、不松手，[second] 用第二根手指操作别的行；之后第一根手指继续拖过丙的中线再松手。
+  Future<void> secondFingerDuringDrag(WidgetTester tester, Future<void> Function() second) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final commits = <List<String>>[];
+    await scrollableList(tester, () => items, (v) {
+      commits.add(v);
+      items = v;
+    });
+    final primary = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄甲'))), pointer: 1);
+    await primary.moveBy(const Offset(0, 83));
+    await tester.pumpAndSettle();
+    await second();
+    await tester.pumpAndSettle();
+    expect(commits, isEmpty, reason: '第一根手指还按着，不能提交');
+    await primary.moveBy(const Offset(0, 54));
+    await tester.pumpAndSettle();
+    await primary.up();
+    await tester.pumpAndSettle();
+    expect(commits, [
+      ['乙', '丙', '甲', '丁', ...rest]
+    ]);
+  }
+
+  testWidgets('拖动中第二根手指轻点别的手柄，不影响第一根手指的拖动', (tester) async {
+    await secondFingerDuringDrag(tester, () async {
+      final tap = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄第5项'))), pointer: 2);
+      await tester.pump();
+      await tap.up();
+    });
+  });
+
+  testWidgets('拖动中第二根手指拖动别的手柄或长按别的行，不影响第一根手指的拖动', (tester) async {
+    await secondFingerDuringDrag(tester, () async {
+      final grip = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄第5项'))), pointer: 2);
+      for (var i = 0; i < 6; i++) {
+        await grip.moveBy(const Offset(0, -10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await grip.up();
+      final press = await tester.startGesture(tester.getCenter(find.text('第6项')), pointer: 3);
+      await tester.pump(CoTokens.drag.longPress + const Duration(milliseconds: 100));
+      await press.moveBy(const Offset(0, -20));
+      await tester.pump(const Duration(milliseconds: 16));
+      await press.up();
+    });
+  });
+
   testWidgets('可以滚动的列表里从手柄以外拖动仍然滚动列表', (tester) async {
     final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
     var items = ['甲', '乙', '丙', '丁', ...rest];

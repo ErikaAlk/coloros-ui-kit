@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.withFrameNanos
@@ -89,14 +90,24 @@ fun coReorderTarget(heights: List<Float>, from: Int, offset: Float): Int {
     return target
 }
 
-/** 列表、各行与各手柄的布局坐标，用来把指针位置换算到列表坐标。只在手势里读取，不触发重组。 */
+/**
+ * 列表、各行与各手柄的布局坐标，用来把指针位置换算到列表坐标。只在手势里读取，不触发重组。
+ * 只保存当前在组合里的行，行离开组合时由 [forget] 移除。
+ */
 private class Places {
     var list: LayoutCoordinates? = null
     val rows = mutableMapOf<Any, LayoutCoordinates>()
     val handles = mutableMapOf<Any, LayoutCoordinates>()
 
     /** 接收手势的节点：手柄拖动时是手柄，整行长按拖动时是这一行。 */
-    fun receiver(key: Any, handle: Boolean): LayoutCoordinates = (if (handle) handles else rows).getValue(key)
+    fun receiver(key: Any, handle: Boolean): LayoutCoordinates = (if (handle) handles else rows).getValue(key).also {
+        check(it.isAttached) { "key 为 $key 的行已经移出布局" }
+    }
+
+    fun forget(key: Any) {
+        rows.remove(key)
+        handles.remove(key)
+    }
 }
 
 /** 一行的拖拽状态，传给行内容。 */
@@ -132,6 +143,8 @@ fun <T> CoReorderableList(
     var dragKey by remember { mutableStateOf<Any?>(null) }
     var keyboard by remember { mutableStateOf(false) }
     var onHandle by remember { mutableStateOf(false) }
+    // 发起这次触摸拖动的那一次手势。另一根手指在别的手柄或行上起拖时拿不到它，移动和松手都不碰这次拖动
+    var owner by remember { mutableStateOf<Any?>(null) }
     var announcement by remember { mutableStateOf("") }
     // 拖动项相对拖动开始时那一行的位移（含自动滚动补偿）；画出来的位移 = offset − 当前位置与起点之间的行高和
     val offset = remember { Animatable(0f) }
@@ -156,6 +169,7 @@ fun <T> CoReorderableList(
         keyboard = false
         settling = false
         dragKey = null
+        owner = null
         order = latest
         scope.launch { offset.snapTo(0f) }
         announcement = "列表已更新，已取消移动${base.firstOrNull { keyOf(it) == k }?.let(labelOf) ?: ""}"
@@ -195,18 +209,21 @@ fun <T> CoReorderableList(
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     }
 
-    fun begin(k: Any, byKeyboard: Boolean) {
-        if (dragKey != null) return
+    /** 提起 [k]。已经有拖动时不提起，返回 false。触摸拖动传入发起它的手势 [by]，键盘提起时为空。 */
+    fun begin(k: Any, by: Any?): Boolean {
+        if (dragKey != null) return false
+        owner = by
         base = order
         from = base.indexOfFirst { keyOf(it) == k }
         target = from
         val own = sizes[k] ?: 0
         heights = base.map { (sizes[keyOf(it)] ?: own).toFloat() }
         dragKey = k
-        keyboard = byKeyboard
+        keyboard = by == null
         scope.launch { offset.snapTo(0f) }
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         announcement = "已提起${labelOf(base[from])}"
+        return true
     }
 
     fun move(dy: Float) {
@@ -230,6 +247,7 @@ fun <T> CoReorderableList(
             offset.animateTo(slot(target), D.settle.spec())
             if (dragKey == k) {
                 dragKey = null
+                owner = null
                 settling = false
                 order = latest
             }
@@ -287,8 +305,15 @@ fun <T> CoReorderableList(
                 } == null
             }
             if (!started) return@awaitEachGesture
-            begin(k, byKeyboard = false)
+            val gesture = Any()
+            if (!begin(k, gesture)) {
+                // 已经有别的手指在拖：这根手指的移动吃掉，不去滚动列表，也不碰那次拖动
+                drag(down.id) { it.consume() }
+                return@awaitEachGesture
+            }
             val done = drag(down.id) { change ->
+                // 宿主改了列表时这次拖动已被放弃，之后可能又有新的拖动开始
+                if (owner !== gesture) return@drag
                 // 手指相对列表的位置决定自动滚动速度。指针位置和接收它的节点坐标属于同一次布局，
                 // 直接换算到列表坐标；换位后行的新位置要到下一帧才排好，不能拿行的布局位置和新的平移量拼在一起算
                 val list = places.list ?: error("列表还没有完成布局")
@@ -298,7 +323,7 @@ fun <T> CoReorderableList(
                 move(dy)
                 scrollSpeed = with(density) { coAutoScrollSpeed(finger.toDp().value, list.size.height.toDp().value) }
             }
-            end(cancelled = !done)
+            if (owner === gesture) end(cancelled = !done)
         }
     }
 
@@ -315,6 +340,7 @@ fun <T> CoReorderableList(
                     index == order.lastIndex -> CoCardPosition.Tail
                     else -> CoCardPosition.Middle
                 }
+                DisposableEffect(k) { onDispose { places.forget(k) } }
                 val handleInteraction = remember { MutableInteractionSource() }
                 val handle = if (!enabled) Modifier else Modifier
                     .onGloballyPositioned { places.handles[k] = it }
@@ -323,7 +349,7 @@ fun <T> CoReorderableList(
                         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                         val mine = dragKey == k && keyboard
                         when (event.key) {
-                            Key.Spacebar, Key.Enter -> { if (mine) end(cancelled = false) else begin(k, byKeyboard = true); true }
+                            Key.Spacebar, Key.Enter -> { if (mine) end(cancelled = false) else begin(k, by = null); true }
                             Key.DirectionUp -> mine.also { if (it) step(-1) }
                             Key.DirectionDown -> mine.also { if (it) step(1) }
                             Key.Escape -> mine.also { if (it) end(cancelled = true) }

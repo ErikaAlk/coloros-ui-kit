@@ -101,7 +101,10 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
   String _dragLabel = '';
   Object? _drag;
   int _from = 0, _to = 0;
-  bool _keyboard = false, _settling = false, _onHandle = false;
+  bool _keyboard = false, _settling = false;
+
+  /// 发起这次触摸拖动的手势识别器。另一根手指按在别的手柄或行上时，它的移动、松手和取消都不碰这次拖动。
+  GestureRecognizer? _owner;
   double _speed = 0;
   Duration _last = Duration.zero;
 
@@ -123,7 +126,7 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
     _scroll.stop();
     _speed = 0;
     _settling = _keyboard = false;
-    _drag = null;
+    _drag = _owner = null;
     _offset.snap(0);
     _lift.snap(0);
     for (final s in _shifts.values) {
@@ -148,12 +151,14 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
     setState(() {});
   }
 
-  void _begin(Object k, {required bool byKeyboard}) {
+  /// 键盘提起时 [owner] 为空。
+  void _begin(Object k, {GestureRecognizer? owner}) {
     if (_drag != null || !widget.enabled) return;
     final keys = _keys;
     setState(() {
       _drag = k;
-      _keyboard = byKeyboard;
+      _owner = owner;
+      _keyboard = owner == null;
       _from = _to = keys.indexOf(k);
       _baseKeys = keys;
       _dragLabel = widget.label(widget.items[_from]);
@@ -243,7 +248,7 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
     if (!_settling) return;
     final from = _from, to = _to;
     _settling = _keyboard = false;
-    _drag = null;
+    _drag = _owner = null;
     _offset.snap(0);
     for (final s in _shifts.values) {
       s.snap(0);
@@ -262,7 +267,7 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
     final mine = _drag == k && _keyboard && !_settling;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.space || LogicalKeyboardKey.enter:
-        mine ? _end(cancelled: false) : _begin(k, byKeyboard: true);
+        mine ? _end(cancelled: false) : _begin(k);
       case LogicalKeyboardKey.arrowUp when mine:
         _step(-1);
       case LogicalKeyboardKey.arrowDown when mine:
@@ -288,17 +293,10 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
               _HandleDrag: GestureRecognizerFactoryWithHandlers<_HandleDrag>(
                 _HandleDrag.new,
                 (r) => r
-                  ..onDown = ((_) => _onHandle = true)
-                  ..onStart = ((_) => _begin(k, byKeyboard: false))
-                  ..onUpdate = ((d) => _move(d.delta.dy))
-                  ..onEnd = ((_) {
-                    _onHandle = false;
-                    _end(cancelled: false);
-                  })
-                  ..onCancel = (() {
-                    _onHandle = false;
-                    _end(cancelled: true);
-                  }),
+                  ..onStart = ((_) => _begin(k, owner: r))
+                  ..onUpdate = ((d) => _owner == r ? _move(d.delta.dy) : null)
+                  ..onEnd = ((_) => _owner == r ? _end(cancelled: false) : null)
+                  ..onCancel = (() => _owner == r ? _end(cancelled: true) : null),
               ),
             },
             child: Builder(builder: (context) {
@@ -363,11 +361,10 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
                 _LongPressDrag: GestureRecognizerFactoryWithHandlers<_LongPressDrag>(
                   _LongPressDrag.new,
                   (r) => r
-                    ..allowed = (() => !_onHandle)
-                    ..onLongPressStart = ((_) => _begin(k, byKeyboard: false))
-                    ..onMove = _move
-                    ..onLongPressEnd = ((_) => _end(cancelled: false))
-                    ..onLongPressCancel = (() => _drag == k ? _end(cancelled: true) : null),
+                    ..onLongPressStart = ((_) => _begin(k, owner: r))
+                    ..onMove = ((dy) => _owner == r ? _move(dy) : null)
+                    ..onLongPressEnd = ((_) => _owner == r ? _end(cancelled: false) : null)
+                    ..onLongPressCancel = (() => _owner == r ? _end(cancelled: true) : null),
                 ),
               },
         child: row,
@@ -388,8 +385,8 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
   }
 }
 
-/// 手柄按下就拿下这根手指并起拖。列表的滚动按系统触摸 slop 判断（真机约 8），比这里的默认值 18 小，
-/// 等到移动越过阈值再竞争，手指会先被滚动抢走。
+/// 手柄按下就拿下这根手指并起拖，整行的长按和列表的滚动都不再参与。列表的滚动按系统触摸 slop 判断（真机约 8），
+/// 比这里的默认值 18 小，等到移动越过阈值再竞争，手指会先被滚动抢走。
 class _HandleDrag extends VerticalDragGestureRecognizer {
   _HandleDrag() {
     dragStartBehavior = DragStartBehavior.down;
@@ -411,15 +408,13 @@ class _LongPressDrag extends LongPressGestureRecognizer {
     };
   }
 
-  bool Function() allowed = () => true;
   ValueChanged<double>? onMove;
   double _sent = 0;
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
     _sent = 0;
-    // 手柄的竖向拖动先收到按下，这里让给它
-    if (allowed()) super.addAllowedPointer(event);
+    super.addAllowedPointer(event);
   }
 }
 
