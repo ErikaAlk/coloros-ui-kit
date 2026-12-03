@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
@@ -124,19 +126,23 @@ class _DemoScreenState extends State<DemoScreen> {
         );
     final items = _accessory ? _items.take(3).toList() : _items;
     final tab = _tab.clamp(0, items.length - 1);
-    Widget page(BuildContext context, double width) {
+    Widget page(BuildContext context, double width) => LayoutBuilder(builder: (context, pane) {
       final compact = coWindowClass(width) == CoWindowClass.compact;
       // 按钮定宽（spec 13 §2）：手机填满卡片，中等 245、展开 320，靠起始边
       Widget wide(Widget button) => Align(alignment: AlignmentDirectional.centerStart, child: SizedBox(width: coButtonWidth(width) ?? double.infinity, child: button));
-      // 列表和顶栏放在同一条内容列里：卡片最宽 720 居中，标题与卡片左缘对齐（spec 13 §2）
-      final column = Stack(children: [
+      final cardMargin = CoTokens.list.cardMarginH;
+      final columnWidth = CoTokens.layout.contentMax + cardMargin * 2;
+      // 把留白留在列表的触摸区域里，内容和顶栏仍然居中限宽。
+      final gutter = math.max(coPageMargin(width) - cardMargin, (pane.maxWidth - columnWidth) / 2);
+      return Stack(children: [
         // 没有 Scaffold：键盘弹出时自己收缩视口，聚焦的输入框才会被滚到可见处
         Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: ListView(
             controller: _scroll,
-            // 列表卡片自带 16dp 边距，其他项各自加
-            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, compact ? 160 : 96),
+            padding: EdgeInsets.fromLTRB(
+              gutter, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, gutter, compact ? 160 : 96,
+            ),
             children: [
               // 入口是同一组跳转行：拼成一张卡（CoCardGroup 自动算首中尾），不要一行一张 full 卡叠在一起（DESIGN §6.1）
               CoCardGroup(items: [
@@ -335,21 +341,17 @@ class _DemoScreenState extends State<DemoScreen> {
         ),
         Align(
           alignment: Alignment.topCenter,
-          child: CoTopBar(
-            title: items[tab].label,
-            controller: _scroll,
-            largeTitle: true,
-            navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
-            actions: [CoBarAction.menu(semanticLabel: '更多', icon: (t) => Icon(Icons.more_vert, size: CoTokens.topBar.iconSize, color: t),
-              items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: _openSheet)])],
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: CoTopBar(
+              title: items[tab].label,
+              controller: _scroll,
+              largeTitle: true,
+              navigation: CoBarAction(semanticLabel: '返回', onTap: () {}, icon: (t) => CoBackIcon(t)),
+              actions: [CoBarAction.menu(semanticLabel: '更多', icon: (t) => Icon(Icons.more_vert, size: CoTokens.topBar.iconSize, color: t),
+                items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: _openSheet)])],
+            ),
           ),
-        ),
-      ]);
-      return Stack(children: [
-        // 卡片自带左右 16，外面再补到页边距（16 / 24 / 40）
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: coPageMargin(width) - CoTokens.list.cardMarginH),
-          child: CoContentColumn(max: CoTokens.layout.contentMax + CoTokens.list.cardMarginH * 2, child: SizedBox.expand(child: column)),
         ),
         // 手机上停在悬浮底栏上方；竖栏、侧栏布局没有底栏，按页边距贴右下
         PositionedDirectional(
@@ -365,7 +367,7 @@ class _DemoScreenState extends State<DemoScreen> {
           ),
         ),
       ]);
-    }
+    });
 
     return ColoredBox(
       color: c.bgGrouped.of(dark),

@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import click.erikaalk.coloroskit.components.coScrolledPx
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
@@ -92,6 +94,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoText
 import click.erikaalk.coloroskit.CoTheme
@@ -190,21 +193,13 @@ internal fun SampleScreen(openNew: () -> Unit) {
         // 按钮定宽（spec 13 §2）：手机填满卡片，中等 245dp、展开 320dp
         val wide = coButtonWidth(width)?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth()
         val listState = rememberLazyListState()
-        // 列表和顶栏放在同一条内容列里：卡片最宽 720dp 居中，标题与卡片左缘对齐（spec 13 §2）。
-        // 卡片自带左右 16dp，外面再补到页边距（16 / 24 / 40dp）
+        // 卡片自带左右页边距，顶栏与卡片左缘对齐。
         val card = CoTokens.List.cardMarginH
-        val column = Modifier.align(Alignment.TopCenter).padding(horizontal = coPageMargin(width) - card)
-            .widthIn(max = CoTokens.Layout.contentMax + card * 2).fillMaxWidth()
-        // 列表的可见区让出键盘（DESIGN §11.6）：聚焦的输入框才会滚到键盘上方
-        LazyColumn(
-            column.fillMaxHeight().imePadding(),
-            state = listState,
-            contentPadding = PaddingValues(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,
-                bottom = if (compact) 160.dp else 96.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val gutter = coPageMargin(width) - card
+        val columnWidth = CoTokens.Layout.contentMax + card * 2
+        val column = Modifier.align(Alignment.TopCenter).padding(horizontal = gutter)
+            .widthIn(max = columnWidth).fillMaxWidth()
+        SampleHomeList(listState, gutter, columnWidth, bottom = if (compact) 160.dp else 96.dp) {
             item {
                 Card {
                     CoText("2026-11 新组件：TabLayout、搜索栏、聊天、页面转场")
@@ -373,6 +368,32 @@ internal fun SampleScreen(openNew: () -> Unit) {
             }
         }
         CoSnackBarHost(snack, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun SampleHomeList(
+    state: LazyListState,
+    gutter: Dp,
+    columnWidth: Dp,
+    bottom: Dp,
+    content: LazyListScope.() -> Unit,
+) {
+    // 留白属于列表的触摸区域，内容用内边距保持居中和限宽。
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val horizontal = maxOf(gutter, (maxWidth - columnWidth) / 2)
+        LazyColumn(
+            Modifier.fillMaxSize().imePadding(),
+            state = state,
+            contentPadding = PaddingValues(
+                start = horizontal,
+                end = horizontal,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,
+                bottom = bottom,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
     }
 }
 
