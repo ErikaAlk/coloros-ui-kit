@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoTheme
 import click.erikaalk.coloroskit.tokens.CoTokens
@@ -140,9 +141,54 @@ class ToastReorderTest {
         rule.onNodeWithText("甲").assertIsDisplayed()
     }
 
-    private fun center(tag: String): Offset {
+    private fun center(tag: String, dx: Dp = 0.dp): Offset {
         val b = rule.onNodeWithTag(tag).getBoundsInRoot()
-        return with(rule.density) { Offset(((b.left + b.right) / 2).toPx(), ((b.top + b.bottom) / 2).toPx()) }
+        return with(rule.density) { Offset(((b.left + b.right) / 2 + dx).toPx(), ((b.top + b.bottom) / 2).toPx()) }
+    }
+
+    /** 第一根手指拖着甲越过乙，第二根手指按在同一手柄上，第一根先松开：立即放下；第二根之后的移动不再拖动。 */
+    @Test
+    fun reorder_sameGripOriginatingFingerDrops() {
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁"))
+        val written = mutableListOf<List<String>>()
+        list({ written += it; items = it }) { items }
+        val start = center("手柄甲")
+        rule.onRoot().performTouchInput {
+            down(0, start)
+            repeat(10) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.waitForIdle()
+        val same = center("手柄甲", (-8).dp)
+        rule.onRoot().performTouchInput { down(1, same); up(0) }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("乙", "甲", "丙", "丁")), written)
+        rule.onRoot().performTouchInput {
+            repeat(8) { moveBy(1, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+            up(1)
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("乙", "甲", "丙", "丁")), written)
+    }
+
+    /** 两根手指先后按在甲的手柄上，第二根先松开：第一根照常拖动，松开时提交一次。 */
+    @Test
+    fun reorder_sameGripOtherFingerLiftsFirst() {
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁"))
+        val written = mutableListOf<List<String>>()
+        list({ written += it; items = it }) { items }
+        val start = center("手柄甲")
+        rule.onRoot().performTouchInput {
+            down(0, start)
+            down(1, start - Offset(8.dp.toPx(), 0f))
+            repeat(10) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+            up(1)
+            repeat(8) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.waitForIdle()
+        assertEquals(emptyList<List<String>>(), written)
+        rule.onRoot().performTouchInput { up(0) }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("乙", "丙", "甲", "丁")), written)
     }
 
     /** 第一根手指拖着甲不放，第二根手指拖动丁的手柄再松开：甲的拖动不受影响，只在第一根手指松开时提交一次。 */

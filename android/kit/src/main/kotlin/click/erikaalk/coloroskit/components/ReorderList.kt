@@ -9,7 +9,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
@@ -45,6 +44,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -107,6 +109,30 @@ private class Places {
     fun forget(key: Any) {
         rows.remove(key)
         handles.remove(key)
+    }
+}
+
+/**
+ * 只跟着 [id] 这根手指拖动：它抬起时返回 true，被别处消费或取消时返回 false。foundation 的 drag 在原来的手指抬起后
+ * 会换到另一根还按着的手指，这里不换；同一节点上其他手指的移动一并消费，不让它们滚动列表。
+ */
+private suspend fun AwaitPointerEventScope.dragOnly(id: PointerId, onDrag: (PointerInputChange) -> Unit): Boolean {
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == id } ?: return false
+        if (change.isConsumed) return false
+        if (!change.pressed) return true
+        if (change.positionChange() != Offset.Zero) onDrag(change)
+        event.changes.forEach { it.consume() }
+    }
+}
+
+/** 等这个节点上的手指全部抬起，期间的移动都消费掉。 */
+private suspend fun AwaitPointerEventScope.absorbUntilAllUp() {
+    var event = currentEvent
+    while (event.changes.any { it.pressed }) {
+        event = awaitPointerEvent()
+        event.changes.forEach { if (it.pressed) it.consume() }
     }
 }
 
@@ -290,8 +316,9 @@ fun <T> CoReorderableList(
                 return@awaitEachGesture
             }
             val mouse = down.type == PointerType.Mouse
-            val started = if (immediate || mouse) {
-                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } != null
+            // 起拖的那根手指：越过 slop 前按下的手指抬起时，awaitTouchSlopOrCancellation 会换成另一根还按着的手指
+            val finger = if (immediate || mouse) {
+                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }?.id
             } else {
                 // 长按期间移动超过 slop 或抬起都不起拖，让给列表滚动
                 val slop = D.longPressSlop.toPx()
@@ -302,28 +329,28 @@ fun <T> CoReorderableList(
                         moved += change.positionChange()
                         if (!change.pressed || change.isConsumed || abs(moved.x) > slop || abs(moved.y) > slop) break
                     }
-                } == null
+                }.let { if (it == null) down.id else null }
             }
-            if (!started) return@awaitEachGesture
+            if (finger == null) return@awaitEachGesture
             val gesture = Any()
             if (!begin(k, gesture)) {
                 // 已经有别的手指在拖：这根手指的移动吃掉，不去滚动列表，也不碰那次拖动
-                drag(down.id) { it.consume() }
+                absorbUntilAllUp()
                 return@awaitEachGesture
             }
-            val done = drag(down.id) { change ->
+            val done = dragOnly(finger) { change ->
                 // 宿主改了列表时这次拖动已被放弃，之后可能又有新的拖动开始
-                if (owner !== gesture) return@drag
+                if (owner !== gesture) return@dragOnly
                 // 手指相对列表的位置决定自动滚动速度。指针位置和接收它的节点坐标属于同一次布局，
                 // 直接换算到列表坐标；换位后行的新位置要到下一帧才排好，不能拿行的布局位置和新的平移量拼在一起算
                 val list = places.list ?: error("列表还没有完成布局")
-                val finger = list.localPositionOf(places.receiver(k, immediate), change.position).y
-                val dy = change.positionChange().y
-                change.consume()
-                move(dy)
-                scrollSpeed = with(density) { coAutoScrollSpeed(finger.toDp().value, list.size.height.toDp().value) }
+                val y = list.localPositionOf(places.receiver(k, immediate), change.position).y
+                move(change.positionChange().y)
+                scrollSpeed = with(density) { coAutoScrollSpeed(y.toDp().value, list.size.height.toDp().value) }
             }
             if (owner === gesture) end(cancelled = !done)
+            // 同一手柄或同一行上还按着的其他手指不接手，也不滚动列表
+            absorbUntilAllUp()
         }
     }
 

@@ -183,6 +183,63 @@ void main() {
     });
   });
 
+  testWidgets('两根手指按在同一手柄上，起拖的手指先松开：立即放下，另一根手指之后的移动不拖动也不滚动', (tester) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final commits = <List<String>>[];
+    final controller = await scrollableList(tester, () => items, (v) {
+      commits.add(v);
+      items = v;
+    });
+    final start = tester.getCenter(find.byKey(const ValueKey('手柄甲')));
+    final primary = await tester.startGesture(start, pointer: 1);
+    await tester.pump();
+    final other = await tester.startGesture(start + const Offset(-8, 0), pointer: 2);
+    await tester.pump();
+    await primary.moveBy(const Offset(0, 83));
+    await tester.pumpAndSettle();
+    await primary.up();
+    await tester.pumpAndSettle();
+    expect(commits, [
+      ['乙', '甲', '丙', '丁', ...rest]
+    ]);
+    for (var i = 0; i < 8; i++) {
+      await other.moveBy(const Offset(0, -10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await other.up();
+    await tester.pumpAndSettle();
+    expect(commits, hasLength(1));
+    expect(controller.offset, 0);
+  });
+
+  testWidgets('两根手指按在同一手柄上，另一根先松开：起拖的手指照常拖动，松开时提交一次', (tester) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final commits = <List<String>>[];
+    await scrollableList(tester, () => items, (v) {
+      commits.add(v);
+      items = v;
+    });
+    final start = tester.getCenter(find.byKey(const ValueKey('手柄甲')));
+    final primary = await tester.startGesture(start, pointer: 1);
+    await tester.pump();
+    final other = await tester.startGesture(start + const Offset(-8, 0), pointer: 2);
+    await tester.pump();
+    await primary.moveBy(const Offset(0, 83));
+    await tester.pumpAndSettle();
+    await other.up();
+    await tester.pumpAndSettle();
+    await primary.moveBy(const Offset(0, 54));
+    await tester.pumpAndSettle();
+    expect(commits, isEmpty);
+    await primary.up();
+    await tester.pumpAndSettle();
+    expect(commits, [
+      ['乙', '丙', '甲', '丁', ...rest]
+    ]);
+  });
+
   testWidgets('可以滚动的列表里从手柄以外拖动仍然滚动列表', (tester) async {
     final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
     var items = ['甲', '乙', '丙', '丁', ...rest];

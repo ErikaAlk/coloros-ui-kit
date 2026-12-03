@@ -298,6 +298,10 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
                   ..onEnd = ((_) => _owner == r ? _end(cancelled: false) : null)
                   ..onCancel = (() => _owner == r ? _end(cancelled: true) : null),
               ),
+              _HandleRest: GestureRecognizerFactoryWithHandlers<_HandleRest>(
+                _HandleRest.new,
+                (r) => r..busy = (() => _drag == k && _owner is _HandleDrag),
+              ),
             },
             child: Builder(builder: (context) {
               // 键盘焦点环（spec 13 §5）：触控聚焦时不画
@@ -387,16 +391,60 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
 
 /// 手柄按下就拿下这根手指并起拖，整行的长按和列表的滚动都不再参与。列表的滚动按系统触摸 slop 判断（真机约 8），
 /// 比这里的默认值 18 小，等到移动越过阈值再竞争，手指会先被滚动抢走。
+/// 只跟踪起拖的那根手指：识别器收下多根手指时会改跟最后按下的那根，并等全部抬起才结束；同一手柄上的其他手指交给 [_HandleRest]。
 class _HandleDrag extends VerticalDragGestureRecognizer {
   _HandleDrag() {
     dragStartBehavior = DragStartBehavior.down;
   }
 
+  int? _pointer;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) => _pointer == null && super.isPointerAllowed(event);
+
   @override
   void addAllowedPointer(PointerDownEvent event) {
+    _pointer = event.pointer;
     super.addAllowedPointer(event);
     resolvePointer(event.pointer, GestureDisposition.accepted);
   }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    _pointer = null;
+    super.didStopTrackingLastPointer(pointer);
+  }
+}
+
+/// 手柄正在拖动时，后按在同一手柄上的手指：按下就拿下，列表滚动和整行长按都不接手，它的移动和抬起也不影响拖动。
+class _HandleRest extends OneSequenceGestureRecognizer {
+  bool Function() busy = () => false;
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) => busy() && super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    startTrackingPointer(event.pointer, event.transform);
+    resolvePointer(event.pointer, GestureDisposition.accepted);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerUpEvent || event is PointerCancelEvent) stopTrackingPointer(event.pointer);
+  }
+
+  @override
+  void acceptGesture(int pointer) {}
+
+  @override
+  void rejectGesture(int pointer) => stopTrackingPointer(pointer);
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'reorder handle extra finger';
 }
 
 /// 触控长按 longPress 起拖，鼠标移动 startDistance 起拖。
