@@ -2720,6 +2720,38 @@
       "sidePaneContentInset": {
         "$type": "dimension",
         "$value": "72px"
+      },
+      "sidebarPaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "sidebarPaddingV": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "sidebarItem": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "sidebarItemRadius": {
+        "$type": "borderRadius",
+        "$value": "12px"
+      },
+      "sidebarItemPaddingH": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "sidebarItemGap": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "sidebarIconGap": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "sidebarHeaderBottom": {
+        "$type": "dimension",
+        "$value": "12px"
       }
     },
     "floatingToolbar": {

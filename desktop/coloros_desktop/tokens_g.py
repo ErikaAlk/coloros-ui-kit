@@ -822,6 +822,7 @@ class CoTokens:
         errorColorDuration = 217
         shakeAmplitude = 5.33
         shakeDuration = 450
+        revealDuration = 100
         clearSize = 22
         clearGap = 8
     class progress:
@@ -1247,6 +1248,14 @@ class CoTokens:
         sidePaneButtonTop = 45
         sidePaneButtonStart = 12
         sidePaneContentInset = 72
+        sidebarPaddingH = 12
+        sidebarPaddingV = 16
+        sidebarItem = 48
+        sidebarItemRadius = 12
+        sidebarItemPaddingH = 12
+        sidebarItemGap = 4
+        sidebarIconGap = 12
+        sidebarHeaderBottom = 12
     class floatingToolbar:
         height = 44
         itemMinWidth = 44

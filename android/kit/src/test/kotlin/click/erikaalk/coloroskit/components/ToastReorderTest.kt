@@ -170,6 +170,69 @@ class ToastReorderTest {
         assertEquals(listOf(listOf("乙", "甲", "丙", "丁")), written)
     }
 
+    /**
+     * 可以滚动的长列表：第一根手指拖着甲越过乙的中线，第二根手指按在第5项的行身上，然后第一根手指松开。
+     * 返回列表状态和写回记录，第二根手指仍按着。
+     */
+    private fun restingFingerOnRow(): Pair<LazyListState, List<List<String>>> {
+        var items by mutableStateOf(listOf("甲", "乙", "丙", "丁") + (5..20).map { "第${it}项" })
+        val written = mutableListOf<List<String>>()
+        lateinit var state: LazyListState
+        rule.setContent {
+            state = rememberLazyListState()
+            CoTheme {
+                CoReorderableList(items, { it }, { it }, { written += it; items = it }, Modifier.fillMaxSize(), state = state) { item, reorder ->
+                    CoCardRow(reorder.position) { Box(reorder.handle.size(48.dp).testTag("手柄$item")); androidx.compose.foundation.text.BasicText(item) }
+                }
+            }
+        }
+        val start = center("手柄甲")
+        rule.onRoot().performTouchInput {
+            down(0, start)
+            repeat(10) { moveBy(0, Offset(0f, 10.dp.toPx()), delayMillis = 32) }
+        }
+        rule.waitForIdle()
+        val row = rule.onNodeWithText("第5项").getBoundsInRoot()
+        val rest = with(rule.density) { Offset(((row.left + row.right) / 2).toPx(), ((row.top + row.bottom) / 2).toPx()) }
+        rule.onRoot().performTouchInput { down(1, rest) }
+        rule.mainClock.advanceTimeBy(16)
+        rule.onRoot().performTouchInput { up(0) }
+        rule.mainClock.advanceTimeBy(32)
+        return state to written
+    }
+
+    /** 拖动中按在别的行上的手指，起拖的手指松开后移动也不滚动列表。 */
+    @Test
+    fun reorder_restingFingerDoesNotScrollAfterDrop() {
+        val (state, written) = restingFingerOnRow()
+        rule.onRoot().performTouchInput {
+            repeat(13) { moveBy(1, Offset(0f, -10.dp.toPx()), delayMillis = 16) }
+            up(1)
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("乙", "甲", "丙", "丁") + (5..20).map { "第${it}项" }), written)
+        assertEquals(0, state.firstVisibleItemIndex)
+        assertEquals(0, state.firstVisibleItemScrollOffset)
+    }
+
+    /** 拖动放下、按着的手指也抬起后，新按下的手指照常滚动列表。 */
+    @Test
+    fun reorder_newFingerScrollsAfterDrop() {
+        val (state, written) = restingFingerOnRow()
+        rule.onRoot().performTouchInput { up(1) }
+        rule.waitForIdle()
+        val row = rule.onNodeWithText("第6项").getBoundsInRoot()
+        val start = with(rule.density) { Offset(((row.left + row.right) / 2).toPx(), ((row.top + row.bottom) / 2).toPx()) }
+        rule.onRoot().performTouchInput {
+            down(2, start)
+            repeat(20) { moveBy(2, Offset(0f, -10.dp.toPx()), delayMillis = 16) }
+            up(2)
+        }
+        rule.waitForIdle()
+        assertEquals(1, written.size)
+        assertTrue("列表应当滚动：${state.firstVisibleItemIndex}/${state.firstVisibleItemScrollOffset}", state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0)
+    }
+
     /** 两根手指先后按在甲的手柄上，第二根先松开：第一根照常拖动，松开时提交一次。 */
     @Test
     fun reorder_sameGripOtherFingerLiftsFirst() {

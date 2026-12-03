@@ -124,16 +124,19 @@ class _DemoScreenState extends State<DemoScreen> {
         );
     final items = _accessory ? _items.take(3).toList() : _items;
     final tab = _tab.clamp(0, items.length - 1);
-    return ColoredBox(
-      color: c.bgGrouped.of(dark),
-      child: Stack(children: [
+    Widget page(BuildContext context, double width) {
+      final compact = coWindowClass(width) == CoWindowClass.compact;
+      // 按钮定宽（spec 13 §2）：手机填满卡片，中等 245、展开 320，靠起始边
+      Widget wide(Widget button) => Align(alignment: AlignmentDirectional.centerStart, child: SizedBox(width: coButtonWidth(width) ?? double.infinity, child: button));
+      // 列表和顶栏放在同一条内容列里：卡片最宽 720 居中，标题与卡片左缘对齐（spec 13 §2）
+      final column = Stack(children: [
         // 没有 Scaffold：键盘弹出时自己收缩视口，聚焦的输入框才会被滚到可见处
         Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: ListView(
             controller: _scroll,
             // 列表卡片自带 16dp 边距，其他项各自加
-            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, 160),
+            padding: EdgeInsets.fromLTRB(0, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, 0, compact ? 160 : 96),
             children: [
               // 入口是同一组跳转行：拼成一张卡（CoCardGroup 自动算首中尾），不要一行一张 full 卡叠在一起（DESIGN §6.1）
               CoCardGroup(items: [
@@ -176,8 +179,8 @@ class _DemoScreenState extends State<DemoScreen> {
               ]),
               const SizedBox(height: 12),
               card([
-                SizedBox(width: double.infinity, child: CoButton(text: '主按钮', onPressed: () {})),
-                SizedBox(width: double.infinity, child: CoButton(text: '次按钮', type: CoButtonType.secondary, onPressed: () {})),
+                wide(CoButton(text: '主按钮', onPressed: () {})),
+                wide(CoButton(text: '次按钮', type: CoButtonType.secondary, onPressed: () {})),
                 Row(children: [
                   CoButton(text: '小按钮', size: CoButtonSize.small, onPressed: () {}),
                   const SizedBox(width: 8),
@@ -188,36 +191,24 @@ class _DemoScreenState extends State<DemoScreen> {
               ]),
               const SizedBox(height: 12),
               card([
-                SizedBox(
-                  width: double.infinity,
-                  child: CoButton(
-                    text: '底部对话框',
-                    type: CoButtonType.secondary,
-                    onPressed: () => showCoDialog(context, title: '删除这条闹钟？', message: '删除后无法恢复。', buttons: [
-                      const CoDialogButton('删除', role: CoDialogButtonRole.danger),
-                      const CoDialogButton('取消'),
-                    ]),
-                  ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: CoButton(
-                    text: '居中对话框',
-                    type: CoButtonType.secondary,
-                    onPressed: () => showCoDialog(context, placement: CoDialogPlacement.center, title: '开启位置信息', message: '用于显示所在城市的天气。', buttons: [
-                      const CoDialogButton('不允许'),
-                      const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
-                    ]),
-                  ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: CoButton(text: '面板', type: CoButtonType.secondary, onPressed: _openSheet),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => _openSheet(blur: true)),
-                ),
+                wide(CoButton(
+                  text: '底部对话框',
+                  type: CoButtonType.secondary,
+                  onPressed: () => showCoDialog(context, title: '删除这条闹钟？', message: '删除后无法恢复。', buttons: [
+                    const CoDialogButton('删除', role: CoDialogButtonRole.danger),
+                    const CoDialogButton('取消'),
+                  ]),
+                )),
+                wide(CoButton(
+                  text: '居中对话框',
+                  type: CoButtonType.secondary,
+                  onPressed: () => showCoDialog(context, placement: CoDialogPlacement.center, title: '开启位置信息', message: '用于显示所在城市的天气。', buttons: [
+                    const CoDialogButton('不允许'),
+                    const CoDialogButton('允许', role: CoDialogButtonRole.recommended),
+                  ]),
+                )),
+                wide(CoButton(text: '面板', type: CoButtonType.secondary, onPressed: _openSheet)),
+                wide(CoButton(text: '模糊面板', type: CoButtonType.secondary, onPressed: () => _openSheet(blur: true))),
                 row(
                   '响铃时长',
                   CoMenuAnchor(
@@ -280,14 +271,11 @@ class _DemoScreenState extends State<DemoScreen> {
                   const CoRedDot(count: 1200),
                 ]),
                 row('贪睡次数', CoStepper(value: _snooze, min: 0, max: 10, onChanged: (v) => setState(() => _snooze = v))),
-                SizedBox(
-                  width: double.infinity,
-                  child: CoButton(
-                    text: '显示 Snackbar',
-                    type: CoButtonType.secondary,
-                    onPressed: () => showCoSnackBar(context, '已删除 1 个闹钟', actionText: '撤销', onAction: () {}),
-                  ),
-                ),
+                wide(CoButton(
+                  text: '显示 Snackbar',
+                  type: CoButtonType.secondary,
+                  onPressed: () => showCoSnackBar(context, '已删除 1 个闹钟', actionText: '撤销', onAction: () {}),
+                )),
               ]),
               const SizedBox(height: 12),
               card([
@@ -356,9 +344,17 @@ class _DemoScreenState extends State<DemoScreen> {
               items: [CoMenuItem('搜索闹钟', onTap: _openSearch), CoMenuItem('设置闹钟', onTap: _openSheet)])],
           ),
         ),
-        Positioned(
-          right: 16,
-          bottom: MediaQuery.paddingOf(context).bottom + 88,
+      ]);
+      return Stack(children: [
+        // 卡片自带左右 16，外面再补到页边距（16 / 24 / 40）
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: coPageMargin(width) - CoTokens.list.cardMarginH),
+          child: CoContentColumn(max: CoTokens.layout.contentMax + CoTokens.list.cardMarginH * 2, child: SizedBox.expand(child: column)),
+        ),
+        // 手机上停在悬浮底栏上方；竖栏、侧栏布局没有底栏，按页边距贴右下
+        PositionedDirectional(
+          end: coPageMargin(width),
+          bottom: MediaQuery.paddingOf(context).bottom + (compact ? 88 : coPageMargin(width)),
           child: CoFloatingButton(
             onPressed: () => setState(() => _fabOpen = !_fabOpen),
             expanded: _fabOpen,
@@ -368,17 +364,25 @@ class _DemoScreenState extends State<DemoScreen> {
             ],
           ),
         ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: CoFloatingNavigationBar(
-            items: items,
-            selectedIndex: tab,
-            onSelect: (i) => setState(() => _tab = i),
-            startAccessory: _accessory ? CoAccessory(semanticLabel: '菜单', onTap: () {}, icon: (t) => Icon(Icons.menu, color: t)) : null,
-            endAccessory: _accessory ? CoAccessory(semanticLabel: '搜索', onTap: _openSearch, icon: (t) => Icon(Icons.search, color: t)) : null,
-          ),
+      ]);
+    }
+
+    return ColoredBox(
+      color: c.bgGrouped.of(dark),
+      // 一级导航按窗口宽度换（spec 13 §1）：手机悬浮底栏，中等窗口竖栏，平板横竖屏与电脑侧栏
+      child: CoAdaptiveNavigation(
+        items: items,
+        selectedIndex: tab,
+        onSelect: (i) => setState(() => _tab = i),
+        compactBar: CoFloatingNavigationBar(
+          items: items,
+          selectedIndex: tab,
+          onSelect: (i) => setState(() => _tab = i),
+          startAccessory: _accessory ? CoAccessory(semanticLabel: '菜单', onTap: () {}, icon: (t) => Icon(Icons.menu, color: t)) : null,
+          endAccessory: _accessory ? CoAccessory(semanticLabel: '搜索', onTap: _openSearch, icon: (t) => Icon(Icons.search, color: t)) : null,
         ),
-      ]),
+        builder: page,
+      ),
     );
   }
 }

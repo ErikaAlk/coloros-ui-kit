@@ -44,6 +44,9 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
   late final _shake = AnimationController(vsync: this, duration: _i.shakeDuration);
 
   bool get _floated => _focus.hasFocus || widget.controller.text.isNotEmpty;
+  bool _focused = false;
+  double? _keyboard;
+  bool _revealing = false;
 
   @override
   void initState() {
@@ -55,13 +58,36 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
   void _sync() {
     _floated ? _float.forward() : _float.reverse();
     _focus.hasFocus ? _line.forward() : _line.reverse();
+    if (_focus.hasFocus && !_focused) _reveal();
+    _focused = _focus.hasFocus;
     setState(() {});
+  }
+
+  /// 聚焦期间把整块（文字、下划线、错误说明）滚进可见区。EditableText 只滚光标所在行加 20px，下面的错误说明会留在键盘后面。
+  /// 放在帧后执行：此时新的视口和错误说明都已布局；EditableText 同一帧登记的滚光标先执行，这里后执行，以整块为准。
+  void _reveal() {
+    if (_revealing) return;
+    _revealing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealing = false;
+      if (!mounted || !_focus.hasFocus) return;
+      context.findRenderObject()!.showOnScreen(duration: _i.revealDuration, curve: Curves.fastOutSlowIn);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboard != _keyboard && _focus.hasFocus) _reveal();
+    _keyboard = keyboard;
   }
 
   @override
   void didUpdateWidget(CoTextField old) {
     super.didUpdateWidget(old);
     if (old.error == null && widget.error != null) _shake.forward(from: 0);
+    if (old.error != widget.error && _focus.hasFocus) _reveal();
   }
 
   @override

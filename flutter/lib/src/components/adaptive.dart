@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../runtime.dart';
 import '../tokens.g.dart';
-import 'floating_navigation_bar.dart' show CoNavItem;
+import 'floating_navigation_bar.dart' show CoFloatingNavigationBar, CoNavItem;
+import 'layout.dart';
 
 final _a = CoTokens.adaptive;
 
@@ -169,4 +170,146 @@ class _RailItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 一级导航侧栏（spec 13 §1，排布同网页 Sidebar）：展开与宽屏窗口把一级导航放在左侧，宽 224dp。项高按触控密度取 48dp、圆角 12dp，
+/// 24dp 图标加 16 号名称；选中项 fill8 底、实心图标、主题色图标和文字。[header] 放在项上方（如应用名）。
+/// 右侧像竖栏一样画 0.33dp 分割线，避开状态栏与导航条，项多时在栏内滚动。
+class CoNavigationSidebar extends StatelessWidget {
+  const CoNavigationSidebar({super.key, required this.items, required this.selectedIndex, required this.onSelect, this.header});
+
+  final List<CoNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CoTheme.darkOf(context);
+    final pad = MediaQuery.viewPaddingOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final side = BorderSide(color: CoTokens.color.divider.of(dark), width: (_a.divider * dpr).ceilToDouble() / dpr);
+    return DecoratedBox(
+      decoration: BoxDecoration(border: rtl ? Border(left: side) : Border(right: side)),
+      child: SizedBox(
+        width: _a.sidePaneWidth,
+        child: SingleChildScrollView(
+          padding: EdgeInsetsDirectional.only(
+            start: (rtl ? pad.right : pad.left) + _a.sidebarPaddingH,
+            end: _a.sidebarPaddingH,
+            top: pad.top + _a.sidebarPaddingV,
+            bottom: pad.bottom + _a.sidebarPaddingV,
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (header != null)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: _a.sidebarItemPaddingH, end: _a.sidebarItemPaddingH, bottom: _a.sidebarHeaderBottom),
+                child: header,
+              ),
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0 || header != null) SizedBox(height: _a.sidebarItemGap),
+              _SidebarItem(items[i], i == selectedIndex, () {
+                if (items[i].enabled) onSelect(i);
+              }),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  const _SidebarItem(this.item, this.selected, this.onTap);
+
+  final CoNavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CoTheme.darkOf(context);
+    final c = CoTokens.color;
+    final n = CoTokens.floatingNavBar;
+    final tint = !item.enabled ? c.label3.of(dark) : (selected ? CoThemeColor.of(context).primaryText.of(dark) : c.label1.of(dark));
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: item.label,
+      excludeSemantics: true,
+      onTap: item.enabled ? onTap : null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: selected ? n.iconFadeIn : n.iconFadeOut,
+          height: _a.sidebarItem,
+          padding: EdgeInsetsDirectional.symmetric(horizontal: _a.sidebarItemPaddingH),
+          decoration: BoxDecoration(color: selected ? c.fill8.of(dark) : c.fill8.of(dark).withValues(alpha: 0), borderRadius: BorderRadius.circular(_a.sidebarItemRadius)),
+          child: Row(children: [
+            SizedBox.square(
+              dimension: _a.railIcon,
+              child: AnimatedCrossFade(
+                duration: n.iconFadeIn,
+                reverseDuration: n.iconFadeOut,
+                crossFadeState: selected ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                firstChild: item.icon(false, tint),
+                secondChild: item.icon(true, tint),
+              ),
+            ),
+            SizedBox(width: _a.sidebarIconGap),
+            Expanded(child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: CoTokens.list.title.toTextStyle(color: tint))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// 按窗口宽度放一级导航（spec 13 §1，与网页 AppShell 的触控布局相同）：紧凑窗口用 [compactBar]（默认悬浮底栏，浮在内容上），
+/// 中等窗口用 72dp 竖栏（[CoNavigationRail]），展开与宽屏用 224dp 侧栏（[CoNavigationSidebar]），竖栏和侧栏把内容推到右侧。
+/// 切换分级时内容留在原处，滚动位置、输入和选中状态不丢。[builder] 收到窗口宽度，用来算页边距与按钮宽度（[coButtonWidth]）。
+class CoAdaptiveNavigation extends StatefulWidget {
+  const CoAdaptiveNavigation({super.key, required this.items, required this.selectedIndex, required this.onSelect, required this.builder, this.header, this.compactBar});
+
+  final List<CoNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final Widget Function(BuildContext context, double windowWidth) builder;
+  final Widget? header;
+
+  /// 紧凑窗口贴底浮在内容上的导航，默认 [CoFloatingNavigationBar]。
+  final Widget? compactBar;
+
+  @override
+  State<CoAdaptiveNavigation> createState() => _CoAdaptiveNavigationState();
+}
+
+class _CoAdaptiveNavigationState extends State<CoAdaptiveNavigation> {
+  // 内容在 Stack 和 Row 之间换位置时靠它保留状态
+  final _content = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    final width = box.maxWidth;
+    final windowClass = coWindowClass(width);
+    final content = KeyedSubtree(key: _content, child: Builder(builder: (context) => widget.builder(context, width)));
+    if (windowClass == CoWindowClass.compact) {
+      return Stack(fit: StackFit.expand, children: [
+        content,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: widget.compactBar ?? CoFloatingNavigationBar(items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect),
+        ),
+      ]);
+    }
+    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (windowClass == CoWindowClass.medium)
+        CoNavigationRail(items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect, header: widget.header)
+      else
+        CoNavigationSidebar(items: widget.items, selectedIndex: widget.selectedIndex, onSelect: widget.onSelect, header: widget.header),
+      Expanded(child: content),
+    ]);
+  });
 }

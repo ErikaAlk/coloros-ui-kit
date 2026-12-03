@@ -29,6 +29,13 @@ int coColumns(double width) => switch (coWindowClass(width)) {
       _ => _l.columnsExpanded,
     };
 
+/// 按钮宽度（spec 13 §2）：紧凑窗口返回 null（按钮填满所在行），中等 245，展开及以上 320。
+double? coButtonWidth(double width) => switch (coWindowClass(width)) {
+      CoWindowClass.compact => null,
+      CoWindowClass.medium => _l.buttonMedium,
+      _ => _l.buttonExpanded,
+    };
+
 /// 属性区能否常驻：宽屏，且扣掉属性区后主内容不少于 480。
 bool coShowsInspector(double width) => coWindowClass(width) == CoWindowClass.wide && width - _l.inspector >= _l.mainMin;
 

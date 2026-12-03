@@ -213,6 +213,49 @@ void main() {
     expect(controller.offset, 0);
   });
 
+  /// 起拖的手指拖着甲越过乙的中线，另一根手指按在第5项的行身上，然后起拖的手指松开；返回仍按着的那根手指。
+  Future<(ScrollController, List<List<String>>, TestGesture)> restingFingerOnRow(WidgetTester tester) async {
+    final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
+    var items = ['甲', '乙', '丙', '丁', ...rest];
+    final commits = <List<String>>[];
+    final controller = await scrollableList(tester, () => items, (v) {
+      commits.add(v);
+      items = v;
+    });
+    final primary = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('手柄甲'))), pointer: 1);
+    await primary.moveBy(const Offset(0, 83));
+    await tester.pumpAndSettle();
+    final other = await tester.startGesture(tester.getCenter(find.text('第5项')), pointer: 2);
+    await tester.pump();
+    await primary.up();
+    await tester.pump(const Duration(milliseconds: 32));
+    return (controller, commits, other);
+  }
+
+  testWidgets('拖动中按在别的行上的手指，起拖的手指松开后移动也不滚动列表', (tester) async {
+    final (controller, commits, other) = await restingFingerOnRow(tester);
+    await other.moveBy(const Offset(0, -85));
+    await tester.pump(const Duration(milliseconds: 16));
+    await other.moveBy(const Offset(0, -45));
+    await tester.pump(const Duration(milliseconds: 16));
+    await other.up();
+    await tester.pumpAndSettle();
+    expect(commits, [
+      ['乙', '甲', '丙', '丁', ...[for (var i = 5; i <= 20; i++) '第$i项']]
+    ]);
+    expect(controller.offset, 0);
+  });
+
+  testWidgets('拖动放下后新按下的手指照常滚动列表', (tester) async {
+    final (controller, commits, other) = await restingFingerOnRow(tester);
+    await other.up();
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('第6项'), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(commits, hasLength(1));
+    expect(controller.offset, greaterThan(100));
+  });
+
   testWidgets('两根手指按在同一手柄上，另一根先松开：起拖的手指照常拖动，松开时提交一次', (tester) async {
     final rest = [for (var i = 5; i <= 20; i++) '第$i项'];
     var items = ['甲', '乙', '丙', '丁', ...rest];

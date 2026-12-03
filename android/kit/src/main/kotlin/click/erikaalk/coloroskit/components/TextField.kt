@@ -14,12 +14,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,11 +32,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.CoTokens
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
 
 private val I = CoTokens.Input
@@ -85,8 +92,16 @@ fun CoTextField(
     }
     val line = if (enabled) I.line.current else I.lineDisabled.current
     val textColor = if (enabled) c.label1.current else I.textDisabled.current
+    // 聚焦期间整块（文字、下划线和错误说明）留在滚动容器的可见区：键盘升起让视口变矮、出现或换了错误说明时都再滚一次。
+    // BasicTextField 自己只把光标所在行滚进来，下面的错误说明会留在键盘后面
+    val requester = remember { BringIntoViewRequester() }
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(focused, error) {
+        if (focused) snapshotFlow { ime.getBottom(density) }.collectLatest { requester.bringIntoView() }
+    }
 
-    Column(modifier.semantics { if (error != null) this.error(error) }) {
+    Column(modifier.bringIntoViewRequester(requester).semantics { if (error != null) this.error(error) }) {
         BasicTextField(
             value, onValueChange,
             Modifier.fillMaxWidth().offset { IntOffset((shake.value * I.shakeAmplitude.toPx()).roundToInt(), 0) },

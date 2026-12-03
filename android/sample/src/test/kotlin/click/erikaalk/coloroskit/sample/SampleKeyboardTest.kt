@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -61,9 +62,11 @@ class SampleKeyboardTest {
         field.performTextInput("12")
         rule.waitForIdle()
 
+        // 量未裁剪的位置：滚出可见区的节点被列表裁剪后 getBoundsInRoot 是空矩形，会让断言空过
         val visible = screen - keyboard
-        val box = field.getBoundsInRoot()
-        val error = rule.onNodeWithText("至少 4 位").getBoundsInRoot()
+        val box = field.getUnclippedBoundsInRoot()
+        val error = rule.onNodeWithText("至少 4 位").getUnclippedBoundsInRoot()
+        assertTrue("错误说明应有高度：$error", error.bottom > error.top)
         assertTrue("输入框 ${box.top}..${box.bottom} 应在键盘上方 $visible", box.top >= 0.dp && box.bottom <= visible)
         assertTrue("错误说明 ${error.top}..${error.bottom} 应在键盘上方 $visible", error.top >= 0.dp && error.bottom <= visible)
     }

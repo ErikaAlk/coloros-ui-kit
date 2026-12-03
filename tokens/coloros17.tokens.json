@@ -10113,6 +10113,13 @@
         "unit": "ms"
       }
     },
+    "revealDuration": {
+      "$type": "duration",
+      "$value": {
+        "value": 100.0,
+        "unit": "ms"
+      }
+    },
     "clearSize": {
       "$type": "dimension",
       "$value": {
@@ -14160,6 +14167,86 @@
       "$type": "dimension",
       "$value": {
         "value": 72.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarPaddingH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarPaddingV": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarItem": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarItemRadius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarItemPaddingH": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarItemGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarIconGap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "sidebarHeaderBottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12.0,
         "unit": "px"
       },
       "$extensions": {

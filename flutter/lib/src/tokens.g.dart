@@ -1218,6 +1218,7 @@ final class CoTokensInput {
   final errorColorDuration = const Duration(milliseconds: 217);
   final shakeAmplitude = 5.33;
   final shakeDuration = const Duration(milliseconds: 450);
+  final revealDuration = const Duration(milliseconds: 100);
   final clearSize = 22.0;
   final clearGap = 8.0;
 }
@@ -1751,6 +1752,14 @@ final class CoTokensAdaptive {
   final sidePaneButtonTop = 45.0;
   final sidePaneButtonStart = 12.0;
   final sidePaneContentInset = 72.0;
+  final sidebarPaddingH = 12.0;
+  final sidebarPaddingV = 16.0;
+  final sidebarItem = 48.0;
+  final sidebarItemRadius = 12.0;
+  final sidebarItemPaddingH = 12.0;
+  final sidebarItemGap = 4.0;
+  final sidebarIconGap = 12.0;
+  final sidebarHeaderBottom = 12.0;
 }
 
 final class CoTokensFloatingToolbar {

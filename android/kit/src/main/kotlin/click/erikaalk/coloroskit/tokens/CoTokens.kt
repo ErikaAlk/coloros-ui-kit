@@ -912,6 +912,7 @@ object CoTokens {
         val errorColorDuration = 217
         val shakeAmplitude = (5.33).dp
         val shakeDuration = 450
+        val revealDuration = 100
         val clearSize = (22).dp
         val clearGap = (8).dp
     }
@@ -1370,6 +1371,14 @@ object CoTokens {
         val sidePaneButtonTop = (45).dp
         val sidePaneButtonStart = (12).dp
         val sidePaneContentInset = (72).dp
+        val sidebarPaddingH = (12).dp
+        val sidebarPaddingV = (16).dp
+        val sidebarItem = (48).dp
+        val sidebarItemRadius = (12).dp
+        val sidebarItemPaddingH = (12).dp
+        val sidebarItemGap = (4).dp
+        val sidebarIconGap = (12).dp
+        val sidebarHeaderBottom = (12).dp
     }
     object FloatingToolbar {
         val height = (44).dp

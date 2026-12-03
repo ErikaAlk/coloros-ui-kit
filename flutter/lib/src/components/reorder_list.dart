@@ -298,10 +298,6 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
                   ..onEnd = ((_) => _owner == r ? _end(cancelled: false) : null)
                   ..onCancel = (() => _owner == r ? _end(cancelled: true) : null),
               ),
-              _HandleRest: GestureRecognizerFactoryWithHandlers<_HandleRest>(
-                _HandleRest.new,
-                (r) => r..busy = (() => _drag == k && _owner is _HandleDrag),
-              ),
             },
             child: Builder(builder: (context) {
               // 键盘焦点环（spec 13 §5）：触控聚焦时不画
@@ -379,19 +375,24 @@ class _CoReorderableListState<T> extends State<CoReorderableList<T>> with Ticker
   @override
   Widget build(BuildContext context) {
     final rows = [for (var i = 0; i < widget.items.length; i++) _row(context, i)];
-    return SingleChildScrollView(
-      controller: _controller,
-      padding: widget.padding,
-      clipBehavior: Clip.none,
-      // 拖动中的一行压在其他行上面
-      child: _drag == null ? Column(children: rows) : _Raised(index: _from, children: rows),
+    return RawGestureDetector(
+      gestures: {
+        _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(_Hold.new, (r) => r..busy = (() => _owner != null && !_settling)),
+      },
+      child: SingleChildScrollView(
+        controller: _controller,
+        padding: widget.padding,
+        clipBehavior: Clip.none,
+        // 拖动中的一行压在其他行上面
+        child: _drag == null ? Column(children: rows) : _Raised(index: _from, children: rows),
+      ),
     );
   }
 }
 
 /// 手柄按下就拿下这根手指并起拖，整行的长按和列表的滚动都不再参与。列表的滚动按系统触摸 slop 判断（真机约 8），
 /// 比这里的默认值 18 小，等到移动越过阈值再竞争，手指会先被滚动抢走。
-/// 只跟踪起拖的那根手指：识别器收下多根手指时会改跟最后按下的那根，并等全部抬起才结束；同一手柄上的其他手指交给 [_HandleRest]。
+/// 只跟踪起拖的那根手指：识别器收下多根手指时会改跟最后按下的那根，并等全部抬起才结束；同一手柄上的其他手指交给 [_Hold]。
 class _HandleDrag extends VerticalDragGestureRecognizer {
   _HandleDrag() {
     dragStartBehavior = DragStartBehavior.down;
@@ -416,8 +417,9 @@ class _HandleDrag extends VerticalDragGestureRecognizer {
   }
 }
 
-/// 手柄正在拖动时，后按在同一手柄上的手指：按下就拿下，列表滚动和整行长按都不接手，它的移动和抬起也不影响拖动。
-class _HandleRest extends OneSequenceGestureRecognizer {
+/// 触摸拖动进行中（归位前）按下的其他手指：在列表这一层按下就拿下，一直拿到它抬起，拖动结束后也不交给列表滚动或整行长按。
+/// 归属在按下时就定好：拖动结束后才按下的手指照常滚动。另一个手柄上的手指由那个手柄的 [_HandleDrag] 更早拿下，同样碰不到拖动。
+class _Hold extends OneSequenceGestureRecognizer {
   bool Function() busy = () => false;
 
   @override
@@ -444,7 +446,7 @@ class _HandleRest extends OneSequenceGestureRecognizer {
   void didStopTrackingLastPointer(int pointer) {}
 
   @override
-  String get debugDescription => 'reorder handle extra finger';
+  String get debugDescription => 'reorder extra finger';
 }
 
 /// 触控长按 longPress 起拖，鼠标移动 startDistance 起拖。

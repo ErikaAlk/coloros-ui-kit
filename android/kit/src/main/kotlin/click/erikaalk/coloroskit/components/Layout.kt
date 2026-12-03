@@ -36,6 +36,13 @@ fun coColumns(width: Dp): Int = when (coWindowClass(width)) {
     else -> W.columnsExpanded
 }
 
+/** 按钮宽度（spec 13 §2）：紧凑窗口返回 null（按钮填满所在行），中等 245dp，展开及以上 320dp。 */
+fun coButtonWidth(width: Dp): Dp? = when (coWindowClass(width)) {
+    CoWindowClass.Compact -> null
+    CoWindowClass.Medium -> W.buttonMedium
+    else -> W.buttonExpanded
+}
+
 /** 属性区能否常驻：宽屏，且扣掉属性区后主内容不少于 480dp。 */
 fun coShowsInspector(width: Dp): Boolean = coWindowClass(width) == CoWindowClass.Wide && width - W.inspector >= W.mainMin
 

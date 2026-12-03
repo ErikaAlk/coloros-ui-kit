@@ -401,6 +401,7 @@
   --co-input-error-color-duration: 217ms;
   --co-input-shake-amplitude: 5.33px;
   --co-input-shake-duration: 450ms;
+  --co-input-reveal-duration: 100ms;
   --co-input-clear-size: 22px;
   --co-input-clear-gap: 8px;
   --co-progress-bar-height: 4px;
@@ -561,6 +562,14 @@
   --co-adaptive-side-pane-button-top: 45px;
   --co-adaptive-side-pane-button-start: 12px;
   --co-adaptive-side-pane-content-inset: 72px;
+  --co-adaptive-sidebar-padding-h: 12px;
+  --co-adaptive-sidebar-padding-v: 16px;
+  --co-adaptive-sidebar-item: 48px;
+  --co-adaptive-sidebar-item-radius: 12px;
+  --co-adaptive-sidebar-item-padding-h: 12px;
+  --co-adaptive-sidebar-item-gap: 4px;
+  --co-adaptive-sidebar-icon-gap: 12px;
+  --co-adaptive-sidebar-header-bottom: 12px;
   --co-picker-row-height: 45px;
   --co-picker-rows: 3;
   --co-picker-text-size: 1rem;
