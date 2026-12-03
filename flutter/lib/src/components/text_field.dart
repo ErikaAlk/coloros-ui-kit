@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../focus.dart';
@@ -36,7 +37,7 @@ class CoTextField extends StatefulWidget {
   State<CoTextField> createState() => _CoTextFieldState();
 }
 
-class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin {
+class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin, WidgetsBindingObserver {
   final _focus = FocusNode();
   final _outside = CoTapOutside();
   late final _float = AnimationController(vsync: this, duration: _i.hintDuration, value: widget.controller.text.isEmpty ? 0 : 1);
@@ -45,7 +46,6 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
 
   bool get _floated => _focus.hasFocus || widget.controller.text.isNotEmpty;
   bool _focused = false;
-  double? _keyboard;
   bool _revealing = false;
 
   @override
@@ -53,6 +53,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
     super.initState();
     _focus.addListener(_sync);
     widget.controller.addListener(_sync);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   void _sync() {
@@ -63,8 +64,8 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
     setState(() {});
   }
 
-  /// 聚焦期间把整块（文字、下划线、错误说明）滚进可见区。EditableText 只滚光标所在行加 20px，下面的错误说明会留在键盘后面。
-  /// 放在帧后执行：此时新的视口和错误说明都已布局；EditableText 同一帧登记的滚光标先执行，这里后执行，以整块为准。
+  /// 聚焦期间把整块（文字、下划线、错误说明）滚进可见区。放在帧后执行：此时新的视口和错误说明都已布局。
+  /// EditableText 自己滚光标时请求的区域由 [_RevealWhole] 扩成整块，两边的目标一致。
   void _reveal() {
     if (_revealing) return;
     _revealing = true;
@@ -75,12 +76,11 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
     });
   }
 
+  /// 窗口指标变了（键盘升降、旋转、分屏）：滚动视口随之变化。按窗口判断，宿主用 Scaffold 收缩正文（正文拿到的 viewInsets 为 0）
+  /// 或自己按 viewInsets 收缩视口都会收到。
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    if (keyboard != _keyboard && _focus.hasFocus) _reveal();
-    _keyboard = keyboard;
+  void didChangeMetrics() {
+    if (_focus.hasFocus) _reveal();
   }
 
   @override
@@ -92,6 +92,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_sync);
     _focus.dispose();
     _float.dispose();
@@ -124,7 +125,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
       textField: true,
       label: widget.label,
       hint: error,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      child: _RevealWhole(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         AnimatedBuilder(
           animation: Listenable.merge([_float, _shake]),
           builder: (context, _) {
@@ -199,8 +200,26 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
             padding: EdgeInsets.symmetric(vertical: _i.errorGap),
             child: Text(error, style: TextStyle(fontSize: _i.errorTextSize, color: errorColor)),
           ),
-      ]),
+      ])),
     );
+  }
+}
+
+/// 输入框里面发起的“滚进可见区”请求（EditableText 聚焦、输入、键盘升起时滚光标所在行）一律扩成整块输入框，
+/// 下面的错误说明跟着一起滚进来。
+class _RevealWhole extends SingleChildRenderObjectWidget {
+  const _RevealWhole({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderRevealWhole();
+}
+
+class _RenderRevealWhole extends RenderProxyBox {
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = Duration.zero, Curve curve = Curves.ease}) {
+    final whole = Offset.zero & size;
+    final asked = descendant == null ? rect ?? whole : MatrixUtils.transformRect(descendant.getTransformTo(this), rect ?? descendant.paintBounds);
+    super.showOnScreen(rect: whole.expandToInclude(asked), duration: duration, curve: curve);
   }
 }
 

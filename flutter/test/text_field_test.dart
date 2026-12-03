@@ -1,6 +1,6 @@
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // spec 05 §10：聚焦的输入框连同下方错误说明一起留在滚动容器可见区。
 // 2026-12-02 OPD2413 上键盘升起后“至少 4 位”藏在键盘后面：EditableText 只滚光标所在行加 20px。
@@ -62,6 +62,53 @@ void main() {
     // 和系统一样经窗口指标传入：EditableText 的 didChangeMetrics 和 MediaQuery 同时收到
     tester.view.viewInsets = const FakeViewPadding(bottom: keyboard * 3);
     await tester.pumpAndSettle();
+    expectVisible(tester, screen - keyboard);
+  });
+
+  testWidgets('窗口变矮（分屏、旋转）后输入框和错误说明仍在可见区', (tester) async {
+    final (_, scroll) = await pump(tester);
+    await fieldAt(tester, scroll, screen - keyboard / 2);
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '12');
+    await tester.pumpAndSettle();
+    // 键盘高度不变，EditableText 不会自己滚光标
+    tester.view.physicalSize = const Size(1080, (screen - keyboard) * 3);
+    await tester.pumpAndSettle();
+    expectVisible(tester, screen - keyboard);
+  });
+
+  testWidgets('Scaffold 收缩正文时，键盘升起后输入框和错误说明都在键盘上方', (tester) async {
+    tester.view.physicalSize = const Size(1080, screen * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final code = TextEditingController(), scroll = ScrollController();
+    addTearDown(code.dispose);
+    addTearDown(scroll.dispose);
+    var bodyInset = -1.0;
+    await tester.pumpWidget(MaterialApp(home: CoTheme(dark: false, child: Scaffold(
+      body: Builder(builder: (context) {
+        bodyInset = MediaQuery.viewInsetsOf(context).bottom;
+        return ListView(controller: scroll, children: [
+          const SizedBox(height: 600),
+          ValueListenableBuilder(valueListenable: code,
+            builder: (context, value, _) => CoTextField(controller: code, label: '验证码', error: value.text.isNotEmpty && value.text.length < 4 ? '至少 4 位' : null)),
+          const SizedBox(height: 600),
+        ]);
+      }),
+    ))));
+    await tester.ensureVisible(find.byType(CoTextField));
+    await tester.pumpAndSettle();
+    await fieldAt(tester, scroll, screen - keyboard / 2);
+    await tester.tap(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '12');
+    await tester.pumpAndSettle();
+    expectVisible(tester, screen);
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard * 3);
+    await tester.pumpAndSettle();
+    // Scaffold 已经按键盘收缩正文，正文里的 MediaQuery 不再带键盘高度
+    expect(bodyInset, 0);
     expectVisible(tester, screen - keyboard);
   });
 }
