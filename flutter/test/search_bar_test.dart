@@ -18,6 +18,36 @@ void main() {
     expect(tester.getSize(find.byWidgetPredicate((w) => w is CoBarButton && w.action.text == null)), const Size.square(40));
   });
 
+  testWidgets('搜索胶囊显示阴影后保留原输入框与键盘', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      builder: (context, _) => CoTheme(dark: false, child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: 360, child: CoSearchBar(controller: controller)),
+      )),
+    ));
+    await tester.pumpAndSettle();
+
+    final field = find.byType(EditableText);
+    final editor = tester.state<EditableTextState>(field);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    expect(tester.state<EditableTextState>(field), same(editor));
+    expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    tester.testTextInput.enterText('07');
+    await tester.pump();
+    expect(controller.text, '07');
+
+    await tester.tap(find.byWidgetPredicate((widget) => widget is CoBarButton && widget.action.text == '取消'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(controller.text, isEmpty);
+  });
+
   // 17.0.1.202 真机：COUI 按 max/min 宽度插值胶囊，弹簧过冲时尾部总宽仍随进度线性变化
   test('编辑态过冲时外部圆钮组与“取消”的总宽随进度线性变化', () {
     const outer = 100.0, cancel = 140.0;

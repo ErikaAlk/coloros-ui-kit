@@ -77,6 +77,8 @@ class CoSearchBar extends StatefulWidget {
 
 class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderStateMixin {
   late final _focus = FocusNode(canRequestFocus: widget.enabled);
+  // 阴影淡入时材质会换外层组件，保留同一个 EditableTextState 和输入法连接。
+  final _editorKey = GlobalKey<EditableTextState>();
   final _outside = CoTapOutside();
   late final _springs = CoSprings(this);
   late final _p = _springs.add(0);
@@ -166,6 +168,7 @@ class CoSearchBarState extends State<CoSearchBar> with SingleTickerProviderState
               child: Stack(alignment: Alignment.centerLeft, children: [
                 if (text.isEmpty) IgnorePointer(child: Text(widget.hint, maxLines: 1, style: TextStyle(fontSize: _s.textSize, color: hintColor))),
                 EditableText(
+                  key: _editorKey,
                   groupId: _focus,
                   controller: widget.controller,
                   focusNode: _focus,
