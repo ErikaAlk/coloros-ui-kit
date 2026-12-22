@@ -1030,6 +1030,7 @@ final class CoTokensList {
   final groupTop = 16.0;
   final cardGapMin = 12.0;
   final cardGapSideMin = 8.0;
+  final menuMaxChoices = 6;
   final listBottomPadding = 32.0;
 }
 

@@ -8172,6 +8172,10 @@
         "click.erikaalk.sourceUnit": "dp"
       }
     },
+    "menuMaxChoices": {
+      "$type": "number",
+      "$value": 6
+    },
     "listBottomPadding": {
       "$type": "dimension",
       "$value": {
