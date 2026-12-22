@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,8 +76,18 @@ class CoSwipeState internal constructor(internal val scope: CoroutineScope) {
 
     val isOpen: Boolean get() = offset.targetValue < 0f && !deleting
 
-    fun open() { if (!deleting) scope.launch { offset.animateTo(-menuWidth, S.snap.spec()) } }
-    fun close() { if (!deleting) scope.launch { offset.animateTo(0f, S.collapseEase.tween(S.collapse)) } }
+    fun open() {
+        if (deleting) return
+        // 同一时刻只展开一行
+        opened?.takeIf { it !== this }?.close()
+        opened = this
+        scope.launch { offset.animateTo(-menuWidth, S.snap.spec()) }
+    }
+    fun close() { release(); if (!deleting) scope.launch { offset.animateTo(0f, S.collapseEase.tween(S.collapse)) } }
+
+    internal fun release() { if (opened === this) opened = null }
+
+    private companion object { var opened: CoSwipeState? = null }
 
     internal suspend fun delete(then: () -> Unit) {
         if (deleting) return
@@ -91,7 +102,9 @@ class CoSwipeState internal constructor(internal val scope: CoroutineScope) {
 @Composable
 fun rememberCoSwipeState(): CoSwipeState {
     val scope = rememberCoroutineScope()
-    return remember { CoSwipeState(scope) }
+    val state = remember { CoSwipeState(scope) }
+    DisposableEffect(state) { onDispose { state.release() } }
+    return state
 }
 
 /**

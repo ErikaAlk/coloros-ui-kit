@@ -24,7 +24,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -318,7 +320,9 @@ fun CoCategoryTitle(text: String, modifier: Modifier = Modifier) {
 
 /** 收集行、自动算首中尾位置的卡片分组（适合设置页这类非懒加载列表）。 */
 class CoCardGroupScope internal constructor() {
-    internal val rows = mutableListOf<@Composable (CoCardPosition) -> Unit>()
+    internal class Row(val key: Any?, val content: @Composable (CoCardPosition) -> Unit)
+
+    internal val rows = mutableListOf<Row>()
 
     fun item(
         title: String,
@@ -328,17 +332,55 @@ class CoCardGroupScope internal constructor() {
         enabled: Boolean = true,
         onClick: (() -> Unit)? = null,
     ) {
-        rows += { p -> CoListItem(title, p, summary = summary, leading = leading, trailing = trailing, enabled = enabled, onClick = onClick) }
+        rows += Row(null) { p -> CoListItem(title, p, summary = summary, leading = leading, trailing = trailing, enabled = enabled, onClick = onClick) }
     }
 
-    /** 自定义内容的一行，见 [CoCardRow]。 */
+    /**
+     * 在几个值里选一个的行：行尾是当前值加上下箭头。2～6 个短选项弹出菜单，更多或带说明时用单选对话框，选完立即回调。
+     */
+    fun choice(
+        title: String,
+        choices: List<CoChoice>,
+        selected: Int,
+        onSelect: (Int) -> Unit,
+        summary: String? = null,
+        placeholder: String = "未选择",
+        enabled: Boolean = true,
+    ) {
+        rows += Row(null) { p ->
+            var open by remember { mutableStateOf(false) }
+            val short = choices.size <= L.menuMaxChoices && choices.none { it.summary != null }
+            Box {
+                CoListItem(title, p, summary = summary, enabled = enabled, onClick = { open = true },
+                    trailing = CoTrailing.Menu(choices.getOrNull(selected)?.title ?: placeholder))
+                if (short) Box(Modifier.matchParentSize().padding(horizontal = L.cardMarginH + L.paddingH)) {
+                    CoPopupMenu(open, { open = false }, choices.mapIndexed { i, c -> CoMenuItem(c.title, checked = i == selected, enabled = c.enabled) { onSelect(i) } })
+                }
+            }
+            if (open && !short) CoChoiceDialog({ open = false }, choices, setOf(selected), { onSelect(it.first()) }, title = title)
+        }
+    }
+
+    /**
+     * 自定义内容的一行，见 [CoCardRow]。[swipe] 是左滑露出的操作，见 [CoSwipeActions]。
+     * 行会增删时传 [key]（数据的编号），左滑和删除动画的状态跟着数据走，不会留给顶上来的下一行。
+     */
     fun row(
         onClick: (() -> Unit)? = null,
         enabled: Boolean = true,
         dividerStart: Dp = L.paddingH,
+        onLongClick: (() -> Unit)? = null,
+        trailing: CoTrailing = CoTrailing.None,
+        swipe: List<CoSwipeAction> = emptyList(),
+        key: Any? = null,
         content: @Composable RowScope.() -> Unit,
     ) {
-        rows += { p -> CoCardRow(p, onClick = onClick, enabled = enabled, dividerStart = dividerStart, content = content) }
+        rows += Row(key) { p ->
+            val card = @Composable {
+                CoCardRow(p, onClick = onClick, onLongClick = onLongClick, enabled = enabled, dividerStart = dividerStart, trailing = trailing, content = content)
+            }
+            if (swipe.isEmpty()) card() else CoSwipeActions(swipe, content = card)
+        }
     }
 }
 
@@ -347,14 +389,16 @@ fun CoCardGroup(modifier: Modifier = Modifier, content: CoCardGroupScope.() -> U
     val rows = CoCardGroupScope().apply(content).rows
     Column(modifier.fillMaxWidth()) {
         rows.forEachIndexed { i, row ->
-            row(
-                when {
-                    rows.size == 1 -> CoCardPosition.Full
-                    i == 0 -> CoCardPosition.Head
-                    i == rows.lastIndex -> CoCardPosition.Tail
-                    else -> CoCardPosition.Middle
-                },
-            )
+            key(row.key ?: i) {
+                row.content(
+                    when {
+                        rows.size == 1 -> CoCardPosition.Full
+                        i == 0 -> CoCardPosition.Head
+                        i == rows.lastIndex -> CoCardPosition.Tail
+                        else -> CoCardPosition.Middle
+                    },
+                )
+            }
         }
     }
 }

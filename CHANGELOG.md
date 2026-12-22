@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Compose `CoBottomSheet`：内容滚到顶后继续下拉，面板跟手下移并可关闭；往回推先复位面板再滚内容（spec 04 §2）。
+- Compose `CoAccessory` 新增 `primary`：底栏右侧的主操作圆钮，用悬浮按钮的外观；胶囊居中会压到圆钮时自动让开（spec 03 §2）。
+- Compose `CoCardGroupScope.row` 新增 `onLongClick`、`trailing`、`swipe`、`key`，分组卡片里的行可以长按、左滑；行会增删时传 `key`，删除一行后下一行正常显示。
+- Compose `CoCardGroupScope.choice`：在几个值里选一个的行。不超过 6 个且都没有说明时弹菜单，其余用单选对话框，选完立即生效（`list.menuMaxChoices`，spec 06）。
+- Compose 左滑菜单同一时刻只展开一行，滑开新的一行会收起上一行。
+- Compose 悬浮底栏的右侧圆钮出现、消失时，胶囊平滑让位，圆钮淡入淡出。
+- Compose `CoTextField`：由代码填入内容时光标在末尾，打开就能接着输入。
+
 - 聊天按 X 私信真机量得（2026-11-18）调整：气泡上下内边距 9 → 8dp（单行 38dp）、最宽 0.78 → 0.82 行宽、同一人连续消息间隔 2 → 5dp 且不再收角（`bubbleTightRadius` 改为与 `bubbleRadius` 同为 20dp）；会话列表头像 48 → 56dp、上下 10 → 12dp、预览间隔 3 → 1dp。
 
 - 真机对照（17.0.1.202，120fps）：标签切换两端与设置一致（200ms COUIEase）；“移除动画”下系统只停页面转场、COUI 组件弹簧照常，本库两端全部瞬切，差异记在 spec 07 §7.5 待定；Flutter 示例的时刻选择器卡片补左右 16dp，与时钟新建闹钟一致。

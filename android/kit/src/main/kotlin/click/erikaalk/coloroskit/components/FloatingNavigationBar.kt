@@ -1,6 +1,7 @@
 package click.erikaalk.coloroskit.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,10 +75,14 @@ class CoNavItem(
     val icon: @Composable (selected: Boolean, tint: Color) -> Unit,
 )
 
-/** 附属圆钮（相册样式，胶囊两侧）。COUI 不给它设无障碍描述，这里要求必填。 */
+/**
+ * 附属圆钮（相册样式，胶囊两侧）。COUI 不给它设无障碍描述，这里要求必填。
+ * [primary] 为 true 时是这一页的主操作：外观换成悬浮按钮（主题色、同为 56dp），和胶囊排在同一行，不盖住列表内容。
+ */
 class CoAccessory(
     val contentDescription: String,
     val onClick: () -> Unit,
+    val primary: Boolean = false,
     val icon: @Composable (tint: Color) -> Unit,
 )
 
@@ -108,16 +114,26 @@ fun CoFloatingNavigationBar(
             .padding(start = N.barPaddingH, end = N.barPaddingH, top = N.barPaddingTop, bottom = N.toNavBar)
             .graphicsLayer { this.alpha = alpha; scaleX = scale; scaleY = scale },
     ) {
-        val accessoryRoom = (if (startAccessory != null) N.accessorySize + N.accessoryGap else 0.dp) +
-            (if (endAccessory != null) N.accessorySize + N.accessoryGap else 0.dp)
+        // 右侧圆钮出现、消失时胶囊平滑让位；消失的那一个留到淡出播完
+        val endRoom by animateDpAsState(if (endAccessory != null) N.accessorySize + N.accessoryGap else 0.dp, N.showScale.spec(), label = "navRoom")
+        var lastEnd by remember { mutableStateOf(endAccessory) }
+        if (endAccessory != null) lastEnd = endAccessory
+        val accessoryRoom = (if (startAccessory != null) N.accessorySize + N.accessoryGap else 0.dp) + endRoom.coerceAtLeast(0.dp)
         val itemWidth = itemWidth(maxWidth - accessoryRoom, items.size)
         val capsuleWidth = N.padding * 2 + itemWidth * items.size + N.itemSpacing * (items.size - 1)
         Box(Modifier.fillMaxWidth().height(N.height)) {
+            // 默认整屏居中；居中会压到圆钮时向另一侧让开
+            val overlap = (accessoryRoom - (this@BoxWithConstraints.maxWidth - capsuleWidth) / 2).coerceAtLeast(0.dp)
+            val shift = when {
+                startAccessory == null -> -overlap
+                endAccessory == null -> overlap
+                else -> 0.dp
+            }
             startAccessory?.let { AccessoryButton(it, visible, Modifier.align(Alignment.CenterStart)) }
-            endAccessory?.let { AccessoryButton(it, visible, Modifier.align(Alignment.CenterEnd)) }
+            lastEnd?.let { if (endAccessory != null || endRoom > 0.dp) AccessoryButton(it, visible && endAccessory != null, Modifier.align(Alignment.CenterEnd)) }
             Capsule(
                 items, selectedIndex, onSelect, dispatchWhenAlreadySelected, itemWidth, visible,
-                Modifier.align(Alignment.Center).width(capsuleWidth),
+                Modifier.align(Alignment.Center).offset(x = shift).width(capsuleWidth),
             )
         }
     }
@@ -319,6 +335,10 @@ private fun NavItem(item: CoNavItem, selected: Boolean, width: Dp, modifier: Mod
 
 @Composable
 private fun AccessoryButton(a: CoAccessory, visible: Boolean, modifier: Modifier) {
+    if (a.primary) {
+        CoFloatingButton(a.onClick, modifier, visible = visible, contentDescription = a.contentDescription, icon = a.icon)
+        return
+    }
     CoMaterialSurface(
         material = { c, dark -> SystemMaterial.Presets.accessory(c, dark) },
         fallbackColor = CoTokens.Color.bar.current,

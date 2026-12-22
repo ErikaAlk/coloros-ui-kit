@@ -3,8 +3,12 @@ package click.erikaalk.coloroskit.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -51,5 +55,22 @@ class SwipeRemovalTest {
         assertEquals(0, removals)
         rule.mainClock.advanceTimeBy(CoTokens.SlideView.deleteCollapse.toLong())
         rule.runOnIdle { assertEquals(1, removals) }
+    }
+
+    @Test fun nextRowStaysAfterRemovalInCardGroup() {
+        val items = mutableStateListOf("甲", "乙", "丙")
+        rule.setContent {
+            CoCardGroup {
+                for (name in items) row(key = name, swipe = listOf(CoSwipeAction("删除", { items.remove(name) }, destructive = true))) {
+                    Box(Modifier.size(280.dp, 64.dp).testTag(name))
+                }
+            }
+        }
+        val first = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().first()
+        rule.runOnUiThread { first.config[SemanticsActions.CustomActions].single().action() }
+        rule.waitForIdle()
+        assertEquals(listOf("乙", "丙"), items.toList())
+        rule.onNodeWithTag("乙").assertIsDisplayed()
+        rule.onNodeWithTag("丙").assertIsDisplayed()
     }
 }

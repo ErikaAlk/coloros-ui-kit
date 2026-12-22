@@ -744,6 +744,7 @@ export const CoTokens = {
     groupTop: 16,
     cardGapMin: 12,
     cardGapSideMin: 8,
+    menuMaxChoices: 6,
     listBottomPadding: 32,
   },
   emptyState: {

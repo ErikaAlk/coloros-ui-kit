@@ -748,6 +748,7 @@ object CoTokens {
         val groupTop = (16).dp
         val cardGapMin = (12).dp
         val cardGapSideMin = (8).dp
+        val menuMaxChoices = 6
         val listBottomPadding = (32).dp
     }
     object EmptyState {

@@ -1401,6 +1401,7 @@
     "groupTop": "16dp",
     "cardGapMin": "12dp",
     "cardGapSideMin": "8dp",
+    "menuMaxChoices": 6,
     "listBottomPadding": "32dp"
   },
   "emptyState": {

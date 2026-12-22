@@ -26,8 +26,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +39,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -50,7 +55,7 @@ private val I = CoTokens.Input
 /**
  * ColorOS 17 输入框（COUIInputView / COUIEditText 下划线式，spec 05 §10）。
  * [label] 空着且未聚焦时停在文字位置，聚焦或有内容时缩到 10sp 浮到上方（200ms）；聚焦时主题色下划线从左展开（250ms）。
- * [error] 非空时下划线与提示变错误色、文字横向抖动 450ms、下方显示错误说明。聚焦且有内容时右侧出现清除键。
+ * 由代码填入内容时光标在末尾，打开就能接着输入。[error] 非空时下划线与提示变错误色、文字横向抖动 450ms、下方显示错误说明。聚焦且有内容时右侧出现清除键。
  */
 @Composable
 fun CoTextField(
@@ -83,12 +88,28 @@ fun CoTextField(
             0f at 0; -1f at 83; 0.5f at 216; -0.5f at 333; 0f at 450
         })
     }
+    // 光标：由代码填进来的内容，光标放在末尾；调用方没有收下的输入，光标留在原处
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var shownText by remember { mutableStateOf(value) }
+    val shown = when (value) {
+        field.text -> field
+        shownText -> field.copy(text = value)
+        else -> TextFieldValue(value, TextRange(value.length))
+    }
+    SideEffect {
+        field = shown
+        shownText = value
+    }
     val line = if (enabled) I.line.current else I.lineDisabled.current
     val textColor = if (enabled) c.label1.current else I.textDisabled.current
 
     Column(modifier.semantics { if (error != null) this.error(error) }) {
         BasicTextField(
-            value, onValueChange,
+            shown, {
+                val changed = it.text != value
+                field = it
+                if (changed) onValueChange(it.text)
+            },
             Modifier.fillMaxWidth().offset { IntOffset((shake.value * I.shakeAmplitude.toPx()).roundToInt(), 0) },
             enabled = enabled, singleLine = singleLine, interactionSource = interaction,
             keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, visualTransformation = visualTransformation,
