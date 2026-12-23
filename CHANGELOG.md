@@ -9,6 +9,8 @@
 - Compose 左滑菜单同一时刻只展开一行，滑开新的一行会收起上一行。
 - Compose 悬浮底栏的右侧圆钮出现、消失时，胶囊平滑让位，圆钮淡入淡出。
 - Compose `CoTextField`：由代码填入内容时光标在末尾，打开就能接着输入。
+- Compose 新增 `CoPlainTextField`：无框输入框，占位文字和正文同字号，输入后消失（spec 05 §10）。
+- Compose 新增 `CoCircleButton`：44dp 主题色圆形主按钮，可带长按动作（spec 05 §1）。
 
 - 聊天按 X 私信真机量得（2026-11-18）调整：气泡上下内边距 9 → 8dp（单行 38dp）、最宽 0.78 → 0.82 行宽、同一人连续消息间隔 2 → 5dp 且不再收角（`bubbleTightRadius` 改为与 `bubbleRadius` 同为 20dp）；会话列表头像 48 → 56dp、上下 10 → 12dp、预览间隔 3 → 1dp。
 
