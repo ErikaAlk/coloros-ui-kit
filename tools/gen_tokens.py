@@ -4,7 +4,8 @@
       python tools/gen_tokens.py --check  只校验生成物与 JSON 一致（不一致退出码 1）
 
 值的写法见 JSON 顶部 $comment。叶子值可以是 {light, dark}；{bounce, response} 是弹簧；
-{size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）。以 $ 开头的键是注释，跳过。
+{size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）；
+数字列表是浮点数组。以 $ 开头的键是注释，跳过。
 """
 import json
 import re
@@ -111,6 +112,8 @@ class Lang:
             return self.curve(v["x1"], v["y1"], v["x2"], v["y2"])
         if is_polynomial(v):
             return self.polynomial(v["polynomial"])
+        if isinstance(v, list):
+            return self.floats(v)
         raise ValueError(f"无法识别的值：{v!r}")
 
 
@@ -129,6 +132,7 @@ class KitKotlin(Lang):
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({fnum(a)}, {fnum(b)}, {fnum(c)}, {fnum(d)})"
     def polynomial(self, a): return "CoPolynomialCurve(floatArrayOf(" + ", ".join(fnum(x) for x in a) + "))"
+    def floats(self, a): return "floatArrayOf(" + ", ".join(fnum(x) for x in a) + ")"
 
     def emit(self, tree):
         out = [f"// {HEADER}", "package click.erikaalk.coloroskit.tokens", "",
@@ -182,6 +186,7 @@ class Dart(Lang):
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
     def polynomial(self, a): return "CoPolynomialCurve([" + ", ".join(repr(float(x)) for x in a) + "])"
+    def floats(self, a): return "[" + ", ".join(repr(float(x)) for x in a) + "]"
 
     def emit(self, tree):
         self.classes = []
@@ -211,7 +216,7 @@ class Dart(Lang):
             else:
                 val = self.leaf(v)
                 # const 构造的类里，字段初始化必须是常量表达式：构造调用要显式 const，字面量不能加
-                if re.match(r"^[A-Z]\w*\(", val):
+                if re.match(r"^([A-Z]\w*\(|\[)", val):
                     val = "const " + val
                 lines.append(f"final {dart_id(k)} = {val};")
         return lines
@@ -232,6 +237,7 @@ class TypeScript(Lang):
     def type_(self, v): return f"{{ size: {self.leaf(v['size'])}, lineHeight: {self.leaf(v['lineHeight'])}, weight: {v['weight']} }}"
     def curve(self, a, b, c, d): return f"[{num(a)}, {num(b)}, {num(c)}, {num(d)}]"
     def polynomial(self, a): return "{ polynomial: [" + ", ".join(num(x) for x in a) + "] }"
+    def floats(self, a): return "[" + ", ".join(num(x) for x in a) + "]"
 
     def emit(self, tree):
         out = [f"// {HEADER}",

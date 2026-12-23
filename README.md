@@ -4,7 +4,7 @@
 
 - 规范从系统应用里的 COUI 逆向整理，每个参数都标了来源和确认程度，见 `spec/`。
 - 所有参数只在 `tokens/coloros17.json` 写一次，脚本生成 Kotlin、Dart、TypeScript 和设计工具可读取的 DTCG 文件。
-- 在 ColorOS 17 上直接调用系统材质（反射调用 oplus-framework 的公开类，三方应用可用，已实测）；其他设备退回 COUI 自身的降级外观。
+- 按机型使用系统材质：OPPO / 一加 / 真我用 ColorOS 17 材质（反射调用 oplus-framework 的公开类，三方应用可用，已实测），小米 / 红米用澎湃玻璃（[spec 14](spec/14-澎湃材质.md)，尚未真机验证）；其他设备退回 COUI 自身的降级外观。
 
 ## 现状
 
@@ -14,6 +14,7 @@
 |---|---|
 | token 与生成器 | 可用 |
 | 系统材质桥（视图级、窗口级、平滑圆角） | 可用，PJZ110 / ColorOS V17.0.0 实测 |
+| 澎湃材质（小米 / 红米机型的玻璃、经典模糊、顶栏渐变模糊） | 已实现并通过编译，还没有在小米真机上运行过 |
 | Compose：主题、跟手动画、聚光、材质表面 | 可用 |
 | Compose：悬浮底栏（含附属圆钮）、开关、按钮 | 可用，与系统组件 A/B 对比过 |
 | Compose：对话框、弹出菜单、列表卡片 | 可用，对照时钟设置页、蓝牙改名对话框验证 |
@@ -96,7 +97,7 @@ CoTheme.system(
 
 FlutterActivity 保持默认渲染模式即可。完整示例见 `flutter/example`。
 
-材质默认由 Flutter 自己画（模糊、混色、边缘光、光斑，参数与系统材质相同）。每个材质控件都是一层 BackdropFilter，Impeller 每层都要整屏拷一次背景；同一张卡片里放了多个 `CoButton` 时，用 `BackdropGroup` 包住卡片，让它们共用一次拷贝（互不重叠、卡片背景先画，结果不变）。顶栏、悬浮栏、悬浮按钮内部已经分好组。想在 ColorOS 17 上改用真系统材质，在 `runApp` 前设 `CoNative.systemMaterial = true`；代价是屏幕上有材质组件时 Flutter 帧率大约减半。
+材质默认由 Flutter 自己画（模糊、混色、边缘光、光斑，参数与系统材质相同）。每个材质控件都是一层 BackdropFilter，Impeller 每层都要整屏拷一次背景；同一张卡片里放了多个 `CoButton` 时，用 `BackdropGroup` 包住卡片，让它们共用一次拷贝（互不重叠、卡片背景先画，结果不变）。顶栏、悬浮栏、悬浮按钮内部已经分好组。想改用真系统材质（按机型为 ColorOS 材质或澎湃玻璃），在 `runApp` 前设 `CoNative.systemMaterial = true`；代价是屏幕上有材质组件时 Flutter 帧率大约减半。
 
 ## 修改设计参数
 
@@ -128,6 +129,6 @@ A/B 对比：Compose 示例加 `--ez bg true` 启动，用 adb push 到应用 `f
 
 ## 注意
 
-- 系统材质接口是 OPPO 未公开的，OTA 可能变化；每次调用都校验返回值，失败就降级。
+- 系统材质接口是 OPPO 和小米未公开的，OTA 可能变化；每次调用都校验返回值，失败就降级。
 - 仓库里不包含任何 OPPO 的代码、图标、字体或音频。逆向素材只放在本机 `~\Workspace\vendor\coloros17-ui\`。
 - 按用户决定，组件尺寸完全照 COUI，包括低于 48dp 的触控区和不随系统字号缩放的 10dp 文字。

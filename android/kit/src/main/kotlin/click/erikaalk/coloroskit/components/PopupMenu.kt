@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -53,6 +52,7 @@ import click.erikaalk.coloroskit.bridge.MaterialState
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.CoWindowBlurBackground
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
@@ -113,11 +113,7 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
                 .widthIn(min = P.minWidth, max = P.maxWidth)
                 .width(IntrinsicSize.Max),
         ) {
-            AndroidView(
-                factory = { View(it) },
-                modifier = Modifier.matchParentSize(),
-                update = { v -> v.post { blurred = SystemMaterial.windowBlur(v, with(density) { P.cornerRadius.toPx() }, SystemMaterial.Presets.popupWindow(dark)) } },
-            )
+            CoWindowBlurBackground(SystemMaterial.Presets.popupWindow(dark), with(density) { P.cornerRadius.toPx() }) { blurred = it }
             if (!blurred) Box(Modifier.matchParentSize().shadow(P.fallbackElevation, shape).background(CoTokens.Color.surfaceTop.current, shape))
             // 开模糊时 COUI 在列表下方画软件边缘光（EDGE_2 + SHADOW_2）
             val stroke = MaterialState.strokeEnabled(LocalContext.current)

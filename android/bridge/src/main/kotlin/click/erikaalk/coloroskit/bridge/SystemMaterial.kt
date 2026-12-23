@@ -28,8 +28,8 @@ data class CausticSpec(val color: Int, val bottomPx: Int, val sdfPx: Float)
 /** 外阴影（ShadowUtils 的光源几何）。 */
 data class ShadowSpec(val elevationPx: Float, val alpha: Int, val lightYPx: Float, val lightZPx: Float, val lightRPx: Float)
 
-/** 窗口级模糊（OplusBlurParam）：mode 2 OVERLAY / 3 COLORDODGE / 4 GLOW_OVERLAY。颜色为 ARGB。 */
-data class WindowBlurSpec(val blurRadiusPx: Int, val blurType: Int, val mode: Int, val blend: Int, val mix: Int, val cornerWeight: Float)
+/** 窗口级模糊（OplusBlurParam）：mode 2 OVERLAY / 3 COLORDODGE / 4 GLOW_OVERLAY。颜色为 ARGB。[dark] 供澎湃机型选配色。 */
+data class WindowBlurSpec(val blurRadiusPx: Int, val blurType: Int, val mode: Int, val blend: Int, val mix: Int, val cornerWeight: Float, val dark: Boolean)
 
 /** 一个视图的完整材质。null 的层不设置。 */
 data class ViewMaterial(
@@ -40,18 +40,23 @@ data class ViewMaterial(
     val shadow: ShadowSpec?,
     /** 固定圆角（px）。null 为胶囊：半径 = 短边 / 2。多行输入框这类会长高的控件要固定圆角，否则高度一变四角跟着变圆（2026-11-16 聊天输入栏）。 */
     val cornerRadiusPx: Float? = null,
+    /** 小米 / 红米机型用的澎湃材质，代替上面的 ColorOS 各层；其他机型为 null。 */
+    val hyper: HyperSpec? = null,
 )
 
 /**
- * 反射调用 ColorOS 17 的系统材质（oplus-framework 公开类，三方应用可用，2026-09-24 在 PJZ110 实测）。
+ * 系统材质的统一入口，按机型选择（[MaterialVendor]）：OPPO / 一加 / 真我用 ColorOS 材质，小米 / 红米用澎湃玻璃（[HyperMaterial]）。
+ * ColorOS 17 反射调用 oplus-framework 公开类，三方应用可用，2026-09-24 在 PJZ110 实测；
  * 调用顺序照 COUI BaseBottomFloatingMenuView.refreshThemeAppearance：外阴影 → 模糊 → 描边 → 平滑圆角 → 材质底。
- * 非 ColorOS 或开关关闭时 [apply] 返回 false，调用方画 token 里的降级外观。
+ * 其他机型或开关关闭时 [apply] 返回 false，调用方画 token 里的降级外观。
  */
 object SystemMaterial {
     private const val TAG = "CoSystemMaterial"
     private const val UTIL = "com.oplus.view.material.OplusMaterialUtil"
     private val F = java.lang.Float.TYPE
     private val I = Integer.TYPE
+
+    private val hyperOs get() = MaterialVendor.current == MaterialVendor.HYPER_OS
 
     fun isDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
@@ -80,7 +85,7 @@ object SystemMaterial {
          */
         /** [shadow] 为 false 时不挂焦散与外阴影。 */
         fun topBarButton(ctx: Context, dark: Boolean, circle: Boolean, shadow: Boolean = true) =
-            if (shadow) topBarButton(ctx, dark, circle, 1f) else topBarButtonBase(ctx, dark, circle, null, null)
+            if (shadow) topBarButton(ctx, dark, circle, 1f) else topBarButtonBase(ctx, dark, circle, null, null, null)
 
         /**
          * 焦散与外阴影按 [shadowFraction]（0–1）渐显，同 COUISearchBar.updateDropShadow：焦散色 alpha × f，外阴影 elevation × f（颜色不变，
@@ -93,10 +98,10 @@ object SystemMaterial {
                 CausticSpec((((c ushr 24) * f).toInt() shl 24) or (c and 0xFFFFFF), (BridgeTokens.Caustic.Level2.bottom * d(ctx)).toInt(), BridgeTokens.Caustic.Level2.sdf * d(ctx))
             }
             val shadow = causticUpper(ctx).let { it.copy(elevationPx = it.elevationPx * f) }
-            return topBarButtonBase(ctx, dark, circle, caustic, shadow)
+            return topBarButtonBase(ctx, dark, circle, caustic, shadow, if (hyperOs && f > 0f) HyperMaterial.Specs.buttonShadow(ctx, f) else null)
         }
 
-        private fun topBarButtonBase(ctx: Context, dark: Boolean, circle: Boolean, caustic: CausticSpec?, shadow: ShadowSpec?) = BridgeTokens.Material.TopBar.let { t ->
+        private fun topBarButtonBase(ctx: Context, dark: Boolean, circle: Boolean, caustic: CausticSpec?, shadow: ShadowSpec?, hyperShadow: HyperShadowSpec?) = BridgeTokens.Material.TopBar.let { t ->
             ViewMaterial(
                 blur = blur(t.radius, t.c1, t.m1, t.c2, t.m2, dark),
                 stroke = if (circle) BridgeTokens.Material.Stroke.Circle1.let { stroke(ctx, dark, 2, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
@@ -104,6 +109,7 @@ object SystemMaterial {
                 cornerWeight = if (circle) BridgeTokens.Radius.weightCircle else BridgeTokens.Radius.weightCapsule,
                 caustic = caustic,
                 shadow = shadow,
+                hyper = if (hyperOs) HyperMaterial.Specs.regular(ctx, dark, hyperShadow) else null,
             )
         }
 
@@ -121,17 +127,17 @@ object SystemMaterial {
 
         /** 对话框窗口（COUIAlertDialogBuilder）。 */
         fun dialogWindow(dark: Boolean) = BridgeTokens.Material.DialogWindow.let {
-            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight, dark)
         }
 
         /** 弹出菜单窗口（COUIPopupListWindow，SDR 屏）。 */
         fun popupWindow(dark: Boolean) = BridgeTokens.Material.PopupWindow.let {
-            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight, dark)
         }
 
         /** 面板窗口（COUIBottomSheetDialog）。 */
         fun panelWindow(dark: Boolean) = BridgeTokens.Material.PanelWindow.let {
-            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight)
+            WindowBlurSpec(it.blurRadius.toInt(), it.blurType, it.mode.of(dark), it.blend.of(dark), it.mix.of(dark), it.cornerWeight, dark)
         }
 
         /** 悬浮导航栏胶囊：BOTTOM_BAR 模糊 + CAPSULE_3 + 焦散 level4 + 焦散下阴影。 */
@@ -142,6 +148,7 @@ object SystemMaterial {
                 cornerWeight = BridgeTokens.Radius.weightCapsule,
                 caustic = BridgeTokens.Caustic.let { CausticSpec(it.color2.of(dark), (BridgeTokens.Caustic.Level4.bottom * d(ctx)).toInt(), BridgeTokens.Caustic.Level4.sdf * d(ctx)) },
                 shadow = causticDown(ctx),
+                hyper = if (hyperOs) HyperMaterial.Specs.regular(ctx, dark, HyperMaterial.Specs.barShadow(ctx)) else null,
             )
         }
 
@@ -159,8 +166,13 @@ object SystemMaterial {
                 blur = BlurSpec(p.radius, (primary and 0x00FFFFFF) or (a shl 24), BlendMode.SRC_OVER, if (enabled) p.c2.of(dark) else p.disabledC2, p.m2.of(dark)),
                 stroke = if (!enabled) null else BridgeTokens.Material.Stroke.ContentCapsule1.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) },
                 cornerWeight = BridgeTokens.Radius.weightCapsule, caustic = null, shadow = null,
+                hyper = if (hyperOs) accent(ctx, dark, primary, enabled, p.alpha1, p.disabledAlpha1) else null,
             )
         }
+
+        /** 禁用时整块玻璃的不透明度降到与 COUI 主题色层相同的比例。 */
+        private fun accent(ctx: Context, dark: Boolean, primary: Int, enabled: Boolean, alpha1: BThemed<Int>, disabledAlpha1: Int) =
+            HyperMaterial.Specs.accent(ctx, primary, alpha1.of(dark), if (enabled) 1f else disabledAlpha1 / 255f)
 
         /**
          * 悬浮按钮（COUIFloatingButton）：TYPE_FRAMEWORK_FAB 模糊 + CIRCLE_2，权重 2。
@@ -176,6 +188,7 @@ object SystemMaterial {
                     else -> BridgeTokens.Material.Stroke.Circle2.let { stroke(ctx, dark, 2, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) }
                 },
                 cornerWeight = BridgeTokens.Radius.weightCircle, caustic = null, shadow = null,
+                hyper = if (hyperOs) accent(ctx, dark, primary, enabled, p.alpha1, p.disabledAlpha1) else null,
             )
         }
 
@@ -185,6 +198,7 @@ object SystemMaterial {
                 blur = blur(b.radius, b.c1, b.m1, b.c2, b.m2, dark),
                 stroke = if (!enabled) null else BridgeTokens.Material.Stroke.ContentCapsule2.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) },
                 cornerWeight = BridgeTokens.Radius.weightCapsule, caustic = null, shadow = null,
+                hyper = if (hyperOs) HyperMaterial.Specs.regular(ctx, dark) else null,
             )
         }
 
@@ -194,6 +208,7 @@ object SystemMaterial {
                 blur = blur(b.radius, b.c1, b.m1, b.c2, b.m2, dark),
                 stroke = if (!enabled) null else BridgeTokens.Material.Stroke.ContentCapsule3.let { stroke(ctx, dark, 1, it.edgeAlpha, it.edgeWidth, it.fadeIn, it.fadeOut, it.fadeScale) },
                 cornerWeight = BridgeTokens.Radius.weightCapsule, caustic = null, shadow = null,
+                hyper = if (hyperOs) HyperMaterial.Specs.thin(ctx, dark) else null,
             )
         }
     }
@@ -207,6 +222,7 @@ object SystemMaterial {
     fun apply(view: View, m: ViewMaterial): Boolean {
         if (!MaterialState.viewMaterialSupported || Build.VERSION.SDK_INT < 31) return false
         val ctx = view.context
+        if (hyperOs) return m.hyper != null && MaterialState.blurEnabled(ctx) && HyperMaterial.apply(view, m.hyper, m.cornerRadiusPx)
         val blurOn = MaterialState.blurEnabled(ctx) && m.blur != null
         val strokeOn = MaterialState.strokeEnabled(ctx) && m.stroke != null
 
@@ -261,6 +277,7 @@ object SystemMaterial {
     /** 清掉 [apply] 设置的所有材质。 */
     fun clear(view: View) {
         if (!MaterialState.viewMaterialSupported) return
+        if (hyperOs) return HyperMaterial.clear(view)
         setBackgroundEffect(view, null)
         listOf("setEdgeParams" to "OplusMaterialEdgeParams", "setShadowParams" to "OplusMaterialShadowParams",
             "setCornerParams" to "OplusMaterialCornerParams", "setBaseParams" to "OplusMaterialBaseParams").forEach { (m, c) ->
@@ -280,18 +297,22 @@ object SystemMaterial {
     /**
      * 顶栏渐变模糊背景（AppBarBlurHelper.setUpGradientBlurBackground，系统应用的默认做法）：
      * 页面底色自下而上的渐变作背景 + OplusRenderEffect.createGradientBlurEffect 纵向渐变模糊，透明度与半径同乘 [fraction]。
-     * [view] 应比顶栏向下多出 token 的 extraHeight，模糊和底色在这段里淡出，没有硬边。返回 false 表示渐变模糊不可用。
+     * [view] 应比顶栏向下多出 token 的 extraHeight，模糊和底色在这段里淡出，没有硬边。返回 false 表示渐变模糊不可用；
+     * 澎湃在尺寸变化后会延后更新，那次更新失败时调用 [onFailed]。
      */
-    fun gradientBlurBackground(view: View, pageColor: Int, dark: Boolean, fraction: Float, fromBottom: Boolean = false): Boolean {
+    fun gradientBlurBackground(view: View, pageColor: Int, dark: Boolean, fraction: Float, fromBottom: Boolean = false, onFailed: () -> Unit = {}): Boolean {
         val t = BridgeTokens.Material.TopBarBlur
-        val f = fraction.coerceIn(0f, 1f)
+        val hyper = hyperOs && MaterialState.blurEnabled(view.context)
+        if (hyperOs && !hyper) HyperMaterial.clear(view)
+        // 澎湃的底色渐变按最终状态画，随滚动淡入交给 View 的透明度
+        val f = if (hyper) 1f else fraction.coerceIn(0f, 1f)
         fun c(a: Float) = (pageColor and 0x00FFFFFF) or ((Color.alpha(pageColor) * a * f).toInt().coerceIn(0, 255) shl 24)
         // fromBottom：底部输入栏的托底，颜色和模糊都从下往上淡出（起止半径对调，isVertical 只表示纵向）
         val orientation = if (fromBottom) android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM else android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP
-        val g = android.graphics.drawable.GradientDrawable(orientation, intArrayOf(0, 0))
-        if (dark) g.setColors(intArrayOf(c(0f), c(t.gradientTopAlpha.of(true))), floatArrayOf(0f, 1f))
-        else g.setColors(intArrayOf(c(0f), c(t.gradientMidAlpha), c(t.gradientTopAlpha.of(false))), floatArrayOf(0f, t.gradientMidPos, 1f))
-        view.background = g
+        val colors = if (dark) intArrayOf(c(0f), c(t.gradientTopAlpha.of(true))) else intArrayOf(c(0f), c(t.gradientMidAlpha), c(t.gradientTopAlpha.of(false)))
+        val positions = if (dark) floatArrayOf(0f, 1f) else floatArrayOf(0f, t.gradientMidPos, 1f)
+        if (hyper) return HyperMaterial.gradientBlur(view, orientation, colors, positions, fraction.coerceIn(0f, 1f), fromBottom, onFailed)
+        view.background = android.graphics.drawable.GradientDrawable(orientation, intArrayOf(0, 0)).apply { setColors(colors, positions) }
         if (!MaterialState.viewMaterialSupported || !MaterialState.blurEnabled(view.context) || f <= 0f) {
             setBackgroundEffect(view, null)
             return false
@@ -331,7 +352,11 @@ object SystemMaterial {
      * target 要已 attach（否则 ViewRootImpl 为空）；窗口背景需透明。返回 false 表示不可用，调用方画实色。
      */
     fun windowBlur(target: View, cornerRadiusPx: Float, spec: WindowBlurSpec, corners: FloatArray? = null): Boolean {
-        if (!MaterialState.windowBlurEnabled(target.context)) return false
+        if (!MaterialState.windowBlurEnabled(target.context)) {
+            if (hyperOs) HyperMaterial.clear(target)
+            return false
+        }
+        if (hyperOs) return HyperMaterial.windowBlur(target, spec.dark, cornerRadiusPx, corners)
         fun floats(c: Int) = floatArrayOf(((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f, ((c ushr 24) and 255) / 255f)
         val vrm = new("com.oplus.view.ViewRootManager", View::class.java to target) ?: return false
         val drawable = callOn(vrm, "getBackgroundBlurDrawable") as? Drawable ?: return false

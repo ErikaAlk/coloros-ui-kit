@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **小米 / 红米机型使用澎湃玻璃**：按机型选择系统材质，OPPO / 一加 / 真我用 ColorOS 材质，小米 / 红米用 HyperOS 4 的玻璃，组件调用方式不变。用户选了经典材质或系统没有玻璃时改用模糊加混色，关闭高级材质或省电时画降级外观。Compose 直接生效；Flutter 打开 `CoNative.systemMaterial` 后生效。新增 token `material.hyper`，生成器支持浮点数组。还没有在小米真机上验证（spec 14）。
+- ColorOS 材质只在 OPPO / 一加 / 真我机型启用。
+- `WindowBlurSpec` 新增 `dark`，`ViewMaterial` 新增 `hyper`。
 - Compose `CoBottomSheet`：内容滚到顶后继续下拉，面板跟手下移并可关闭；往回推先复位面板再滚内容（spec 04 §2）。
 - Compose `CoAccessory` 新增 `primary`：底栏右侧的主操作圆钮，用悬浮按钮的外观；胶囊居中会压到圆钮时自动让开（spec 03 §2）。
 - Compose `CoCardGroupScope.row` 新增 `onLongClick`、`trailing`、`swipe`、`key`，分组卡片里的行可以长按、左滑；行会增删时传 `key`，删除一行后下一行正常显示。

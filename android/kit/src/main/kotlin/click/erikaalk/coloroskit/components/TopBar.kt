@@ -8,11 +8,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.MaterialVendor
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.LocalCoWindowBlurred
 import click.erikaalk.coloroskit.material.coShadowEdge
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
@@ -221,11 +224,12 @@ internal fun TopBarBackground(fraction: Float, barHeight: Dp, fromBottom: Boolea
     AndroidView(
         factory = { View(it) },
         // fromBottom（聊天输入栏托底）时填满父容器，由调用方给出包含向上淡出区和导航栏的高度
-        modifier = if (fromBottom) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight),
+        modifier = (if (fromBottom) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(barHeight + CoTokens.Material.TopBarBlur.extraHeight))
+            .onSizeChanged { if (MaterialVendor.current == MaterialVendor.HYPER_OS) settingsVersion++ }, // 澎湃的渐变长度按像素给，尺寸变化后要更新
         update = { v ->
             settingsVersion
             val f = fraction
-            v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f, fromBottom) }
+            v.post { applied = SystemMaterial.gradientBlurBackground(v, page.toArgb(), dark, f, fromBottom) { applied = false } }
         },
     )
     // 渐变模糊不可用时恢复顶栏原实色背景（AppBarBlurHelper），随滚动淡入
@@ -270,10 +274,11 @@ internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type
         if (LocalCoDrawableMaterial.current) {
             // 已做窗口级模糊的容器里（面板、对话框）不再各开视图模糊，画半透明底 + 软件边缘光，同 CoButton 次按钮〔推〕
             val ctx = LocalContext.current
+            val windowBlurred = LocalCoWindowBlurred.current
             Box(
-                touch.clip(shape).background(CoTokens.Button.drawableSecondaryBg.current)
+                touch.clip(shape).background(if (windowBlurred) CoTokens.Button.drawableSecondaryBg.current else CoTokens.Button.secondaryBg.current)
                     .coShadowEdge(ShadowEdge.CAPSULE, ShadowEdge.buttonStroke(CoButtonType.Secondary.ordinal, action.enabled, dark), weight = 1f,
-                        enabled = MaterialState.strokeEnabled(ctx), above = true),
+                        enabled = windowBlurred && MaterialState.strokeEnabled(ctx), above = true),
                 content = content,
             )
         } else {

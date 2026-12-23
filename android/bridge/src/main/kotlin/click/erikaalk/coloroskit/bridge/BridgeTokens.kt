@@ -223,6 +223,54 @@ object BridgeTokens {
             val blend = BThemed(0x376E6E6E.toInt(), 0xB30F0F0F.toInt())
             val mix = BThemed(0xDCC8C8C8.toInt(), 0xA4515151.toInt())
         }
+        object Hyper {
+            val refDensity = 3.0f
+            val edgeMaxRatio = 0.45f
+            val thicknessMaxRatio = 0.48f
+            val blurSmall = 36.0f
+            val blurBig = 500.0f
+            val glassRegular = BThemed(floatArrayOf(0.5f, 1.0f, 0.0f, 1.0f, 0.2f, 2.0f, 0.2f, 0.0f, 0.6f, 0.8f, 0.04f, 0.9f, 0.9f, 0.9f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 60.0f, 4.0f, 80.0f, 600.0f, 1.0f, 0.8f, -0.4f, 0.6f, -0.8f, 1.4f, 0.8f, 1.4f, 1.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f), floatArrayOf(0.5f, 1.0f, 0.0f, 1.0f, 0.2f, 3.0f, 0.2f, 0.0f, 0.6f, 0.8f, 0.04f, 0.06f, 0.06f, 0.06f, 0.4f, 0.0f, 0.8f, 1.5f, 1.0f, 60.0f, 4.0f, 80.0f, 600.0f, 1.0f, 0.8f, -0.4f, 0.6f, -0.8f, 2.4f, 1.6f, 1.4f, 1.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f))
+            val glassThin = BThemed(floatArrayOf(0.5f, 1.6f, 0.0f, 0.3f, 0.2f, 1.5f, 0.24f, 0.1f, 0.6f, 0.8f, 0.05f, 1.0f, 1.0f, 1.0f, 0.1f, 0.0f, 0.3f, 1.2f, 1.0f, 60.0f, 4.0f, 60.0f, 600.0f, 1.0f, 0.6f, -0.4f, 0.6f, -0.8f, 0.9f, 0.3f, 1.4f, 1.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f), floatArrayOf(0.5f, 1.0f, 0.0f, 1.0f, 0.2f, 1.5f, 0.2f, 0.1f, 0.6f, 0.8f, 0.05f, 1.0f, 1.0f, 1.0f, 0.05f, 0.0f, 0.3f, 1.2f, 1.0f, 60.0f, 4.0f, 60.0f, 600.0f, 1.0f, 0.6f, -0.4f, 0.6f, -0.8f, 1.2f, 0.8f, 1.4f, 1.0f, 2.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f))
+            val accentUnshade = 0.7f
+            object Shadow {
+                val color = 0x59000000.toInt()
+                val dispersion = 0.5f
+                val barOffsetY = 2.0f
+                val barRadius = 64.0f
+                val buttonOffsetY = 0.0f
+                val buttonRadius = 44.0f
+            }
+            object ClassicBar {
+                val radius = 20.0f
+                val c1 = BThemed(0x05000000.toInt(), 0x1A000000.toInt())
+                val m1 = BThemed(120, 120)
+                val c2 = BThemed(0x99FFFFFF.toInt(), 0x66565656.toInt())
+                val m2 = BThemed(21, 28)
+                val c3 = BThemed(0x66FFFFFF.toInt(), 0x993F3F3F.toInt())
+                val m3 = BThemed(20, 15)
+            }
+            object ClassicWindow {
+                val radius = 60.0f
+                val c1 = BThemed(0x05000000.toInt(), 0x1A000000.toInt())
+                val m1 = BThemed(120, 120)
+                val c2 = BThemed(0x99FFFFFF.toInt(), 0x996C6C6C.toInt())
+                val m2 = BThemed(21, 28)
+                val c3 = BThemed(0x99FFFFFF.toInt(), 0x99060606.toInt())
+                val m3 = BThemed(20, 21)
+            }
+            object ClassicAccent {
+                val radius = 60.0f
+                val c1 = 0xCCFFFFFF.toInt()
+                val m1 = 120
+                val m2 = 3
+            }
+            object TopBarBlur {
+                val radius = 18.0f
+                val heightRatio = 0.45f
+                val radiusMax = 120.0f
+                val settleDelay = 100
+            }
+        }
         object ShadowEdge {
             object Edge0 {
                 val refW = 400.0f

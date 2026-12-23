@@ -4,6 +4,7 @@ import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.LocalCoWindowBlurred
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.BoxScope
@@ -144,7 +145,8 @@ fun CoButton(
 
     if (LocalCoDrawableMaterial.current) {
         // 软件材质模式（对话框等窗口内）：不开视图模糊，画半透明底色，文字之上画软件边缘光（COUIButton.mIsDrawMaterialEffect）
-        val blurOn = MaterialState.viewMaterialSupported && materialOn
+        val windowBlurred = LocalCoWindowBlurred.current // 单独读取：材质重新开启时靠它触发重组
+        val blurOn = MaterialState.viewMaterialSupported && materialOn && windowBlurred
         val fill = if (!blurOn || !enabled) bg else when (type) {
             CoButtonType.Primary -> primary
             CoButtonType.Secondary -> B.drawableSecondaryBg.current
