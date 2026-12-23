@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -88,28 +90,13 @@ fun CoTextField(
             0f at 0; -1f at 83; 0.5f at 216; -0.5f at 333; 0f at 450
         })
     }
-    // 光标：由代码填进来的内容，光标放在末尾；调用方没有收下的输入，光标留在原处
-    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    var shownText by remember { mutableStateOf(value) }
-    val shown = when (value) {
-        field.text -> field
-        shownText -> field.copy(text = value)
-        else -> TextFieldValue(value, TextRange(value.length))
-    }
-    SideEffect {
-        field = shown
-        shownText = value
-    }
+    val (shown, onField) = cursorField(value, onValueChange)
     val line = if (enabled) I.line.current else I.lineDisabled.current
     val textColor = if (enabled) c.label1.current else I.textDisabled.current
 
     Column(modifier.semantics { if (error != null) this.error(error) }) {
         BasicTextField(
-            shown, {
-                val changed = it.text != value
-                field = it
-                if (changed) onValueChange(it.text)
-            },
+            shown, onField,
             Modifier.fillMaxWidth().offset { IntOffset((shake.value * I.shakeAmplitude.toPx()).roundToInt(), 0) },
             enabled = enabled, singleLine = singleLine, interactionSource = interaction,
             keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, visualTransformation = visualTransformation,
@@ -145,6 +132,61 @@ fun CoTextField(
         error?.let {
             BasicText(it, Modifier.padding(vertical = I.errorGap), style = TextStyle(fontSize = I.errorTextSize, color = errorColor))
         }
+    }
+}
+
+/**
+ * 无框输入框（COUIEditText 的 noLine 背景模式，spec 05 §10）：没有下划线、浮动提示和清除键，适合整块面板只有一句话要写的场合。
+ * 空着时在文字位置显示 [placeholder]，字号和正文相同，它同时是读屏念的名字。光标用主题色，由代码填入内容时光标在末尾。
+ * [maxLines] 同时限制正文和占位文字的行数。
+ */
+@Composable
+fun CoPlainTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = CoTokens.Type.bodyXL.toTextStyle(),
+    maxLines: Int = 1,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+) {
+    val c = CoTokens.Color
+    val (shown, onField) = cursorField(value, onValueChange)
+    BasicTextField(
+        shown, onField,
+        modifier.semantics { contentDescription = placeholder },
+        singleLine = maxLines == 1, maxLines = maxLines,
+        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+        textStyle = textStyle.copy(color = c.label1.current),
+        cursorBrush = SolidColor(coThemeColor.primary.current),
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) BasicText(placeholder, Modifier.clearAndSetSemantics {}, style = textStyle.copy(color = c.label2.current), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                inner()
+            }
+        },
+    )
+}
+
+/** 光标：由代码填进来的内容，光标放在末尾；调用方没有收下的输入，光标留在原处。 */
+@Composable
+private fun cursorField(value: String, onValueChange: (String) -> Unit): Pair<TextFieldValue, (TextFieldValue) -> Unit> {
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var shownText by remember { mutableStateOf(value) }
+    val shown = when (value) {
+        field.text -> field
+        shownText -> field.copy(text = value)
+        else -> TextFieldValue(value, TextRange(value.length))
+    }
+    SideEffect {
+        field = shown
+        shownText = value
+    }
+    return shown to {
+        val changed = it.text != value
+        field = it
+        if (changed) onValueChange(it.text)
     }
 }
 
