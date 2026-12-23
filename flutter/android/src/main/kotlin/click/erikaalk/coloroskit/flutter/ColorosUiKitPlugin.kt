@@ -15,6 +15,7 @@ import android.view.View
 import android.widget.FrameLayout
 import click.erikaalk.coloroskit.bridge.BridgeTokens
 import click.erikaalk.coloroskit.bridge.MaterialState
+import click.erikaalk.coloroskit.bridge.MaterialVendor
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SpotlightShader
 import click.erikaalk.coloroskit.bridge.SystemMaterial
@@ -46,7 +47,11 @@ class ColorosUiKitPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCal
         channel = MethodChannel(binding.binaryMessenger, "coloros_ui_kit")
         channel.setMethodCallHandler(this)
         binding.platformViewRegistry.registerViewFactory("coloros_ui_kit/material", MaterialViewFactory())
-        stopObserving = MaterialState.observe(context) { channel.invokeMethod("materialStateChanged", state()) }
+        stopObserving = MaterialState.observe(context) {
+            channel.invokeMethod("materialStateChanged", state())
+            // 澎湃在玻璃和经典材质之间切换时上面的状态不变，已有视图要在这里重新应用
+            if (MaterialVendor.current == MaterialVendor.HYPER_OS) materialViews.values.forEach { it.applyMaterial.run() }
+        }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -111,12 +116,14 @@ private class MaterialViewFactory : PlatformViewFactory(StandardMessageCodec.INS
 // 平台视图比材质大出 outset（dp）：Flutter 按平台视图矩形裁剪，材质的外阴影要画在这圈余量里，否则会被齐边切成黑框。
 private class MaterialPlatformView(
     private val context: Context, private val id: Int, private val preset: String, private val dark: Boolean, primary: Int, enabled: Boolean, outsetDp: Float, spot: Map<*, *>?,
-    cornerRadiusDp: Float?, initialFraction: Float, fallbackColor: Int, shadow: Boolean,
+    cornerRadiusDp: Float?, initialFraction: Float, private var fallbackColor: Int, shadow: Boolean,
 ) : PlatformView {
     private var chipTabFraction = initialFraction
+    private var disposed = false
     fun updateChipTabFraction(fraction: Float, fallbackColor: Int) {
         require(fraction.isFinite())
         chipTabFraction = fraction.coerceIn(0f, 1f)
+        this.fallbackColor = fallbackColor
         if (preset == "chipTab" && !SystemMaterial.apply(view, click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction))) {
             SystemMaterial.clear(view)
             view.background = GradientDrawable().apply { setColor(fallbackColor); cornerRadius = Float.MAX_VALUE }
@@ -130,38 +137,50 @@ private class MaterialPlatformView(
         addView(view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply { setMargins(o, o, o, o) })
     }
 
+    /** 按预设应用材质，不可用时画降级底色。 */
+    val applyMaterial = Runnable {
+        if (disposed) return@Runnable // 释放前投递的任务可能仍在窗口队列里
+        val m = when (preset) {
+            "chipTab" -> click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction)
+            "accessory" -> SystemMaterial.Presets.accessory(context, dark)
+            "primaryButton" -> SystemMaterial.Presets.primaryButton(context, dark, primary, enabled)
+            "secondaryButton" -> SystemMaterial.Presets.secondaryButton(context, dark, enabled)
+            "transparentButton" -> SystemMaterial.Presets.transparentButton(context, dark, enabled)
+            "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true, shadow = shadow)
+            "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false, shadow = shadow)
+            "fab" -> SystemMaterial.Presets.fab(context, dark, primary, enabled)
+            "fabLabel" -> SystemMaterial.Presets.fab(context, dark, primary, enabled, label = true)
+            else -> SystemMaterial.Presets.floatingBar(context, dark)
+        }
+        // 固定圆角时用正圆弧（权重 2.0），与 Flutter 的 RoundedRectangleBorder 一致；胶囊的强平滑会让多行输入框看起来仍像胶囊
+        val radius = cornerRadiusDp?.times(context.resources.displayMetrics.density)
+        if (!SystemMaterial.apply(view, if (radius == null) m else m.copy(cornerRadiusPx = radius, cornerWeight = BridgeTokens.Radius.weightCircle))) {
+            SystemMaterial.clear(view)
+            view.background = GradientDrawable().apply {
+                setColor(fallbackColor)
+                cornerRadius = radius ?: Float.MAX_VALUE
+            }
+        }
+    }
+
+    private val resized = View.OnLayoutChangeListener { v, l, t, r, b, ol, ot, or, ob ->
+        if (r - l != or - ol || b - t != ob - ot) v.post(applyMaterial)
+    }
+
     init {
         materialViews[id] = this
         view.spotlight = spotlight
-        view.post {
-            val m = when (preset) {
-                "chipTab" -> click.erikaalk.coloroskit.bridge.chipTabMaterial(context, dark, chipTabFraction)
-                "accessory" -> SystemMaterial.Presets.accessory(context, dark)
-                "primaryButton" -> SystemMaterial.Presets.primaryButton(context, dark, primary, enabled)
-                "secondaryButton" -> SystemMaterial.Presets.secondaryButton(context, dark, enabled)
-                "transparentButton" -> SystemMaterial.Presets.transparentButton(context, dark, enabled)
-                "topBarCircle" -> SystemMaterial.Presets.topBarButton(context, dark, circle = true, shadow = shadow)
-                "topBarCapsule" -> SystemMaterial.Presets.topBarButton(context, dark, circle = false, shadow = shadow)
-                "fab" -> SystemMaterial.Presets.fab(context, dark, primary, enabled)
-                "fabLabel" -> SystemMaterial.Presets.fab(context, dark, primary, enabled, label = true)
-                else -> SystemMaterial.Presets.floatingBar(context, dark)
-            }
-            // 固定圆角时用正圆弧（权重 2.0），与 Flutter 的 RoundedRectangleBorder 一致；胶囊的强平滑会让多行输入框看起来仍像胶囊
-            val radius = cornerRadiusDp?.times(context.resources.displayMetrics.density)
-            if (!SystemMaterial.apply(view, if (radius == null) m else m.copy(cornerRadiusPx = radius, cornerWeight = BridgeTokens.Radius.weightCircle))) {
-                SystemMaterial.clear(view)
-                view.background = GradientDrawable().apply {
-                    setColor(fallbackColor)
-                    cornerRadius = radius ?: Float.MAX_VALUE
-                }
-            }
-        }
+        view.post(applyMaterial)
+        // 澎湃的玻璃边界按像素给，尺寸变化后要重新应用
+        if (MaterialVendor.current == MaterialVendor.HYPER_OS) view.addOnLayoutChangeListener(resized)
     }
 
     override fun getView(): View = root
     override fun dispose() {
         materialViews.remove(id)
         spotlight?.stop()
+        view.removeOnLayoutChangeListener(resized)
+        disposed = true
         SystemMaterial.clear(view)
     }
 }

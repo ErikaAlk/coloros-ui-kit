@@ -57,7 +57,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -66,6 +65,7 @@ import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.CoWindowBlurBackground
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoSpring
@@ -222,16 +222,10 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                     .coClearFocusOnTap(consume = true) // 点面板空白处：输入框失焦收键盘，并吃掉点击
                     .semantics(mergeDescendants = true) {}, // 面板是独立的语义节点，不并进外层遮罩的 clickable
             ) {
-                if (blur) AndroidView(
-                    factory = { View(it) },
-                    modifier = Modifier.matchParentSize(),
-                    update = { v ->
-                        v.post {
-                            val r = with(density) { radius.toPx() }
-                            blurred = SystemMaterial.windowBlur(v, r, SystemMaterial.Presets.panelWindow(dark), floatArrayOf(r, r, 0f, 0f))
-                        }
-                    },
-                )
+                if (blur) {
+                    val r = with(density) { radius.toPx() }
+                    CoWindowBlurBackground(SystemMaterial.Presets.panelWindow(dark), r, floatArrayOf(r, r, 0f, 0f)) { blurred = it }
+                }
                 if (!blurred) Box(Modifier.matchParentSize().background((if (grouped) CoTokens.Color.surfaceGrouped else CoTokens.Color.surface).current))
                 CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }) {
                     Column(

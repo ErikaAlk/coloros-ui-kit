@@ -1,5 +1,5 @@
 {
-  "$comment": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。",
+  "$comment": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式；[1.0, 2.0] 浮点数组。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。",
   "meta": {
     "coloros": "V17.0.0 (PJZ110, Android 17)",
     "coui": "Gallery 17.9.24 / Clock 17.6.70"
@@ -743,6 +743,66 @@
       "mix": {
         "light": "#DCC8C8C8",
         "dark": "#A4515151"
+      }
+    },
+    "hyper": {
+      "$comment": "小米 / 红米机型的澎湃材质（HyperOS 4，spec 14）。glass* 为 View.setMiGlass 的 42 项参数，下标含义见 spec 14 §3；取自系统组件库的 Common_Medium_Regular / Common_Medium_Thin 预设。像素值以密度 refDensity 为准，使用时按实际密度换算；边缘宽与厚度不超过短边 × edgeMaxRatio / thicknessMaxRatio。混色编号：15 OVERLAY、20 HARD_LIGHT、21 SOFT_LIGHT、28 LUMINOSITY、3 SRC_OVER、120 PLUS_DARKER",
+      "refDensity": 3.0,
+      "edgeMaxRatio": 0.45,
+      "thicknessMaxRatio": 0.48,
+      "blurSmall": "36px",
+      "blurBig": "500px",
+      "glassRegular": {
+        "light": [0.5, 1.0, 0.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.9, 0.9, 0.9, 1.0, 0.0, 1.0, 1.0, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 1.4, 0.8, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "dark": [0.5, 1.0, 0.0, 1.0, 0.2, 3.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.06, 0.06, 0.06, 0.4, 0.0, 0.8, 1.5, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 2.4, 1.6, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      },
+      "glassThin": {
+        "light": [0.5, 1.6, 0.0, 0.3, 0.2, 1.5, 0.24, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.1, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 0.9, 0.3, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "dark": [0.5, 1.0, 0.0, 1.0, 0.2, 1.5, 0.2, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.05, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 1.2, 0.8, 1.4, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      },
+      "accentUnshade": 0.7,
+      "shadow": {
+        "$comment": "View.setMiShadow(颜色, 横移, 纵移, 半径, 扩散)：悬浮栏用 Regular，顶栏按钮用 Low",
+        "color": "#59000000",
+        "dispersion": 0.5,
+        "barOffsetY": "2px",
+        "barRadius": "64px",
+        "buttonOffsetY": "0px",
+        "buttonRadius": "44px"
+      },
+      "classicBar": {
+        "$comment": "系统没有玻璃接口，或用户选了经典材质时：模糊后依次叠三层混色",
+        "radius": "20dp",
+        "c1": {"light": "#05000000", "dark": "#1A000000"},
+        "m1": {"light": 120, "dark": 120},
+        "c2": {"light": "#99FFFFFF", "dark": "#66565656"},
+        "m2": {"light": 21, "dark": 28},
+        "c3": {"light": "#66FFFFFF", "dark": "#993F3F3F"},
+        "m3": {"light": 20, "dark": 15}
+      },
+      "classicWindow": {
+        "$comment": "对话框、菜单、面板的独立窗口",
+        "radius": "60dp",
+        "c1": {"light": "#05000000", "dark": "#1A000000"},
+        "m1": {"light": 120, "dark": 120},
+        "c2": {"light": "#99FFFFFF", "dark": "#996C6C6C"},
+        "m2": {"light": 21, "dark": 28},
+        "c3": {"light": "#99FFFFFF", "dark": "#99060606"},
+        "m3": {"light": 20, "dark": 21}
+      },
+      "classicAccent": {
+        "$comment": "主题色控件：第二层为主题色，不透明度沿用 primaryButton / fab 的 alpha1",
+        "radius": "60dp",
+        "c1": "#CCFFFFFF",
+        "m1": 120,
+        "m2": 3
+      },
+      "topBarBlur": {
+        "$comment": "顶栏渐变模糊：上端半径取 radius、高度 × heightRatio、radiusMax 三者最小，下端为 0。底色渐变沿用 material.topBarBlur",
+        "radius": "18dp",
+        "heightRatio": 0.45,
+        "radiusMax": "120px",
+        "settleDelay": "100ms"
       }
     },
     "shadowEdge": {

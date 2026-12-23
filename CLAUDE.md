@@ -1,11 +1,12 @@
 # CLAUDE.md — coloros-ui-kit
 
-用户所有应用的**唯一设计来源**：把 ColorOS 17（COUI）的设计规范做成 Compose 库和 Flutter 包。ColorOS 17 还在内测，之后会更新；更新时只改这个仓库，应用升级依赖即可。
+用户所有应用的**唯一设计来源**：把 ColorOS 17（COUI）的设计规范做成 Compose 库和 Flutter 包，小米 / 红米机型的材质换成澎湃玻璃。ColorOS 17 还在内测，之后会更新；更新时只改这个仓库，应用升级依赖即可。
 
 ## 用户已拍板的决定（2026-09-24）
 
 - **系统“移除动画”时本库所有动画都直接到位**（2026-11-18 用户决定）：COUI 的组件弹簧不受动画缩放影响照常播放，本库有意不照做，见 spec 07 §7.5。
 - **完全照 COUI 原样**，包括低于通用无障碍底线的地方：按钮触控区 44dp、开关 44×24dp、底栏文字 10dp 不随系统字号缩放。这是用户的明确选择，不要"顺手"改成 48dp 或 sp。
+- **系统材质按机型选择**（2026-12-22 用户决定）：小米 / 红米用澎湃玻璃，OPPO / 一加 / 真我用 ColorOS 材质，其他机型画降级外观。判定在 `MaterialVendor`，两家的参数各写各的（澎湃在 token 的 `material.hyper`，spec 14），只换材质这一层，尺寸、圆角、文字、颜色和动效仍照 COUI。
 - 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，私有 GitHub `ErikaAlk/coloros-ui-kit`。
 - 这个库是参数和组件的唯一来源。全局 `~\.claude\DESIGN.md`（Codex 副本 `~\.codex\DESIGN.md`，两份保持一致）是入口，并收录从 7 个系统应用浓缩的应用层设计语言：页面组织、小字注释、交互状态、文案（2026-09-24 用户要求）。它引用的数值以 token 为准，spec 改动影响到这些规则时同步更新。
 
@@ -17,7 +18,7 @@ tokens/coloros17.json 唯一数据源：颜色、字体、圆角、阴影、材�
 tools/gen_tokens.py   由 tokens 生成 Kotlin、Dart 与 TypeScript；--check 校验生成物没被手改
 research/             设计研究：来源、候选评估、路线（机制见 research/README.md）；tools/design_watch.py 追踪来源变化
 web/                  TypeScript 参数（tokens.g.ts 生成，runtime.ts 手写换算），供 React Native 网页与桌面使用
-android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework），:kit 和 Flutter 插件共用这份源码
+android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework 或澎湃的 View 接口），:kit 和 Flutter 插件共用这份源码
 android/kit/          Compose 组件库
 android/sample/       Compose 演示应用（真机 A/B 用）
 flutter/              Dart 包 coloros_ui_kit + example
@@ -25,7 +26,8 @@ flutter/              Dart 包 coloros_ui_kit + example
 
 - **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`、`tokens.g.ts`）不许手改，改 JSON 后重新生成。
 - **桥只有一份。** Flutter 插件通过 `sourceSets` 引用 `android/bridge` 的源码，不复制。
-- 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5）。
+- 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5、spec 14 §4）。
+- **澎湃的渐变模糊只配置一次，滚动时只改 View 的透明度**：频繁改参数在部分 Adreno 机型上会让渲染线程崩溃（spec 14 §5）。
 - 不内置任何 OPPO 资产（图标、字体、图片）。图标由应用传入；字体走系统默认（ColorOS 上即 OPPO Sans）。
 - 逆向素材（OPPO 的 APK、jar、jadx 结果）只在 `~\Workspace\vendor\coloros17-ui\`，**永远不进这个仓库**。spec 里只写参数和行为描述。
 - **卡片不许贴在一起有代码约束**（DESIGN §6.1，用户 2026-11-17 第二次提）：`CoCardSpacing`（Compose `components/CardSpacing.kt`、Flutter `card_spacing.dart`）在 debug 构建里检查。改示例或加卡片类组件后跑 `CardSpacingTest` 和 example 的 `demo_card_spacing_test.dart`；新的卡片外观组件要包 `coCardProbe` / `CoCardProbe`，对话框、面板内容区要包 `CoNoCardZone`。不要为了过检查关掉它。
@@ -41,7 +43,7 @@ flutter/              Dart 包 coloros_ui_kit + example
 ## 外部设计研究
 
 - **视觉与材质的基底永远是 COUI；具体布局和交互可以参考其他应用**（用户 2026-11-16 定的长期原则）。参考别家应用时只取布局结构、信息层级、手势和交互流程；颜色、字体、圆角、材质、弹簧、按压反馈一律用本库 token。第一个这样做的是聊天（参考 X 私信，spec 10）。
-- 外部资料（Apple HIG、M3、Fluent、案例库）在这几处起作用：发现 ColorOS 新版本、补 COUI 没有的场景（布局与交互可参考别家）、工程与无障碍。**不拿别家系统的视觉参数改 token**，也不把 Liquid Glass / M3 Expressive 的视觉混进 COUI。
+- 外部资料（Apple HIG、M3、Fluent、案例库）在这几处起作用：发现 ColorOS 新版本、补 COUI 没有的场景（布局与交互可参考别家）、工程与无障碍。**不拿别家系统的视觉参数改 COUI 的 token**（澎湃玻璃是独立的 `material.hyper`，只在小米 / 红米机型生效），也不把 Liquid Glass / M3 Expressive 的视觉混进 COUI。
 - 候选设计按 `research/README.md` 的模板写进 `research/candidates/`，状态改到「采纳」前，影响公开 API、全局视觉或所有组件行为的要先问用户。
 - 写结论前回到原始资料核实（源码 > 带更新记录的官方规范 > 官方发布说明 > 产品录屏 > 二手文章），没核实的写明「未核实」。Apple HIG 页面加 `.md` 后缀能读到全文；m3.material.io 是前端渲染，读 androidx 源码。
 

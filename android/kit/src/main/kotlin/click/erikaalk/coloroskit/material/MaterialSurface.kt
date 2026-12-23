@@ -27,8 +27,8 @@ import click.erikaalk.coloroskit.bridge.ViewMaterial
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 
 /**
- * 系统材质做背景的容器。ColorOS 17 上用一个原生 View 承载系统材质（Compose 内嵌 AndroidView 可正确采样背后内容，spec 09 实测），
- * 内容用 Compose 叠在上面；不可用时画 [fallbackColor] + 普通阴影（与 COUI 降级一致）。
+ * 系统材质做背景的容器。OPPO / 一加 / 真我（ColorOS 17）和小米 / 红米（澎湃玻璃）上用一个原生 View 承载系统材质
+ * （Compose 内嵌 AndroidView 可正确采样背后内容，spec 09 在 ColorOS 实测），内容用 Compose 叠在上面；不可用时画 [fallbackColor] + 普通阴影（与 COUI 降级一致）。
  */
 @Composable
 fun CoMaterialSurface(

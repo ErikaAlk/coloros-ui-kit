@@ -15,7 +15,7 @@ class CoMaterialState {
         chipTabCaustic: m['chipTabCaustic'] == true,
       );
 
-  /// 系统版本支持视图级材质（ColorOS 17，OPLUS 40.2+）。
+  /// 系统支持视图级材质：OPPO / 一加 / 真我要 ColorOS 17（OPLUS 40.2+），小米 / 红米要系统有澎湃材质接口。
   final bool viewMaterial;
 
   /// 用户开着材质模糊且不在省电模式。
@@ -28,7 +28,7 @@ class CoMaterialState {
   /// 该不该用原生系统材质（还要应用打开 [CoNative.systemMaterial]）。
   bool get useNative => viewMaterial && blur && CoNative.systemMaterial;
 
-  /// ColorOS 上用户关了材质模糊或在省电：画实色，不画光斑（与 COUI 一致）。
+  /// 系统支持材质，但用户关了材质或在省电：画实色，不画光斑（与 COUI 一致）。
   bool get materialOff => viewMaterial && !blur;
 }
 
@@ -38,7 +38,7 @@ abstract final class CoNative {
   static final ValueNotifier<CoMaterialState> materialState = ValueNotifier(const CoMaterialState());
   static bool _started = false;
 
-  /// 用系统材质（混合组合平台视图）代替 Flutter 自绘材质。
+  /// 用系统材质（混合组合平台视图）代替 Flutter 自绘材质：小米 / 红米为澎湃玻璃，OPPO / 一加 / 真我为 ColorOS 材质，按机型自动选择。
   /// 系统材质与原生像素一致，但只要屏幕上有平台视图，Flutter 在 120Hz 屏上滚动、动画时约一半 vsync 出不了帧（spec 09 §3）。
   /// 默认 false：用同一套 token 在 Flutter 里画模糊、混色、边缘光和光斑，保持满帧。要在启动时、首帧前设置。
   static bool systemMaterial = false;

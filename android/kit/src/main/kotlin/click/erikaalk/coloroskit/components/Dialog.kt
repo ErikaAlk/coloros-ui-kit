@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -57,7 +56,10 @@ import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.CoWindowBlurBackground
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.LocalCoWindowBlurred
+import click.erikaalk.coloroskit.material.coWindowBlurred
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoFullLineHeight
 import click.erikaalk.coloroskit.tokens.CoTokens
@@ -178,20 +180,12 @@ fun CoAlertDialog(
                     .clickable(remember { MutableInteractionSource() }, indication = null) { focus.clearFocus() }
                     .semantics(mergeDescendants = true) { paneTitle = title ?: "对话框" }, // 卡片是独立的语义节点，不并进外层遮罩的 clickable
             ) {
-                AndroidView(
-                    factory = { ctx -> View(ctx) },
-                    modifier = Modifier.matchParentSize(),
-                    update = { v ->
-                        v.post {
-                            blurred = SystemMaterial.windowBlur(v, with(density) { radius.toPx() }, SystemMaterial.Presets.dialogWindow(dark))
-                        }
-                    },
-                )
+                CoWindowBlurBackground(SystemMaterial.Presets.dialogWindow(dark), with(density) { radius.toPx() }) { blurred = it }
                 if (!blurred) Box(Modifier.matchParentSize().background(CoTokens.Color.surface.current, shape))
                 // 开模糊时 COUI 在内容下方画软件边缘光（EDGE_2 + SHADOW_0，weight 3）
                 val stroke = MaterialState.strokeEnabled(LocalContext.current)
                 // 窗口内的按钮等控件走软件材质模式（半透明底 + 软件边缘光），与 COUI 对话框一致
-                CompositionLocalProvider(LocalCoDrawableMaterial provides true) {
+                CompositionLocalProvider(LocalCoDrawableMaterial provides true, LocalCoWindowBlurred provides coWindowBlurred(blurred)) {
                 Column(Modifier.fillMaxWidth().coShadowEdge(ShadowEdge.DIALOG, ShadowEdge.dialogStroke(dark), D.cornerWeight, radius, enabled = blurred && stroke)) {
                     title?.let {
                         BasicText(
