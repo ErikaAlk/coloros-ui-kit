@@ -5052,6 +5052,609 @@
       },
       "$description": "COUIBottomSheetDialog（需 OPLUS api ≥ 40）"
     },
+    "hyper": {
+      "refDensity": {
+        "$type": "number",
+        "$value": 3.0
+      },
+      "edgeMaxRatio": {
+        "$type": "number",
+        "$value": 0.45
+      },
+      "thicknessMaxRatio": {
+        "$type": "number",
+        "$value": 0.48
+      },
+      "blurSmall": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "blurBig": {
+        "$type": "dimension",
+        "$value": {
+          "value": 500.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "click.erikaalk.sourceUnit": "px"
+        }
+      },
+      "glassRegular": {
+        "light": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": [
+              0.5,
+              1.0,
+              0.0,
+              1.0,
+              0.2,
+              2.0,
+              0.2,
+              0.0,
+              0.6,
+              0.8,
+              0.04,
+              0.9,
+              0.9,
+              0.9,
+              1.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              60.0,
+              4.0,
+              80.0,
+              600.0,
+              1.0,
+              0.8,
+              -0.4,
+              0.6,
+              -0.8,
+              1.4,
+              0.8,
+              1.4,
+              1.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "dark": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": [
+              0.5,
+              1.0,
+              0.0,
+              1.0,
+              0.2,
+              3.0,
+              0.2,
+              0.0,
+              0.6,
+              0.8,
+              0.04,
+              0.06,
+              0.06,
+              0.06,
+              0.4,
+              0.0,
+              0.8,
+              1.5,
+              1.0,
+              60.0,
+              4.0,
+              80.0,
+              600.0,
+              1.0,
+              0.8,
+              -0.4,
+              0.6,
+              -0.8,
+              2.4,
+              1.6,
+              1.4,
+              1.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "glassThin": {
+        "light": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": [
+              0.5,
+              1.6,
+              0.0,
+              0.3,
+              0.2,
+              1.5,
+              0.24,
+              0.1,
+              0.6,
+              0.8,
+              0.05,
+              1.0,
+              1.0,
+              1.0,
+              0.1,
+              0.0,
+              0.3,
+              1.2,
+              1.0,
+              60.0,
+              4.0,
+              60.0,
+              600.0,
+              1.0,
+              0.6,
+              -0.4,
+              0.6,
+              -0.8,
+              0.9,
+              0.3,
+              1.4,
+              1.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "dark": {
+          "$extensions": {
+            "click.erikaalk.sourceValue": [
+              0.5,
+              1.0,
+              0.0,
+              1.0,
+              0.2,
+              1.5,
+              0.2,
+              0.1,
+              0.6,
+              0.8,
+              0.05,
+              1.0,
+              1.0,
+              1.0,
+              0.05,
+              0.0,
+              0.3,
+              1.2,
+              1.0,
+              60.0,
+              4.0,
+              60.0,
+              600.0,
+              1.0,
+              0.6,
+              -0.4,
+              0.6,
+              -0.8,
+              1.2,
+              0.8,
+              1.4,
+              1.0,
+              2.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "accentUnshade": {
+        "$type": "number",
+        "$value": 0.7
+      },
+      "shadow": {
+        "color": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.34901960784313724
+          }
+        },
+        "dispersion": {
+          "$type": "number",
+          "$value": 0.5
+        },
+        "barOffsetY": {
+          "$type": "dimension",
+          "$value": {
+            "value": 2.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "px"
+          }
+        },
+        "barRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 64.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "px"
+          }
+        },
+        "buttonOffsetY": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "px"
+          }
+        },
+        "buttonRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "px"
+          }
+        },
+        "$description": "View.setMiShadow(颜色, 横移, 纵移, 半径, 扩散)：悬浮栏用 Regular，顶栏按钮用 Low"
+      },
+      "classicBar": {
+        "radius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "c1": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.0196078431372549
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.10196078431372549
+            }
+          }
+        },
+        "m1": {
+          "light": {
+            "$type": "number",
+            "$value": 120
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 120
+          }
+        },
+        "c2": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 0.6
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.33725490196078434,
+                0.33725490196078434,
+                0.33725490196078434
+              ],
+              "alpha": 0.4
+            }
+          }
+        },
+        "m2": {
+          "light": {
+            "$type": "number",
+            "$value": 21
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 28
+          }
+        },
+        "c3": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 0.4
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.24705882352941178,
+                0.24705882352941178,
+                0.24705882352941178
+              ],
+              "alpha": 0.6
+            }
+          }
+        },
+        "m3": {
+          "light": {
+            "$type": "number",
+            "$value": 20
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 15
+          }
+        },
+        "$description": "系统没有玻璃接口，或用户选了经典材质时：模糊后依次叠三层混色"
+      },
+      "classicWindow": {
+        "radius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 60.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "c1": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.0196078431372549
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.10196078431372549
+            }
+          }
+        },
+        "m1": {
+          "light": {
+            "$type": "number",
+            "$value": 120
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 120
+          }
+        },
+        "c2": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 0.6
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4235294117647059,
+                0.4235294117647059,
+                0.4235294117647059
+              ],
+              "alpha": 0.6
+            }
+          }
+        },
+        "m2": {
+          "light": {
+            "$type": "number",
+            "$value": 21
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 28
+          }
+        },
+        "c3": {
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 0.6
+            }
+          },
+          "dark": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.023529411764705882,
+                0.023529411764705882,
+                0.023529411764705882
+              ],
+              "alpha": 0.6
+            }
+          }
+        },
+        "m3": {
+          "light": {
+            "$type": "number",
+            "$value": 20
+          },
+          "dark": {
+            "$type": "number",
+            "$value": 21
+          }
+        },
+        "$description": "对话框、菜单、面板的独立窗口"
+      },
+      "classicAccent": {
+        "radius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 60.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "c1": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "alpha": 0.8
+          }
+        },
+        "m1": {
+          "$type": "number",
+          "$value": 120
+        },
+        "m2": {
+          "$type": "number",
+          "$value": 3
+        },
+        "$description": "主题色控件：第二层为主题色，不透明度沿用 primaryButton / fab 的 alpha1"
+      },
+      "topBarBlur": {
+        "radius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "dp"
+          }
+        },
+        "heightRatio": {
+          "$type": "number",
+          "$value": 0.45
+        },
+        "radiusMax": {
+          "$type": "dimension",
+          "$value": {
+            "value": 120.0,
+            "unit": "px"
+          },
+          "$extensions": {
+            "click.erikaalk.sourceUnit": "px"
+          }
+        },
+        "settleDelay": {
+          "$type": "duration",
+          "$value": {
+            "value": 100.0,
+            "unit": "ms"
+          }
+        },
+        "$description": "顶栏渐变模糊：上端半径取 radius、高度 × heightRatio、radiusMax 三者最小，下端为 0。底色渐变沿用 material.topBarBlur"
+      },
+      "$description": "小米 / 红米机型的澎湃材质（HyperOS 4，spec 14）。glass* 为 View.setMiGlass 的 42 项参数，下标含义见 spec 14 §3；取自系统组件库的 Common_Medium_Regular / Common_Medium_Thin 预设。像素值以密度 refDensity 为准，使用时按实际密度换算；边缘宽与厚度不超过短边 × edgeMaxRatio / thicknessMaxRatio。混色编号：15 OVERLAY、20 HARD_LIGHT、21 SOFT_LIGHT、28 LUMINOSITY、3 SRC_OVER、120 PLUS_DARKER"
+    },
     "shadowEdge": {
       "edge0": {
         "refW": {
@@ -15179,5 +15782,5 @@
     },
     "$description": "下拉刷新：COUI 没有（spec 06 §13），本库自有规范。跟手阻力用 list.overscrollGain 的同一公式，指示用 CoLoading large；触发距离、停留高度为自定（spec 06 §13.1）"
   },
-  "$description": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。"
+  "$description": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式；[1.0, 2.0] 浮点数组。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。"
 }

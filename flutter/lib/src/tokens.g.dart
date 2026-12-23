@@ -554,6 +554,71 @@ final class CoTokensMaterialPanelWindow {
   final mix = const Themed(Color(0xDCC8C8C8), Color(0xA4515151));
 }
 
+final class CoTokensMaterialHyperShadow {
+  const CoTokensMaterialHyperShadow._();
+  final color = const Color(0x59000000);
+  final dispersion = 0.5;
+  final barOffsetY = 2.0;
+  final barRadius = 64.0;
+  final buttonOffsetY = 0.0;
+  final buttonRadius = 44.0;
+}
+
+final class CoTokensMaterialHyperClassicBar {
+  const CoTokensMaterialHyperClassicBar._();
+  final radius = 20.0;
+  final c1 = const Themed(Color(0x05000000), Color(0x1A000000));
+  final m1 = const Themed(120, 120);
+  final c2 = const Themed(Color(0x99FFFFFF), Color(0x66565656));
+  final m2 = const Themed(21, 28);
+  final c3 = const Themed(Color(0x66FFFFFF), Color(0x993F3F3F));
+  final m3 = const Themed(20, 15);
+}
+
+final class CoTokensMaterialHyperClassicWindow {
+  const CoTokensMaterialHyperClassicWindow._();
+  final radius = 60.0;
+  final c1 = const Themed(Color(0x05000000), Color(0x1A000000));
+  final m1 = const Themed(120, 120);
+  final c2 = const Themed(Color(0x99FFFFFF), Color(0x996C6C6C));
+  final m2 = const Themed(21, 28);
+  final c3 = const Themed(Color(0x99FFFFFF), Color(0x99060606));
+  final m3 = const Themed(20, 21);
+}
+
+final class CoTokensMaterialHyperClassicAccent {
+  const CoTokensMaterialHyperClassicAccent._();
+  final radius = 60.0;
+  final c1 = const Color(0xCCFFFFFF);
+  final m1 = 120;
+  final m2 = 3;
+}
+
+final class CoTokensMaterialHyperTopBarBlur {
+  const CoTokensMaterialHyperTopBarBlur._();
+  final radius = 18.0;
+  final heightRatio = 0.45;
+  final radiusMax = 120.0;
+  final settleDelay = const Duration(milliseconds: 100);
+}
+
+final class CoTokensMaterialHyper {
+  const CoTokensMaterialHyper._();
+  final refDensity = 3.0;
+  final edgeMaxRatio = 0.45;
+  final thicknessMaxRatio = 0.48;
+  final blurSmall = 36.0;
+  final blurBig = 500.0;
+  final glassRegular = const Themed([0.5, 1.0, 0.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.9, 0.9, 0.9, 1.0, 0.0, 1.0, 1.0, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 1.4, 0.8, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.5, 1.0, 0.0, 1.0, 0.2, 3.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.06, 0.06, 0.06, 0.4, 0.0, 0.8, 1.5, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 2.4, 1.6, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+  final glassThin = const Themed([0.5, 1.6, 0.0, 0.3, 0.2, 1.5, 0.24, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.1, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 0.9, 0.3, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.5, 1.0, 0.0, 1.0, 0.2, 1.5, 0.2, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.05, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 1.2, 0.8, 1.4, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+  final accentUnshade = 0.7;
+  final CoTokensMaterialHyperShadow shadow = const CoTokensMaterialHyperShadow._();
+  final CoTokensMaterialHyperClassicBar classicBar = const CoTokensMaterialHyperClassicBar._();
+  final CoTokensMaterialHyperClassicWindow classicWindow = const CoTokensMaterialHyperClassicWindow._();
+  final CoTokensMaterialHyperClassicAccent classicAccent = const CoTokensMaterialHyperClassicAccent._();
+  final CoTokensMaterialHyperTopBarBlur topBarBlur = const CoTokensMaterialHyperTopBarBlur._();
+}
+
 final class CoTokensMaterialShadowEdgeEdge0 {
   const CoTokensMaterialShadowEdgeEdge0._();
   final refW = 400.0;
@@ -778,6 +843,7 @@ final class CoTokensMaterial {
   final CoTokensMaterialDialogWindow dialogWindow = const CoTokensMaterialDialogWindow._();
   final CoTokensMaterialPopupWindow popupWindow = const CoTokensMaterialPopupWindow._();
   final CoTokensMaterialPanelWindow panelWindow = const CoTokensMaterialPanelWindow._();
+  final CoTokensMaterialHyper hyper = const CoTokensMaterialHyper._();
   final CoTokensMaterialShadowEdge shadowEdge = const CoTokensMaterialShadowEdge._();
   final CoTokensMaterialSoftStroke softStroke = const CoTokensMaterialSoftStroke._();
   final CoTokensMaterialWindowEdge windowEdge = const CoTokensMaterialWindowEdge._();
