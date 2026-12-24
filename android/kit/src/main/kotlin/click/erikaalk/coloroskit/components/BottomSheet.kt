@@ -41,17 +41,22 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -60,11 +65,13 @@ import click.erikaalk.coloroskit.bridge.ShadowEdge
 import click.erikaalk.coloroskit.bridge.SmoothPath
 import click.erikaalk.coloroskit.bridge.SystemMaterial
 import click.erikaalk.coloroskit.material.CoSmoothShape
+import click.erikaalk.coloroskit.material.CoWindowBlurBackground
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.tokens.CoSpring
 import click.erikaalk.coloroskit.tokens.CoTokens
 import click.erikaalk.coloroskit.tokens.LocalCoDark
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -83,7 +90,7 @@ val LocalCoBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
  * 面板里装卡片分组（CoCard、CoCardGroup）时传 [grouped]：底色换成 couiColorSurfaceWithCard（token surfaceGrouped，亮 #F0F1F2），
  * 否则亮色下白卡片放在白面板上看不出分组（spec 01 §1、spec 04 §2）。
  * 拖动手柄或面板下滑关闭：向下速度 > 500px/s，或顶边低于展开位置与屏幕底部的中点；否则弹回。
- * ponytail: 内容自己能滚动时没有和面板拖动做嵌套滚动衔接，需要时接 nestedScroll。
+ * 内容自己能滚动时与面板拖动衔接：内容滚到顶后继续下拉，面板跟手下移，松手按同一套阈值关闭或弹回；甩动惯性不会带动面板。
  */
 @Composable
 fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
@@ -102,10 +109,45 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         val (lo, hi) = if (enter) P.enterResponseMin to P.enterResponseMax else P.exitResponseMin to P.exitResponseMax
         CoSpring(0f, lo + (hi - lo) * r).spec<Float>(0.5f)
     }
+    val dismissed by rememberUpdatedState(onDismissRequest)
     fun close() {
         if (closing) return
         closing = true
-        scope.launch { offset.animateTo(sheetH, spec(enter = false)); onDismissRequest() }
+        scope.launch { offset.animateTo(sheetH, spec(enter = false)); dismissed() }
+    }
+
+    fun drag(d: Float) {
+        // 越过顶部后位移乘 0.2，最多 28dp
+        val next = if (offset.value + d < 0f) max(-dragMax, offset.value + d * P.dragDamping) else offset.value + d
+        // 立即生效：同一帧来几个触摸事件时，后一个要接着前一个的位置算
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { offset.snapTo(next) }
+    }
+    fun release(v: Float) {
+        if (v > dismissV || offset.value > sheetH / 2f) close()
+        else scope.launch { offset.animateTo(0f, P.settle.spec(0.5f)) }
+    }
+    val scrollLink = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                // 面板已经被拉下来：往回推时先把面板推回原位，再滚内容
+                if (closing || source != NestedScrollSource.UserInput || available.y >= 0f || offset.value <= 0f) return Offset.Zero
+                val used = max(available.y, -offset.value)
+                drag(used)
+                return Offset(0f, used)
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (closing || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+                drag(available.y)
+                return Offset(0f, available.y)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (closing || offset.value <= 0f) return Velocity.Zero
+                release(available.y)
+                return available
+            }
+        }
     }
 
     Dialog(onDismissRequest = ::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -171,36 +213,24 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                     }
                     .offset { IntOffset(0, offset.value.roundToInt()) }
                     .draggable(
-                        rememberDraggableState { d ->
-                            // 越过顶部后位移乘 0.2，最多 28dp
-                            val next = if (offset.value + d < 0f) max(-dragMax, offset.value + d * P.dragDamping) else offset.value + d
-                            scope.launch { offset.snapTo(next) }
-                        },
+                        rememberDraggableState(::drag),
                         Orientation.Vertical,
                         enabled = !closing,
-                        onDragStopped = { v ->
-                            if (v > dismissV || offset.value > sheetH / 2f) close()
-                            else scope.launch { offset.animateTo(0f, P.settle.spec(0.5f)) }
-                        },
+                        onDragStopped = { v -> release(v) },
                     )
                     .clip(shape)
                     .coClearFocusOnTap(consume = true) // 点面板空白处：输入框失焦收键盘，并吃掉点击
                     .semantics(mergeDescendants = true) {}, // 面板是独立的语义节点，不并进外层遮罩的 clickable
             ) {
-                if (blur) AndroidView(
-                    factory = { View(it) },
-                    modifier = Modifier.matchParentSize(),
-                    update = { v ->
-                        v.post {
-                            val r = with(density) { radius.toPx() }
-                            blurred = SystemMaterial.windowBlur(v, r, SystemMaterial.Presets.panelWindow(dark), floatArrayOf(r, r, 0f, 0f))
-                        }
-                    },
-                )
+                if (blur) {
+                    val r = with(density) { radius.toPx() }
+                    CoWindowBlurBackground(SystemMaterial.Presets.panelWindow(dark), r, floatArrayOf(r, r, 0f, 0f)) { blurred = it }
+                }
                 if (!blurred) Box(Modifier.matchParentSize().background((if (grouped) CoTokens.Color.surfaceGrouped else CoTokens.Color.surface).current))
                 CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }) {
                     Column(
                         Modifier.fillMaxWidth()
+                            .nestedScroll(scrollLink)
                             // COUIPanelPercentFrameLayout 在全部内容之上画边缘光（EDGE_2 + SHADOW_2）
                             .coShadowEdge(ShadowEdge.WINDOW, ShadowEdge.panelStroke(dark), P.cornerWeight, radius, enabled = blurred && stroke, above = true, topCornersOnly = true)
                             // 键盘弹起时面板内容整体上移，输入框不被盖住

@@ -4,17 +4,20 @@ import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.tokens.LocalCoDark
 import click.erikaalk.coloroskit.material.coShadowEdge
 import click.erikaalk.coloroskit.material.LocalCoDrawableMaterial
+import click.erikaalk.coloroskit.material.LocalCoWindowBlurred
 import click.erikaalk.coloroskit.bridge.ShadowEdge
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import click.erikaalk.coloroskit.material.CoCapsuleShape
+import click.erikaalk.coloroskit.material.CoCircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -141,7 +145,8 @@ fun CoButton(
 
     if (LocalCoDrawableMaterial.current) {
         // 软件材质模式（对话框等窗口内）：不开视图模糊，画半透明底色，文字之上画软件边缘光（COUIButton.mIsDrawMaterialEffect）
-        val blurOn = MaterialState.viewMaterialSupported && materialOn
+        val windowBlurred = LocalCoWindowBlurred.current // 单独读取：材质重新开启时靠它触发重组
+        val blurOn = MaterialState.viewMaterialSupported && materialOn && windowBlurred
         val fill = if (!blurOn || !enabled) bg else when (type) {
             CoButtonType.Primary -> primary
             CoButtonType.Secondary -> B.drawableSecondaryBg.current
@@ -169,6 +174,37 @@ fun CoButton(
         modifier = touch,
         content = content,
     )
+}
+
+/**
+ * 圆形主按钮：主题色圆底加一个图标，直径与大按钮等高（44dp），排在输入内容右侧，整块界面只放一个。外观同悬浮按钮，不带阴影。
+ * [onLongClick] 是同一个动作的快捷变体，要给出 [onLongClickLabel]，读屏会念出来。
+ */
+@Composable
+fun CoCircleButton(
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    icon: @Composable (tint: Color) -> Unit,
+) {
+    val primary = coThemeColor.primary.current
+    val interaction = remember { MutableInteractionSource() }
+    CoMaterialSurface(
+        material = { ctx, dark -> SystemMaterial.Presets.fab(ctx, dark, primary.toArgb(), enabled, false) },
+        fallbackColor = if (enabled) primary else primary.copy(alpha = B.disabledAlpha / 255f),
+        shape = CoCircleShape,
+        modifier = modifier
+            .size(B.largeHeight)
+            .coTouchMotion(enabled = enabled)
+            .combinedClickable(interaction, indication = coFocusIndication(CoCircleShape), enabled = enabled, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick)
+            .semantics { role = Role.Button; this.contentDescription = contentDescription },
+    ) {
+        if (!MaterialState.blurEnabled(LocalContext.current)) CoPressMask(interaction, CoCircleShape, B.pressMask, B.pressMaskMinProgress, Modifier.matchParentSize())
+        Box(Modifier.align(Alignment.Center)) { icon(if (enabled) coThemeColor.onPrimary.current else B.onPrimaryDisabled.current) }
+    }
 }
 
 /**

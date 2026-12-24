@@ -4,7 +4,8 @@
       python tools/gen_tokens.py --check  只校验生成物与 JSON 一致（不一致退出码 1）
 
 值的写法见 JSON 顶部 $comment。叶子值可以是 {light, dark}；{bounce, response} 是弹簧；
-{size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）。以 $ 开头的键是注释，跳过。
+{size, lineHeight, weight} 是字体档位；{x1, y1, x2, y2} 是三次贝塞尔缓动（同 DTCG cubicBezier）；
+数字列表是浮点数组。以 $ 开头的键是注释，跳过。
 """
 import json
 import keyword
@@ -116,6 +117,8 @@ class Lang:
             return self.curve(v["x1"], v["y1"], v["x2"], v["y2"])
         if is_polynomial(v):
             return self.polynomial(v["polynomial"])
+        if isinstance(v, list):
+            return self.floats(v)
         raise ValueError(f"无法识别的值：{v!r}")
 
 
@@ -134,6 +137,7 @@ class KitKotlin(Lang):
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({fnum(a)}, {fnum(b)}, {fnum(c)}, {fnum(d)})"
     def polynomial(self, a): return "CoPolynomialCurve(floatArrayOf(" + ", ".join(fnum(x) for x in a) + "))"
+    def floats(self, a): return "floatArrayOf(" + ", ".join(fnum(x) for x in a) + ")"
 
     def emit(self, tree):
         out = [f"// {HEADER}", "package click.erikaalk.coloroskit.tokens", "",
@@ -187,6 +191,7 @@ class Dart(Lang):
     def type_(self, v): return f"CoTypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"CoCurve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
     def polynomial(self, a): return "CoPolynomialCurve([" + ", ".join(repr(float(x)) for x in a) + "])"
+    def floats(self, a): return "[" + ", ".join(repr(float(x)) for x in a) + "]"
 
     def emit(self, tree):
         self.classes = []
@@ -216,7 +221,7 @@ class Dart(Lang):
             else:
                 val = self.leaf(v)
                 # const 构造的类里，字段初始化必须是常量表达式：构造调用要显式 const，字面量不能加
-                if re.match(r"^[A-Z]\w*\(", val):
+                if re.match(r"^([A-Z]\w*\(|\[)", val):
                     val = "const " + val
                 lines.append(f"final {dart_id(k)} = {val};")
         return lines
@@ -237,6 +242,7 @@ class TypeScript(Lang):
     def type_(self, v): return f"{{ size: {self.leaf(v['size'])}, lineHeight: {self.leaf(v['lineHeight'])}, weight: {v['weight']} }}"
     def curve(self, a, b, c, d): return f"[{num(a)}, {num(b)}, {num(c)}, {num(d)}]"
     def polynomial(self, a): return "{ polynomial: [" + ", ".join(num(x) for x in a) + "] }"
+    def floats(self, a): return "[" + ", ".join(num(x) for x in a) + "]"
 
     def emit(self, tree):
         out = [f"// {HEADER}",
@@ -384,8 +390,9 @@ class Css:
                 self.light.append(f"{name}: {x};")
 
     def emit(self, tree):
+        readability = tree["readability"]
         for k in self.KEYS:
-            self.walk([k], tree[k])
+            self.walk([k], tree[k] | readability["input"] if k == "input" else tree[k])
         for k in tree["color"]:
             n = kebab(k)
             self.theme.append(f"--color-{n}: var(--co-color-{n});")
@@ -419,6 +426,10 @@ class Css:
         for name, roles in tree["themeColor"].items():
             if name.startswith("$"):
                 continue
+            if name in readability["primaryText"]:
+                roles = roles | {"primaryText": readability["primaryText"][name]}
+            if name in ("orange", "singleFirst", "singleSecond", "singleThird", "singleFourth", "singleTenth"):
+                roles = roles | {"onPrimary": readability["onPrimary"]}
             for mode, selector in (("light", f'[data-theme-color="{kebab(name)}"]'), ("dark", f'.dark[data-theme-color="{kebab(name)}"], .dark [data-theme-color="{kebab(name)}"]')):
                 rows = pad.join(f"--co-color-{kebab(r)}: {css_color(v[mode])};" for r, v in roles.items())
                 themes.append(f"{selector} {{{pad}{rows}\n}}")
@@ -446,7 +457,8 @@ class Python(Lang):
     def spring(self, b, r): return f"Spring({float(b)!r}, {float(r)!r})"
     def type_(self, v): return f"TypeStyle({self.leaf(v['size'])}, {self.leaf(v['lineHeight'])}, {v['weight']})"
     def curve(self, a, b, c, d): return f"Curve({float(a)!r}, {float(b)!r}, {float(c)!r}, {float(d)!r})"
-    def polynomial(self, a): return "(" + ", ".join(repr(float(x)) for x in a) + ")"
+    def floats(self, a): return repr(tuple(float(x) for x in a))
+    def polynomial(self, a): return self.floats(a)
 
     def leaf(self, v):
         return repr(v) if isinstance(v, bool) else super().leaf(v)
@@ -471,7 +483,7 @@ class Python(Lang):
 
 class Penpot:
     """Penpot 可导入的多集合 DTCG 文件：core 放不分亮暗的值，mode/light 与 mode/dark 由主题切换。
-    Penpot 没有时长、弹簧、缓动、混合模式和物理像素类型，这些值不导出。"""
+    Penpot 没有时长、弹簧、缓动、混合模式、浮点数组和物理像素类型，这些值不导出。"""
 
     def __init__(self):
         self.sets = {"core": {}, "mode/light": {}, "mode/dark": {}}
@@ -481,7 +493,7 @@ class Penpot:
         return css_color(s)
 
     def token(self, path, v):
-        if isinstance(v, bool):
+        if isinstance(v, (bool, list)):
             return None
         if isinstance(v, (int, float)):
             return {"$type": "number", "$value": num(v)}

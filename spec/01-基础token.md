@@ -110,9 +110,9 @@
 
 来源〔确〕：Gallery 17.9.24 的 `values/arrays.xml`、`values/styles.xml`、`values/colors.xml` 与 `values-night/colors.xml`，2026-11-17 逐项核实。此组对应原始 Single overlay；Patch.P、Repatch.P 为独立配方，本库未将其混入此组。
 
-### 1.5 可读性修正（本库有意与 COUI 不同）
+### 1.5 可读性修正
 
-2026-12-01 用户允许修改不合理的规范。下面几处的 COUI 原值低于可读性下限，本库改用右列的值；对比度按 WCAG 2.2 相对亮度计算，半透明色先与底色合成。
+Compose 和 Flutter 默认保留原生应用已有外观。启用 `CoTheme` 的 `enhancedReadability` 后，内置主题采用右列的文字颜色和字号，主要 Compose 控件启用键盘焦点环。网页组件默认使用右列参数。参数来自 `readability` 和 `desktop.focusWidth`。对比度按 WCAG 2.2 相对亮度计算，半透明色先与底色合成。
 
 | 项 | COUI 原值 | 问题 | 本库 |
 |---|---|---|---|

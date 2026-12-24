@@ -33,7 +33,7 @@ fun chipTabCausticEnabled(context: Context): Boolean {
     }
 }
 
-/** COUIChipTab 两态的模糊与描边插值，使用已有系统材质接口。 */
+/** COUIChipTab 两态的模糊与描边插值，使用已有系统材质接口。小米 / 红米机型在两档玻璃之间过渡。 */
 fun chipTabMaterial(context: Context, dark: Boolean, fraction: Float): ViewMaterial {
     require(fraction.isFinite())
     val t = BridgeTokens.Material.ChipTab
@@ -57,5 +57,6 @@ fun chipTabMaterial(context: Context, dark: Boolean, fraction: Float): ViewMater
             Color.red(causticColor), Color.green(causticColor), Color.blue(causticColor)),
             (BridgeTokens.Caustic.Level1.bottom * density).toInt(), BridgeTokens.Caustic.Level1.sdf * density),
         shadow = shadow,
+        hyper = if (MaterialVendor.current == MaterialVendor.HYPER_OS) HyperMaterial.Specs.chipTab(context, dark, a) else null,
     )
 }

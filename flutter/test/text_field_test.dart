@@ -5,6 +5,18 @@ import 'package:material_ui/material_ui.dart';
 // spec 05 §10：聚焦的输入框连同下方错误说明一起留在滚动容器可见区。
 // 2026-12-02 OPD2413 上键盘升起后“至少 4 位”藏在键盘后面：EditableText 只滚光标所在行加 20px。
 void main() {
+  testWidgets('输入框默认使用 10sp，启用增强可读性后切换为 12sp', (tester) async {
+    final controller = TextEditingController(text: '12');
+    addTearDown(controller.dispose);
+    final child = Directionality(textDirection: TextDirection.ltr, child: CoTextField(controller: controller, label: '验证码', error: '至少 4 位'));
+    await tester.pumpWidget(CoTheme(dark: false, child: child));
+    expect(tester.widget<Text>(find.text('验证码')).style!.fontSize, 10);
+    expect(tester.widget<Text>(find.text('至少 4 位')).style!.fontSize, 10);
+    await tester.pumpWidget(CoTheme(dark: false, enhancedReadability: true, child: child));
+    expect(tester.widget<Text>(find.text('验证码')).style!.fontSize, 12);
+    expect(tester.widget<Text>(find.text('至少 4 位')).style!.fontSize, 12);
+  });
+
   const screen = 640.0, keyboard = 240.0;
 
   Future<(TextEditingController, ScrollController)> pump(WidgetTester tester) async {

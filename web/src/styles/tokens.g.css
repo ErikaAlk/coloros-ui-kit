@@ -247,6 +247,7 @@
   --co-list-group-top: 16px;
   --co-list-card-gap-min: 12px;
   --co-list-card-gap-side-min: 8px;
+  --co-list-menu-max-choices: 6;
   --co-list-list-bottom-padding: 32px;
   --co-empty-state-image-width: 120px;
   --co-empty-state-image-height: 100px;

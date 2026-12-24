@@ -19,6 +19,7 @@ import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
 import click.erikaalk.coloroskit.tokens.CoTokens
+import click.erikaalk.coloroskit.LocalEnhancedReadability
 import kotlinx.coroutines.launch
 
 /**
@@ -26,7 +27,8 @@ import kotlinx.coroutines.launch
  * （触控模式下 clickable 不进入焦点）。画在内侧是因为多数控件会被自身的 clip 或所在卡片裁掉外圈。
  */
 @Composable
-fun coFocusIndication(shape: Shape = CircleShape): IndicationNodeFactory {
+fun coFocusIndication(shape: Shape = CircleShape): IndicationNodeFactory? {
+    if (!LocalEnhancedReadability.current) return null
     val color = CoTokens.Color.label1.current
     return remember(shape, color) { CoFocusIndication(shape, color) }
 }

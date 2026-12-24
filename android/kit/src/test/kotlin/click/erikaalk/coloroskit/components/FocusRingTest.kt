@@ -40,12 +40,19 @@ class FocusRingTest {
     val rule = createComposeRule()
 
     @Test
+    fun existingThemeKeepsFocusAppearance() {
+        rule.setContent {
+            CoTheme(dark = false) { assertTrue(coFocusIndication() == null) }
+        }
+    }
+
+    @Test
     fun ringShowsOnKeyboardFocusOnly() {
         val focus = FocusRequester()
         lateinit var modes: InputModeManager
         rule.setContent {
             modes = LocalInputModeManager.current
-            CoTheme(dark = false) {
+            CoTheme(dark = false, enhancedReadability = true) {
                 Box(
                     Modifier.testTag("t").focusRequester(focus).size(40.dp).background(Color.White)
                         .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(RectangleShape)) {},

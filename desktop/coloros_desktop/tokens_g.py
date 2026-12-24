@@ -40,42 +40,57 @@ class CoTokens:
         scrim = Themed('#33000000', '#99000000')
         error = Themed('#FFDB382C', '#FFFF6C61')
         success = Themed('#FF00BD13', '#FF24B232')
+    class readability:
+        class input:
+            hintFloatSize = 12
+            errorTextSize = 12
+        onPrimary = Themed('#E6000000', '#E6000000')
+        class primaryText:
+            singleFirst = Themed('#FFEB5C32', '#FFFF6436')
+            singleSecond = Themed('#FFA88612', '#FFFFCB1B')
+            singleThird = Themed('#FF289997', '#FF38D7D5')
+            singleFourth = Themed('#FF569B25', '#FF66B92C')
+            singleFifth = Themed('#FF4594B2', '#FF4696B4')
+            singleSixth = Themed('#FFCD2638', '#FFD64B5A')
+            singleNinth = Themed('#FFC35570', '#FFC45873')
+            singleTenth = Themed('#FF429970', '#FF63E5A7')
+            orange = Themed('#FFDF6800', '#FFF08222')
     class themeColor:
         class singleFirst:
             primary = Themed('#FFFF6436', '#FFFF6436')
-            primaryText = Themed('#FFEB5C32', '#FFFF6436')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FFFF6436', '#FFFF6436')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26FF6436', '#4DFF6436')
             primaryDisabled = Themed('#4DFF6436', '#4DFF6436')
             focus = Themed('#1FFF6436', '#33FF6436')
             focusOutline = Themed('#66FF6436', '#66FF6436')
         class singleSecond:
             primary = Themed('#FFFFCB1B', '#FFFFCB1B')
-            primaryText = Themed('#FFA88612', '#FFFFCB1B')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FFFFCB1B', '#FFFFCB1B')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26FFCB1B', '#4DFFCB1B')
             primaryDisabled = Themed('#4DFFCB1B', '#4DFFCB1B')
             focus = Themed('#1FFFCB1B', '#33FFCB1B')
             focusOutline = Themed('#66FFCB1B', '#66FFCB1B')
         class singleThird:
             primary = Themed('#FF38D7D5', '#FF38D7D5')
-            primaryText = Themed('#FF289997', '#FF38D7D5')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FF38D7D5', '#FF38D7D5')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#2638D7D5', '#4D38D7D5')
             primaryDisabled = Themed('#4D38D7D5', '#4D38D7D5')
             focus = Themed('#1F38D7D5', '#3338D7D5')
             focusOutline = Themed('#6638D7D5', '#6638D7D5')
         class singleFourth:
             primary = Themed('#FF66B92C', '#FF66B92C')
-            primaryText = Themed('#FF569B25', '#FF66B92C')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FF66B92C', '#FF66B92C')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#2666B92C', '#4D66B92C')
             primaryDisabled = Themed('#4D66B92C', '#4D66B92C')
             focus = Themed('#1F66B92C', '#3366B92C')
             focusOutline = Themed('#6666B92C', '#6666B92C')
         class singleFifth:
             primary = Themed('#FF4696B4', '#FF4696B4')
-            primaryText = Themed('#FF4594B2', '#FF4696B4')
+            primaryText = Themed('#FF4696B4', '#FF4696B4')
             onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#264696B4', '#4D4696B4')
             primaryDisabled = Themed('#4D4696B4', '#4D4696B4')
@@ -83,7 +98,7 @@ class CoTokens:
             focusOutline = Themed('#664696B4', '#664696B4')
         class singleSixth:
             primary = Themed('#FFCD2638', '#FFCD2638')
-            primaryText = Themed('#FFCD2638', '#FFD64B5A')
+            primaryText = Themed('#FFCD2638', '#FFCD2638')
             onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26CD2638', '#4DCD2638')
             primaryDisabled = Themed('#4DCD2638', '#4DCD2638')
@@ -107,7 +122,7 @@ class CoTokens:
             focusOutline = Themed('#667E70FF', '#667E70FF')
         class singleNinth:
             primary = Themed('#FFC35570', '#FFC35570')
-            primaryText = Themed('#FFC35570', '#FFC45873')
+            primaryText = Themed('#FFC35570', '#FFC35570')
             onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26C35570', '#4DC35570')
             primaryDisabled = Themed('#4DC35570', '#4DC35570')
@@ -115,16 +130,16 @@ class CoTokens:
             focusOutline = Themed('#66C35570', '#66C35570')
         class singleTenth:
             primary = Themed('#FF63E5A7', '#FF63E5A7')
-            primaryText = Themed('#FF429970', '#FF63E5A7')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FF63E5A7', '#FF63E5A7')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#2663E5A7', '#4D63E5A7')
             primaryDisabled = Themed('#4D63E5A7', '#4D63E5A7')
             focus = Themed('#1F63E5A7', '#3363E5A7')
             focusOutline = Themed('#6663E5A7', '#6663E5A7')
         class orange:
             primary = Themed('#FFFF7700', '#FFF08222')
-            primaryText = Themed('#FFDF6800', '#FFF08222')
-            onPrimary = Themed('#E6000000', '#E6000000')
+            primaryText = Themed('#FFEB6E00', '#FFF08222')
+            onPrimary = Themed('#FFFFFFFF', '#FFFFFFFF')
             primaryContainer = Themed('#26FF7700', '#40F08222')
             primaryDisabled = Themed('#4DFF7700', '#66F08222')
             focus = Themed('#1FFF7700', '#33F08222')
@@ -335,6 +350,48 @@ class CoTokens:
             mode = Themed(3, 2)
             blend = Themed('#376E6E6E', '#B30F0F0F')
             mix = Themed('#DCC8C8C8', '#A4515151')
+        class hyper:
+            refDensity = 3.0
+            edgeMaxRatio = 0.45
+            thicknessMaxRatio = 0.48
+            blurSmall = 36
+            blurBig = 500
+            glassRegular = Themed((0.5, 1.0, 0.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.9, 0.9, 0.9, 1.0, 0.0, 1.0, 1.0, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 1.4, 0.8, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (0.5, 1.0, 0.0, 1.0, 0.2, 3.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.06, 0.06, 0.06, 0.4, 0.0, 0.8, 1.5, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 2.4, 1.6, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+            glassThin = Themed((0.5, 1.6, 0.0, 0.3, 0.2, 1.5, 0.24, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.1, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 0.9, 0.3, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (0.5, 1.0, 0.0, 1.0, 0.2, 1.5, 0.2, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.05, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 1.2, 0.8, 1.4, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+            accentUnshade = 0.7
+            class shadow:
+                color = '#59000000'
+                dispersion = 0.5
+                barOffsetY = 2
+                barRadius = 64
+                buttonOffsetY = 0
+                buttonRadius = 44
+            class classicBar:
+                radius = 20
+                c1 = Themed('#05000000', '#1A000000')
+                m1 = Themed(120, 120)
+                c2 = Themed('#99FFFFFF', '#66565656')
+                m2 = Themed(21, 28)
+                c3 = Themed('#66FFFFFF', '#993F3F3F')
+                m3 = Themed(20, 15)
+            class classicWindow:
+                radius = 60
+                c1 = Themed('#05000000', '#1A000000')
+                m1 = Themed(120, 120)
+                c2 = Themed('#99FFFFFF', '#996C6C6C')
+                m2 = Themed(21, 28)
+                c3 = Themed('#99FFFFFF', '#99060606')
+                m3 = Themed(20, 21)
+            class classicAccent:
+                radius = 60
+                c1 = '#CCFFFFFF'
+                m1 = 120
+                m2 = 3
+            class topBarBlur:
+                radius = 18
+                heightRatio = 0.45
+                radiusMax = 120
+                settleDelay = 100
         class shadowEdge:
             class edge0:
                 refW = 400.0
@@ -677,6 +734,7 @@ class CoTokens:
         groupTop = 16
         cardGapMin = 12
         cardGapSideMin = 8
+        menuMaxChoices = 6
         listBottomPadding = 32
     class emptyState:
         imageWidth = 120
@@ -809,7 +867,7 @@ class CoTokens:
     class input:
         textSize = 15
         paddingV = 15
-        hintFloatSize = 12
+        hintFloatSize = 10
         hintTop = 12
         line = Themed('#1F000000', '#33FFFFFF')
         lineDisabled = Themed('#19000000', '#19FFFFFF')
@@ -817,7 +875,7 @@ class CoTokens:
         focusDuration = 250
         hintDuration = 200
         textDisabled = Themed('#42000000', '#4DFFFFFF')
-        errorTextSize = 12
+        errorTextSize = 10
         errorGap = 4
         errorColorDuration = 217
         shakeAmplitude = 5.33

@@ -34,7 +34,7 @@ import click.erikaalk.coloroskit.tokens.Themed
 /**
  * 应用主题色（spec 01 §1.3）：COUI 会被主题替换的那一族颜色。每个应用一个，默认蓝。
  * 组件的主题色一律从这里取（[coThemeColor]），不直接读 `CoTokens.Color.primary*`——那是蓝主题的值。
- * [onPrimary] 是主色底上的文字和图标，默认白；主色底白字低于 3:1 的主题取 90% 黑（spec 01 §1.5），自定主题按同一条选。
+ * [onPrimary] 是主色底上的文字和图标，默认白。启用增强可读性后，部分内置主题改用 90% 黑（spec 01 §1.5）。
  */
 @Immutable
 data class CoThemeColor(
@@ -46,6 +46,23 @@ data class CoThemeColor(
     val focusOutline: Themed<Color>,
     val onPrimary: Themed<Color> = CoTokens.Color.onPrimary,
 ) {
+    internal fun readable(): CoThemeColor {
+        val text = CoTokens.Readability.PrimaryText
+        val ink = CoTokens.Readability.onPrimary
+        return when (this) {
+            Orange -> copy(primaryText = text.orange, onPrimary = ink)
+            SingleFirst -> copy(primaryText = text.singleFirst, onPrimary = ink)
+            SingleSecond -> copy(primaryText = text.singleSecond, onPrimary = ink)
+            SingleThird -> copy(primaryText = text.singleThird, onPrimary = ink)
+            SingleFourth -> copy(primaryText = text.singleFourth, onPrimary = ink)
+            SingleFifth -> copy(primaryText = text.singleFifth)
+            SingleSixth -> copy(primaryText = text.singleSixth)
+            SingleNinth -> copy(primaryText = text.singleNinth)
+            SingleTenth -> copy(primaryText = text.singleTenth, onPrimary = ink)
+            else -> this
+        }
+    }
+
     companion object {
         val Blue = CoTokens.Color.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
 
@@ -69,6 +86,7 @@ data class CoThemeColor(
 }
 
 val LocalCoThemeColor = staticCompositionLocalOf { CoThemeColor.Blue }
+internal val LocalEnhancedReadability = staticCompositionLocalOf { false }
 
 /** 当前应用的主题色。 */
 val coThemeColor: CoThemeColor
@@ -113,6 +131,12 @@ fun Modifier.coClearFocusOnTap(consume: Boolean = false): Modifier = composed {
  */
 @Composable
 fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = CoThemeColor.Blue, content: @Composable () -> Unit) {
+    CoTheme(dark, themeColor, enhancedReadability = false, content = content)
+}
+
+/** [enhancedReadability] 同时启用内置主题对比度修正、较大输入提示和键盘焦点环。 */
+@Composable
+fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = CoThemeColor.Blue, enhancedReadability: Boolean, content: @Composable () -> Unit) {
     val activity = LocalContext.current.findActivity()
     val view = LocalView.current
     // 窗口挂上并完成首次布局之后再设：首次组合时窗口还没加到 WindowManager，那时设的值会被首次布局按"未指定"重新推断成 adjustPan
@@ -130,7 +154,8 @@ fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = Co
     }
     CompositionLocalProvider(
         LocalCoDark provides dark,
-        LocalCoThemeColor provides themeColor,
+        LocalEnhancedReadability provides enhancedReadability,
+        LocalCoThemeColor provides if (enhancedReadability) themeColor.readable() else themeColor,
         LocalOverscrollFactory provides CoOverscrollFactory,
     ) {
         // 不改变布局：最小约束原样传给内容，尺寸等于内容

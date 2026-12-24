@@ -115,6 +115,9 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final c = CoTokens.color;
     final dark = CoTheme.darkOf(context);
+    final enhanced = CoTheme.enhancedReadabilityOf(context);
+    final hintSize = enhanced ? CoTokens.readability.input.hintFloatSize : _i.hintFloatSize;
+    final errorSize = enhanced ? CoTokens.readability.input.errorTextSize : _i.errorTextSize;
     final error = widget.error;
     final errorColor = c.error.of(dark);
     final accent = error != null ? errorColor : CoThemeColor.of(context).primary.of(dark);
@@ -175,7 +178,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
                       padding: EdgeInsets.only(top: ui.lerpDouble(_i.hintTop + 15, _i.hintTop - 2, f)!),
                       child: Text(widget.label!,
                           maxLines: 1,
-                          style: TextStyle(fontSize: ui.lerpDouble(_i.textSize, _i.hintFloatSize, f), color: _floated && error != null ? errorColor : c.label2.of(dark))),
+                          style: TextStyle(fontSize: ui.lerpDouble(_i.textSize, hintSize, f), color: _floated && error != null ? errorColor : c.label2.of(dark))),
                     ),
                   ),
               ]),
@@ -198,7 +201,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
         if (error != null)
           Padding(
             padding: EdgeInsets.symmetric(vertical: _i.errorGap),
-            child: Text(error, style: TextStyle(fontSize: _i.errorTextSize, color: errorColor)),
+            child: Text(error, style: TextStyle(fontSize: errorSize, color: errorColor)),
           ),
       ])),
     );

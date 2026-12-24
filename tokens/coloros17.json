@@ -1,5 +1,5 @@
 {
-  "$comment": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。",
+  "$comment": "唯一数据源。改这里，然后 python tools/gen_tokens.py。值的写法：#AARRGGBB 颜色；16dp / 14sp / 25px / 300ms 带单位；{light,dark} 分亮暗；{bounce,response} 弹簧；blend:NAME 混合模式；[1.0, 2.0] 浮点数组。来源见 spec/ 对应小节。 COUI 源码里按亮暗分开定义的字段一律写成 {light,dark}（哪怕相同），生成的类型才稳定。",
   "meta": {
     "coloros": "V17.0.0 (PJZ110, Android 17)",
     "coui": "Gallery 17.9.24 / Clock 17.6.70"
@@ -138,11 +138,27 @@
       "dark": "#FF24B232"
     }
   },
+  "readability": {
+    "$comment": "增强可读性（spec 01 §1.5）。原生应用通过主题显式启用，网页新组件使用这组参数。",
+    "input": {"hintFloatSize": "12sp", "errorTextSize": "12sp"},
+    "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+    "primaryText": {
+      "singleFirst": {"light": "#FFEB5C32", "dark": "#FFFF6436"},
+      "singleSecond": {"light": "#FFA88612", "dark": "#FFFFCB1B"},
+      "singleThird": {"light": "#FF289997", "dark": "#FF38D7D5"},
+      "singleFourth": {"light": "#FF569B25", "dark": "#FF66B92C"},
+      "singleFifth": {"light": "#FF4594B2", "dark": "#FF4696B4"},
+      "singleSixth": {"light": "#FFCD2638", "dark": "#FFD64B5A"},
+      "singleNinth": {"light": "#FFC35570", "dark": "#FFC45873"},
+      "singleTenth": {"light": "#FF429970", "dark": "#FF63E5A7"},
+      "orange": {"light": "#FFDF6800", "dark": "#FFF08222"}
+    }
+  },
   "themeColor": {
     "singleFirst": {
       "primary": {"light": "#FFFF6436", "dark": "#FFFF6436"},
-      "primaryText": {"light": "#FFEB5C32", "dark": "#FFFF6436"},
-      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+      "primaryText": {"light": "#FFFF6436", "dark": "#FFFF6436"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26FF6436", "dark": "#4DFF6436"},
       "primaryDisabled": {"light": "#4DFF6436", "dark": "#4DFF6436"},
       "focus": {"light": "#1FFF6436", "dark": "#33FF6436"},
@@ -150,8 +166,8 @@
     },
     "singleSecond": {
       "primary": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
-      "primaryText": {"light": "#FFA88612", "dark": "#FFFFCB1B"},
-      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+      "primaryText": {"light": "#FFFFCB1B", "dark": "#FFFFCB1B"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26FFCB1B", "dark": "#4DFFCB1B"},
       "primaryDisabled": {"light": "#4DFFCB1B", "dark": "#4DFFCB1B"},
       "focus": {"light": "#1FFFCB1B", "dark": "#33FFCB1B"},
@@ -159,8 +175,8 @@
     },
     "singleThird": {
       "primary": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
-      "primaryText": {"light": "#FF289997", "dark": "#FF38D7D5"},
-      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+      "primaryText": {"light": "#FF38D7D5", "dark": "#FF38D7D5"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#2638D7D5", "dark": "#4D38D7D5"},
       "primaryDisabled": {"light": "#4D38D7D5", "dark": "#4D38D7D5"},
       "focus": {"light": "#1F38D7D5", "dark": "#3338D7D5"},
@@ -168,8 +184,8 @@
     },
     "singleFourth": {
       "primary": {"light": "#FF66B92C", "dark": "#FF66B92C"},
-      "primaryText": {"light": "#FF569B25", "dark": "#FF66B92C"},
-      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+      "primaryText": {"light": "#FF66B92C", "dark": "#FF66B92C"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#2666B92C", "dark": "#4D66B92C"},
       "primaryDisabled": {"light": "#4D66B92C", "dark": "#4D66B92C"},
       "focus": {"light": "#1F66B92C", "dark": "#3366B92C"},
@@ -177,7 +193,7 @@
     },
     "singleFifth": {
       "primary": {"light": "#FF4696B4", "dark": "#FF4696B4"},
-      "primaryText": {"light": "#FF4594B2", "dark": "#FF4696B4"},
+      "primaryText": {"light": "#FF4696B4", "dark": "#FF4696B4"},
       "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#264696B4", "dark": "#4D4696B4"},
       "primaryDisabled": {"light": "#4D4696B4", "dark": "#4D4696B4"},
@@ -186,7 +202,7 @@
     },
     "singleSixth": {
       "primary": {"light": "#FFCD2638", "dark": "#FFCD2638"},
-      "primaryText": {"light": "#FFCD2638", "dark": "#FFD64B5A"},
+      "primaryText": {"light": "#FFCD2638", "dark": "#FFCD2638"},
       "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26CD2638", "dark": "#4DCD2638"},
       "primaryDisabled": {"light": "#4DCD2638", "dark": "#4DCD2638"},
@@ -213,7 +229,7 @@
     },
     "singleNinth": {
       "primary": {"light": "#FFC35570", "dark": "#FFC35570"},
-      "primaryText": {"light": "#FFC35570", "dark": "#FFC45873"},
+      "primaryText": {"light": "#FFC35570", "dark": "#FFC35570"},
       "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#26C35570", "dark": "#4DC35570"},
       "primaryDisabled": {"light": "#4DC35570", "dark": "#4DC35570"},
@@ -222,26 +238,26 @@
     },
     "singleTenth": {
       "primary": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
-      "primaryText": {"light": "#FF429970", "dark": "#FF63E5A7"},
-      "onPrimary": {"light": "#E6000000", "dark": "#E6000000"},
+      "primaryText": {"light": "#FF63E5A7", "dark": "#FF63E5A7"},
+      "onPrimary": {"light": "#FFFFFFFF", "dark": "#FFFFFFFF"},
       "primaryContainer": {"light": "#2663E5A7", "dark": "#4D63E5A7"},
       "primaryDisabled": {"light": "#4D63E5A7", "dark": "#4D63E5A7"},
       "focus": {"light": "#1F63E5A7", "dark": "#3363E5A7"},
       "focusOutline": {"light": "#6663E5A7", "dark": "#6663E5A7"}
     },
-    "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应。可读性修正（spec 01 §1.5）：主色底白字低于 3:1 的主题 onPrimary 取 90% 黑；primaryText 在亮色 bgGrouped、暗色 surfaceTop 上低于 3:1 的向黑或白调到 3:1。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
+    "$comment": "应用主题色（spec 01 §1.3）。默认蓝就是 color.primary 那一族；这里是 COUI 的其他主题，角色和 color.primary* 一一对应。增强可读性参数见 readability。橙取自 Theme.COUI.Orange（笔记、指南针、计算器、水平仪；NoteBook / Gallery / Settings 资源一致）。",
     "orange": {
       "primary": {
         "light": "#FFFF7700",
         "dark": "#FFF08222"
       },
       "primaryText": {
-        "light": "#FFDF6800",
+        "light": "#FFEB6E00",
         "dark": "#FFF08222"
       },
       "onPrimary": {
-        "light": "#E6000000",
-        "dark": "#E6000000"
+        "light": "#FFFFFFFF",
+        "dark": "#FFFFFFFF"
       },
       "primaryContainer": {
         "light": "#26FF7700",
@@ -757,6 +773,66 @@
       "mix": {
         "light": "#DCC8C8C8",
         "dark": "#A4515151"
+      }
+    },
+    "hyper": {
+      "$comment": "小米 / 红米机型的澎湃材质（HyperOS 4，spec 14）。glass* 为 View.setMiGlass 的 42 项参数，下标含义见 spec 14 §3；取自系统组件库的 Common_Medium_Regular / Common_Medium_Thin 预设。像素值以密度 refDensity 为准，使用时按实际密度换算；边缘宽与厚度不超过短边 × edgeMaxRatio / thicknessMaxRatio。混色编号：15 OVERLAY、20 HARD_LIGHT、21 SOFT_LIGHT、28 LUMINOSITY、3 SRC_OVER、120 PLUS_DARKER",
+      "refDensity": 3.0,
+      "edgeMaxRatio": 0.45,
+      "thicknessMaxRatio": 0.48,
+      "blurSmall": "36px",
+      "blurBig": "500px",
+      "glassRegular": {
+        "light": [0.5, 1.0, 0.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.9, 0.9, 0.9, 1.0, 0.0, 1.0, 1.0, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 1.4, 0.8, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "dark": [0.5, 1.0, 0.0, 1.0, 0.2, 3.0, 0.2, 0.0, 0.6, 0.8, 0.04, 0.06, 0.06, 0.06, 0.4, 0.0, 0.8, 1.5, 1.0, 60.0, 4.0, 80.0, 600.0, 1.0, 0.8, -0.4, 0.6, -0.8, 2.4, 1.6, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      },
+      "glassThin": {
+        "light": [0.5, 1.6, 0.0, 0.3, 0.2, 1.5, 0.24, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.1, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 0.9, 0.3, 1.4, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "dark": [0.5, 1.0, 0.0, 1.0, 0.2, 1.5, 0.2, 0.1, 0.6, 0.8, 0.05, 1.0, 1.0, 1.0, 0.05, 0.0, 0.3, 1.2, 1.0, 60.0, 4.0, 60.0, 600.0, 1.0, 0.6, -0.4, 0.6, -0.8, 1.2, 0.8, 1.4, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      },
+      "accentUnshade": 0.7,
+      "shadow": {
+        "$comment": "View.setMiShadow(颜色, 横移, 纵移, 半径, 扩散)：悬浮栏用 Regular，顶栏按钮用 Low",
+        "color": "#59000000",
+        "dispersion": 0.5,
+        "barOffsetY": "2px",
+        "barRadius": "64px",
+        "buttonOffsetY": "0px",
+        "buttonRadius": "44px"
+      },
+      "classicBar": {
+        "$comment": "系统没有玻璃接口，或用户选了经典材质时：模糊后依次叠三层混色",
+        "radius": "20dp",
+        "c1": {"light": "#05000000", "dark": "#1A000000"},
+        "m1": {"light": 120, "dark": 120},
+        "c2": {"light": "#99FFFFFF", "dark": "#66565656"},
+        "m2": {"light": 21, "dark": 28},
+        "c3": {"light": "#66FFFFFF", "dark": "#993F3F3F"},
+        "m3": {"light": 20, "dark": 15}
+      },
+      "classicWindow": {
+        "$comment": "对话框、菜单、面板的独立窗口",
+        "radius": "60dp",
+        "c1": {"light": "#05000000", "dark": "#1A000000"},
+        "m1": {"light": 120, "dark": 120},
+        "c2": {"light": "#99FFFFFF", "dark": "#996C6C6C"},
+        "m2": {"light": 21, "dark": 28},
+        "c3": {"light": "#99FFFFFF", "dark": "#99060606"},
+        "m3": {"light": 20, "dark": 21}
+      },
+      "classicAccent": {
+        "$comment": "主题色控件：第二层为主题色，不透明度沿用 primaryButton / fab 的 alpha1",
+        "radius": "60dp",
+        "c1": "#CCFFFFFF",
+        "m1": 120,
+        "m2": 3
+      },
+      "topBarBlur": {
+        "$comment": "顶栏渐变模糊：上端半径取 radius、高度 × heightRatio、radiusMax 三者最小，下端为 0。底色渐变沿用 material.topBarBlur",
+        "radius": "18dp",
+        "heightRatio": 0.45,
+        "radiusMax": "120px",
+        "settleDelay": "100ms"
       }
     },
     "shadowEdge": {
@@ -1415,6 +1491,7 @@
     "groupTop": "16dp",
     "cardGapMin": "12dp",
     "cardGapSideMin": "8dp",
+    "menuMaxChoices": 6,
     "listBottomPadding": "32dp"
   },
   "emptyState": {
@@ -1644,10 +1721,10 @@
     "flingDamping": 15.0
   },
   "input": {
-    "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error；浮起的提示和错误文字取 12sp（COUI 为 10sp，可读性修正见 spec 01 §1.5）",
+    "$comment": "COUIInputView / COUIEditText 下划线式（spec 05 §10）：提示色用 color.label2，错误色用 color.error；浮起的提示和错误文字默认 10sp，增强可读性时取 readability.input。",
     "textSize": "15sp",
     "paddingV": "15dp",
-    "hintFloatSize": "12sp",
+    "hintFloatSize": "10sp",
     "hintTop": "12dp",
     "line": {
       "light": "#1F000000",
@@ -1664,7 +1741,7 @@
       "light": "#42000000",
       "dark": "#4DFFFFFF"
     },
-    "errorTextSize": "12sp",
+    "errorTextSize": "10sp",
     "errorGap": "4dp",
     "errorColorDuration": "217ms",
     "shakeAmplitude": "5.33dp",

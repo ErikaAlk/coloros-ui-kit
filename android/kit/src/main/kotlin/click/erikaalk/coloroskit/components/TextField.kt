@@ -30,8 +30,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,15 +42,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import click.erikaalk.coloroskit.coThemeColor
+import click.erikaalk.coloroskit.LocalEnhancedReadability
 import click.erikaalk.coloroskit.tokens.CoTokens
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
@@ -57,7 +65,7 @@ private val I = CoTokens.Input
 /**
  * ColorOS 17 输入框（COUIInputView / COUIEditText 下划线式，spec 05 §10）。
  * [label] 空着且未聚焦时停在文字位置，聚焦或有内容时缩到 10sp 浮到上方（200ms）；聚焦时主题色下划线从左展开（250ms）。
- * [error] 非空时下划线与提示变错误色、文字横向抖动 450ms、下方显示错误说明。聚焦且有内容时右侧出现清除键。
+ * 由代码填入内容时光标在末尾，打开就能接着输入。[error] 非空时下划线与提示变错误色、文字横向抖动 450ms、下方显示错误说明。聚焦且有内容时右侧出现清除键。
  */
 @Composable
 fun CoTextField(
@@ -90,7 +98,9 @@ fun CoTextField(
             0f at 0; -1f at 83; 0.5f at 216; -0.5f at 333; 0f at 450
         })
     }
+    val (shown, onField) = cursorField(value, onValueChange)
     val line = if (enabled) I.line.current else I.lineDisabled.current
+    val enhanced = LocalEnhancedReadability.current
     val textColor = if (enabled) c.label1.current else I.textDisabled.current
     // 聚焦期间整块（文字、下划线和错误说明）留在滚动容器的可见区：键盘升起让视口变矮、出现或换了错误说明时都再滚一次。
     // BasicTextField 自己只把光标所在行滚进来，下面的错误说明会留在键盘后面
@@ -103,7 +113,7 @@ fun CoTextField(
 
     Column(modifier.bringIntoViewRequester(requester).semantics { if (error != null) this.error(error) }) {
         BasicTextField(
-            value, onValueChange,
+            shown, onField,
             Modifier.fillMaxWidth().offset { IntOffset((shake.value * I.shakeAmplitude.toPx()).roundToInt(), 0) },
             enabled = enabled, singleLine = singleLine, interactionSource = interaction,
             keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, visualTransformation = visualTransformation,
@@ -124,7 +134,7 @@ fun CoTextField(
                     }
                     label?.let {
                         // 提示：停在文字位置（正文字号）与浮到上方（10sp）之间插值
-                        val size = lerp(I.textSize, I.hintFloatSize, float)
+                        val size = lerp(I.textSize, if (enhanced) CoTokens.Readability.Input.hintFloatSize else I.hintFloatSize, float)
                         val top = lerp(I.hintTop + 15.dp, I.hintTop - 2.dp, float)
                         BasicText(it, Modifier.padding(top = top), style = TextStyle(fontSize = size, color = if (floated) hintColor else c.label2.current), maxLines = 1)
                     }
@@ -137,8 +147,64 @@ fun CoTextField(
             if (focusLine > 0f && error == null) drawLine(accent, Offset(0f, size.height / 2), Offset(size.width * focusLine, size.height / 2), size.height)
         }
         error?.let {
-            BasicText(it, Modifier.padding(vertical = I.errorGap), style = TextStyle(fontSize = I.errorTextSize, color = errorColor))
+            val errorSize = if (enhanced) CoTokens.Readability.Input.errorTextSize else I.errorTextSize
+            BasicText(it, Modifier.padding(vertical = I.errorGap), style = TextStyle(fontSize = errorSize, color = errorColor))
         }
+    }
+}
+
+/**
+ * 无框输入框（COUIEditText 的 noLine 背景模式，spec 05 §10）：没有下划线、浮动提示和清除键，适合整块面板只有一句话要写的场合。
+ * 空着时在文字位置显示 [placeholder]，字号和正文相同，它同时是读屏念的名字。光标用主题色，由代码填入内容时光标在末尾。
+ * [maxLines] 同时限制正文和占位文字的行数。
+ */
+@Composable
+fun CoPlainTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = CoTokens.Type.bodyXL.toTextStyle(),
+    maxLines: Int = 1,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+) {
+    val c = CoTokens.Color
+    val (shown, onField) = cursorField(value, onValueChange)
+    BasicTextField(
+        shown, onField,
+        modifier.semantics { contentDescription = placeholder },
+        singleLine = maxLines == 1, maxLines = maxLines,
+        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+        textStyle = textStyle.copy(color = c.label1.current),
+        cursorBrush = SolidColor(coThemeColor.primary.current),
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) BasicText(placeholder, Modifier.clearAndSetSemantics {}, style = textStyle.copy(color = c.label2.current), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                inner()
+            }
+        },
+    )
+}
+
+/** 光标：由代码填进来的内容，光标放在末尾；调用方没有收下的输入，光标留在原处。 */
+@Composable
+private fun cursorField(value: String, onValueChange: (String) -> Unit): Pair<TextFieldValue, (TextFieldValue) -> Unit> {
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var shownText by remember { mutableStateOf(value) }
+    val shown = when (value) {
+        field.text -> field
+        shownText -> field.copy(text = value)
+        else -> TextFieldValue(value, TextRange(value.length))
+    }
+    SideEffect {
+        field = shown
+        shownText = value
+    }
+    return shown to {
+        val changed = it.text != value
+        field = it
+        if (changed) onValueChange(it.text)
     }
 }
 
