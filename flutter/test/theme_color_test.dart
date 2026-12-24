@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:coloros_ui_kit/coloros_ui_kit.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +12,47 @@ double _contrast(Color fg, Color bg) {
 }
 
 void main() {
+  testWidgets('按住字母索引时，增强可读性开关改变高亮颜色并触发重绘', (tester) async {
+    final selected = <String>[];
+    final bar = Directionality(textDirection: TextDirection.ltr, child: Center(child: SizedBox(height: 320, child: CoIndexBar(keys: const ['A'], onSelect: selected.add))));
+    Future<CustomPainter> painter(bool enhanced) async {
+      await tester.pumpWidget(CoTheme(dark: false, themeColor: CoThemeColor.orange, enhancedReadability: enhanced, child: bar));
+      await tester.pumpAndSettle();
+      final paint = find.descendant(of: find.byType(CoIndexBar), matching: find.byType(CustomPaint));
+      return tester.widget<CustomPaint>(paint).painter!;
+    }
+
+    await painter(false);
+    final gesture = await tester.startGesture(tester.getCenter(find.byType(CoIndexBar)));
+    final before = await painter(false);
+    expect(selected, ['A']);
+    final after = await painter(true);
+    expect(after.shouldRepaint(before), isTrue);
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('已选中的单选按钮随增强可读性开关重绘圆心', (tester) async {
+    final boundary = GlobalKey();
+    final child = Center(child: RepaintBoundary(key: boundary, child: const CoRadio(selected: true)));
+    Future<int> centerRed(bool enhanced) async {
+      await tester.pumpWidget(CoTheme(dark: false, themeColor: CoThemeColor.orange, enhancedReadability: enhanced, child: child));
+      await tester.pumpAndSettle();
+      final render = boundary.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      return (await tester.runAsync(() async {
+        final image = await render.toImage();
+        final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        final red = data.getUint8(((image.height ~/ 2) * image.width + image.width ~/ 2) * 4);
+        image.dispose();
+        return red;
+      }))!;
+    }
+
+    expect(await centerRed(false), 255);
+    expect(await centerRed(true), closeTo(25, 1));
+    expect(await centerRed(false), 255);
+  });
+
   test('十种 Single overlay 保留原始亮暗角色', () {
     expect(CoThemeColor.singles, hasLength(10));
     for (final theme in CoThemeColor.singles) {
