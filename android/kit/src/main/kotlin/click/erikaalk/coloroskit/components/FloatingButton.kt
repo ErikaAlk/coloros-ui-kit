@@ -78,7 +78,7 @@ fun CoFloatingButton(
     val view = LocalView.current
     val show by animateFloatAsState(if (visible) 1f else 0f, tween(F.showDuration, easing = EaseM), label = "fabShow")
     val rotation by animateFloatAsState(if (expanded) F.rotation else 0f, tween(F.rotateDuration, easing = EaseA), label = "fabRotate")
-    val tint = if (enabled) Color.White else CoTokens.Button.onPrimaryDisabled.current
+    val tint = if (enabled) coThemeColor.onPrimary.current else CoTokens.Button.onPrimaryDisabled.current
     val interaction = remember { MutableInteractionSource() }
     Column(
         modifier.graphicsLayer {
@@ -92,7 +92,7 @@ fun CoFloatingButton(
         FabSurface(
             label = false, enabled = enabled, interaction = interaction,
             modifier = Modifier.size(F.size).coTouchMotion(enabled = enabled)
-                .clickable(interaction, indication = null, enabled = enabled && visible) {
+                .clickable(interaction, indication = coFocusIndication(), enabled = enabled && visible) {
                     if (!view.performHapticFeedback(302)) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     onClick()
                 }
@@ -137,13 +137,13 @@ private fun FabItemRow(item: CoFabItem, index: Int, count: Int, expanded: Boolea
             BasicText(
                 item.label,
                 Modifier.padding(horizontal = F.labelPaddingH, vertical = F.labelPaddingV).widthIn(max = F.labelMaxWidth),
-                style = TextStyle(fontSize = F.labelTextSize, color = F.labelText),
+                style = TextStyle(fontSize = F.labelTextSize, color = coThemeColor.onPrimary.current),
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(F.labelGap))
         FabSurface(label = false, enabled = true, modifier = Modifier.pop(0.5f).size(F.size)) {
-            Box(Modifier.align(Alignment.Center)) { item.icon(Color.White) }
+            Box(Modifier.align(Alignment.Center)) { item.icon(coThemeColor.onPrimary.current) }
         }
     }
 }

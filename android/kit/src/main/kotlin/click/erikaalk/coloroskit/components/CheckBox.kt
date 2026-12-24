@@ -56,7 +56,7 @@ fun CoCheckBox(state: CoCheckState, onClick: (() -> Unit)?, modifier: Modifier =
 
     val primary = coThemeColor.let { if (enabled) it.primary.current else it.primaryDisabled.current }
     val outline = if (enabled) K.uncheckedColor.current else K.uncheckedDisabled.current
-    val mark = if (enabled) K.mark else K.markDisabled.current
+    val mark = if (enabled) coThemeColor.onPrimary.current else K.markDisabled.current
     val pressColor = c.press.current
     val toggle = when (state) { CoCheckState.Off -> ToggleableState.Off; CoCheckState.Partial -> ToggleableState.Indeterminate; CoCheckState.On -> ToggleableState.On }
 

@@ -1,0 +1,87 @@
+{
+  "comment": "四端共用的行为样例（spec 12）：Compose、Flutter、桌面的定位、堆叠、自动滚动和拖拽插入位置都用这份数据核对。长度单位为逻辑像素。",
+  "floating": [
+    {
+      "name": "下方放得下，右对齐",
+      "anchor": [300, 100, 344, 144], "content": [168, 216], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "end",
+      "expect": { "x": 176, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 141, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "下方放不下，翻到上方",
+      "anchor": [300, 640, 344, 684], "content": [168, 216], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "end",
+      "expect": { "x": 176, "y": 416, "side": "top", "maxHeight": 616, "arrow": 141, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "两侧都放不下，取空间大的一侧并限高",
+      "anchor": [100, 300, 160, 340], "content": [200, 700], "bounds": [16, 16, 344, 768], "side": "top", "align": "center",
+      "expect": { "x": 30, "y": 348, "side": "bottom", "maxHeight": 420, "arrow": 100, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "左缘平移回边界内，箭头停在圆角以内",
+      "anchor": [4, 100, 28, 124], "content": [240, 60], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "center",
+      "expect": { "x": 16, "y": 132, "side": "bottom", "maxHeight": 636, "arrow": 27, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "折叠屏：锚点在左半屏，边界已扣除铰链右侧",
+      "anchor": [300, 100, 344, 144], "content": [240, 100], "bounds": [16, 16, 344, 768], "side": "bottom", "align": "start",
+      "expect": { "x": 104, "y": 152, "side": "bottom", "maxHeight": 616, "arrow": 213, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "键盘把可用区压得很矮：浮层缩到所在一侧的空间，不越出可用区",
+      "anchor": [300, 64, 344, 104], "content": [200, 300], "bounds": [16, 16, 344, 144], "side": "top", "align": "center",
+      "expect": { "x": 144, "y": 16, "side": "top", "maxHeight": 40, "arrow": 173, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "锚点落在铰链留白里：菜单收窄并留在铰链这一侧",
+      "anchor": [171, 100, 179, 140], "content": [168, 216], "bounds": [16, 16, 164, 768], "side": "bottom", "align": "end",
+      "expect": { "x": 16, "y": 148, "side": "bottom", "maxHeight": 620, "arrow": 121, "maxWidth": 148, "hidden": false }
+    },
+    {
+      "name": "锚点被键盘挡住：浮层整体推回可用区",
+      "anchor": [300, 600, 344, 640], "content": [168, 216], "bounds": [16, 16, 344, 400], "side": "bottom", "align": "end",
+      "expect": { "x": 176, "y": 184, "side": "top", "maxHeight": 384, "arrow": 141, "maxWidth": 328, "hidden": false }
+    },
+    {
+      "name": "键盘盖住锚点所在的折叠分区：可用区高为 0，浮层隐藏",
+      "anchor": [300, 500, 344, 540], "content": [168, 216], "bounds": [16, 416, 704, 416], "side": "bottom", "align": "end",
+      "expect": { "x": 176, "y": 416, "side": "top", "maxHeight": 0, "arrow": 141, "maxWidth": 688, "hidden": true }
+    },
+    {
+      "name": "分区只剩 6 宽、锚点只有 8 宽：重叠取浮层宽度，不出现颠倒的区间",
+      "anchor": [18, 100, 26, 140], "content": [168, 216], "bounds": [16, 16, 22, 768], "side": "bottom", "align": "end",
+      "expect": { "x": 16, "y": 148, "side": "bottom", "maxHeight": 620, "arrow": 3, "maxWidth": 6, "hidden": false }
+    }
+  ],
+  "hinge": [
+    { "name": "竖向铰链，锚点在左", "window": [0, 0, 720, 800], "hinge": [352, 0, 368, 800], "anchor": [300, 100, 344, 144], "margin": [16, 16, 16, 32], "expect": [16, 16, 336, 768] },
+    { "name": "竖向铰链，锚点在右", "window": [0, 0, 720, 800], "hinge": [352, 0, 368, 800], "anchor": [400, 100, 444, 144], "margin": [16, 16, 16, 32], "expect": [384, 16, 704, 768] },
+    { "name": "横向铰链，锚点在上", "window": [0, 0, 720, 800], "hinge": [0, 392, 720, 408], "anchor": [300, 100, 344, 144], "margin": [16, 16, 16, 32], "expect": [16, 16, 704, 376] },
+    { "name": "没有铰链", "window": [0, 0, 360, 800], "hinge": null, "anchor": [300, 100, 344, 144], "margin": [16, 16, 16, 32], "expect": [16, 16, 344, 768] },
+    { "name": "横向铰链，键盘盖住锚点所在的下半屏：高为 0，不颠倒", "window": [0, 0, 720, 800], "hinge": [0, 384, 720, 400], "anchor": [300, 500, 344, 540], "margin": [16, 16, 16, 432], "expect": [16, 416, 704, 416] }
+  ],
+  "toastStack": [
+    { "name": "收起", "heights": [40, 56, 40, 40], "expanded": false, "expect": [[0, 1.0, 1.0], [-12, 0.95, 1.0], [-24, 0.9, 1.0], [-24, 0.9, 0.0]] },
+    { "name": "展开", "heights": [40, 56, 40, 40], "expanded": true, "expect": [[0, 1.0, 1.0], [-52, 1.0, 1.0], [-120, 1.0, 1.0], [-120, 1.0, 0.0]] }
+  ],
+  "toastDismiss": [
+    { "offset": 50, "velocity": 0, "expect": true },
+    { "offset": 20, "velocity": 0, "expect": false },
+    { "offset": 20, "velocity": 200, "expect": true },
+    { "offset": 20, "velocity": -200, "expect": false }
+  ],
+  "autoScroll": [
+    { "position": 200, "extent": 400, "expect": 0 },
+    { "position": 56, "extent": 400, "expect": 0 },
+    { "position": 28, "extent": 400, "expect": -480 },
+    { "position": 0, "extent": 400, "expect": -960 },
+    { "position": 372, "extent": 400, "expect": 480 },
+    { "position": 420, "extent": 400, "expect": 960 }
+  ],
+  "reorder": [
+    { "name": "下移越过下一项中线", "heights": [48, 48, 48, 48], "from": 0, "offset": 60, "expect": 1 },
+    { "name": "没越过中线不换位", "heights": [48, 48, 48, 48], "from": 0, "offset": 20, "expect": 0 },
+    { "name": "上移两项", "heights": [48, 48, 48, 48], "from": 3, "offset": -100, "expect": 1 },
+    { "name": "不等高", "heights": [48, 96, 48], "from": 0, "offset": 80, "expect": 1 },
+    { "name": "拖出末尾", "heights": [48, 48, 48], "from": 0, "offset": 400, "expect": 2 }
+  ]
+}

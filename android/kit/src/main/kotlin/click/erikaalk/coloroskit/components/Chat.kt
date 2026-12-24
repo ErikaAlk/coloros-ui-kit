@@ -134,7 +134,7 @@ fun CoChatBubble(
     val threshold = with(density) { H.replyThreshold.toPx() }
     val maxDrag = with(density) { H.replyMaxDrag.toPx() }
     val bg = if (mine) coThemeColor.primary.current else c.fill8.current
-    val fg = if (mine) c.onPrimary.current else c.label1.current
+    val fg = if (mine) coThemeColor.onPrimary.current else c.label1.current
     val big = H.bubbleRadius
     val small = H.bubbleTightRadius
     // 只收靠自己一侧（自己的在右、对方的在左）相邻的角
@@ -485,7 +485,7 @@ fun CoChatComposer(
                             .clickable(remember { MutableInteractionSource() }, indication = null, enabled = has) { haptic(view); onSend() }
                             .semantics { role = Role.Button; contentDescription = sendLabel },
                         contentAlignment = Alignment.Center,
-                    ) { SendIcon(c.onPrimary.current) }
+                    ) { SendIcon(coThemeColor.onPrimary.current) }
                 }
             }
             }

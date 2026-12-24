@@ -76,7 +76,7 @@ class _CoCheckBoxState extends State<CoCheckBox> with TickerProviderStateMixin {
               press: _press.value.clamp(0.0, 1.0),
               primary: (widget.enabled ? t.primary : t.primaryDisabled).of(dark),
               outline: (widget.enabled ? _k.uncheckedColor : _k.uncheckedDisabled).of(dark),
-              mark: widget.enabled ? _k.mark : _k.markDisabled.of(dark),
+              mark: widget.enabled ? t.onPrimary.of(dark) :_k.markDisabled.of(dark),
               pressColor: c.press.of(dark),
             ),
           ),

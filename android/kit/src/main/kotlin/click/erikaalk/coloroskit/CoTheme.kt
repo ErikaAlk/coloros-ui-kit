@@ -34,7 +34,7 @@ import click.erikaalk.coloroskit.tokens.Themed
 /**
  * 应用主题色（spec 01 §1.3）：COUI 会被主题替换的那一族颜色。每个应用一个，默认蓝。
  * 组件的主题色一律从这里取（[coThemeColor]），不直接读 `CoTokens.Color.primary*`——那是蓝主题的值。
- * onPrimary 各主题都是白，仍取 `CoTokens.Color.onPrimary`。
+ * [onPrimary] 是主色底上的文字和图标，默认白。启用增强可读性后，部分内置主题改用 90% 黑（spec 01 §1.5）。
  */
 @Immutable
 data class CoThemeColor(
@@ -44,30 +44,49 @@ data class CoThemeColor(
     val primaryDisabled: Themed<Color>,
     val focus: Themed<Color>,
     val focusOutline: Themed<Color>,
+    val onPrimary: Themed<Color> = CoTokens.Color.onPrimary,
 ) {
+    internal fun readable(): CoThemeColor {
+        val text = CoTokens.Readability.PrimaryText
+        val ink = CoTokens.Readability.onPrimary
+        return when (this) {
+            Orange -> copy(primaryText = text.orange, onPrimary = ink)
+            SingleFirst -> copy(primaryText = text.singleFirst, onPrimary = ink)
+            SingleSecond -> copy(primaryText = text.singleSecond, onPrimary = ink)
+            SingleThird -> copy(primaryText = text.singleThird, onPrimary = ink)
+            SingleFourth -> copy(primaryText = text.singleFourth, onPrimary = ink)
+            SingleFifth -> copy(primaryText = text.singleFifth)
+            SingleSixth -> copy(primaryText = text.singleSixth)
+            SingleNinth -> copy(primaryText = text.singleNinth)
+            SingleTenth -> copy(primaryText = text.singleTenth, onPrimary = ink)
+            else -> this
+        }
+    }
+
     companion object {
-        val Blue = CoTokens.Color.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val Blue = CoTokens.Color.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
 
         /** Theme.COUI.Orange：笔记、指南针、计算器、水平仪。 */
-        val Orange = CoTokens.ThemeColor.Orange.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val Orange = CoTokens.ThemeColor.Orange.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
 
         /** COUIOverlay.Theme.Single，顺序与 coui_theme_arrays_single 一致。 */
-        val SingleFirst = CoTokens.ThemeColor.SingleFirst.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleSecond = CoTokens.ThemeColor.SingleSecond.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleThird = CoTokens.ThemeColor.SingleThird.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleFourth = CoTokens.ThemeColor.SingleFourth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleFifth = CoTokens.ThemeColor.SingleFifth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleSixth = CoTokens.ThemeColor.SingleSixth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleSeventh = CoTokens.ThemeColor.SingleSeventh.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleEighth = CoTokens.ThemeColor.SingleEighth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleNinth = CoTokens.ThemeColor.SingleNinth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
-        val SingleTenth = CoTokens.ThemeColor.SingleTenth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline) }
+        val SingleFirst = CoTokens.ThemeColor.SingleFirst.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleSecond = CoTokens.ThemeColor.SingleSecond.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleThird = CoTokens.ThemeColor.SingleThird.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleFourth = CoTokens.ThemeColor.SingleFourth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleFifth = CoTokens.ThemeColor.SingleFifth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleSixth = CoTokens.ThemeColor.SingleSixth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleSeventh = CoTokens.ThemeColor.SingleSeventh.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleEighth = CoTokens.ThemeColor.SingleEighth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleNinth = CoTokens.ThemeColor.SingleNinth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
+        val SingleTenth = CoTokens.ThemeColor.SingleTenth.let { CoThemeColor(it.primary, it.primaryText, it.primaryContainer, it.primaryDisabled, it.focus, it.focusOutline, it.onPrimary) }
 
         val Singles: List<CoThemeColor> = listOf(SingleFirst, SingleSecond, SingleThird, SingleFourth, SingleFifth, SingleSixth, SingleSeventh, SingleEighth, SingleNinth, SingleTenth)
     }
 }
 
 val LocalCoThemeColor = staticCompositionLocalOf { CoThemeColor.Blue }
+internal val LocalEnhancedReadability = staticCompositionLocalOf { false }
 
 /** 当前应用的主题色。 */
 val coThemeColor: CoThemeColor
@@ -112,6 +131,12 @@ fun Modifier.coClearFocusOnTap(consume: Boolean = false): Modifier = composed {
  */
 @Composable
 fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = CoThemeColor.Blue, content: @Composable () -> Unit) {
+    CoTheme(dark, themeColor, enhancedReadability = false, content = content)
+}
+
+/** [enhancedReadability] 同时启用内置主题对比度修正、较大输入提示和键盘焦点环。 */
+@Composable
+fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = CoThemeColor.Blue, enhancedReadability: Boolean, content: @Composable () -> Unit) {
     val activity = LocalContext.current.findActivity()
     val view = LocalView.current
     // 窗口挂上并完成首次布局之后再设：首次组合时窗口还没加到 WindowManager，那时设的值会被首次布局按"未指定"重新推断成 adjustPan
@@ -129,7 +154,8 @@ fun CoTheme(dark: Boolean = isSystemInDarkTheme(), themeColor: CoThemeColor = Co
     }
     CompositionLocalProvider(
         LocalCoDark provides dark,
-        LocalCoThemeColor provides themeColor,
+        LocalEnhancedReadability provides enhancedReadability,
+        LocalCoThemeColor provides if (enhancedReadability) themeColor.readable() else themeColor,
         LocalOverscrollFactory provides CoOverscrollFactory,
     ) {
         // 不改变布局：最小约束原样传给内容，尺寸等于内容

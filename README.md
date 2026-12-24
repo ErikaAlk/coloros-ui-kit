@@ -8,6 +8,8 @@
 
 ## 现状
 
+原生应用默认沿用 COUI 主题色、10sp 输入提示与错误文字。需要[增强可读性](spec/01-基础token.md#15-可读性修正)时，Compose 使用 `CoTheme(themeColor = CoThemeColor.Orange, enhancedReadability = true) { … }`，Flutter 在 `CoTheme` 或 `CoTheme.system` 传入 `enhancedReadability: true`。启用后部分内置主题调整文字对比度，输入提示与错误文字放大至 12sp，主要 Compose 控件在键盘聚焦时显示焦点环。网页组件默认采用增强可读性参数。
+
 两端的 `CoStreamingText` 接收持续追加的累计正文。`CoThinkingSection` 提供进行中与完成状态，展开状态由应用保存。Flutter 示例从首页“流式文本与思考过程”进入，Compose 示例从“新组件”进入。[设计来源和接口行为](research/candidates/006-AI原生界面.md)
 
 | 部分 | 状态 |
@@ -34,6 +36,10 @@
 | Chip 标签栏、月历、限时选择器、数字键盘、可展开分组、Lottie 加载 | Compose、Flutter 均提供。Flutter 示例从首页“日期与输入”进入；Lottie 动画由调用方提供。见 [补充控件](spec/11-补充控件.md) |
 | 照片转场 CoPhotoTransition | Compose、Flutter 均提供，参数来自相册 17.9.24（spec 07 §10）。两端示例各有“照片转场”页；真机与相册的逐帧对照尚待 |
 | 标签 | COUITagView 由应用使用 Box / Container 组合图标、10dp 白字和底色 |
+| 轻提示堆叠 CoToastHost、拖拽排序 CoReorderableList、浮层定位 coFloatingPlacement、窗口分级 coWindowClass | Compose、Flutter 可用，行为与网页、桌面一致（[交互规格](spec/12-交互规格.md)、[大屏布局](spec/13-大屏与桌面布局.md)）。两端示例各有“轻提示与排序”页；真机手感尚待验证 |
+| 网页组件（React，Radix UI / Motion / Floating UI / Sonner / dnd kit / Recharts / Lucide / Tailwind CSS） | 可用，每个组件有 Storybook 故事，Playwright 五视口验收通过。见 [web/README.md](web/README.md) |
+| PySide6 桌面：样式、动效、浮层定位、轻提示、排序列表、Lucide 图标 | 可用，Windows 上测试通过 |
+| Penpot 设计变量 `tokens/coloros17.penpot.json` | 可用，Penpot 官方库导入核对通过 |
 
 ## 在应用里使用（Compose）
 
@@ -106,6 +112,25 @@ python tools/gen_tokens.py
 ```
 
 修改 `tokens/coloros17.json` 后运行，重新生成各端代码和 `tokens/coloros17.tokens.json`。设计工具可直接导入后者，明暗主题值分别在 light、dark 子项。`--check` 校验所有产物是否与源文件一致。
+
+Penpot：在“设计变量”面板选“导入”，选 `tokens/coloros17.penpot.json`。文件含 `core`、`mode/light`、`mode/dark` 三个集合和“外观 / 浅色”“外观 / 深色”两个主题，颜色、尺寸、圆角、字号、字体档位、浮层阴影都能导入；时长、弹簧、缓动和混合模式 Penpot 没有对应类型，不导出。从 Penpot 改了变量值后，导出多文件 JSON，把改动抄回 `tokens/coloros17.json` 再运行生成器（token 仍以仓库为准）。`cd web && npm run penpot:verify` 用 Penpot 官方 `@penpot/library` 导入核对，并生成可直接打开的 `web/dist/penpot/coloros17.penpot`。
+
+## 在网页与桌面里使用
+
+网页组件、主题与验收脚本见 [web/README.md](web/README.md)。PySide6：
+
+```bash
+uv add --editable ../coloros-ui-kit/desktop
+```
+
+```python
+from coloros_desktop.theme import apply
+from coloros_desktop.widgets import ToastHost, SortableList, place_popup
+
+apply(app)                      # 本库样式，关掉 Qt 自带的菜单动画
+toasts = ToastHost(main_window)
+toasts.show_toast("已保存", kind="success")
+```
 
 ## 演示应用
 

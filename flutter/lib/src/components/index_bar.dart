@@ -162,5 +162,6 @@ class _KeysPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_KeysPainter o) => o.active != active || o.color != color || o.keys != keys || o.enabled != enabled;
+  bool shouldRepaint(_KeysPainter o) =>
+      o.active != active || o.color != color || o.disabled != disabled || o.highlight != highlight || o.keys != keys || o.enabled != enabled;
 }

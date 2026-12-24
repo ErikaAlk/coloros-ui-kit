@@ -56,7 +56,7 @@ fun CoChip(
         else -> C.disabledBg.current
     }
     val fgTarget = when {
-        selected && enabled -> C.selectedText
+        selected && enabled -> coThemeColor.onPrimary.current
         selected -> C.disabledSelectedText.current
         enabled -> C.text.current
         else -> C.disabledText.current
@@ -71,7 +71,7 @@ fun CoChip(
             .coTouchMotion(enabled = enabled)
             .clip(CoCapsuleShape)
             .background(bg)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(CoCapsuleShape), enabled = enabled, onClick = onClick)
             .semantics { role = Role.Button; this.selected = selected }
             .padding(horizontal = C.paddingH),
         contentAlignment = Alignment.Center,

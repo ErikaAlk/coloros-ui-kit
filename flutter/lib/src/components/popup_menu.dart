@@ -7,6 +7,7 @@ import '../runtime.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
 import '../window_material.dart';
+import 'floating.dart';
 
 final _p = CoTokens.popupMenu;
 
@@ -80,11 +81,16 @@ class _MenuRoute extends PopupRoute<void> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-    final mq = MediaQuery.of(context);
-    return CustomSingleChildLayout(
-      delegate: _MenuLayout(anchor, mq.viewPadding, (below) => _below = below),
-      child: _MenuCard(items: items),
-    );
+    // 可用区扣掉系统栏、键盘与 COUI 边缘留白，折叠屏只用锚点所在的一半（spec 12 §2）
+    final layout = _MenuLayout(anchor, coFloatingBoundsOf(context, anchor), (below) => _below = below);
+    // 没有可用空间时（键盘盖住了锚点所在的分区）关闭菜单：透明遮罩和焦点不能留在看不见的菜单上
+    if (layout.bounds.isEmpty || layout.room <= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (isActive) navigator!.removeRoute(this);
+      });
+      return const SizedBox.shrink();
+    }
+    return CustomSingleChildLayout(delegate: layout, child: _MenuCard(items: items));
   }
 
   @override
@@ -112,27 +118,27 @@ class _MenuRoute extends PopupRoute<void> {
 }
 
 class _MenuLayout extends SingleChildLayoutDelegate {
-  _MenuLayout(this.anchor, this.padding, this.onSide);
+  _MenuLayout(this.anchor, this.bounds, this.onSide);
 
   final Rect anchor;
-  final EdgeInsets padding;
+  final Rect bounds;
   final ValueChanged<bool> onSide;
 
+  /// 上下两侧较大的那一侧能放多高：放不下时翻到这一侧并在菜单里滚动，不越出可用区。
+  double get room => math.max(anchor.top - _p.anchorGap - bounds.top, bounds.bottom - anchor.bottom - _p.anchorGap).clamp(0.0, bounds.height);
+
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints.loose(constraints.biggest);
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints(maxWidth: bounds.width, maxHeight: math.min(constraints.maxHeight, room));
 
   @override
   Offset getPositionForChild(Size size, Size child) {
-    final top = padding.top + _p.screenMarginTop, bottom = size.height - padding.bottom - _p.screenMarginBottom;
-    final x = (anchor.right - child.width).clamp(0.0, math.max(0.0, size.width - child.width)).toDouble();
-    final below = anchor.bottom + _p.anchorGap + child.height <= bottom;
-    onSide(below);
-    final y = below ? anchor.bottom + _p.anchorGap : math.max(top, anchor.top - _p.anchorGap - child.height);
-    return Offset(x, y.toDouble());
+    final placed = coFloatingPlacement(anchor: anchor, content: child, bounds: bounds, align: CoFloatingAlign.end, gap: _p.anchorGap);
+    onSide(placed.side == CoFloatingSide.bottom);
+    return placed.offset;
   }
 
   @override
-  bool shouldRelayout(_MenuLayout old) => old.anchor != anchor || old.padding != padding;
+  bool shouldRelayout(_MenuLayout old) => old.anchor != anchor || old.bounds != bounds;
 }
 
 class _MenuCard extends StatelessWidget {
@@ -149,7 +155,8 @@ class _MenuCard extends StatelessWidget {
           kind: CoWindowKind.popup,
           radius: _p.cornerRadius,
           weight: _p.cornerWeight,
-          child: Padding(
+          // 上下都放不下时限高，超出部分在菜单里滚动
+          child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(vertical: _p.listPaddingV),
             child: Column(
               mainAxisSize: MainAxisSize.min,

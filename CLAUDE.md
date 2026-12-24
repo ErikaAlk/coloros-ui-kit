@@ -6,6 +6,7 @@
 
 - **系统“移除动画”时本库所有动画都直接到位**（2026-11-18 用户决定）：COUI 的组件弹簧不受动画缩放影响照常播放，本库有意不照做，见 spec 07 §7.5。
 - **完全照 COUI 原样**，包括低于通用无障碍底线的地方：按钮触控区 44dp、开关 44×24dp、底栏文字 10dp 不随系统字号缩放。这是用户的明确选择，不要"顺手"改成 48dp 或 sp。
+- **可读性修正**：Compose 和 Flutter 通过 `enhancedReadability` 显式启用，网页组件默认采用。全部列在 spec 01 §1.5，新增这类修正要有数值依据，并写进同一张表。
 - **系统材质按机型选择**（2026-12-22 用户决定）：小米 / 红米用澎湃玻璃，OPPO / 一加 / 真我用 ColorOS 材质，其他机型画降级外观。判定在 `MaterialVendor`，两家的参数各写各的（澎湃在 token 的 `material.hyper`，spec 14），只换材质这一层，尺寸、圆角、文字、颜色和动效仍照 COUI。
 - 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，私有 GitHub `ErikaAlk/coloros-ui-kit`。
 - 这个库是参数和组件的唯一来源。全局 `~\.claude\DESIGN.md`（Codex 副本 `~\.codex\DESIGN.md`，两份保持一致）是入口，并收录从 7 个系统应用浓缩的应用层设计语言：页面组织、小字注释、交互状态、文案（2026-09-24 用户要求）。它引用的数值以 token 为准，spec 改动影响到这些规则时同步更新。
@@ -15,16 +16,18 @@
 ```
 spec/                 规范文档（逆向整理，每个参数带来源和确认程度）+ 参照截图
 tokens/coloros17.json 唯一数据源：颜色、字体、圆角、阴影、材质、弹簧、组件参数
-tools/gen_tokens.py   由 tokens 生成 Kotlin、Dart 与 TypeScript；--check 校验生成物没被手改
+tools/gen_tokens.py   由 tokens 生成 Kotlin、Dart、TypeScript、CSS 与 Tailwind 主题、PySide6、DTCG 与 Penpot；--check 校验生成物没被手改
 research/             设计研究：来源、候选评估、路线（机制见 research/README.md）；tools/design_watch.py 追踪来源变化
-web/                  TypeScript 参数（tokens.g.ts 生成，runtime.ts 手写换算），供 React Native 网页与桌面使用
+web/                  React 网页组件、Storybook、Playwright 验收脚本；tokens.g.ts 与 src/styles/tokens.g.css 为生成物（见 web/README.md）
+desktop/              PySide6 实现（tokens_g.py 生成）
+spec/fixtures/        四端共用的行为样例，Compose、Flutter、桌面测试都读它
 android/bridge/       系统材质桥（纯 Android View，反射调用 oplus-framework 或澎湃的 View 接口），:kit 和 Flutter 插件共用这份源码
 android/kit/          Compose 组件库
 android/sample/       Compose 演示应用（真机 A/B 用）
 flutter/              Dart 包 coloros_ui_kit + example
 ```
 
-- **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`、`tokens.g.ts`）不许手改，改 JSON 后重新生成。
+- **参数只在 `tokens/coloros17.json` 里写一次。** 组件代码不许出现魔法数，全部引用生成的 token。生成物（`*Tokens.kt`、`tokens.g.dart`、`tokens.g.ts`、`tokens.g.css`、`tokens_g.py`、`*.tokens.json`、`*.penpot.json`）不许手改，改 JSON 后重新生成。
 - **桥只有一份。** Flutter 插件通过 `sourceSets` 引用 `android/bridge` 的源码，不复制。
 - 反射调用的系统接口一律 try/catch，以返回值判断是否生效，失败走 token 里定义的降级外观。遵守系统材质开关（见 spec 09 §5、spec 14 §4）。
 - **澎湃的渐变模糊只配置一次，滚动时只改 View 的透明度**：频繁改参数在部分 Adreno 机型上会让渲染线程崩溃（spec 14 §5）。

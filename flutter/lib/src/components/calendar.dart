@@ -188,7 +188,7 @@ class _CalendarDay extends StatelessWidget {
               child: DecoratedBox(decoration: BoxDecoration(color: primary, shape: BoxShape.circle), child: const SizedBox.expand())))),
           if (current && !selected) DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: primary, width: t.todayStroke)), child: const SizedBox.expand()),
           ExcludeSemantics(child: Text('${day.day}', style: TextStyle(fontSize: t.textSize,
-            color: !active ? c.label3.resolve(context) : selected ? c.onPrimary.resolve(context) : current ? primary : c.label1.resolve(context)))),
+            color: !active ? c.label3.resolve(context) : selected ? CoThemeColor.of(context).onPrimary.resolve(context) : current ? primary : c.label1.resolve(context)))),
         ]))))));
   }
 }

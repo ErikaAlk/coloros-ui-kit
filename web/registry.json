@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "coloros",
+  "homepage": "https://github.com/ErikaAlk/coloros-ui-kit",
+  "items": [
+    {
+      "name": "coloros-base",
+      "type": "registry:lib",
+      "title": "ColorOS 17 基础",
+      "description": "token、Tailwind 主题、动效与定位规则、窗口分级。其他组件都依赖它。",
+      "dependencies": ["clsx@2.1.1", "tailwind-merge@3.7.2", "motion@14.14.0", "@floating-ui/react@0.27.20", "lucide-react@1.85.0"],
+      "files": [
+        { "path": "tokens.g.ts", "type": "registry:lib", "target": "lib/coloros/tokens.g.ts" },
+        { "path": "runtime.ts", "type": "registry:lib", "target": "lib/coloros/runtime.ts" },
+        { "path": "src/lib/utils.ts", "type": "registry:lib" },
+        { "path": "src/lib/motion.ts", "type": "registry:lib" },
+        { "path": "src/lib/floating.ts", "type": "registry:lib" },
+        { "path": "src/hooks/use-window-class.ts", "type": "registry:hook" },
+        { "path": "src/hooks/use-return-focus.ts", "type": "registry:hook" },
+        { "path": "src/styles/tokens.g.css", "type": "registry:file", "target": "styles/coloros/tokens.g.css" },
+        { "path": "src/styles/index.css", "type": "registry:file", "target": "styles/coloros/index.css" }
+      ]
+    },
+    { "name": "icon", "type": "registry:ui", "title": "图标", "registryDependencies": ["@coloros/coloros-base"], "files": [{ "path": "src/components/ui/icon.tsx", "type": "registry:ui" }] },
+    { "name": "progress", "type": "registry:ui", "title": "加载与进度", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/coloros-base"], "files": [{ "path": "src/components/ui/progress.tsx", "type": "registry:ui" }] },
+    { "name": "button", "type": "registry:ui", "title": "按钮", "dependencies": ["radix-ui@1.8.1", "class-variance-authority@0.7.1"], "registryDependencies": ["@coloros/progress"], "files": [{ "path": "src/components/ui/button.tsx", "type": "registry:ui" }] },
+    { "name": "controls", "type": "registry:ui", "title": "开关、复选框、单选、分段按钮、标签、滑块", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/icon"], "files": [{ "path": "src/components/ui/controls.tsx", "type": "registry:ui" }] },
+    { "name": "field", "type": "registry:ui", "title": "输入框与搜索", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/button", "@coloros/icon"], "files": [{ "path": "src/components/ui/field.tsx", "type": "registry:ui" }] },
+    { "name": "time-field", "type": "registry:ui", "title": "时间输入", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/button", "@coloros/field", "@coloros/icon", "@coloros/menu"], "files": [{ "path": "src/components/ui/time-field.tsx", "type": "registry:ui" }] },
+    { "name": "list","type": "registry:ui", "title": "分组卡片、列表行、卡片、空状态", "registryDependencies": ["@coloros/icon"], "files": [{ "path": "src/components/ui/list.tsx", "type": "registry:ui" }] },
+    { "name": "dialog", "type": "registry:ui", "title": "确认对话框", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/button"], "files": [{ "path": "src/components/ui/dialog.tsx", "type": "registry:ui" }] },
+    { "name": "panel", "type": "registry:ui", "title": "面板", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/button"], "files": [{ "path": "src/components/ui/panel.tsx", "type": "registry:ui" }] },
+    { "name": "menu", "type": "registry:ui", "title": "弹出菜单、右键菜单、下拉框", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/icon"], "files": [{ "path": "src/components/ui/menu.tsx", "type": "registry:ui" }] },
+    { "name": "popover", "type": "registry:ui", "title": "气泡与工具提示", "registryDependencies": ["@coloros/coloros-base"], "files": [{ "path": "src/components/ui/popover.tsx", "type": "registry:ui" }] },
+    { "name": "toaster", "type": "registry:ui", "title": "轻提示", "dependencies": ["sonner@2.0.8"], "registryDependencies": ["@coloros/icon", "@coloros/progress"], "files": [{ "path": "src/components/ui/toaster.tsx", "type": "registry:ui" }] },
+    { "name": "sortable-list", "type": "registry:ui", "title": "拖拽排序列表", "dependencies": ["@dnd-kit/react@0.5.3", "@dnd-kit/dom@0.5.3"], "registryDependencies": ["@coloros/button", "@coloros/menu"], "files": [{ "path": "src/components/ui/sortable-list.tsx", "type": "registry:ui" }] },
+    { "name": "chart", "type": "registry:ui", "title": "图表", "dependencies": ["recharts@3.11.3", "react-is@19.3.1"], "registryDependencies": ["@coloros/button", "@coloros/list"], "files": [{ "path": "src/components/ui/chart.tsx", "type": "registry:ui" }] },
+    { "name": "shell", "type": "registry:ui", "title": "应用骨架、页面、列表-详情", "dependencies": ["radix-ui@1.8.1"], "registryDependencies": ["@coloros/button", "@coloros/popover"], "files": [{ "path": "src/components/ui/shell.tsx", "type": "registry:ui" }] },
+    { "name": "showcase", "type": "registry:ui", "title": "首屏与展示卡片效果", "registryDependencies": ["@coloros/coloros-base"], "files": [{ "path": "src/components/ui/showcase.tsx", "type": "registry:ui" }] }
+  ]
+}

@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,10 +20,20 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import click.erikaalk.coloroskit.components.CoAdaptiveNavigation
+import click.erikaalk.coloroskit.components.CoWindowClass
+import click.erikaalk.coloroskit.components.coButtonWidth
+import click.erikaalk.coloroskit.components.coPageMargin
+import click.erikaalk.coloroskit.components.coWindowClass
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import click.erikaalk.coloroskit.components.coScrolledPx
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
@@ -83,6 +94,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import click.erikaalk.coloroskit.CoText
 import click.erikaalk.coloroskit.CoTheme
@@ -160,20 +172,38 @@ internal fun SampleScreen(openNew: () -> Unit) {
     val durations = listOf("1 分钟", "5 分钟", "10 分钟", "15 分钟", "20 分钟", "30 分钟")
     val c = CoTokens.Color
 
-    Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
+    val navList = if (accessoryStyle) navItems.take(3) else navItems
+    val selected = tab.coerceAtMost(navList.lastIndex)
+    // 一级导航按窗口宽度换（spec 13 §1）：手机悬浮底栏，中等窗口竖栏，平板横竖屏与电脑侧栏
+    CoAdaptiveNavigation(
+        navList, selected, { tab = it },
+        Modifier.background(c.bgGrouped.current),
+        compactBar = {
+            CoFloatingNavigationBar(
+                items = navList,
+                selectedIndex = selected,
+                onSelect = { tab = it },
+                modifier = Modifier.align(Alignment.BottomCenter),
+                startAccessory = if (accessoryStyle) CoAccessory("菜单", {}) { Image(Icons.Filled.Menu, null, colorFilter = ColorFilter.tint(it)) } else null,
+                endAccessory = if (accessoryStyle) CoAccessory("搜索", {}) { Image(Icons.Filled.Search, null, colorFilter = ColorFilter.tint(it)) } else null,
+            )
+        },
+    ) { width ->
+        val compact = coWindowClass(width) == CoWindowClass.Compact
+        // 按钮定宽（spec 13 §2）：手机填满卡片，中等 245dp、展开 320dp
+        val wide = coButtonWidth(width)?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth()
         val listState = rememberLazyListState()
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,
-                bottom = 160.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        // 卡片自带左右页边距，顶栏与卡片左缘对齐。
+        val card = CoTokens.List.cardMarginH
+        val gutter = coPageMargin(width) - card
+        val columnWidth = CoTokens.Layout.contentMax + card * 2
+        val column = Modifier.align(Alignment.TopCenter).padding(horizontal = gutter)
+            .widthIn(max = columnWidth).fillMaxWidth()
+        SampleHomeList(listState, gutter, columnWidth, bottom = if (compact) 160.dp else 96.dp) {
             item {
                 Card {
                     CoText("2026-11 新组件：TabLayout、搜索栏、聊天、页面转场")
-                    CoButton("打开", openNew, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("打开", openNew, wide, type = CoButtonType.Secondary)
                 }
             }
             item {
@@ -200,8 +230,8 @@ internal fun SampleScreen(openNew: () -> Unit) {
             }
             item {
                 Card {
-                    CoButton("主按钮", {}, Modifier.fillMaxWidth())
-                    CoButton("次按钮", {}, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("主按钮", {}, wide)
+                    CoButton("次按钮", {}, wide, type = CoButtonType.Secondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CoButton("小按钮", {}, size = CoButtonSize.Small)
                         CoButton("小次按钮", {}, type = CoButtonType.Secondary, size = CoButtonSize.Small)
@@ -211,10 +241,10 @@ internal fun SampleScreen(openNew: () -> Unit) {
             }
             item {
                 Card {
-                    CoButton("底部对话框", { dialog = "bottom" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
-                    CoButton("居中对话框", { dialog = "center" }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
-                    CoButton("面板", { sheet = 1 }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
-                    CoButton("模糊面板", { sheet = 2 }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("底部对话框", { dialog = "bottom" }, wide, type = CoButtonType.Secondary)
+                    CoButton("居中对话框", { dialog = "center" }, wide, type = CoButtonType.Secondary)
+                    CoButton("面板", { sheet = 1 }, wide, type = CoButtonType.Secondary)
+                    CoButton("模糊面板", { sheet = 2 }, wide, type = CoButtonType.Secondary)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CoText("响铃时长", Modifier.weight(1f))
                         Box {
@@ -256,7 +286,7 @@ internal fun SampleScreen(openNew: () -> Unit) {
                         CoText("贪睡次数", Modifier.weight(1f))
                         CoStepper(snooze, { snooze = it }, min = 0, max = 10)
                     }
-                    CoButton("显示 Snackbar", { snackScope.showCoSnackBar(snack, "已删除 1 个闹钟", "撤销") {} }, Modifier.fillMaxWidth(), type = CoButtonType.Secondary)
+                    CoButton("显示 Snackbar", { snackScope.showCoSnackBar(snack, "已删除 1 个闹钟", "撤销") {} }, wide, type = CoButtonType.Secondary)
                 }
             }
             item {
@@ -295,6 +325,25 @@ internal fun SampleScreen(openNew: () -> Unit) {
                 }
             }
         }
+        CoTopBar(
+            title = navItems[tab].label,
+            navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),
+            actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
+            modifier = column,
+            scrolledPx = { listState.coScrolledPx() },
+            largeTitle = true,
+            snap = listState,
+        )
+        CoFloatingButton(
+            onClick = { fabOpen = !fabOpen },
+            // 手机上停在悬浮底栏上方；竖栏、侧栏布局没有底栏，按页边距贴右下
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = coPageMargin(width), bottom = if (compact) 88.dp else coPageMargin(width)),
+            items = listOf(
+                CoFabItem("新建闹钟", { Image(Icons.Filled.Edit, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
+                CoFabItem("分享", { Image(Icons.Filled.Share, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
+            ),
+            expanded = fabOpen,
+        )
         dialog?.let { kind ->
             CoAlertDialog(
                 onDismissRequest = { dialog = null },
@@ -319,30 +368,31 @@ internal fun SampleScreen(openNew: () -> Unit) {
             }
         }
         CoSnackBarHost(snack, Modifier.align(Alignment.BottomCenter))
-        CoTopBar(
-            title = navItems[tab].label,
-            navigation = CoBarAction("返回", {}, icon = { CoBackIcon(it) }),
-            actions = listOf(CoBarAction("更多", {}, icon = { Image(Icons.Filled.MoreVert, null, colorFilter = ColorFilter.tint(it)) })),
-            scrolledPx = { listState.coScrolledPx() },
-            largeTitle = true,
-            snap = listState,
-        )
-        CoFloatingButton(
-            onClick = { fabOpen = !fabOpen },
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 16.dp, bottom = 88.dp),
-            items = listOf(
-                CoFabItem("新建闹钟", { Image(Icons.Filled.Edit, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
-                CoFabItem("分享", { Image(Icons.Filled.Share, null, colorFilter = ColorFilter.tint(it)) }) { fabOpen = false },
+    }
+}
+
+@Composable
+private fun SampleHomeList(
+    state: LazyListState,
+    gutter: Dp,
+    columnWidth: Dp,
+    bottom: Dp,
+    content: LazyListScope.() -> Unit,
+) {
+    // 留白属于列表的触摸区域，内容用内边距保持居中和限宽。
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val horizontal = maxOf(gutter, (maxWidth - columnWidth) / 2)
+        LazyColumn(
+            Modifier.fillMaxSize().imePadding(),
+            state = state,
+            contentPadding = PaddingValues(
+                start = horizontal,
+                end = horizontal,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.largeTitleHeight + 8.dp,
+                bottom = bottom,
             ),
-            expanded = fabOpen,
-        )
-        CoFloatingNavigationBar(
-            items = if (accessoryStyle) navItems.take(3) else navItems,
-            selectedIndex = tab.coerceAtMost(if (accessoryStyle) 2 else 3),
-            onSelect = { tab = it },
-            modifier = Modifier.align(Alignment.BottomCenter),
-            startAccessory = if (accessoryStyle) CoAccessory("菜单", {}) { Image(Icons.Filled.Menu, null, colorFilter = ColorFilter.tint(it)) } else null,
-            endAccessory = if (accessoryStyle) CoAccessory("搜索", {}) { Image(Icons.Filled.Search, null, colorFilter = ColorFilter.tint(it)) } else null,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
         )
     }
 }

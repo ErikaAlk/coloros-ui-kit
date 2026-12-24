@@ -7,6 +7,7 @@ import '../runtime.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import '../tokens.g.dart';
+import 'floating.dart';
 
 final _t = CoTokens.toolTip;
 
@@ -61,25 +62,44 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
   @override
   Widget build(BuildContext context) {
     final dark = CoTheme.darkOf(context);
-    final screen = MediaQuery.sizeOf(context);
-    final pad = _t.padding, arrowH = _t.arrowHeight, margin = _t.screenMargin;
-    final style = CoTokens.type.bodyS.toTextStyle(color: _t.text);
-    final tp = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))
-      ..layout(maxWidth: screen.width - 2 * margin - 2 * pad);
-    final w = tp.width.ceilToDouble() + 2 * pad, bubbleH = tp.height.ceilToDouble() + 2 * pad;
+    final pad = _t.padding, arrowH = _t.arrowHeight;
     final a = widget.anchor;
-    final above = a.top - bubbleH - arrowH >= MediaQuery.paddingOf(context).top;
-    final x = (a.center.dx - w / 2).clamp(margin, math.max(margin, screen.width - margin - w)).toDouble();
-    final edge = _t.radius + _t.arrowWidth / 2;
-    final arrowX = (a.center.dx - x).clamp(edge, math.max(edge, w - edge)).toDouble();
+    // 统一定位规则（spec 12 §2）：可用区扣掉系统栏、键盘与左右 16dp，折叠屏只用锚点所在的一半；箭尖贴锚点，间距就是箭头高
+    final bounds = coFloatingBoundsOf(context, a, marginSide: _t.screenMargin);
+    final style = CoTokens.type.bodyS.toTextStyle(color: CoThemeColor.of(context).onPrimary.resolve(context));
+    final tp = TextPainter(text: TextSpan(text: widget.text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))
+      ..layout(maxWidth: math.max(0, bounds.width - 2 * pad));
+    final w = tp.width.ceilToDouble() + 2 * pad, bubbleH = tp.height.ceilToDouble() + 2 * pad;
+    final placed = coFloatingPlacement(
+      anchor: a,
+      content: Size(w, bubbleH),
+      bounds: bounds,
+      side: CoFloatingSide.top,
+      gap: arrowH,
+      arrowPadding: _t.radius,
+      arrowHalf: _t.arrowWidth / 2,
+    );
+    // 外部点击：关闭，同时让下面的页面照常收到这次点击
+    final outside = Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave()));
+    // 没有可用空间时（键盘盖住了锚点所在的分区）关闭气泡，与菜单一致
+    if (placed.hidden) {
+      if (!_leaving) {
+        _leaving = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone());
+      }
+      return const SizedBox.shrink();
+    }
+    final above = placed.side == CoFloatingSide.top;
+    final x = placed.offset.dx, arrowX = placed.arrow;
+    // 气泡高度不超过所在一侧的可用高度，放不下的长文在气泡里滚动；placed.offset 是气泡本体左上角，箭头在气泡下方时整块从气泡顶开始，在上方时多出箭头高
+    final h = math.min(bubbleH, placed.maxHeight);
     return Stack(children: [
-      // 外部点击：关闭，同时让下面的页面照常收到这次点击
-      Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTapDown: (_) => _leave())),
+      outside,
       Positioned(
         left: x,
-        top: above ? a.top - bubbleH - arrowH : a.bottom,
+        top: above ? placed.offset.dy : placed.offset.dy - arrowH,
         width: w,
-        height: bubbleH + arrowH,
+        height: h + arrowH,
         child: IgnorePointer(
           ignoring: _leaving,
           child: GestureDetector(
@@ -98,7 +118,7 @@ class _ToolTipState extends State<_ToolTip> with SingleTickerProviderStateMixin 
                 painter: _TipPainter(above: above, arrowX: arrowX, color: CoThemeColor.of(context).primary.of(dark)), // = toolTip.bg（蓝主题下的值）
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad, pad + (above ? 0 : arrowH), pad, pad + (above ? arrowH : 0)),
-                  child: Text(widget.text, style: style),
+                  child: SingleChildScrollView(child: Text(widget.text, style: style)),
                 ),
               ),
             ),

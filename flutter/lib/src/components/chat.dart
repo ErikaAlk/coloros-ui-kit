@@ -110,7 +110,7 @@ class _CoChatBubbleState extends State<CoChatBubble> with SingleTickerProviderSt
         : BorderRadius.only(topRight: big, bottomRight: big, topLeft: nearTop ? small : big, bottomLeft: nearBottom ? small : big);
     final last = g == CoBubbleGroup.single || g == CoBubbleGroup.last;
     final bg = mine ? CoThemeColor.of(context).primary.of(dark) : c.fill8.of(dark);
-    final fg = mine ? c.onPrimary.of(dark) : c.label1.of(dark);
+    final fg = mine ? CoThemeColor.of(context).onPrimary.of(dark) : c.label1.of(dark);
     final hasAvatar = !mine && widget.avatar != null;
     final n = coJumboEmojiCount(widget.text);
     final jumbo = n >= 1 && n <= _h.jumboEmojiMax;
@@ -529,7 +529,7 @@ class _CoChatComposerState extends State<CoChatComposer> with SingleTickerProvid
                         : null,
                     child: Container(
                       decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-                      child: Center(child: CustomPaint(size: Size.square(_h.sendIconSize), painter: _SendPainter(c.onPrimary.of(dark)))),
+                      child: Center(child: CustomPaint(size: Size.square(_h.sendIconSize), painter: _SendPainter(CoThemeColor.of(context).onPrimary.of(dark)))),
                     ),
                   ),
                 ),

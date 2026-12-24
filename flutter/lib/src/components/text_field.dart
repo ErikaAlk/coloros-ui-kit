@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../focus.dart';
@@ -36,7 +37,7 @@ class CoTextField extends StatefulWidget {
   State<CoTextField> createState() => _CoTextFieldState();
 }
 
-class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin {
+class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin, WidgetsBindingObserver {
   final _focus = FocusNode();
   final _outside = CoTapOutside();
   late final _float = AnimationController(vsync: this, duration: _i.hintDuration, value: widget.controller.text.isEmpty ? 0 : 1);
@@ -44,28 +45,54 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
   late final _shake = AnimationController(vsync: this, duration: _i.shakeDuration);
 
   bool get _floated => _focus.hasFocus || widget.controller.text.isNotEmpty;
+  bool _focused = false;
+  bool _revealing = false;
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(_sync);
     widget.controller.addListener(_sync);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   void _sync() {
     _floated ? _float.forward() : _float.reverse();
     _focus.hasFocus ? _line.forward() : _line.reverse();
+    if (_focus.hasFocus && !_focused) _reveal();
+    _focused = _focus.hasFocus;
     setState(() {});
+  }
+
+  /// 聚焦期间把整块（文字、下划线、错误说明）滚进可见区。放在帧后执行：此时新的视口和错误说明都已布局。
+  /// EditableText 自己滚光标时请求的区域由 [_RevealWhole] 扩成整块，两边的目标一致。
+  void _reveal() {
+    if (_revealing) return;
+    _revealing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealing = false;
+      if (!mounted || !_focus.hasFocus) return;
+      context.findRenderObject()!.showOnScreen(duration: _i.revealDuration, curve: Curves.fastOutSlowIn);
+    });
+  }
+
+  /// 窗口指标变了（键盘升降、旋转、分屏）：滚动视口随之变化。按窗口判断，宿主用 Scaffold 收缩正文（正文拿到的 viewInsets 为 0）
+  /// 或自己按 viewInsets 收缩视口都会收到。
+  @override
+  void didChangeMetrics() {
+    if (_focus.hasFocus) _reveal();
   }
 
   @override
   void didUpdateWidget(CoTextField old) {
     super.didUpdateWidget(old);
     if (old.error == null && widget.error != null) _shake.forward(from: 0);
+    if (old.error != widget.error && _focus.hasFocus) _reveal();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_sync);
     _focus.dispose();
     _float.dispose();
@@ -88,6 +115,9 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
   Widget build(BuildContext context) {
     final c = CoTokens.color;
     final dark = CoTheme.darkOf(context);
+    final enhanced = CoTheme.enhancedReadabilityOf(context);
+    final hintSize = enhanced ? CoTokens.readability.input.hintFloatSize : _i.hintFloatSize;
+    final errorSize = enhanced ? CoTokens.readability.input.errorTextSize : _i.errorTextSize;
     final error = widget.error;
     final errorColor = c.error.of(dark);
     final accent = error != null ? errorColor : CoThemeColor.of(context).primary.of(dark);
@@ -98,7 +128,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
       textField: true,
       label: widget.label,
       hint: error,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      child: _RevealWhole(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         AnimatedBuilder(
           animation: Listenable.merge([_float, _shake]),
           builder: (context, _) {
@@ -148,7 +178,7 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
                       padding: EdgeInsets.only(top: ui.lerpDouble(_i.hintTop + 15, _i.hintTop - 2, f)!),
                       child: Text(widget.label!,
                           maxLines: 1,
-                          style: TextStyle(fontSize: ui.lerpDouble(_i.textSize, _i.hintFloatSize, f), color: _floated && error != null ? errorColor : c.label2.of(dark))),
+                          style: TextStyle(fontSize: ui.lerpDouble(_i.textSize, hintSize, f), color: _floated && error != null ? errorColor : c.label2.of(dark))),
                     ),
                   ),
               ]),
@@ -171,10 +201,28 @@ class _CoTextFieldState extends State<CoTextField> with TickerProviderStateMixin
         if (error != null)
           Padding(
             padding: EdgeInsets.symmetric(vertical: _i.errorGap),
-            child: Text(error, style: TextStyle(fontSize: _i.errorTextSize, color: errorColor)),
+            child: Text(error, style: TextStyle(fontSize: errorSize, color: errorColor)),
           ),
-      ]),
+      ])),
     );
+  }
+}
+
+/// 输入框里面发起的“滚进可见区”请求（EditableText 聚焦、输入、键盘升起时滚光标所在行）一律扩成整块输入框，
+/// 下面的错误说明跟着一起滚进来。
+class _RevealWhole extends SingleChildRenderObjectWidget {
+  const _RevealWhole({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderRevealWhole();
+}
+
+class _RenderRevealWhole extends RenderProxyBox {
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = Duration.zero, Curve curve = Curves.ease}) {
+    final whole = Offset.zero & size;
+    final asked = descendant == null ? rect ?? whole : MatrixUtils.transformRect(descendant.getTransformTo(this), rect ?? descendant.paintBounds);
+    super.showOnScreen(rect: whole.expandToInclude(asked), duration: duration, curve: curve);
   }
 }
 

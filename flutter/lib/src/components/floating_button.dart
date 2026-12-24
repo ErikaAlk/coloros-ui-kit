@@ -49,7 +49,7 @@ class CoFloatingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = enabled ? const Color(0xFFFFFFFF) : CoTokens.button.onPrimaryDisabled.resolve(context);
+    final tint = enabled ? CoThemeColor.of(context).onPrimary.resolve(context) : CoTokens.button.onPrimaryDisabled.resolve(context);
     // 主按钮、子项、标签共用一次背景快照（展开途中子项压在主按钮上时透明度接近 0，看不出差别）
     return BackdropGroup(
       child: AnimatedOpacity(
@@ -178,7 +178,7 @@ class _FabItemRowState extends State<_FabItemRow> with TickerProviderStateMixin 
                         constraints: BoxConstraints(maxWidth: _f.labelMaxWidth),
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: _f.labelPaddingH, vertical: _f.labelPaddingV),
-                          child: Text(widget.item.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: _f.labelTextSize, color: _f.labelText)),
+                          child: Text(widget.item.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: _f.labelTextSize, color: CoThemeColor.of(context).onPrimary.resolve(context))),
                         ),
                       ),
                     ),
@@ -189,7 +189,7 @@ class _FabItemRowState extends State<_FabItemRow> with TickerProviderStateMixin 
                     _FabSurface(
                       label: false,
                       enabled: true,
-                      child: SizedBox.square(dimension: _f.size, child: Center(child: widget.item.icon(const Color(0xFFFFFFFF)))),
+                      child: SizedBox.square(dimension: _f.size, child: Center(child: widget.item.icon(CoThemeColor.of(context).onPrimary.resolve(context)))),
                     ),
                     Alignment.center,
                   ),

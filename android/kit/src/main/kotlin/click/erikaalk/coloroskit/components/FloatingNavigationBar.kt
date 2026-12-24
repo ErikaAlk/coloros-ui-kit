@@ -197,7 +197,7 @@ fun CoFloatingEditToolbar(items: List<CoToolItem>, visible: Boolean, modifier: M
                     val tint = if (item.enabled) c.label1.current else c.label3.current
                     Column(
                         Modifier.width(width).height(N.itemHeight)
-                            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = item.enabled,
+                            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(CoCapsuleShape), enabled = item.enabled,
                                 role = Role.Button) { if (active) item.onClick() },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -349,7 +349,7 @@ private fun AccessoryButton(a: CoAccessory, visible: Boolean, modifier: Modifier
             .size(N.accessorySize)
             .coTouchMotion()
             .coSpotlight(SpotlightSpec.OpaqueMedium2, CoCircleShape)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = visible, onClick = a.onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(CoCircleShape), enabled = visible, onClick = a.onClick)
             .semantics { contentDescription = a.contentDescription; role = Role.Button },
     ) {
         Box(Modifier.align(Alignment.Center)) { a.icon(CoTokens.Color.label1.current) }

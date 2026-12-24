@@ -46,6 +46,7 @@ fun CoRadio(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modi
     val c = CoTokens.Color
     val on by animateFloatAsState(if (selected) 1f else 0f, Q.radioSpring.spec(), label = "radio")
     val primary = (if (enabled) coThemeColor.primary else coThemeColor.primaryDisabled).current
+    val dot = coThemeColor.onPrimary.current
     val off = if (enabled) c.label3.current else c.label4.current
     val action = if (onClick != null) Modifier.selectable(selected, remember { MutableInteractionSource() }, null, enabled, Role.RadioButton, onClick) else Modifier
     Canvas(modifier.size(Q.radioSize).then(action)) {
@@ -53,8 +54,8 @@ fun CoRadio(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modi
         if (on < 1f) drawCircle(off.copy(alpha = off.alpha * (1f - on)), Q.radioOffRadius.toPx(), center, style = Stroke(Q.radioStroke.toPx()))
         if (on > 0f) {
             drawCircle(primary.copy(alpha = primary.alpha * on), Q.radioOuter.toPx(), center)
-            // 白心从满圆收到 r6：选中时像实心圆"挖"出中心
-            drawCircle(Q.radioDotColor.copy(alpha = on), Q.radioDot.toPx() + (Q.radioOuter - Q.radioDot).toPx() * (1f - on), center)
+            // 圆心从满圆收到 r6：选中时像实心圆"挖"出中心
+            drawCircle(dot.copy(alpha = dot.alpha * on), Q.radioDot.toPx() + (Q.radioOuter - Q.radioDot).toPx() * (1f - on), center)
         }
     }
 }
@@ -75,8 +76,9 @@ fun CoChoiceItem(
 ) {
     val c = CoTokens.Color
     val interaction = remember { MutableInteractionSource() }
-    val action = if (multiple) Modifier.toggleable(selected, interaction, null, enabled, Role.Checkbox) { onClick() }
-    else Modifier.selectable(selected, interaction, null, enabled, Role.RadioButton, onClick)
+    val ring = coFocusIndication(RectangleShape)
+    val action = if (multiple) Modifier.toggleable(selected, interaction, ring, enabled, Role.Checkbox) { onClick() }
+    else Modifier.selectable(selected, interaction, ring, enabled, Role.RadioButton, onClick)
     Box(modifier.fillMaxWidth().heightIn(min = Q.itemMinHeight).then(action)) {
         CoPressMask(interaction, RectangleShape, CoTokens.List.pressMask, CoTokens.List.pressMaskMinProgress, Modifier.matchParentSize())
         Row(Modifier.fillMaxWidth().padding(horizontal = Q.paddingH), verticalAlignment = Alignment.CenterVertically) {

@@ -46,7 +46,7 @@ class _CoChipState extends State<CoChip> with SingleTickerProviderStateMixin {
     final dark = CoTheme.darkOf(context);
     final e = widget.enabled;
     final bgOff = (e ? _c.bg : _c.disabledBg).of(dark), bgOn = (e ? t.primary : t.primaryDisabled).of(dark);
-    final fgOff = (e ? _c.text : _c.disabledText).of(dark), fgOn = e ? _c.selectedText : _c.disabledSelectedText.of(dark);
+    final fgOff = (e ? _c.text : _c.disabledText).of(dark), fgOn = e ? t.onPrimary.of(dark) :_c.disabledSelectedText.of(dark);
     return Semantics(
       button: true,
       selected: widget.selected,

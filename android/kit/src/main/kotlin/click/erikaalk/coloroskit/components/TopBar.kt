@@ -257,7 +257,7 @@ internal fun BarButton(action: CoBarAction, textStyle: TextStyle = CoTokens.Type
     val touch = size
         .coTouchMotion(enabled = action.enabled)
         .coSpotlight(SpotlightSpec.OpaqueMedium2, shape, enabled = action.enabled)
-        .clickable(remember { MutableInteractionSource() }, indication = null, enabled = action.enabled) {
+        .clickable(remember { MutableInteractionSource() }, indication = coFocusIndication(shape), enabled = action.enabled) {
             if (action.menu != null) menuOpen = true else action.onClick()
         }
         .semantics { contentDescription = action.contentDescription; role = Role.Button }

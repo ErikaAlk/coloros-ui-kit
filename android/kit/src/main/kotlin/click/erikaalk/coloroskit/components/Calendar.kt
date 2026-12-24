@@ -168,7 +168,7 @@ private fun CalendarDay(day: LocalDate, date: LocalDate, today: LocalDate, inMon
         }.background(primary, CircleShape))
         if (inMonth && day == today && !selected) Box(Modifier.size(t.selectionDiameter).border(t.todayStroke, primary, CircleShape))
         BasicText(day.dayOfMonth.toString(), Modifier.clearAndSetSemantics {}, style = TextStyle(fontSize = t.textSize,
-            color = when { !enabled || !inMonth -> c.label3.current; selected -> c.onPrimary.current; day == today -> primary; else -> c.label1.current }))
+            color = when { !enabled || !inMonth -> c.label3.current; selected -> coThemeColor.onPrimary.current; day == today -> primary; else -> c.label1.current }))
     }
 }
 

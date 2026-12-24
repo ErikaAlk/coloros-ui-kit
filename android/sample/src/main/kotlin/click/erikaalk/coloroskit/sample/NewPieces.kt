@@ -83,8 +83,9 @@ fun SampleRoot(start: String?) {
         composable("home") { SampleScreen(openNew = { nav.navigate("new") }) }
         composable("new") {
             NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") }, openAi = { nav.navigate("ai") },
-                openPhoto = { nav.navigate("photo") })
+                openPhoto = { nav.navigate("photo") }, openInteraction = { nav.navigate("interact") })
         }
+        composable("interact") { InteractionScreen(onBack = back) }
         composable("photo") { PhotoScreen(onBack = back) }
         composable("ai") { AiScreen(onBack = back) }
         composable("chat") { ChatScreen(onBack = back) }
@@ -92,7 +93,7 @@ fun SampleRoot(start: String?) {
     }
     var openedStart by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start) {
-        if (!openedStart && start in listOf("new", "chat", "scenes", "ai", "photo")) {
+        if (!openedStart && start in listOf("new", "chat", "scenes", "ai", "photo", "interact")) {
             nav.navigate("new")
             if (start != "new") nav.navigate(start!!)
         }
@@ -101,7 +102,7 @@ fun SampleRoot(start: String?) {
 }
 
 @Composable
-private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit, openAi: () -> Unit, openPhoto: () -> Unit) {
+private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes: () -> Unit, openAi: () -> Unit, openPhoto: () -> Unit, openInteraction: () -> Unit) {
     val c = CoTokens.Color
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tab2 by rememberSaveable { mutableIntStateOf(0) }
@@ -126,6 +127,10 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
             Card {
                 CoText("流式文本与可折叠的思考过程（模拟模型输出）")
                 click.erikaalk.coloroskit.components.CoButton("打开 AI 回答演示", openAi, Modifier.fillMaxWidth())
+            }
+            Card {
+                CoText("轻提示堆叠与拖拽排序")
+                click.erikaalk.coloroskit.components.CoButton("打开轻提示与排序演示", openInteraction, Modifier.fillMaxWidth())
             }
             Card {
                 CoText("照片从缩略图放大到全屏（相册转场）")

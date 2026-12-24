@@ -8,7 +8,7 @@ import 'dialog.dart';
 
 final _q = CoTokens.choice;
 
-/// 单选圆（coui_btn_radio，spec 04 §1.1）：24dp；选中为主题色实心圆 + 白心，未选中为 1.3dp 描边圆（label3，禁用 label4）。
+/// 单选圆（coui_btn_radio，spec 04 §1.1）：24dp；选中为主题色实心圆，圆心取 onPrimary，未选中为 1.3dp 描边圆（label3，禁用 label4）。
 /// [onTap] 为 null 时只画、不接点击（放在整行可选的行里）。
 class CoRadio extends StatelessWidget {
   const CoRadio({super.key, required this.selected, this.onTap, this.enabled = true});
@@ -27,7 +27,7 @@ class CoRadio extends StatelessWidget {
       tween: Tween(end: selected ? 1 : 0),
       duration: Duration(milliseconds: (_q.radioSpring.response * 1000).round()),
       curve: Curves.easeOut,
-      builder: (context, t, _) => CustomPaint(size: Size.square(_q.radioSize), painter: _RadioPainter(t, on, off)),
+      builder: (context, t, _) => CustomPaint(size: Size.square(_q.radioSize), painter: _RadioPainter(t, on, off, tc.onPrimary.resolve(context))),
     );
     if (onTap == null) return dot;
     return Semantics(
@@ -40,10 +40,10 @@ class CoRadio extends StatelessWidget {
 }
 
 class _RadioPainter extends CustomPainter {
-  _RadioPainter(this.t, this.on, this.off);
+  _RadioPainter(this.t, this.on, this.off, this.dot);
 
   final double t;
-  final Color on, off;
+  final Color on, off, dot;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -56,13 +56,13 @@ class _RadioPainter extends CustomPainter {
     }
     if (t > 0) {
       canvas.drawCircle(c, _q.radioOuter, Paint()..color = on.withValues(alpha: on.a * t));
-      // 白心从满圆收到 r6：选中时像实心圆"挖"出中心
-      canvas.drawCircle(c, _q.radioDot + (_q.radioOuter - _q.radioDot) * (1 - t), Paint()..color = _q.radioDotColor.withValues(alpha: t));
+      // 圆心从满圆收到 r6：选中时像实心圆"挖"出中心
+      canvas.drawCircle(c, _q.radioDot + (_q.radioOuter - _q.radioDot) * (1 - t), Paint()..color = dot.withValues(alpha: dot.a * t));
     }
   }
 
   @override
-  bool shouldRepaint(_RadioPainter o) => o.t != t || o.on != on || o.off != off;
+  bool shouldRepaint(_RadioPainter o) => o.t != t || o.on != on || o.off != off || o.dot != dot;
 }
 
 /// 对话框里的单选 / 多选行（coui_select_dialog_singlechoice / multichoice）：标题 16sp medium + 可选摘要 14sp，行尾单选圆或复选框，

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('单色主题${dark ? "暗色" : "亮色"}离屏截图', (tester) async {
+    testWidgets('增强可读性下单色主题${dark ? "暗色" : "亮色"}离屏截图', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 520);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -20,7 +20,7 @@ void main() {
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 for (final (index, theme) in CoThemeColor.singles.indexed)
-                  CoTheme(dark: dark, themeColor: theme, child: Padding(
+                  CoTheme(dark: dark, themeColor: theme, enhancedReadability: true, child: Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(children: [
                       CoCheckBox.checked(checked: true, onChanged: null),
