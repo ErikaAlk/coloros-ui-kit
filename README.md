@@ -27,7 +27,7 @@
 | 面板 CoBottomSheet / showCoBottomSheet（实色或窗口模糊） | Compose、Flutter 可用 |
 | 复选框、Chip、分段按钮（段宽分配、指示器宽度弹跳、拖动橡皮筋）、滑块（含甩动、按压光斑） | Compose、Flutter 可用（交互上机验证） |
 | 输入框、进度条 / 环形进度 / 加载圈、Snackbar、红点、步进器 | Compose、Flutter 可用（错误态、步进、Snackbar 上机验证） |
-| 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证） |
+| 气泡提示、滚轮选择器、悬浮按钮（含展开子项） | Compose、Flutter 可用（点选、甩动、展开 / 收起顺序上机验证）。Compose 数字滚轮支持无障碍服务直接指定刻度。 |
 | 独立卡片 CoCard、自定义卡片行 CoCardRow、面板顶栏 CoPanelTitleBar、顶栏溢出菜单、编辑工具栏 | Compose、Flutter 可用；Flutter 的设置演示使用独立卡片，首页搜索入口使用自定义卡片行 |
 | 空状态 CoEmptyState | Compose、Flutter 可用，支持标题、说明、插图和操作 |
 | TabLayout CoTabLayout、搜索栏 CoSearchBar、页面转场（CoPageTransitions / CoPageRoute） | Compose 示例从“新组件”进入，Flutter 示例从“搜索闹钟”进入，可按名称、时间和日期分类筛选 |

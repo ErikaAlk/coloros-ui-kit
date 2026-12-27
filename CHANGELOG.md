@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Compose 数字滚轮**：无障碍服务设置数值时会停止尚未结束的滚动，直接选中目标刻度。跨越多个刻度时只回传最终值。
 - **网页、平板与电脑**（SOMB-28，research/candidates/009）：融入 17 个外部设计资源，原有公开接口保持兼容，AGP、Kotlin 版本不变。
   - token 新增 `motion.duration / easing / stagger / gesture / reduced`、`layout`、`desktop`、`toast`、`floating`、`drag`、`chart`、`icon`、`showcase`；`layout.wide` 为 1600。生成器新增三种输出：网页 CSS 与 Tailwind 主题（弹簧烘成 `linear()` 曲线）、PySide6 `tokens_g.py`、Penpot 多集合导入文件 `tokens/coloros17.penpot.json`。
   - 新增 spec 12（动效、浮层定位、轻提示、拖拽排序、图表、功能图标、展示效果）与 spec 13（平板、电脑与网页布局），四端共用行为样例 `spec/fixtures/cross-platform.json`。
