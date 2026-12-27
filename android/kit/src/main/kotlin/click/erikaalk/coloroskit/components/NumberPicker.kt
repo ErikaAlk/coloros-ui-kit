@@ -90,13 +90,19 @@ fun CoNumberPicker(
 
     fun index(p: Float) = p.roundToInt().let { if (wrap) it.mod(count) else it.coerceIn(0, count - 1) }
     fun clamp(p: Float) = if (wrap) p else p.coerceIn(0f, (count - 1).toFloat())
+    fun reportSelection(result: Int) {
+        if (result == reported) return
+        reported = result
+        change(result)
+        view.performHapticFeedback(308)
+    }
     fun settle(target: Float, ms: Int, easing: Easing) {
         if (!enabled) return
         job?.cancel()
         job = scope.launch {
             animate(pos, clamp(target), animationSpec = tween(ms, easing = easing)) { v, _ -> pos = v }
             val result = range.first + index(pos)
-            if (result != reported) { reported = result; change(result) }
+            reportSelection(result)
             job = null
             stopped?.invoke(result)
         }
@@ -117,11 +123,7 @@ fun CoNumberPicker(
         pos = (value - range.first).toFloat()
         snapshotFlow { index(pos) }.collect { i ->
             val v = range.first + i
-            if (enabled && v != reported) {
-                reported = v
-                change(v)
-                view.performHapticFeedback(308)
-            }
+            if (enabled) reportSelection(v)
         }
     }
     // 外部覆盖优先于手势尚未完成的动画；回传的当前值与 reported 相同。
@@ -152,7 +154,17 @@ fun CoNumberPicker(
                 if (semanticLabel != null) contentDescription = semanticLabel
                 stateDescription = format(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), (count - 2).coerceAtLeast(0))
-                if (enabled) setProgress { t -> settle(nearest(t.roundToInt()), K.snapDuration, snapEase); true }
+                if (enabled) setProgress { target ->
+                    if (!target.isFinite()) return@setProgress false
+                    // 无障碍服务指定的是最终刻度。中止惯性滚动，同步提交一次，避免中间刻度回写。
+                    job?.cancel()
+                    job = null
+                    val result = target.roundToInt().coerceIn(range)
+                    pos = nearest(result)
+                    reportSelection(result)
+                    stopped?.invoke(result)
+                    true
+                }
             }
             .draggable(
                 rememberDraggableState { d -> pos = clamp(pos - d / rowPx) },
