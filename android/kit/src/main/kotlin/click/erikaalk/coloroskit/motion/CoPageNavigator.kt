@@ -39,7 +39,7 @@ class CoPageNavigator : Navigator<CoPageNavigator.Page>() {
 
     internal fun settle() = state.transitionsInProgress.value.forEach(state::markTransitionComplete)
 
-    class Page(navigator: CoPageNavigator, internal val content: @Composable (NavBackStackEntry) -> Unit) : NavDestination(navigator)
+    class Page(internal val navigator: CoPageNavigator, internal val content: @Composable (NavBackStackEntry) -> Unit) : NavDestination(navigator)
 }
 
 /** 用于 [coPage] 的目的地构建器。 */
