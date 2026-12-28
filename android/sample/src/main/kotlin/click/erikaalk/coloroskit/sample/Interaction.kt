@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit.sample
 
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +58,7 @@ internal fun InteractionScreen(onBack: () -> Unit) {
         CoContentColumn(Modifier.fillMaxHeight()) {
             CoReorderableList(
                 items, key = { it }, label = { it }, onReorder = { items = it }, state = list,
-                contentPadding = PaddingValues(top = top + 8.dp, bottom = 120.dp),
+                contentPadding = PaddingValues(top = top + 8.dp, bottom = coScrollBottomPadding(spacing = 120.dp)),
             ) { item, reorder ->
                 CoCardRow(reorder.position) {
                     CoText(item, Modifier.weight(1f))

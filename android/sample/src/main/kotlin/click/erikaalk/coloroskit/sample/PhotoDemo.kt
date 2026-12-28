@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit.sample
 
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,7 +66,7 @@ internal fun PhotoScreen(onBack: () -> Unit) {
     val corner = 0.dp // 相册照片网格的缩略图是直角（PJZ110 17.0.1.202 录屏）
     Box(Modifier.fillMaxSize().background(CoTokens.Color.bgGrouped.current)) {
         LazyVerticalGrid(
-            GridCells.Fixed(4), Modifier.fillMaxSize(), grid, PaddingValues(top = top, start = 2.dp, end = 2.dp, bottom = 32.dp),
+            GridCells.Fixed(4), Modifier.fillMaxSize(), grid, PaddingValues(top = top, start = 2.dp, end = 2.dp, bottom = coScrollBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             items(photos.size) { i ->

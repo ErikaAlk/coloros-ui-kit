@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit.sample
 
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
+
 import click.erikaalk.coloroskit.components.coScrolledPx
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -124,7 +126,7 @@ internal fun ScenesScreen(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
         // 内容滚到顶栏下面，顶栏按滚动距离渐显渐变模糊（DESIGN §8）
         CoPullRefresh(refreshing, { refreshing = true }, Modifier.fillMaxSize(), indicatorTop = top) {
-            LazyColumn(state = list, contentPadding = PaddingValues(top = top, bottom = 160.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(state = list, contentPadding = PaddingValues(top = top, bottom = coScrollBottomPadding(spacing = 160.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { CoAppInfoHeader("ColorOS UI Kit", "版本 0.6.0") { Box(Modifier.fillMaxSize().background(CoTokens.Color.primary.current)) } }
                 item {
                     Card {

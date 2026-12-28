@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 所有移动应用采用沉浸式手势横条。Compose 和 Flutter 新增 `coScrollBottomPadding`，供列表和网格计算内容末尾的留白。更新示例页和可滚动侧栏。
+
 - 悬浮导航周围保持透明。Compose 提供 `CoFloatingNavigationBarHeight`，供页面计算列表末尾和底部操作区的留白。
 
 - **Compose 数字滚轮**：无障碍服务设置数值时会停止尚未结束的滚动，直接选中目标刻度。跨越多个刻度时只回传最终值。

@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import click.erikaalk.coloroskit.components.coScrolledPx
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
 import click.erikaalk.coloroskit.components.CoBackIcon
 import click.erikaalk.coloroskit.components.CoBarAction
 import click.erikaalk.coloroskit.components.CoTopBar
@@ -199,7 +200,9 @@ internal fun SampleScreen(openNew: () -> Unit) {
         val columnWidth = CoTokens.Layout.contentMax + card * 2
         val column = Modifier.align(Alignment.TopCenter).padding(horizontal = gutter)
             .widthIn(max = columnWidth).fillMaxWidth()
-        SampleHomeList(listState, gutter, columnWidth, bottom = if (compact) 160.dp else 96.dp) {
+        SampleHomeList(listState, gutter, columnWidth, bottom = coScrollBottomPadding(
+            floatingNavigation = compact, spacing = if (compact) 80.dp else 96.dp,
+        )) {
             item {
                 Card {
                     CoText("2026-11 新组件：TabLayout、搜索栏、聊天、页面转场")
