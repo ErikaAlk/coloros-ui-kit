@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Compose 面板**：`CoBottomSheet` 新增 `dirty`。有未保存改动时，下拉、返回、点空白处或点“取消”第一次只提示，同一种方式再做一次才关闭。面板顶栏的“取消”改用 `LocalCoBottomSheetCancel`，提交成功后仍用 `LocalCoBottomSheetClose`。
+
 - Compose 单行输入框的空提示垂直居中，聚焦时向上浮动，清除按钮出现时保持行高稳定。
 
 - 所有移动应用采用沉浸式手势横条。Compose 和 Flutter 新增 `coScrollBottomPadding`，供列表和网格计算内容末尾的留白。更新示例页和可滚动侧栏。
