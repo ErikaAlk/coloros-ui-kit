@@ -62,7 +62,7 @@ class _PhotoDemoState extends State<PhotoDemo> {
       child: ColoredBox(color: CoTokens.color.bgGrouped.resolve(context), child: Stack(children: [
         GridView.builder(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(2, pad.top + CoTokens.topBar.height, 2, pad.bottom + 32),
+          padding: EdgeInsets.fromLTRB(2, pad.top + CoTokens.topBar.height, 2, coScrollBottomPadding(context)),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 2, crossAxisSpacing: 2),
           itemCount: _photos.length,
           itemBuilder: (context, i) => GestureDetector(

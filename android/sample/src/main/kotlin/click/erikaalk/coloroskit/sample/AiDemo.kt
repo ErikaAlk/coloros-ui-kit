@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
@@ -103,11 +103,11 @@ internal fun AiScreen(onBack: () -> Unit) {
         else -> "已深度思考（用时 $seconds 秒）"
     }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottom = coScrollBottomPadding()
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(c.bg.current)) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = bottom + 32.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = bottom),
         ) {
             CoChatBubble(AiScript.QUESTION, mine = true)
             Spacer(Modifier.height(16.dp))

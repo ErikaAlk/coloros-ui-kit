@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import click.erikaalk.coloroskit.components.coScrollBottomPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
@@ -112,7 +112,7 @@ private fun NewPiecesScreen(onBack: () -> Unit, openChat: () -> Unit, openScenes
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + CoTokens.TopBar.height
     Box(Modifier.fillMaxSize().background(c.bgGrouped.current)) {
         val scroll = androidx.compose.foundation.rememberScrollState()
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = top, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = top, bottom = coScrollBottomPadding()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoSearchBar(
                 query, { query = it }, state = search,
                 actions = listOf(CoBarAction("新建", {}, icon = { Image(Icons.Filled.Add, null, colorFilter = ColorFilter.tint(it)) })),

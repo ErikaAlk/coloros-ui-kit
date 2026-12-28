@@ -9,6 +9,16 @@ import '../touch_motion.dart';
 
 final _n = CoTokens.floatingNavBar;
 
+/// 悬浮导航和上下留白的总高度，系统导航区单独计算。
+double get coFloatingNavigationBarHeight => _n.barPaddingTop + _n.height + _n.toNavBar;
+
+/// 用于滚动内容末尾的 padding。页面单独处理键盘，系统手势区随键盘收起恢复。
+double coScrollBottomPadding(BuildContext context, {bool floatingNavigation = false, double? spacing}) {
+  return MediaQuery.paddingOf(context).bottom +
+      (spacing ?? CoTokens.list.listBottomPadding) +
+      (floatingNavigation ? coFloatingNavigationBarHeight : 0.0);
+}
+
 double _itemWidth(double available, int count, double maxWidth, double dpr) {
   final raw = (available - _n.padding * 2 - _n.itemSpacing * (count - 1)) / count;
   return (raw.clamp(0.0, maxWidth) * dpr).floorToDouble() / dpr;

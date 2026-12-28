@@ -240,8 +240,9 @@ private fun NavigationSidebar(
                 val x = if (rtl) 0.5f else size.width - 0.5f
                 drawLine(divider, Offset(x, 0f), Offset(x, size.height), A.divider.toPx().coerceAtLeast(1f))
             }
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .padding(horizontal = horizontal, vertical = A.sidebarPaddingV),
         verticalArrangement = Arrangement.spacedBy(A.sidebarItemGap),
     ) {

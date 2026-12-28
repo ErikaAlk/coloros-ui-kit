@@ -39,7 +39,7 @@ class _SearchDemoState extends State<SearchDemo> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _editing) _search.currentState!.cancel();
       },
-      child: ColoredBox(color: CoTokens.color.bgGrouped.resolve(context), child: SafeArea(child: Padding(
+      child: ColoredBox(color: CoTokens.color.bgGrouped.resolve(context), child: SafeArea(bottom: false, child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: Column(children: [
           CoSearchBar(
@@ -56,7 +56,7 @@ class _SearchDemoState extends State<SearchDemo> {
                   _search.currentState!.cancel();
                   setState(() => _tab = 0);
                 })
-              : ListView(padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: CoTokens.list.listBottomPadding), children: [
+              : ListView(padding: EdgeInsets.only(top: CoTokens.list.groupTop, bottom: coScrollBottomPadding(context)), children: [
                   CoCardGroup(items: [
                     for (final alarm in _descending ? matches.reversed : matches)
                       CoListItem(title: alarm.name, summary: alarm.days, position: CoCardPosition.full,

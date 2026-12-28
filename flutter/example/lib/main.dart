@@ -141,7 +141,8 @@ class _DemoScreenState extends State<DemoScreen> {
           child: ListView(
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(
-              gutter, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, gutter, compact ? 160 : 96,
+              gutter, MediaQuery.paddingOf(context).top + CoTokens.topBar.largeTitleHeight + 8, gutter,
+              coScrollBottomPadding(context, floatingNavigation: compact, spacing: compact ? 80 : 96),
             ),
             children: [
               // 入口是同一组跳转行：拼成一张卡（CoCardGroup 自动算首中尾），不要一行一张 full 卡叠在一起（DESIGN §6.1）

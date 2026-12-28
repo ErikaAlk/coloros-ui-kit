@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -70,6 +73,20 @@ private val N = CoTokens.FloatingNavBar
 
 /** 悬浮导航和上下留白的总高度。页面另行处理系统导航栏 inset。 */
 val CoFloatingNavigationBarHeight = N.barPaddingTop + N.height + N.toNavBar
+
+/**
+ * 全屏滚动页的末尾留白。传给列表的 contentPadding，或放在 verticalScroll 之后。
+ * 键盘由页面的 imePadding 处理。固定按钮单独避开系统导航区。
+ */
+@Composable
+fun coScrollBottomPadding(
+    floatingNavigation: Boolean = false,
+    spacing: Dp = CoTokens.List.listBottomPadding,
+): Dp {
+    val gestureArea = WindowInsets.navigationBars.exclude(WindowInsets.ime)
+        .asPaddingValues().calculateBottomPadding()
+    return gestureArea + spacing + if (floatingNavigation) CoFloatingNavigationBarHeight else 0.dp
+}
 
 /** 导航项。图标由应用提供：[selected] 为 true 时画实心图形，否则线框（COUI 选中态换图形、不换品牌色）。 */
 class CoNavItem(
