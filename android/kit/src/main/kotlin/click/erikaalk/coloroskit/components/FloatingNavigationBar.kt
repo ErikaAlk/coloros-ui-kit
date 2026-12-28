@@ -68,6 +68,9 @@ import kotlin.math.floor
 
 private val N = CoTokens.FloatingNavBar
 
+/** 悬浮导航和上下留白的总高度。页面另行处理系统导航栏 inset。 */
+val CoFloatingNavigationBarHeight = N.barPaddingTop + N.height + N.toNavBar
+
 /** 导航项。图标由应用提供：[selected] 为 true 时画实心图形，否则线框（COUI 选中态换图形、不换品牌色）。 */
 class CoNavItem(
     val label: String,
@@ -88,7 +91,8 @@ class CoAccessory(
 
 /**
  * ColorOS 17 底部悬浮导航栏（COUIBottomFloatingNavigationBar / AccessoryNavigationBar，spec 03 §1–2）。
- * 放在页面底部，内容从它下面透出；它自己处理导航条 inset。
+ * 直接叠放在页面底部，组件处理系统导航栏 inset。胶囊和附属圆钮外保持透明。
+ * 用 [CoFloatingNavigationBarHeight] 为列表末尾留出空间，页面底部不叠加渐变遮罩。
  */
 @Composable
 fun CoFloatingNavigationBar(
