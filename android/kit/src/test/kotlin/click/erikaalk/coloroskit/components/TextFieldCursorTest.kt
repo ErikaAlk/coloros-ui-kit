@@ -6,12 +6,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import click.erikaalk.coloroskit.CoTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +32,20 @@ class TextFieldCursorTest {
 
     private fun field() = rule.onNode(hasSetTextAction())
     private fun selection() = field().fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+
+    @Test
+    fun emptyLabelCentersAndFloatsWithoutResizing() {
+        text = ""
+        rule.setContent { CoTheme(dark = false) { CoTextField(text, { text = it }, label = "密钥") } }
+        fun label() = rule.onNodeWithText("密钥", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val bounds = field().fetchSemanticsNode().boundsInRoot
+        assertEquals(bounds.center.y, label().center.y, 1f)
+        field().performClick()
+        field().performTextInput("A")
+        rule.waitForIdle()
+        assertTrue(label().center.y < bounds.center.y)
+        assertEquals(bounds.height, field().fetchSemanticsNode().boundsInRoot.height, 0f)
+    }
 
     @Test
     fun prefilledAndReplacedTextPutsCursorAtEnd() {

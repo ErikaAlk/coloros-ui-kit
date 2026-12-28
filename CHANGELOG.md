@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compose 单行输入框的空提示垂直居中，聚焦时向上浮动，清除按钮出现时保持行高稳定。
+
 - 所有移动应用采用沉浸式手势横条。Compose 和 Flutter 新增 `coScrollBottomPadding`，供列表和网格计算内容末尾的留白。更新示例页和可滚动侧栏。
 
 - 悬浮导航周围保持透明。Compose 提供 `CoFloatingNavigationBarHeight`，供页面计算列表末尾和底部操作区的留白。

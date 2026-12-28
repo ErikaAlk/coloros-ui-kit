@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
@@ -64,7 +67,7 @@ private val I = CoTokens.Input
 
 /**
  * ColorOS 17 输入框（COUIInputView / COUIEditText 下划线式，spec 05 §10）。
- * [label] 空着且未聚焦时停在文字位置，聚焦或有内容时缩到 10sp 浮到上方（200ms）；聚焦时主题色下划线从左展开（250ms）。
+ * [label] 单行空着且未聚焦时垂直居中，聚焦或有内容时缩到 10sp 浮到上方（200ms）；聚焦时主题色下划线从左展开（250ms）。
  * 由代码填入内容时光标在末尾，打开就能接着输入。[error] 非空时下划线与提示变错误色、文字横向抖动 450ms、下方显示错误说明。聚焦且有内容时右侧出现清除键。
  */
 @Composable
@@ -122,7 +125,8 @@ fun CoTextField(
             decorationBox = { inner ->
                 Box(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.fillMaxWidth().padding(top = if (label != null) I.hintTop + 15.dp else I.paddingV, bottom = I.paddingV),
+                        Modifier.fillMaxWidth().padding(top = if (label != null) I.hintTop + I.paddingV else I.paddingV, bottom = I.paddingV)
+                            .heightIn(min = I.clearSize),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f)) { inner() }
@@ -133,10 +137,14 @@ fun CoTextField(
                         }
                     }
                     label?.let {
-                        // 提示：停在文字位置（正文字号）与浮到上方（10sp）之间插值
                         val size = lerp(I.textSize, if (enhanced) CoTokens.Readability.Input.hintFloatSize else I.hintFloatSize, float)
-                        val top = lerp(I.hintTop + 15.dp, I.hintTop - 2.dp, float)
-                        BasicText(it, Modifier.padding(top = top), style = TextStyle(fontSize = size, color = if (floated) hintColor else c.label2.current), maxLines = 1)
+                        // 单行从整行中央上浮，多行从第一行上浮。提示不参与输入区域测量。
+                        val start = if (singleLine) 0.dp else I.hintTop + I.paddingV
+                        val top = lerp(start, I.hintTop - 2.dp, float)
+                        val alignment = if (singleLine) BiasAlignment(-1f, -float) else Alignment.TopStart
+                        BasicText(it, Modifier.matchParentSize().padding(top = top).wrapContentSize(alignment),
+                            style = TextStyle(fontSize = size, color = if (floated) hintColor else c.label2.current),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             },
