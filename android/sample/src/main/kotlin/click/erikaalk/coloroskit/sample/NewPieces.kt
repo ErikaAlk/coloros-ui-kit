@@ -1,10 +1,10 @@
 package click.erikaalk.coloroskit.sample
 
 import click.erikaalk.coloroskit.motion.CoNavHost
+import click.erikaalk.coloroskit.motion.coPage
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -80,16 +80,16 @@ fun SampleRoot(start: String?) {
     val nav = rememberNavController()
     val back = { nav.navigateUp(); Unit }
     CoNavHost(nav, "home") {
-        composable("home") { SampleScreen(openNew = { nav.navigate("new") }) }
-        composable("new") {
+        coPage("home") { SampleScreen(openNew = { nav.navigate("new") }) }
+        coPage("new") {
             NewPiecesScreen(onBack = back, openChat = { nav.navigate("chat") }, openScenes = { nav.navigate("scenes") }, openAi = { nav.navigate("ai") },
                 openPhoto = { nav.navigate("photo") }, openInteraction = { nav.navigate("interact") })
         }
-        composable("interact") { InteractionScreen(onBack = back) }
-        composable("photo") { PhotoScreen(onBack = back) }
-        composable("ai") { AiScreen(onBack = back) }
-        composable("chat") { ChatScreen(onBack = back) }
-        composable("scenes") { ScenesScreen(onBack = back) }
+        coPage("interact") { InteractionScreen(onBack = back) }
+        coPage("photo") { PhotoScreen(onBack = back) }
+        coPage("ai") { AiScreen(onBack = back) }
+        coPage("chat") { ChatScreen(onBack = back) }
+        coPage("scenes") { ScenesScreen(onBack = back) }
     }
     var openedStart by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start) {

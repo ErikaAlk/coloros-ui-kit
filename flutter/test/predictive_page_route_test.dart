@@ -63,6 +63,72 @@ void main() {
     expect(page, findsNothing);
   });
 
+  testWidgets('页面移动途中可以接住，松手后立刻能侧滑下一页', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(WidgetsApp(
+      color: const Color(0xff000000), navigatorKey: nav,
+      pageRouteBuilder: <T>(settings, builder) => CoPageRoute<T>(settings: settings, builder: builder),
+      home: const SizedBox.expand(key: ValueKey('首页')),
+    ));
+    final home = find.byKey(const ValueKey('首页'));
+    Finder page(String name) => find.byKey(ValueKey(name));
+    void open(String name) => nav.currentState!.push(CoPageRoute<void>(builder: (_) => SizedBox.expand(key: ValueKey(name))));
+    final width = tester.getSize(home).width;
+    Future<void> gesture(String method, [double? x]) async {
+      final data = x == null ? null : {'progress': x / width, 'swipeEdge': 0, 'touchOffset': [x * tester.view.devicePixelRatio, 120.0]};
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/backgesture', const StandardMethodCodec().encodeMethodCall(MethodCall(method, data)), (_) {},
+      );
+    }
+    double left(Finder finder) => tester.getTopLeft(finder).dx;
+
+    open('甲');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final caught = left(page('甲'));
+    final behind = left(home);
+    expect(caught, greaterThan(width * 0.2));
+    await gesture('startBackGesture', 5);
+    await tester.pump();
+    expect(left(page('甲')), closeTo(caught, 1));
+    expect(left(home), closeTo(behind, 1));
+    await gesture('updateBackGestureProgress', 45);
+    await tester.pumpAndSettle();
+    expect(left(page('甲')), closeTo(caught + 40, 1));
+    await gesture('cancelBackGesture');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final returning = left(page('甲'));
+    expect(returning, inExclusiveRange(1, caught + 40));
+    await gesture('startBackGesture', 5);
+    await tester.pump();
+    expect(left(page('甲')), closeTo(returning, 1));
+    await gesture('cancelBackGesture');
+    await tester.pumpAndSettle();
+    expect(left(page('甲')), 0);
+
+    open('乙');
+    await tester.pumpAndSettle();
+    await gesture('startBackGesture', 5);
+    await gesture('updateBackGestureProgress', width * 0.3);
+    await tester.pumpAndSettle();
+    await gesture('commitBackGesture');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    final leaving = left(page('乙'));
+    expect(leaving, lessThan(width));
+    await gesture('startBackGesture', 5);
+    await gesture('updateBackGestureProgress', width * 0.2);
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(left(page('乙')), greaterThan(leaving));
+    await gesture('commitBackGesture');
+    await tester.pumpAndSettle();
+    expect(page('甲'), findsNothing);
+    expect(page('乙'), findsNothing);
+    expect(left(home), 0);
+    expect(nav.currentState!.canPop(), isFalse);
+  });
+
   testWidgets('返回预览跟随进度，取消保留详情页，完成后回到首页', (tester) async {
     final nav = GlobalKey<NavigatorState>();
     await tester.pumpWidget(WidgetsApp(

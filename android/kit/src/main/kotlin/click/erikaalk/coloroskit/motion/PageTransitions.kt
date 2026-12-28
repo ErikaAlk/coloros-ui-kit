@@ -27,7 +27,7 @@ private val P = CoTokens.PageTransition
  *     popEnterTransition = { CoPageTransitions.popEnter() }, popExitTransition = { CoPageTransitions.popExit() })
  * ```
  *
- * 点按导航采用系统滑动弹簧。新页从右侧整页滑入，旧页向左让出 30%。侧滑使用 CoNavHost 的手势弹簧。
+ * 点按导航采用系统滑动弹簧。新页从右侧整页滑入，旧页向左让出 30%。侧滑和转场打断由 [CoNavHost] 处理。
  * 默认旧页变暗（Theme.COUI 原版，淡到 0.5）：2026-11-17 在 PJZ110 上逐帧看过设置进二级页，系统转场里旧页同样变暗（spec 07 §7.1）。
  * [dim] = false 是 NoAlpha 变体。透明度与位移用同一条曲线〔推：COUI 写的是 ease〕。
  *

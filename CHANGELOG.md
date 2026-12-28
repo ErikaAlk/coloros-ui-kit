@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **页面转场可以随时打断**：Compose `CoNavHost` 与 Flutter `CoPageRoute` 在打开、返回、归位途中都能侧滑，页面从当前位置跟随手指。确认返回后立即切换到上一页，可以接着侧滑下一页。Compose 的页面改用 `coPage` 注册，参数与 `composable` 相同，支持类型化路由，用 `composable` 注册会直接报错。
+
 - **Compose 面板**：`CoBottomSheet` 新增 `dirty`。有未保存改动时，下拉、返回、点空白处或点“取消”第一次只提示，同一种方式再做一次才关闭。面板顶栏的“取消”改用 `LocalCoBottomSheetCancel`，提交成功后仍用 `LocalCoBottomSheetClose`。
 
 - Compose 单行输入框的空提示垂直居中，聚焦时向上浮动，清除按钮出现时保持行高稳定。
