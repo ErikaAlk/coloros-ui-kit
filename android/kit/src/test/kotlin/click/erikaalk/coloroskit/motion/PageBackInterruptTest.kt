@@ -6,8 +6,12 @@ import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -39,15 +43,18 @@ class PageBackInterruptTest {
     private val back get() = rule.activity.onBackPressedDispatcher
     private val width by lazy { rule.activity.window.decorView.width.toFloat() }
 
+    private var shown by mutableStateOf(true)
+
     private fun host() {
         rule.setContent {
             nav = rememberNavController()
-            CoNavHost(nav, "a") {
+            val holder = rememberSaveableStateHolder()
+            if (shown) holder.SaveableStateProvider("pages") { CoNavHost(nav, "a") {
                 for (name in listOf("a", "b", "c", "d")) coPage(name) {
                     visits[name] = rememberSaveable { mutableIntStateOf(0) }
                     Box(Modifier.fillMaxSize().testTag(name))
                 }
-            }
+            } }
         }
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
@@ -150,6 +157,32 @@ class PageBackInterruptTest {
         assertEquals(0f, x("c")!!, 0f)
         assertNull(x("a"))
         assertNull(x("b"))
+    }
+
+    @Test fun hostRemovedDuringTransitionReturnsToSamePage() {
+        host()
+        ui { nav.navigate("b") }
+        settle()
+        ui { visits.getValue("b").intValue = 7 }
+        ui { nav.navigate("c") }
+        repeat(5) { frame() }
+        ui { nav.popBackStack() }
+        repeat(5) { frame() }
+        ui { shown = false }
+        settle()
+        ui { shown = true }
+        settle()
+        assertEquals("b", nav.currentDestination!!.route)
+        assertEquals(0f, x("b")!!, 0f)
+        assertEquals(7, visits.getValue("b").intValue)
+        assertEquals(Lifecycle.State.RESUMED, nav.currentBackStackEntry!!.lifecycle.currentState)
+        ui { back.onBackPressed() }
+        settle()
+        assertEquals(0f, x("a")!!, 0f)
+        assertNull(x("b"))
+        ui { nav.navigate("d") }
+        settle()
+        assertEquals(0f, x("d")!!, 0f)
     }
 
     @Test fun gestureOnReplacedPageDoesNotCloseNewPage() {

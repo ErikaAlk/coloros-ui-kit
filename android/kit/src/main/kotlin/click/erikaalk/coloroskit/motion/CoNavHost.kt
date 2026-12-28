@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.ComposeNavigator
@@ -52,7 +54,7 @@ fun CoNavHost(
     val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val navigator = remember(controller) { CoPageNavigator().also(controller.navigatorProvider::addNavigator) }
+    val navigator = remember(controller) { attachedNavigator(controller) ?: CoPageNavigator().also(controller.navigatorProvider::addNavigator) }
     controller.setViewModelStore(store.viewModelStore)
     controller.graph = remember(controller, startDestination) {
         controller.createGraph(startDestination, builder = builder).also(::requirePages)
@@ -94,6 +96,12 @@ fun CoNavHost(
         }
     }
     DialogHost(controller.navigatorProvider[DialogNavigator::class])
+}
+
+/** 宿主曾经离开组合时，控制器仍在使用原来的导航器。 */
+private fun attachedNavigator(controller: NavHostController): CoPageNavigator? {
+    val root = controller.currentBackStackEntry?.destination?.hierarchy?.last() as NavGraph?
+    return (root?.findStartDestination() as CoPageNavigator.Page?)?.navigator
 }
 
 private fun requirePages(graph: NavGraph) {
