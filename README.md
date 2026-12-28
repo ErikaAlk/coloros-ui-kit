@@ -68,7 +68,7 @@ CoTheme {
 
 在宿主 Activity 的清单中声明 `android:windowSoftInputMode="adjustResize"`，让系统从创建窗口时就按键盘高度分发 Insets。对话框、面板、聊天输入栏会让出键盘空间。普通表单的滚动容器使用 `imePadding()`，聚焦的输入框会滚进可见区。`CoTheme` 在点按空白处时清除焦点、收起键盘。
 
-页面切换使用 `CoNavHost(rememberNavController(), startDestination)`，按 Navigation Compose 的方式用 `composable` 注册页面。打开页面和点按返回按钮使用 COUI 转场，Android 预测性返回手势直接驱动两页的位置和上一页的亮度。自定义 NavHost 可分别使用 `CoPageTransitions.previewEnter()` 和 `previewExit()` 配置预测性返回，并使用 `Modifier.coPageHost()` 提供转场背景。
+页面切换使用 `CoNavHost(rememberNavController(), startDestination)`，页面用 `coPage` 注册，参数与 Navigation Compose 的 `composable` 相同，也支持类型化路由。打开页面和点按返回按钮使用 COUI 转场，Android 预测性返回手势直接驱动两页的位置和上一页的亮度。转场途中可以随时侧滑或切换到下一页，页面从当前位置继续。自定义 NavHost 可分别使用 `CoPageTransitions.previewEnter()` 和 `previewExit()` 配置预测性返回，并使用 `Modifier.coPageHost()` 提供转场背景。
 
 `CoTopBar` 的 `scrolledPx` 必填：内容滚到顶栏下面，背景随滚动渐显成渐变模糊。
 
