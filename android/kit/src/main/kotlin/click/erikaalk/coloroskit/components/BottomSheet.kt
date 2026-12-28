@@ -1,7 +1,12 @@
 package click.erikaalk.coloroskit.components
 
 import click.erikaalk.coloroskit.coClearFocusOnTap
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.union
 import android.graphics.drawable.ColorDrawable
@@ -84,16 +89,27 @@ private val P = CoTokens.Panel
  */
 val LocalCoBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 
+/** 面板顶栏的“取消”调它：有未保存改动（dirty）时第一次只提示，再点一次才关闭；没有改动时直接关闭。 */
+val LocalCoBottomSheetCancel = staticCompositionLocalOf<() -> Unit> { {} }
+
+private enum class SheetExit(val hint: String) {
+    Drag("再次下拉关闭"),
+    Back("再按一次返回键关闭"),
+    Outside("再点一次空白处关闭"),
+    Cancel("再点一次“取消”关闭"),
+}
+
 /**
  * ColorOS 17 面板（COUIBottomSheetDialog，spec 04 §2）。全宽贴底、只圆上两角，直接满高展开（按内容高度，顶部至少留 40dp）。
  * 默认实色 surface（相册里只有 1 处面板开模糊）；[blur] 为 true 时用窗口级模糊 + 软件边缘光，里面的按钮走软件材质模式。
  * 面板里装卡片分组（CoCard、CoCardGroup）时传 [grouped]：底色换成 couiColorSurfaceWithCard（token surfaceGrouped，亮 #F0F1F2），
  * 否则亮色下白卡片放在白面板上看不出分组（spec 01 §1、spec 04 §2）。
  * 拖动手柄或面板下滑关闭：向下速度 > 500px/s，或顶边低于展开位置与屏幕底部的中点；否则弹回。
+ * [dirty] 表示有未保存改动：下拉、返回、点遮罩或点“取消”第一次只提示，同一种方式再做一次才关闭，换一种方式时重新提示。
  * 内容自己能滚动时与面板拖动衔接：内容滚到顶后继续下拉，面板跟手下移，松手按同一套阈值关闭或弹回；甩动惯性不会带动面板。
  */
 @Composable
-fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: Boolean = false, dirty: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val dark = LocalCoDark.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -116,6 +132,18 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         scope.launch { offset.animateTo(sheetH, spec(enter = false)); dismissed() }
     }
 
+    val unsaved by rememberUpdatedState(dirty)
+    var armed by remember { mutableStateOf<SheetExit?>(null) }
+    LaunchedEffect(dirty) { if (!dirty) armed = null }
+    fun request(from: SheetExit): Boolean {
+        if (unsaved && armed != from) {
+            armed = from
+            return false
+        }
+        close()
+        return true
+    }
+
     fun drag(d: Float) {
         // 越过顶部后位移乘 0.2，最多 28dp
         val next = if (offset.value + d < 0f) max(-dragMax, offset.value + d * P.dragDamping) else offset.value + d
@@ -123,8 +151,8 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         scope.launch(start = CoroutineStart.UNDISPATCHED) { offset.snapTo(next) }
     }
     fun release(v: Float) {
-        if (v > dismissV || offset.value > sheetH / 2f) close()
-        else scope.launch { offset.animateTo(0f, P.settle.spec(0.5f)) }
+        val leaving = v > dismissV || offset.value > sheetH / 2f
+        if (!leaving || !request(SheetExit.Drag)) scope.launch { offset.animateTo(0f, P.settle.spec(0.5f)) }
     }
     val scrollLink = remember {
         object : NestedScrollConnection {
@@ -150,7 +178,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         }
     }
 
-    Dialog(onDismissRequest = ::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = { request(SheetExit.Back) }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
             window?.run {
@@ -195,7 +223,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                         val p = if (sheetH > 0f) (1f - offset.value / sheetH).coerceIn(0f, 1f) else 0f
                         drawRect(scrim.copy(alpha = scrim.alpha * p))
                     }
-                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = ::close),
+                    .clickable(remember { MutableInteractionSource() }, indication = null) { request(SheetExit.Outside) },
             )
             val smooth = SmoothPath.available
             val radius = if (smooth) P.cornerRadius else P.cornerRadiusNoSmooth
@@ -227,7 +255,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                     CoWindowBlurBackground(SystemMaterial.Presets.panelWindow(dark), r, floatArrayOf(r, r, 0f, 0f)) { blurred = it }
                 }
                 if (!blurred) Box(Modifier.matchParentSize().background((if (grouped) CoTokens.Color.surfaceGrouped else CoTokens.Color.surface).current))
-                CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }) {
+                CompositionLocalProvider(LocalCoDrawableMaterial provides blurred, LocalCoBottomSheetClose provides { close() }, LocalCoBottomSheetCancel provides { request(SheetExit.Cancel) }) {
                     Column(
                         Modifier.fillMaxWidth()
                             .nestedScroll(scrollLink)
@@ -240,6 +268,12 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
                             Box(
                                 Modifier.align(Alignment.TopCenter).padding(top = P.handleTop).size(P.handleWidth, P.handleHeight)
                                     .background(CoTokens.Color.controlTrack.current, CircleShape),
+                            )
+                        }
+                        armed?.let {
+                            BasicText(
+                                it.hint, Modifier.fillMaxWidth().padding(bottom = CoTokens.List.categoryMarginV).semantics { liveRegion = LiveRegionMode.Polite },
+                                style = CoTokens.Type.bodyXS.toTextStyle().copy(color = CoTokens.Color.label2.current, textAlign = TextAlign.Center),
                             )
                         }
                         // 没开 grouped 的面板不放卡片（DESIGN §8.1）；开了 grouped 才是 COUI 的“卡片分组面板”
