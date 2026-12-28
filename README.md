@@ -3,6 +3,7 @@
 把 ColorOS 17 的设计规范（COUI 组件库 + 系统材质）做成 Compose 库和 Flutter 包，作为我所有应用的统一设计来源。
 
 - 规范从系统应用里的 COUI 逆向整理，每个参数都标了来源和确认程度，见 `spec/`。
+- 悬浮导航直接覆盖内容，周围保持透明。Compose 页面用 `CoFloatingNavigationBarHeight` 为列表末尾留白，系统导航栏安全区单独计算。详见[导航与栏](spec/03-导航与栏.md)。
 - 所有参数只在 `tokens/coloros17.json` 写一次，脚本生成 Kotlin、Dart、TypeScript 和设计工具可读取的 DTCG 文件。
 - 按机型使用系统材质：OPPO / 一加 / 真我用 ColorOS 17 材质（反射调用 oplus-framework 的公开类，三方应用可用，已实测），小米 / 红米用澎湃玻璃（[spec 14](spec/14-澎湃材质.md)，尚未真机验证）；其他设备退回 COUI 自身的降级外观。
 

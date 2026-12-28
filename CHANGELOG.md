@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 悬浮导航周围保持透明。Compose 提供 `CoFloatingNavigationBarHeight`，供页面计算列表末尾和底部操作区的留白。
+
 - **Compose 数字滚轮**：无障碍服务设置数值时会停止尚未结束的滚动，直接选中目标刻度。跨越多个刻度时只回传最终值。
 - **网页、平板与电脑**（SOMB-28，research/candidates/009）：融入 17 个外部设计资源，原有公开接口保持兼容，AGP、Kotlin 版本不变。
   - token 新增 `motion.duration / easing / stagger / gesture / reduced`、`layout`、`desktop`、`toast`、`floating`、`drag`、`chart`、`icon`、`showcase`；`layout.wide` 为 1600。生成器新增三种输出：网页 CSS 与 Tailwind 主题（弹簧烘成 `linear()` 曲线）、PySide6 `tokens_g.py`、Penpot 多集合导入文件 `tokens/coloros17.penpot.json`。
