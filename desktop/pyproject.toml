@@ -2,6 +2,7 @@
 name = "coloros-desktop"
 version = "0.1.0"
 description = "ColorOS 17 设计库的 PySide6 实现，参数来自 tokens/coloros17.json"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = ["PySide6-Essentials>=6.8"]
 

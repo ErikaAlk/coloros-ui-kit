@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "ColorOS 17 设计库的网页组件，参数来自 tokens/coloros17.json",
+  "license": "Apache-2.0",
   "sideEffects": [
     "**/*.css"
   ],
