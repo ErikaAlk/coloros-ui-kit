@@ -179,4 +179,8 @@ python tools/gen_tokens.py
 
 ## 许可
 
-本仓库尚未选择开源许可证。使用的第三方内容及其许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+Copyright 2026 ErikaAlk
+
+本仓库按 [Apache License 2.0](LICENSE) 授权，可以用于个人、商业和闭源应用。分发时请保留许可证和版权声明，并注明修改过的文件。
+
+第三方内容沿用各自的许可证，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。ColorOS 是 OPPO 的商标，本项目与 OPPO 没有隶属关系，许可证不包含商标授权。
