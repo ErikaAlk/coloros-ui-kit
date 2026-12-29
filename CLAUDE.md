@@ -10,7 +10,7 @@
 - **完全照 COUI 原样**，包括低于通用无障碍底线的地方：按钮触控区 44dp、开关 44×24dp、底栏文字 10dp 不随系统字号缩放。这是用户的明确选择，不要"顺手"改成 48dp 或 sp。
 - **可读性修正**：Compose 和 Flutter 通过 `enhancedReadability` 显式启用，网页组件默认采用。全部列在 spec 01 §1.5，新增这类修正要有数值依据，并写进同一张表。
 - **系统材质按机型选择**（2026-12-22 用户决定）：小米 / 红米用澎湃玻璃，OPPO / 一加 / 真我用 ColorOS 材质，其他机型画降级外观。判定在 `MaterialVendor`，两家的参数各写各的（澎湃在 token 的 `material.hyper`，spec 14），只换材质这一层，尺寸、圆角、文字、颜色和动效仍照 COUI。
-- 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，私有 GitHub `ErikaAlk/coloros-ui-kit`。
+- 平台：Compose + Flutter。仓库在 `~\Workspace\code\coloros-ui-kit`，GitHub `ErikaAlk/coloros-ui-kit` 是公开仓库，设备序列号、内网地址和个人截图不要提交。
 - 这个库是参数和组件的唯一来源。全局 `~\.claude\DESIGN.md`（Codex 副本 `~\.codex\DESIGN.md`，两份保持一致）是入口，并收录从 7 个系统应用浓缩的应用层设计语言：页面组织、小字注释、交互状态、文案（2026-09-24 用户要求）。它引用的数值以 token 为准，spec 改动影响到这些规则时同步更新。
 
 ## 结构与不变量
@@ -65,10 +65,13 @@ flutter/              Dart 包 coloros_ui_kit + example
 - Flutter（Impeller）用 OVERLAY 这类高级混合绘制时，会在覆盖区域（几何包围盒与父级裁剪的交集）的对角线上多混一次，露出一条细线；和几何怎么剖分无关。自绘光斑因此改成 BackdropFilter + `ImageFilter.shader`，在着色器里读背后像素自己算混合（`shaders/spotlight.frag`）。新写的 Flutter 效果不要用 `Paint.blendMode` 的高级混合（2026-09-24 实测）。
 - **Impeller 的 `BackdropFilter.grouped` 配纯混色滤镜（不带模糊）会出错**：二级页转场结束后，顶栏按钮和搜索胶囊整颗变亮（暗色 30 → 89），换成单独的 `BackdropFilter` 就正常（2026-11-18，Flutter 3.50）。顶栏按钮材质因此不进组；新的纯混色材质也别进组。
 - **示例测性能要用 profile 包**：debug 包（JIT）滑动本来就卡，不代表真实表现。`lab/coui-scan/flutter_build.ps1`、`flutter_perf.ps1` 构建 `main_perf.dart` 并统计帧耗时；ssh 上构建前先 `gradlew --stop`，否则复用的 daemon 会按 `C:\Users\...\Workspace` 联接路径建目录而失败。
+- 与系统组件对比：Compose 示例加 `--ez bg true` 启动，用 adb push 到应用 `files/bg.png` 的图当背景、只放悬浮栏；Flutter 用 `flutter build apk --profile -t lib/main_ab.dart`，画同样的测试图案（黑、灰阶、色相）。两边同屏截图后逐像素比材质、边缘光、焦散。
+- 测帧：`flutter build apk --profile -t lib/main_perf.dart`，logcat 里过滤 `PERF`，每行是 vsync 时间与 build / raster 耗时（微秒）。
+- Penpot 变量改动要抄回 `tokens/coloros17.json` 再运行生成器。时长、弹簧、缓动和混合模式 Penpot 没有对应类型，不导出。`cd web && npm run penpot:verify` 用官方 `@penpot/library` 导入核对。
 - Dart 代码是手写的 160 列紧凑风格，仓库不用 `dart format`：别对文件跑它，会把整份重排成 tall 风格、diff 爆掉（2026-09-24 两次误跑）。
 - Git Bash 里 `adb pull /product/...` 会把路径改写成 Windows 路径，命令前加 `MSYS_NO_PATHCONV=1`。
 - kit 的测试：在 `android/` 下 `.\gradlew.bat :kit:testDebugUnitTest`。Compose 手势测试在 Robolectric 上跑，固定 `@Config(sdk = [36])`；测试 JVM 要 `--add-opens java.base/jdk.internal.access`，否则每条都报 `Failed to interact with raw FileDescriptor internals`（已写在 `kit/build.gradle.kts`）。写这类测试要先摸一次把手势协程起起来、再改参数、再摸，否则测不出陈旧捕获。
-- 测试机 PJZ110（ColorOS V17.0.0，API 37），在 Windows 上 USB 连接，序列号 `3B158N001K800000`（同时常开着一个模拟器，adb 要加 `-s`）；以前用过无线 `192.168.0.147:<端口>`。2026-11-17 起屏幕分辨率设成 1080×2376、density 3.0（原生 1440×3168、4.0），宽度仍是 360dp，截图量像素时按 1dp = 3px 换算。
+- 测试机 PJZ110（ColorOS V17.0.0，API 37），在 Windows 上 USB 连接（同时常开着一个模拟器，adb 要加 `-s <序列号>`）。2026-11-17 起屏幕分辨率设成 1080×2376、density 3.0（原生 1440×3168、4.0），宽度仍是 360dp，截图量像素时按 1dp = 3px 换算。
 - `adb shell input swipe` 一步就跨过 touch slop，**测不出手势判定类的 bug**。模拟真手指要用 `input motionevent DOWN/MOVE/UP`，起手先走几步 1–3px（2026-11-17 Cadence 列表划不动的问题就是这样复现的）。
 - **键盘**：宿主 Activity 在清单中声明 `android:windowSoftInputMode="adjustResize"`。在 PJZ110 上用 `dumpsys window windows` 核对当前窗口的 `sim=`，结合截图、输入框坐标和可见 IME 的边界检查位置。`dumpsys input_method` 的 `mInputShown` 在 ColorOS 17 上不可靠。Robolectric 不在触摸模式，`clearFocus` 后焦点会被还给第一个可聚焦控件，测失焦要看 onFocusChanged 有没有丢过（2026-11-17）。
 - **顶栏按钮材质（FRAMEWORK_TOP_BAR）不模糊**，只叠色，必须有顶栏渐变模糊托底；浮在内容上、底下没托底的控件用悬浮底栏 / 附属圆钮材质，否则后面的内容会清晰透出（2026-11-17 聊天输入栏）。
