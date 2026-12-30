@@ -1413,6 +1413,7 @@
     "iconSize": "20dp",
     "textSize": "16sp",
     "listPaddingV": "8dp",
+    "divider": "0.5dp",
     "cornerRadius": "28dp",
     "cornerWeight": 2.5,
     "anchorGap": "8dp",
@@ -1811,6 +1812,16 @@
     "text": "#FFFFFFFF",
     "textSize": "10dp",
     "duration": "520ms"
+  },
+  "statusDot": {
+    "$comment": "列表行左侧的状态标记（spec 05 §12，本库自定）：占位与小号加载圈同宽，圆点 8dp；提醒色取橙主题的 primaryText，空心点描边取 LabelSecondary",
+    "size": "18dp",
+    "dot": "8dp",
+    "stroke": "1.4dp",
+    "attention": {
+      "light": "#FFEB6E00",
+      "dark": "#FFF08222"
+    }
   },
   "stepper": {
     "$comment": "COUIStepperView（spec 05 §9）：圆形按钮 32dp，数字 18sp medium，长按每 100ms 一步，每步振动 308",

@@ -1077,6 +1077,10 @@
         "$type": "dimension",
         "$value": "8px"
       },
+      "divider": {
+        "$type": "dimension",
+        "$value": "0.5px"
+      },
       "cornerRadius": {
         "$type": "borderRadius",
         "$value": "28px"
@@ -1796,6 +1800,20 @@
       "textSize": {
         "$type": "dimension",
         "$value": "10px"
+      }
+    },
+    "statusDot": {
+      "size": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "dot": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "stroke": {
+        "$type": "dimension",
+        "$value": "1.4px"
       }
     },
     "stepper": {
@@ -5084,6 +5102,12 @@
         "$value": "#eb3b2fff"
       }
     },
+    "statusDot": {
+      "attention": {
+        "$type": "color",
+        "$value": "#eb6e00ff"
+      }
+    },
     "stepper": {
       "buttonBg": {
         "$type": "color",
@@ -6491,6 +6515,12 @@
       "bg": {
         "$type": "color",
         "$value": "#eb493dff"
+      }
+    },
+    "statusDot": {
+      "attention": {
+        "$type": "color",
+        "$value": "#f08222ff"
       }
     },
     "stepper": {

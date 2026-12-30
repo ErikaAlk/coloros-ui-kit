@@ -35,6 +35,7 @@ abstract final class CoTokens {
   static final CoTokensProgress progress = const CoTokensProgress._();
   static final CoTokensSnackBar snackBar = const CoTokensSnackBar._();
   static final CoTokensRedDot redDot = const CoTokensRedDot._();
+  static final CoTokensStatusDot statusDot = const CoTokensStatusDot._();
   static final CoTokensStepper stepper = const CoTokensStepper._();
   static final CoTokensToolTip toolTip = const CoTokensToolTip._();
   static final CoTokensPicker picker = const CoTokensPicker._();
@@ -1092,6 +1093,7 @@ final class CoTokensPopupMenu {
   final iconSize = 20.0;
   final textSize = 16.0;
   final listPaddingV = 8.0;
+  final divider = 0.5;
   final cornerRadius = 28.0;
   final cornerWeight = 2.5;
   final anchorGap = 8.0;
@@ -1361,6 +1363,14 @@ final class CoTokensRedDot {
   final text = const Color(0xFFFFFFFF);
   final textSize = 10.0;
   final duration = const Duration(milliseconds: 520);
+}
+
+final class CoTokensStatusDot {
+  const CoTokensStatusDot._();
+  final size = 18.0;
+  final dot = 8.0;
+  final stroke = 1.4;
+  final attention = const Themed(Color(0xFFEB6E00), Color(0xFFF08222));
 }
 
 final class CoTokensStepper {

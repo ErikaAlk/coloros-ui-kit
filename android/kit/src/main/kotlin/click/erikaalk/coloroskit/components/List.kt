@@ -44,6 +44,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.onSizeChanged
 import click.erikaalk.coloroskit.bridge.SmoothPath
+import click.erikaalk.coloroskit.material.CoCapsuleShape
+import click.erikaalk.coloroskit.material.CoCircleShape
 import click.erikaalk.coloroskit.material.CoPressMask
 import click.erikaalk.coloroskit.material.CoSmoothShape
 import click.erikaalk.coloroskit.tokens.CoFullLineHeight
@@ -319,6 +325,58 @@ fun CoCategoryTitle(text: String, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().padding(start = L.categoryIndent, end = L.categoryIndent, top = L.groupTop + L.categoryMarginV, bottom = L.categoryMarginV),
         style = TextStyle(fontSize = L.categorySize, lineHeight = L.categoryLineHeight, lineHeightStyle = CoFullLineHeight, fontWeight = FontWeight(L.categoryWeight), color = CoTokens.Color.label2.current),
     )
+}
+
+/**
+ * 可收起的分组标题：点标题收起或展开下面的行，收起时标题后显示 [count]。文字位置与 [CoCategoryTitle] 相同，整行高 48dp。
+ * [action] 是标题右侧的图标按钮，图标右缘与行内文字的右缘对齐。
+ */
+@Composable
+fun CoFoldingCategoryTitle(
+    text: String,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    count: Int? = null,
+    action: CoBarAction? = null,
+) {
+    val c = CoTokens.Color
+    val style = TextStyle(fontSize = L.categorySize, lineHeight = L.categoryLineHeight, lineHeightStyle = CoFullLineHeight, fontWeight = FontWeight(L.categoryWeight), color = c.label2.current)
+    val interaction = remember { MutableInteractionSource() }
+    // 蒙层比文字左右各宽 8dp，文字仍从 32dp 处开始
+    val outset = L.categoryMarginV
+    Row(modifier.fillMaxWidth().heightIn(min = L.itemMinHeight).padding(start = L.categoryIndent - outset), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.weight(1f).heightIn(min = L.itemMinHeight)
+                .clickable(interaction, indication = coFocusIndication(CoCapsuleShape), role = Role.Button) { onExpandedChange(!expanded) }
+                .semantics { heading(); stateDescription = coExpandState(expanded) }
+                .padding(top = L.groupTop),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box {
+                CoPressMask(interaction, CoCapsuleShape, L.pressMask, L.pressMaskMinProgress, Modifier.matchParentSize())
+                Row(Modifier.padding(horizontal = outset, vertical = L.categoryMarginV), verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(text, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = style)
+                    if (!expanded && count != null) BasicText("$count", Modifier.padding(start = L.arrowGap), maxLines = 1, style = style)
+                    CoExpandArrow(expanded, Modifier.padding(start = L.arrowGap).size(L.categoryLineHeight.value.dp))
+                }
+            }
+        }
+        if (action != null) {
+            val press = remember { MutableInteractionSource() }
+            val icon = CoTokens.TopBar.iconSize
+            Box(
+                Modifier.padding(end = L.categoryIndent - (L.itemMinHeight - icon) / 2).size(L.itemMinHeight)
+                    .clickable(press, indication = coFocusIndication(CoCircleShape), enabled = action.enabled, role = Role.Button, onClick = action.onClick)
+                    .semantics { contentDescription = action.contentDescription }
+                    .padding(top = L.groupTop),
+                contentAlignment = Alignment.Center,
+            ) {
+                CoPressMask(press, CoCircleShape, L.pressMask, L.pressMaskMinProgress, Modifier.size(L.itemMinHeight - L.groupTop))
+                action.icon?.invoke(if (action.enabled) c.label2.current else c.label3.current)
+            }
+        }
+    }
 }
 
 /** 收集行、自动算首中尾位置的卡片分组（适合设置页这类非懒加载列表）。 */

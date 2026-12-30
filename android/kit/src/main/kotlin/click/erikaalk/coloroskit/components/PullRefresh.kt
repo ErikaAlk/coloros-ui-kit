@@ -92,6 +92,8 @@ fun CoPullRefresh(
                     if (offset.value >= trigger) {
                         refresh()
                         offset.animateTo(hold, PR.settle.spec())
+                        // 刷新可能在一帧内开始并结束，此时 refreshing 没有变化，由这里弹回
+                        if (!isRefreshing) offset.animateTo(0f, PR.settle.spec())
                     } else offset.animateTo(0f, PR.settle.spec())
                     return available
                 }

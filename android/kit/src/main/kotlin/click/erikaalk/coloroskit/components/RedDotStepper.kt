@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import click.erikaalk.coloroskit.coThemeColor
 import click.erikaalk.coloroskit.material.CoCapsuleShape
 import click.erikaalk.coloroskit.material.CoCircleShape
 import click.erikaalk.coloroskit.motion.coTouchMotion
@@ -43,6 +45,7 @@ import kotlinx.coroutines.launch
 
 private val R = CoTokens.RedDot
 private val T = CoTokens.Stepper
+private val D = CoTokens.StatusDot
 
 /**
  * 红点（COUIHintRedDot，spec 05 §12）。[count] 为 null 画 6dp 纯点，否则画数字胶囊（1/2/3 位宽 16/20/26dp，≥ 1000 显示"···"）。
@@ -63,6 +66,29 @@ fun CoRedDot(count: Int? = null, modifier: Modifier = Modifier, visible: Boolean
             text, maxLines = 1,
             style = TextStyle(fontSize = with(LocalDensity.current) { R.textSize.toSp() }, fontWeight = FontWeight.Medium, color = R.text, textAlign = TextAlign.Center),
         )
+    }
+}
+
+/** 列表行左侧的状态：处理中为加载圈，需要处理为橙色实心，有新内容为主题色实心，空闲为空心。 */
+enum class CoStatus { Working, Attention, New, Idle }
+
+/** 状态标记（spec 05 §12）。四种状态占位相同，切换时文字不移位。[contentDescription] 是读屏文字，和行内文字一起朗读。 */
+@Composable
+fun CoStatusDot(status: CoStatus, contentDescription: String, modifier: Modifier = Modifier) {
+    val described = modifier.semantics { this.contentDescription = contentDescription }
+    if (status == CoStatus.Working) {
+        CoLoading(described)
+        return
+    }
+    val color = when (status) {
+        CoStatus.Attention -> D.attention.current
+        CoStatus.New -> coThemeColor.primary.current
+        else -> CoTokens.Color.label2.current
+    }
+    Canvas(described.size(D.size)) {
+        val r = D.dot.toPx() / 2
+        val stroke = D.stroke.toPx()
+        if (status == CoStatus.Idle) drawCircle(color, r - stroke / 2, style = Stroke(stroke)) else drawCircle(color, r)
     }
 }
 

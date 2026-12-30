@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,7 +61,8 @@ import kotlinx.coroutines.launch
 
 private val P = CoTokens.PopupMenu
 
-class CoMenuItem(val text: String, val checked: Boolean = false, val enabled: Boolean = true, val onClick: () -> Unit)
+/** [divided] 为 true 时在这一项上方画分割线，用来隔开两组选项。 */
+class CoMenuItem(val text: String, val checked: Boolean = false, val enabled: Boolean = true, val divided: Boolean = false, val onClick: () -> Unit)
 
 /**
  * ColorOS 17 弹出菜单（COUIPopupListWindow，spec 04 §3）。放在锚点所在的布局里（和 Material DropdownMenu 同样用法）。
@@ -144,7 +146,10 @@ fun CoPopupMenu(expanded: Boolean, onDismissRequest: () -> Unit, items: List<CoM
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = P.listPaddingV),
             ) {
-                items.forEach { item -> MenuRow(item) { item.onClick(); onDismissRequest() } }
+                items.forEach { item ->
+                    if (item.divided) Box(Modifier.fillMaxWidth().padding(horizontal = P.itemPaddingH).height(P.divider).background(CoTokens.Color.divider.current))
+                    MenuRow(item) { item.onClick(); onDismissRequest() }
+                }
             }
         }
         }

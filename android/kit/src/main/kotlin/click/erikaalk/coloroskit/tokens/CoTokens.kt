@@ -777,6 +777,7 @@ object CoTokens {
         val iconSize = (20).dp
         val textSize = (16).sp
         val listPaddingV = (8).dp
+        val divider = (0.5).dp
         val cornerRadius = (28).dp
         val cornerWeight = 2.5f
         val anchorGap = (8).dp
@@ -1022,6 +1023,12 @@ object CoTokens {
         val text = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
         val textSize = (10).dp
         val duration = 520
+    }
+    object StatusDot {
+        val size = (18).dp
+        val dot = (8).dp
+        val stroke = (1.4).dp
+        val attention = Themed(androidx.compose.ui.graphics.Color(0xFFEB6E00), androidx.compose.ui.graphics.Color(0xFFF08222))
     }
     object Stepper {
         val buttonSize = (32).dp
