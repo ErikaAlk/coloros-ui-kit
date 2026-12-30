@@ -8819,6 +8819,16 @@
         "click.erikaalk.sourceUnit": "dp"
       }
     },
+    "divider": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.5,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
     "cornerRadius": {
       "$type": "dimension",
       "$value": {
@@ -11435,6 +11445,65 @@
       }
     },
     "$description": "COUIHintRedDot（spec 05 §12）：纯点 6dp；数字胶囊高 16dp，宽 1/2/3 位 16/20/26dp；出现消失 scale 520ms"
+  },
+  "statusDot": {
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8.0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "stroke": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.4,
+        "unit": "px"
+      },
+      "$extensions": {
+        "click.erikaalk.sourceUnit": "dp"
+      }
+    },
+    "attention": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9215686274509803,
+            0.43137254901960786,
+            0.0
+          ],
+          "alpha": 1.0
+        }
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9411764705882353,
+            0.5098039215686274,
+            0.13333333333333333
+          ],
+          "alpha": 1.0
+        }
+      }
+    },
+    "$description": "列表行左侧的状态标记（spec 05 §12，本库自定）：占位与小号加载圈同宽，圆点 8dp；提醒色取橙主题的 primaryText，空心点描边取 LabelSecondary"
   },
   "stepper": {
     "buttonSize": {

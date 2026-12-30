@@ -773,6 +773,7 @@ export const CoTokens = {
     iconSize: 20,
     textSize: 16,
     listPaddingV: 8,
+    divider: 0.5,
     cornerRadius: 28,
     cornerWeight: 2.5,
     anchorGap: 8,
@@ -1018,6 +1019,12 @@ export const CoTokens = {
     text: '#FFFFFFFF',
     textSize: 10,
     duration: 520,
+  },
+  statusDot: {
+    size: 18,
+    dot: 8,
+    stroke: 1.4,
+    attention: { light: '#EB6E00FF', dark: '#F08222FF' },
   },
   stepper: {
     buttonSize: 32,

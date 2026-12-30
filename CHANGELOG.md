@@ -4,6 +4,11 @@
 
 - 仓库采用 Apache License 2.0。
 
+- Compose 新增 `CoFoldingCategoryTitle`：可收起的分组标题，收起时显示数量，右侧可放图标按钮（spec 06 §3）。
+- Compose 新增 `CoStatusDot`：列表行左侧的状态标记，分处理中、需要处理、有新内容和空闲四种（spec 05 §12）。token 新增 `statusDot`。
+- Compose `CoMenuItem` 新增 `divided`，在菜单的两组选项之间画分割线（spec 04 §3）。token 新增 `popupMenu.divider`。
+- 修复 Compose `CoPullRefresh` 在刷新瞬间完成时停在下拉位置的问题。
+
 - **页面转场可以随时打断**：Compose `CoNavHost` 与 Flutter `CoPageRoute` 在打开、返回、归位途中都能侧滑，页面从当前位置跟随手指。确认返回后立即切换到上一页，可以接着侧滑下一页。Compose 的页面改用 `coPage` 注册，参数与 `composable` 相同，支持类型化路由，用 `composable` 注册会直接报错。`CoNavHost` 移出界面后再次显示时，回到原来的页面和状态。
 
 - **Compose 面板**：`CoBottomSheet` 新增 `dirty`。有未保存改动时，下拉、返回、点空白处或点“取消”第一次只提示，同一种方式再做一次才关闭。面板顶栏的“取消”改用 `LocalCoBottomSheetCancel`，提交成功后仍用 `LocalCoBottomSheetClose`。
