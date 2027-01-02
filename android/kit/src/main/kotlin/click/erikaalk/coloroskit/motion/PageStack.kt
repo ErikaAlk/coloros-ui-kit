@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.navigation.NavBackStackEntry
@@ -49,9 +50,12 @@ internal class PageStack(
     private val navigator: CoPageNavigator,
     private val scope: CoroutineScope,
     private val view: View,
+    private val focus: FocusManager,
 ) {
     val layers = mutableStateListOf<PageLayer>()
     var width by mutableIntStateOf(0)
+    /** 焦点在某一页里。 */
+    var focused = false
 
     private var held: PageLayer? = null
     private var grabbed = false
@@ -84,6 +88,8 @@ internal class PageStack(
         if (current.entry.id == top.id) return
         // 侧滑途中应用自己切换了页面，这次侧滑不再生效
         held = null
+        // 离开的页面立即交出焦点，键盘和转场一起收起；此时新页面还没有显示，不会影响它自己请求的焦点
+        if (focused) focus.clearFocus()
         val shown = layers.indexOfFirst { it.entry.id == top.id }
         when {
             shown >= 0 -> layers.drop(shown + 1).forEach(::leave)

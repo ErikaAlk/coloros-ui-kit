@@ -8,6 +8,7 @@
 - Compose 新增 `CoStatusDot`：列表行左侧的状态标记，分处理中、需要处理、有新内容和空闲四种（spec 05 §12）。token 新增 `statusDot`。
 - Compose `CoMenuItem` 新增 `divided`，在菜单的两组选项之间画分割线（spec 04 §3）。token 新增 `popupMenu.divider`。
 - 修复 Compose `CoPullRefresh` 在刷新瞬间完成时停在下拉位置的问题。
+- Compose `CoBottomSheet`、`CoAlertDialog` 和 `CoNavHost` 在退场开始时就释放输入焦点，键盘随动画一起收起。
 
 - **页面转场可以随时打断**：Compose `CoNavHost` 与 Flutter `CoPageRoute` 在打开、返回、归位途中都能侧滑，页面从当前位置跟随手指。确认返回后立即切换到上一页，可以接着侧滑下一页。Compose 的页面改用 `coPage` 注册，参数与 `composable` 相同，支持类型化路由，用 `composable` 注册会直接报错。`CoNavHost` 移出界面后再次显示时，回到原来的页面和状态。
 

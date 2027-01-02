@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -59,6 +60,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -117,6 +119,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
     var sheetH by remember { mutableFloatStateOf(0f) }
     var parentH by remember { mutableFloatStateOf(1f) }
     var closing by remember { mutableStateOf(false) }
+    var inner by remember { mutableStateOf<FocusManager?>(null) } // 面板窗口自己的焦点，和外面页面的分开
     val dismissV = P.dismissVelocity // px/s
     val dragMax = with(density) { P.dragMax.toPx() }
 
@@ -129,6 +132,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
     fun close() {
         if (closing) return
         closing = true
+        inner?.clearFocus() // 键盘和面板一起收起
         scope.launch { offset.animateTo(sheetH, spec(enter = false)); dismissed() }
     }
 
@@ -180,7 +184,9 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
 
     Dialog(onDismissRequest = { request(SheetExit.Back) }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val focusManager = LocalFocusManager.current
         SideEffect {
+            inner = focusManager
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawable(ColorDrawable(0))
