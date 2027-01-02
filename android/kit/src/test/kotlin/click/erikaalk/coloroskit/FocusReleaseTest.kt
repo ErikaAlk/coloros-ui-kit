@@ -1,5 +1,7 @@
 package click.erikaalk.coloroskit
 
+import android.view.View
+import android.view.WindowManager
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
@@ -18,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -25,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import click.erikaalk.coloroskit.components.CoAlertDialog
@@ -34,6 +38,7 @@ import click.erikaalk.coloroskit.components.LocalCoBottomSheetClose
 import click.erikaalk.coloroskit.motion.CoNavHost
 import click.erikaalk.coloroskit.motion.coPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -109,6 +114,39 @@ class FocusReleaseTest {
         rule.mainClock.advanceTimeByFrame()
         assertTrue("退场开始时应失焦", lost("field") > 0)
         assertEquals("退场动画应仍在播放", 0, dismissed)
+    }
+
+    @Test fun sheetHandsBackWindowFocusWhenClosingStarts() {
+        lateinit var view: View
+        rule.setContent {
+            CoTheme(dark = false) {
+                CoBottomSheet({ dismissed++ }) {
+                    view = LocalView.current
+                    Box(Modifier.size(80.dp).testTag("done").clickable(onClick = LocalCoBottomSheetClose.current))
+                }
+            }
+        }
+        handsBackWindowFocus({ view }) { rule.onNodeWithTag("done").performClick() }
+    }
+
+    @Test fun dialogHandsBackWindowFocusWhenClosingStarts() {
+        lateinit var view: View
+        rule.setContent {
+            CoTheme(dark = false) { CoAlertDialog({ dismissed++ }, buttons = listOf(CoDialogButton("完成") {})) { view = LocalView.current } }
+        }
+        handsBackWindowFocus({ view }) { rule.onNodeWithText("完成").performClick() }
+    }
+
+    /** 窗口一开始退场就不再占用焦点，下面的输入框可以边退场边弹键盘。 */
+    private fun handsBackWindowFocus(view: () -> View, close: () -> Unit) {
+        rule.waitForIdle()
+        fun focusable() = (view().parent as DialogWindowProvider).window.attributes.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0
+        assertTrue("打开时窗口应能获得焦点", focusable())
+        rule.mainClock.autoAdvance = false
+        close()
+        rule.mainClock.advanceTimeByFrame()
+        assertEquals("退场动画应仍在播放", 0, dismissed)
+        assertFalse("退场开始时应交还窗口焦点", focusable())
     }
 
     @Test fun openingPageMovesFocusToNewPage() {
