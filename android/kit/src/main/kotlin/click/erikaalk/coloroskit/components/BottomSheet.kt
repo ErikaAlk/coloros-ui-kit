@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.union
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -120,6 +121,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
     var parentH by remember { mutableFloatStateOf(1f) }
     var closing by remember { mutableStateOf(false) }
     var inner by remember { mutableStateOf<FocusManager?>(null) } // 面板窗口自己的焦点，和外面页面的分开
+    var sheetWindow by remember { mutableStateOf<Window?>(null) }
     val dismissV = P.dismissVelocity // px/s
     val dragMax = with(density) { P.dragMax.toPx() }
 
@@ -133,6 +135,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         if (closing) return
         closing = true
         inner?.clearFocus() // 键盘和面板一起收起
+        sheetWindow?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) // 下面的窗口立即拿回焦点，它的键盘随退场一起弹出
         scope.launch { offset.animateTo(sheetH, spec(enter = false)); dismissed() }
     }
 
@@ -187,6 +190,7 @@ fun CoBottomSheet(onDismissRequest: () -> Unit, blur: Boolean = false, grouped: 
         val focusManager = LocalFocusManager.current
         SideEffect {
             inner = focusManager
+            sheetWindow = window
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawable(ColorDrawable(0))

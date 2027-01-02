@@ -3,6 +3,7 @@ package click.erikaalk.coloroskit.components
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -104,10 +105,12 @@ fun CoAlertDialog(
     var closing by remember { mutableStateOf(false) }
     var exitScaleProgress by remember { mutableStateOf<Float?>(null) }
     var inner by remember { mutableStateOf<FocusManager?>(null) } // 对话框窗口自己的焦点，和外面页面的分开
+    var dialogWindow by remember { mutableStateOf<Window?>(null) }
     fun close(then: () -> Unit) {
         if (closing) return
         closing = true
         inner?.clearFocus() // 键盘和对话框一起收起
+        dialogWindow?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) // 下面的窗口立即拿回焦点，它的键盘随退场一起弹出
         exitScaleProgress = progress.value
         scope.launch {
             val ms = if (placement == CoDialogPlacement.Center) D.exitDurationCenter else D.exitDurationBottom
@@ -145,6 +148,7 @@ fun CoAlertDialog(
         }
         SideEffect {
             inner = focus
+            dialogWindow = window
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawable(ColorDrawable(0))
