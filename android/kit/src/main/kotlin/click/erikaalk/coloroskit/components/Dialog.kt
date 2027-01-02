@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -102,9 +103,11 @@ fun CoAlertDialog(
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
     var exitScaleProgress by remember { mutableStateOf<Float?>(null) }
+    var inner by remember { mutableStateOf<FocusManager?>(null) } // 对话框窗口自己的焦点，和外面页面的分开
     fun close(then: () -> Unit) {
         if (closing) return
         closing = true
+        inner?.clearFocus() // 键盘和对话框一起收起
         exitScaleProgress = progress.value
         scope.launch {
             val ms = if (placement == CoDialogPlacement.Center) D.exitDurationCenter else D.exitDurationBottom
@@ -141,6 +144,7 @@ fun CoAlertDialog(
             }
         }
         SideEffect {
+            inner = focus
             window?.run {
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawable(ColorDrawable(0))

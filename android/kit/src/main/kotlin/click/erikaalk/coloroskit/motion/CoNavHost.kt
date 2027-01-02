@@ -11,8 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -53,6 +55,7 @@ fun CoNavHost(
     val store = checkNotNull(LocalViewModelStoreOwner.current) { "CoNavHost 需要 ViewModelStoreOwner" }
     val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
     val view = LocalView.current
+    val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val navigator = remember(controller) { attachedNavigator(controller) ?: CoPageNavigator().also(controller.navigatorProvider::addNavigator) }
     controller.setViewModelStore(store.viewModelStore)
@@ -60,7 +63,7 @@ fun CoNavHost(
         controller.createGraph(startDestination, builder = builder).also(::requirePages)
     }
     val stack by navigator.pages.collectAsState()
-    val pages = remember(controller, view) { PageStack(controller, navigator, scope, view).apply { show(navigator.pages.value) } }
+    val pages = remember(controller, view, focus) { PageStack(controller, navigator, scope, view, focus).apply { show(navigator.pages.value) } }
 
     DisposableEffect(controller, owner) {
         controller.setLifecycleOwner(owner)
@@ -78,7 +81,7 @@ fun CoNavHost(
     LaunchedEffect(pages, stack) { pages.show(stack) }
 
     val states = rememberSaveableStateHolder()
-    Box(modifier.coPageHost().onSizeChanged { pages.width = it.width }, propagateMinConstraints = true) {
+    Box(modifier.coPageHost().onSizeChanged { pages.width = it.width }.onFocusChanged { pages.focused = it.hasFocus }, propagateMinConstraints = true) {
         pages.layers.forEach { layer ->
             key(layer.entry.id) {
                 Box(
